@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Department of Unnecessary Household Permits</title>
+
+  <style>
+    :root {
+      color-scheme: light dark;
+      --page-width: 72rem;
+      --border: 0.15rem solid currentColor;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 1.05rem;
+      line-height: 1.6;
+    }
+
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    summary {
+      font: inherit;
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    summary:focus-visible,
+    [tabindex="-1"]:focus-visible {
+      outline: 0.25rem solid currentColor;
+      outline-offset: 0.2rem;
+    }
+
+    header,
+    nav,
+    main,
+    footer {
+      width: min(100% - 2rem, var(--page-width));
+      margin-inline: auto;
+    }
+
+    header {
+      padding-block: 2rem 1rem;
+    }
+
+    nav {
+      border-block: var(--border);
+      padding-block: 0.75rem;
+    }
+
+    nav ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.25rem;
+      margin: 0;
+      padding-left: 1.25rem;
+    }
+
+    main {
+      padding-block: 1.5rem 3rem;
+    }
+
+    section {
+      margin-block: 2.5rem;
+    }
+
+    h1,
+    h2,
+    h3 {
+      line-height: 1.25;
+    }
+
+    h2 {
+      border-bottom: var(--border);
+      padding-bottom: 0.35rem;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: 0.5rem;
+      top: -10rem;
+      padding: 0.75rem 1rem;
+      background: Canvas;
+      color: CanvasText;
+      border: var(--border);
+      z-index: 1000;
+    }
+
+    .skip-link:focus {
+      top: 0.5rem;
+    }
+
+    .notice,
+    .practice-task,
+    .result,
+    .warning {
+      border: var(--border);
+      padding: 1rem;
+      margin-block: 1rem;
+    }
+
+    .practice-task strong,
+    .warning strong {
+      display: block;
+    }
+
+    .grid {
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    }
+
+    .card {
+      border: var(--border);
+      padding: 1rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-block: 1rem;
+    }
+
+    caption {
+      font-weight: 700;
+      text-align: left;
+      margin-bottom: 0.5rem;
+    }
+
+    th,
+    td {
+      border: 0.1rem solid currentColor;
+      padding: 0.6rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    fieldset {
+      border: var(--border);
+      padding: 1rem;
+      margin-block: 1.25rem;
+    }
+
+    legend {
+      font-weight: 700;
+      padding-inline: 0.35rem;
+    }
+
+    label {
+      display: block;
+      font-weight: 650;
+      margin-top: 1rem;
+    }
+
+    .choice label {
+      display: inline;
+      font-weight: 400;
+      margin: 0;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="search"],
+    select,
+    textarea {
+      width: 100%;
+      max-width: 42rem;
+      padding: 0.55rem;
+      border: 0.12rem solid currentColor;
+      border-radius: 0.2rem;
+    }
+
+    textarea {
+      min-height: 8rem;
+    }
+
+    button,
+    input[type="submit"],
+    input[type="reset"] {
+      border: var(--border);
+      padding: 0.55rem 0.9rem;
+      margin: 0.35rem 0.35rem 0.35rem 0;
+      cursor: pointer;
+    }
+
+    .button-row {
+      margin-block: 1rem;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .seal {
+      width: 11rem;
+      height: 11rem;
+      max-width: 100%;
+    }
+
+    footer {
+      border-top: var(--border);
+      padding-block: 1.25rem 2.5rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header>
+    <svg
+      class="seal"
+      role="img"
+      aria-labelledby="seal-title seal-desc"
+      viewBox="0 0 200 200"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <title id="seal-title">Official Department seal</title>
+
+      <desc id="seal-desc">
+        A circular government-style seal showing a coffee mug guarded by
+        two crossed toilet plungers.
+      </desc>
+
+      <circle
+        cx="100"
+        cy="100"
+        r="92"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="8"
+      />
+
+      <circle
+        cx="100"
+        cy="100"
+        r="70"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="3"
+      />
+
+      <path
+        d="M62 76h58v43a25 25 0 0 1-25 25h-8a25 25 0 0 1-25-25z"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="7"
+      />
+
+      <path
+        d="M120 86h13a18 18 0 0 1 0 36h-13"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="7"
+      />
+
+      <path
+        d="M71 56c0-12 12-12 12-24M94 56c0-12 12-12 12-24M117 56c0-12 12-12 12-24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="5"
+      />
+
+      <path
+        d="M45 157l110-114M42 43l116 114"
+        stroke="currentColor"
+        stroke-width="4"
+      />
+    </svg>
+
+    <p>
+      <abbr title="Department of Unnecessary Household Permits">DUHP</abbr>
+      Form 47-B, revision 3.14159
+    </p>
+
+    <h1>Department of Unnecessary Household Permits</h1>
+
+    <p>
+      Protecting citizens from unlicensed toast, suspicious laundry, and
+      unauthorized reclining since last Tuesday.
+    </p>
+  </header>
+
+  <nav aria-label="Practice page sections">
+    <h2 class="visually-hidden">Practice Menu</h2>
+
+    <ul>
+      <li><a href="#orientation">Page orientation</a></li>
+      <li><a href="#links">Links</a></li>
+      <li><a href="#lists">Lists</a></li>
+      <li><a href="#table">Permit table</a></li>
+      <li><a href="#images">Images</a></li>
+      <li><a href="#forms">Permit form</a></li>
+      <li><a href="#interactive">Interactive controls</a></li>
+      <li><a href="#scavenger-hunt">Final challenge</a></li>
+    </ul>
+  </nav>
+
+  <main id="main-content" tabindex="-1">
+    <section id="orientation" aria-labelledby="orientation-heading">
+      <h2 id="orientation-heading">1. Page Orientation and Headings</h2>
+
+      <div class="notice">
+        <strong>Training notice:</strong>
+        This page is intentionally packed with headings, links, lists,
+        form controls, buttons, images, a table, and changing content.
+        Nothing is submitted or stored.
+      </div>
+
+      <p>
+        Use normal swipe navigation first. Then use the VoiceOver rotor to
+        compare moving by headings, links, form controls, tables, and other
+        available elements.
+      </p>
+
+      <div class="practice-task">
+        <strong>Practice task</strong>
+        Use the Headings rotor option to move to “4. Permit Fee and
+        Waiting-Time Table.” Then return to this section by moving backward
+        through the headings.
+      </div>
+
+      <h3>Why the Department Exists</h3>
+
+      <p>
+        The Department was founded after an unlicensed recliner was
+        discovered leaning back at an angle of nearly forty-seven degrees.
+        No one was injured, but three decorative pillows were emotionally
+        unsettled.
+      </p>
+
+      <h3>Our Mission</h3>
+
+      <p>
+        Our mission is to ensure that every unnecessary household activity
+        is documented, stamped, reviewed, misplaced, rediscovered, and
+        eventually approved by someone named Kevin.
+      </p>
+    </section>
+
+    <section id="links" aria-labelledby="links-heading">
+      <h2 id="links-heading">2. Link Navigation Laboratory</h2>
+
+      <p>Links should explain where they go. Compare these examples:</p>
+
+      <ul>
+        <li>
+          <a href="#forms">Apply for a household permit</a>
+        </li>
+
+        <li>
+          <a href="#faq">Read the Frequently Avoided Questions</a>
+        </li>
+
+        <li>
+          <a href="#table">Review permit fees and waiting times</a>
+        </li>
+
+        <li>
+          <a
+            href="https://www.example.com/"
+            target="_blank"
+            rel="noopener"
+          >
+            Open an external demonstration page in a new tab
+          </a>
+        </li>
+
+        <li>
+          <a href="#poor-link-example">Click here</a>
+          <span id="poor-link-example">
+            — intentionally vague link text for comparison.
+          </span>
+        </li>
+      </ul>
+
+      <div class="practice-task">
+        <strong>Practice task</strong>
+        Use the Links rotor option to locate the link whose name tells you
+        it opens a new tab. Activate it only if the instructor wants to
+        practice returning from another tab.
+      </div>
+
+      <p>
+        <a href="#main-content">Return to the beginning of the main content</a>
+      </p>
+    </section>
+
+    <section id="lists" aria-labelledby="lists-heading">
+      <h2 id="lists-heading">3. Lists of Regulated Household Activities</h2>
+
+      <h3>Activities Requiring Immediate Paperwork</h3>
+
+      <ul>
+        <li>
+          Making coffee before the Department has officially recognized
+          morning.
+        </li>
+
+        <li>Opening the refrigerator and forgetting why.</li>
+
+        <li>
+          Owning more than three charging cables of unknown origin.
+        </li>
+
+        <li>
+          Moving a chair without filing a Furniture Relocation Impact
+          Statement.
+        </li>
+      </ul>
+
+      <h3>Approved Permit Process</h3>
+
+      <ol>
+        <li>Identify the household activity.</li>
+        <li>Decide whether the activity is probably harmless.</li>
+        <li>Assume it requires a permit anyway.</li>
+        <li>Complete Form 47-B.</li>
+        <li>Wait until the activity is no longer relevant.</li>
+      </ol>
+
+      <h3>Nested List of Toast Classifications</h3>
+
+      <ul>
+        <li>
+          Light toast
+
+          <ul>
+            <li>Barely warm bread</li>
+            <li>Emotionally uncertain bread</li>
+          </ul>
+        </li>
+
+        <li>
+          Medium toast
+
+          <ul>
+            <li>Acceptably crunchy</li>
+            <li>Requires butter declaration</li>
+          </ul>
+        </li>
+
+        <li>
+          Dark toast
+
+          <ul>
+            <li>Needs smoke-detector consultation</li>
+            <li>May be classified as charcoal</li>
+          </ul>
+        </li>
+      </ul>
+
+      <blockquote>
+        <p>
+          “A tidy home is simply a house where nobody can find the scissors.”
+        </p>
+
+        <footer>
+          — Deputy Assistant Undersecretary for Drawer Management
+        </footer>
+      </blockquote>
+
+      <div class="practice-task">
+        <strong>Practice task</strong>
+        Use the Lists rotor option, if available, to find the numbered permit
+        process. Determine how many steps it contains.
+      </div>
+    </section>
+
+    <section id="table" aria-labelledby="table-heading">
+      <h2 id="table-heading">4. Permit Fee and Waiting-Time Table</h2>
+
+      <p>
+        The following fees are payable in exact change, unused coupons, or
+        sincere promises to organize the junk drawer.
+      </p>
+
+      <div
+        tabindex="0"
+        role="region"
+        aria-labelledby="permit-table-caption"
+      >
+        <table>
+          <caption id="permit-table-caption">
+            Household permit fees and estimated processing times
+          </caption>
+
+          <thead>
+            <tr>
+              <th scope="col">Permit</th>
+              <th scope="col">Fee</th>
+              <th scope="col">Estimated wait</th>
+              <th scope="col">Required evidence</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr>
+              <th scope="row">Midnight refrigerator inspection</th>
+              <td>$2.17</td>
+              <td>Three snacks</td>
+              <td>One unexplained cheese wrapper</td>
+            </tr>
+
+            <tr>
+              <th scope="row">Emergency coffee production</th>
+              <td>$4.00</td>
+              <td>Until after the coffee is made</td>
+              <td>Statement from one sleepy witness</td>
+            </tr>
+
+            <tr>
+              <th scope="row">Recliner adjustment</th>
+              <td>$8.50</td>
+              <td>Six to eight business naps</td>
+              <td>Photograph of footrest in the upright position</td>
+            </tr>
+
+            <tr>
+              <th scope="row">Unauthorized leftover disposal</th>
+              <td>One casserole</td>
+              <td>Indefinite</td>
+              <td>Signed release from the refrigerator</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="practice-task">
+        <strong>Practice task</strong>
+        Use table navigation to determine the fee for a recliner adjustment
+        and the evidence needed for emergency coffee production.
+      </div>
+    </section>
+
+    <section id="images" aria-labelledby="images-heading">
+      <h2 id="images-heading">5. Images and Alternative Text</h2>
+
+      <div class="grid">
+        <article class="card">
+          <h3>Useful Image Description</h3>
+
+          <svg
+            role="img"
+            aria-labelledby="good-image-title good-image-desc"
+            viewBox="0 0 300 180"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <title id="good-image-title">
+              Evidence photograph of a suspicious snack scene
+            </title>
+
+            <desc id="good-image-desc">
+              A dog sits beside an empty plate while looking away from a
+              sandwich wrapper on the floor.
+            </desc>
+
+            <rect
+              width="300"
+              height="180"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="4"
+            />
+
+            <circle
+              cx="90"
+              cy="80"
+              r="34"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="5"
+            />
+
+            <path
+              d="M60 55L40 25M120 55l20-30M68 112c15 20 30 20 45 0"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="5"
+            />
+
+            <rect
+              x="185"
+              y="110"
+              width="70"
+              height="35"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="5"
+            />
+
+            <path
+              d="M180 100l75 50"
+              stroke="currentColor"
+              stroke-width="4"
+            />
+          </svg>
+
+          <p>
+            This image has alternative text that communicates the useful
+            information.
+          </p>
+        </article>
+
+        <article class="card">
+          <h3>Poor Image Description</h3>
+
+          <svg
+            role="img"
+            aria-label="image1234"
+            viewBox="0 0 300 180"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <rect
+              width="300"
+              height="180"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="4"
+            />
+
+            <circle
+              cx="150"
+              cy="90"
+              r="58"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="5"
+            />
+
+            <path
+              d="M115 75h10M175 75h10M120 120c20-18 40-18 60 0"
+              stroke="currentColor"
+              stroke-width="6"
+              fill="none"
+            />
+          </svg>
+
+          <p>
+            This image intentionally has an unhelpful accessible name.
+          </p>
+        </article>
+      </div>
+
+      <div class="practice-task">
+        <strong>Practice task</strong>
+        Use the Images rotor option, if available, to compare the two image
+        descriptions. Explain which one gives useful information and why.
+      </div>
+    </section>
+
+    <section id="forms" aria-labelledby="forms-heading">
+      <h2 id="forms-heading">6. Household Permit Application Form</h2>
+
+      <p>
+        Complete the form using invented practice information. The form does
+        not transmit, save, or email anything.
+      </p>
+
+      <form id="permit-form">
+        <label for="applicant-name">Applicant name</label>
+
+        <input
+          id="applicant-name"
+          name="applicantName"
+          type="text"
+          autocomplete="name"
+          required
+        >
+
+        <label for="applicant-email">Email address</label>
+
+        <input
+          id="applicant-email"
+          name="applicantEmail"
+          type="email"
+          autocomplete="email"
+          required
+        >
+
+        <label for="permit-search">Search existing regulations</label>
+
+        <input
+          id="permit-search"
+          name="permitSearch"
+          type="search"
+          placeholder="Example: unauthorized toast"
+        >
+
+        <fieldset>
+          <legend>Choose one primary permit type</legend>
+
+          <div class="choice">
+            <input
+              id="permit-coffee"
+              name="permitType"
+              type="radio"
+              value="Emergency coffee production"
+              required
+            >
+
+            <label for="permit-coffee">
+              Emergency coffee production
+            </label>
+          </div>
+
+          <div class="choice">
+            <input
+              id="permit-recliner"
+              name="permitType"
+              type="radio"
+              value="Recliner adjustment"
+            >
+
+            <label for="permit-recliner">
+              Recliner adjustment
+            </label>
+          </div>
+
+          <div class="choice">
+            <input
+              id="permit-fridge"
+              name="permitType"
+              type="radio"
+              value="Midnight refrigerator inspection"
+            >
+
+            <label for="permit-fridge">
+              Midnight refrigerator inspection
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Select all suspicious activities involved</legend>
+
+          <div class="choice">
+            <input
+              id="activity-snack"
+              name="activities"
+              type="checkbox"
+              value="Unlicensed snacking"
+            >
+
+            <label for="activity-snack">
+              Unlicensed snacking
+            </label>
+          </div>
+
+          <div class="choice">
+            <input
+              id="activity-chair"
+              name="activities"
+              type="checkbox"
+              value="Chair movement"
+            >
+
+            <label for="activity-chair">
+              Chair movement
+            </label>
+          </div>
+
+          <div class="choice">
+            <input
+              id="activity-cable"
+              name="activities"
+              type="checkbox"
+              value="Excess charging cables"
+            >
+
+            <label for="activity-cable">
+              Possession of excess charging cables
+            </label>
+          </div>
+
+          <div class="choice">
+            <input
+              id="activity-laundry"
+              name="activities"
+              type="checkbox"
+              value="Sock disappearance"
+            >
+
+            <label for="activity-laundry">
+              Failure to report a missing sock
+            </label>
+          </div>
+        </fieldset>
+
+        <label for="urgency">Permit urgency</label>
+
+        <select id="urgency" name="urgency">
+          <option value="Routine">
+            Routine: sometime before the next ice age
+          </option>
+
+          <option value="Urgent">
+            Urgent: the coffee pot is already plugged in
+          </option>
+
+          <option value="Emergency">
+            Emergency: someone touched the thermostat
+          </option>
+        </select>
+
+        <label for="details">
+          Explain why this unnecessary permit is absolutely necessary
+        </label>
+
+        <textarea
+          id="details"
+          name="details"
+          required
+        ></textarea>
+
+        <div class="choice">
+          <input
+            id="certification"
+            name="certification"
+            type="checkbox"
+            required
+          >
+
+          <label for="certification">
+            I certify that the information above is mostly accurate and only
+            slightly dramatic.
+          </label>
+        </div>
+
+        <div class="button-row">
+          <input type="submit" value="Submit practice permit">
+          <input type="reset" value="Reset form">
+        </div>
+      </form>
+
+      <section
+        id="form-result"
+        class="result"
+        aria-live="polite"
+        tabindex="-1"
+        hidden
+      >
+        <h3>Permit Application Result</h3>
+        <p id="result-message"></p>
+      </section>
+
+      <div class="practice-task">
+        <strong>Practice task</strong>
+        Use the Form Controls rotor option to move among the edit fields,
+        radio buttons, checkboxes, selection menu, and buttons. Submit the
+        form and locate the result message.
+      </div>
+    </section>
+
+    <section id="interactive" aria-labelledby="interactive-heading">
+      <h2 id="interactive-heading">
+        7. Interactive Controls and Changing Content
+      </h2>
+
+      <h3>Expandable Regulation</h3>
+
+      <button
+        id="regulation-button"
+        type="button"
+        aria-expanded="false"
+        aria-controls="secret-regulation"
+      >
+        Show secret regulation
+      </button>
+
+      <div id="secret-regulation" hidden>
+        <p>
+          <strong>Secret Regulation 12-C:</strong>
+          Anyone who says, “I put it somewhere safe,” must complete a full
+          inventory of every safe place before asking someone else where the
+          item is.
+        </p>
+      </div>
+
+      <h3>Toggle Button</h3>
+
+      <button
+        id="approval-button"
+        type="button"
+        aria-pressed="false"
+      >
+        Permit not approved
+      </button>
+
+      <p id="approval-status" aria-live="polite">
+        Current status: not approved.
+      </p>
+
+      <h3>Native Details Control</h3>
+
+      <details id="faq">
+        <summary>
+          Frequently Avoided Question: Do I need a permit to ignore the
+          laundry?
+        </summary>
+
+        <p>
+          Yes, unless the laundry has been ignored for more than seven days,
+          at which point it qualifies as permanent furniture.
+        </p>
+      </details>
+
+      <div class="practice-task">
+        <strong>Practice task</strong>
+        Find the button that reports an expanded or collapsed state.
+        Activate it and listen for the change. Then find the toggle button
+        and determine whether it is pressed.
+      </div>
+    </section>
+
+    <aside
+      aria-labelledby="instructor-note-heading"
+      class="warning"
+    >
+      <h2 id="instructor-note-heading">
+        Instructor Note: Good and Bad Accessibility
+      </h2>
+
+      <p>
+        This page includes mostly good semantic HTML, plus a few
+        intentionally poor examples. Use those differences to discuss why
+        some websites are easier to navigate than others.
+      </p>
+    </aside>
+
+    <section
+      id="scavenger-hunt"
+      aria-labelledby="scavenger-heading"
+    >
+      <h2 id="scavenger-heading">
+        8. Final Rotor Scavenger Hunt
+      </h2>
+
+      <p>Complete as many tasks as time allows:</p>
+
+      <ol>
+        <li>Use Headings to find the permit application.</li>
+
+        <li>
+          Use Links to find the external demonstration page.
+        </li>
+
+        <li>
+          Use Lists to locate the approved permit process.
+        </li>
+
+        <li>
+          Use table navigation to find the recliner-adjustment fee.
+        </li>
+
+        <li>
+          Use Images to locate the useful description of the suspicious
+          snack scene.
+        </li>
+
+        <li>
+          Use Form Controls to find the urgency selection menu.
+        </li>
+
+        <li>
+          Find the checked or unchecked certification checkbox.
+        </li>
+
+        <li>
+          Find the button that controls the secret regulation.
+        </li>
+
+        <li>
+          Expand the Frequently Avoided Question.
+        </li>
+
+        <li>
+          Return to the main navigation without swiping through every item
+          on the page.
+        </li>
+      </ol>
+
+      <p>
+        <a href="#orientation">
+          Return to Page Orientation and Headings
+        </a>
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Department of Unnecessary Household Permits</p>
+
+    <p>
+      Office hours: briefly, on alternate Thursdays, weather permitting.
+    </p>
+
+    <p>
+      <a href="#main-content">Return to main content</a>
+    </p>
+  </footer>
+
+  <script>
+    "use strict";
+
+    const permitForm =
+      document.getElementById("permit-form");
+
+    const formResult =
+      document.getElementById("form-result");
+
+    const resultMessage =
+      document.getElementById("result-message");
+
+    const regulationButton =
+      document.getElementById("regulation-button");
+
+    const secretRegulation =
+      document.getElementById("secret-regulation");
+
+    const approvalButton =
+      document.getElementById("approval-button");
+
+    const approvalStatus =
+      document.getElementById("approval-status");
+
+    permitForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const formData =
+        new FormData(permitForm);
+
+      const applicantName =
+        String(formData.get("applicantName") || "Applicant").trim();
+
+      const permitType =
+        String(
+          formData.get("permitType") ||
+          "unspecified household activity"
+        );
+
+      const urgency =
+        String(formData.get("urgency") || "Routine");
+
+      const permitNumber =
+        `DUHP-${Math.floor(10000 + Math.random() * 90000)}`;
+
+      resultMessage.textContent =
+        `${applicantName}, your practice application for ` +
+        `${permitType} has been assigned permit number ` +
+        `${permitNumber}. Urgency level: ${urgency}. ` +
+        `Estimated approval date: shortly after the household ` +
+        `activity is no longer relevant.`;
+
+      formResult.hidden = false;
+      formResult.focus();
+    });
+
+    permitForm.addEventListener("reset", () => {
+      formResult.hidden = true;
+      resultMessage.textContent = "";
+    });
+
+    regulationButton.addEventListener("click", () => {
+      const isExpanded =
+        regulationButton.getAttribute("aria-expanded") === "true";
+
+      regulationButton.setAttribute(
+        "aria-expanded",
+        String(!isExpanded)
+      );
+
+      regulationButton.textContent =
+        isExpanded
+          ? "Show secret regulation"
+          : "Hide secret regulation";
+
+      secretRegulation.hidden = isExpanded;
+    });
+
+    approvalButton.addEventListener("click", () => {
+      const isPressed =
+        approvalButton.getAttribute("aria-pressed") === "true";
+
+      approvalButton.setAttribute(
+        "aria-pressed",
+        String(!isPressed)
+      );
+
+      approvalButton.textContent =
+        isPressed
+          ? "Permit not approved"
+          : "Permit approved";
+
+      approvalStatus.textContent =
+        isPressed
+          ? "Current status: not approved."
+          : "Current status: approved, pending approval of the approval.";
+    });
+  </script>
+</body>
+</html>
