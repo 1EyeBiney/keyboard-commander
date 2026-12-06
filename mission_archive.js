@@ -1,4 +1,4 @@
-/* mission_archive.js - v0.3.0 (game v3.51.0)
+/* mission_archive.js - v0.4.0 (game v3.52.0)
  *
  * "The Earth Archive" — Library Mode (parallel track; does NOT feed 9-Quadrant career).
  *
@@ -59,54 +59,45 @@ GAME_DATA.archive_letterFeedback = {
     wrong:   "sfx_archive_wrong"
 };
 
-// Spatial nudge VO bank, addressed by distance bucket + cardinal direction.
-// v3.51.0: tier 2 ("A little further ...") for `near`, tier 3 ("Much further
-// ...") for `far`. `sameKey` and off-grid keys have no clip -> VO skipped.
-GAME_DATA.archive_proximityVO = {
-    adjacent: {  // Chebyshev distance <= 1.0
-        L: "dir_left_1_snu",
-        R: "dir_right_1_snu",
-        U: "dir_up_1_snu",
-        D: "dir_down_1_snu"
-    },
-    near: {      // 1.0 < dist <= 2.0
-        L: "dir_left_2_snu",
-        R: "dir_right_2_snu",
-        U: "dir_up_2_snu",
-        D: "dir_down_2_snu"
-    },
-    far: {       // dist > 2.0
-        L: "dir_left_3_snu",
-        R: "dir_right_3_snu",
-        U: "dir_up_3_snu",
-        D: "dir_down_3_snu"
-    },
-    sameKey: null,                         // edge-case (should not occur)
-    offGrid: null                          // pressed key not on the map (punctuation etc.)
+// v3.52.0: Wrong-key dialog, played as separate Belle clips in a row:
+//   near miss (within 2 rows and 2 keys): encouragement, "That was X", a move
+//   far miss: far encouragement, "That was X", "Head back to the home row",
+//             then the target letter's finger guide (no key counting).
+// Encouragement is picked at random, never the same clip twice in a row.
+GAME_DATA.archive_missVO = {
+    encNear:  ["enc_almost_snu", "enc_close_snu", "enc_so_close_snu",
+               "enc_nearly_snu", "enc_just_about_snu", "enc_almost_there_snu"],
+    encFar:   ["enc_not_quite_snu", "enc_not_that_one_snu", "enc_try_again_snu"],
+    backHome: "back_home_snu",
+    // "That was X" for keys that are not a letter or digit.
+    wasNamed: { ";": "was_semicolon_snu", ",": "was_comma_snu", ".": "was_period_snu",
+                "/": "was_slash_snu", " ": "was_space_snu" },
+    wasOther: "was_other_snu"
 };
 
 /* =========================================================================
- *  2. PROXIMITY MATRIX — Fractional [X, Y] keyboard map
- *  Y grows downward; X uses fractional offsets to model row stagger so that
- *  F→G reads as one-right and X→C reads as one-up-and-right.
+ *  2. TYPING GRID — [column, row] in touch-typing finger columns
+ *  Columns 1-10 follow the fingers (1 = Q A Z, 4 = R F V, 5 = T G B,
+ *  7 = U J M, 10 = P ; /), rows 0-3 run number row to bottom row. Whole
+ *  numbers, so F -> B reads "down one row, one key to the right".
  *  Modifier keys are intentionally absent — curriculum-banned as targets.
  * ========================================================================= */
 KC.mission.archive_keyGrid = {
-    // Row 1 — Number row (y=0)
-    "1":[0.00,0], "2":[1.00,0], "3":[2.00,0], "4":[3.00,0], "5":[4.00,0],
-    "6":[5.00,0], "7":[6.00,0], "8":[7.00,0], "9":[8.00,0], "0":[9.00,0],
+    // Row 0 — Number row
+    "1":[1,0], "2":[2,0], "3":[3,0], "4":[4,0], "5":[5,0],
+    "6":[6,0], "7":[7,0], "8":[8,0], "9":[9,0], "0":[10,0],
 
-    // Row 2 — QWERTY row (y=1, +0.50 stagger)
-    "Q":[0.50,1], "W":[1.50,1], "E":[2.50,1], "R":[3.50,1], "T":[4.50,1],
-    "Y":[5.50,1], "U":[6.50,1], "I":[7.50,1], "O":[8.50,1], "P":[9.50,1],
+    // Row 1 — Top row
+    "Q":[1,1], "W":[2,1], "E":[3,1], "R":[4,1], "T":[5,1],
+    "Y":[6,1], "U":[7,1], "I":[8,1], "O":[9,1], "P":[10,1],
 
-    // Row 3 — Home row (y=2, +0.75 stagger)
-    "A":[0.75,2], "S":[1.75,2], "D":[2.75,2], "F":[3.75,2], "G":[4.75,2],
-    "H":[5.75,2], "J":[6.75,2], "K":[7.75,2], "L":[8.75,2],
+    // Row 2 — Home row
+    "A":[1,2], "S":[2,2], "D":[3,2], "F":[4,2], "G":[5,2],
+    "H":[6,2], "J":[7,2], "K":[8,2], "L":[9,2], ";":[10,2],
 
-    // Row 4 — Bottom row (y=3, +1.25 stagger)
-    "Z":[1.25,3], "X":[2.25,3], "C":[3.25,3], "V":[4.25,3],
-    "B":[5.25,3], "N":[6.25,3], "M":[7.25,3]
+    // Row 3 — Bottom row
+    "Z":[1,3], "X":[2,3], "C":[3,3], "V":[4,3], "B":[5,3],
+    "N":[6,3], "M":[7,3], ",":[8,3], ".":[9,3], "/":[10,3]
 };
 
 /* =========================================================================
@@ -191,7 +182,8 @@ KC.mission.archive = {
     consecutiveMisses: 0,         // resets on correct letter; triggers cue replay at 3
     activeVolume:    null,        // captured from init config; drives status bar
     totalMisses:     0,           // v3.50.0: session total for the results screen
-    guideMode:       "every",     // v3.51.0: finger guide — "every" | "miss" | "off"
+    guideMode:       "every",     // v3.51.0: finger guide after correct letters — "every" | "off" (v3.52.0)
+    lastEncouragement: null,      // v3.52.0: avoids the same encouragement twice in a row
     homeRow:         true,        // v3.51.0: play home_row_snu before the first word
 
     /* ====================================================================
@@ -220,8 +212,9 @@ KC.mission.archive = {
         this.state             = "IDLE";
 
         // v3.51.0: S1 whitelist on the guide mode; anything else -> "every".
+        // v3.52.0: "After a miss" removed (misses always get directions).
         const gm = (config && config.guideMode) || "every";
-        this.guideMode = (gm === "miss" || gm === "off") ? gm : "every";
+        this.guideMode = (gm === "off") ? "off" : "every";
         this.homeRow   = !(config && config.homeRow === false);
 
         // v3.47.2: paint status bar at session start. textContent only — no
@@ -420,6 +413,10 @@ KC.mission.archive = {
         }
     },
 
+    // v3.52.0: Wrong-key dialog. Input re-arms straight away, so the next
+    // keystroke cuts the dialog off (playAudio's stopActiveAudio + S2 token).
+    // On the 3rd miss in a row input stays blocked; the dialog finishes and
+    // the word's cue + current letter replay.
     _onWrong: function(pressedUpper, targetUpper) {
         this.state = "FEEDBACK_WRONG";
         this.consecutiveMisses += 1;
@@ -433,33 +430,23 @@ KC.mission.archive = {
             KC.audio.playSound('error');           // synth fallback
         }
 
-        const dist  = this._distance(pressedUpper, targetUpper);
-        const voKey = this._pickProximityVO(dist);             // may be null
+        const clips = this._missClips(pressedUpper, targetUpper);
         const reachedRetryCap = (this.consecutiveMisses >= 3);
+        if (!reachedRetryCap) this.state = "LISTENING";      // re-arm same letter
 
-        const onSpatialDone = () => {
+        const onDialogDone = () => {
             if (this.dictationId !== tok) return;            // S2 gate
             if (reachedRetryCap) {
                 // 3-miss policy: replay original cue + prompt, reset counter.
                 this.consecutiveMisses = 0;
                 this._promptCurrentWord();                   // bumps token internally
-            } else {
-                this.state = "LISTENING";                    // re-arm same letter
-                // v3.51.0: finger guide for the target after a miss (Every
-                // letter and After a miss modes). Fire-and-forget: input is
-                // armed and the next keystroke cuts it off.
-                if (this.guideMode !== "off") this._playGuide(targetUpper);
             }
         };
 
-        // Small gap so buzz doesn't smear into the spatial VO.
+        // Small gap so the knock doesn't smear into Belle.
         const t = setTimeout(() => {
             if (this.dictationId !== tok) return;            // S2 gate
-            if (voKey) {
-                this._playKey(voKey, onSpatialDone);
-            } else {
-                onSpatialDone();                             // no asset -> skip cleanly
-            }
+            this._playChain(clips, tok, onDialogDone);
         }, 250);
         this.timeouts.push(t);
     },
@@ -497,48 +484,86 @@ KC.mission.archive = {
     },
 
     /* ====================================================================
-     *  Distance Math (Proximity Matrix)
+     *  Wrong-key dialog (Typing Grid)
      * ==================================================================== */
 
-    // Returns { bucket, dx, dy } where +dx = target is RIGHT of pressed,
-    // +dy = target is DOWN from pressed.  Bucket via Chebyshev distance.
-    _distance: function(pressedUpper, targetUpper) {
+    // Returns { near, dx, dy }: +dx = target is RIGHT of pressed, +dy =
+    // target is DOWN. near = within 2 rows and 2 keys. Keys off the grid
+    // (space, other symbols) are never near.
+    _distance: function(pressed, targetUpper) {
         const grid = KC.mission.archive_keyGrid;
-        const a = grid[pressedUpper];
+        const a = grid[pressed];
         const b = grid[targetUpper];
-        if (!a || !b) {
-            return { bucket: "offGrid", dx: 0, dy: 0 };      // S1: no direction to give
-        }
-        const dx   = b[0] - a[0];
-        const dy   = b[1] - a[1];
-        const cheb = Math.max(Math.abs(dx), Math.abs(dy));
-
-        let bucket;
-        if (cheb === 0)        bucket = "sameKey";
-        else if (cheb <= 1.0)  bucket = "adjacent";
-        else if (cheb <= 2.0)  bucket = "near";
-        else                   bucket = "far";
-
-        return { bucket: bucket, dx: dx, dy: dy };
+        if (!a || !b) return { near: false, dx: 0, dy: 0 };   // S1: no direction to give
+        const dx = b[0] - a[0];
+        const dy = b[1] - a[1];
+        const near = (Math.abs(dx) <= 2 && Math.abs(dy) <= 2 && !(dx === 0 && dy === 0));
+        return { near: near, dx: dx, dy: dy };
     },
 
-    // Maps a {bucket, dx, dy} into a single audio_bank key.
-    _pickProximityVO: function(dist) {
-        const bank = GAME_DATA.archive_proximityVO;
-        if (dist.bucket === "offGrid") return bank.offGrid;
-        if (dist.bucket === "sameKey") return bank.sameKey;
+    // Picks a random clip from `list`, never the same one twice in a row.
+    _pickEncouragement: function(list) {
+        if (!Array.isArray(list) || !list.length) return null;
+        let pick = list[Math.floor(Math.random() * list.length)];
+        if (list.length > 1 && pick === this.lastEncouragement) {
+            pick = list[(list.indexOf(pick) + 1) % list.length];
+        }
+        this.lastEncouragement = pick;
+        return pick;
+    },
 
-        // Direction selection — vertical wins ties of equal magnitude.
-        const tier = bank[dist.bucket];                      // adjacent | near | far
-        if (!tier) return null;
-        const horizDominant = Math.abs(dist.dx) > Math.abs(dist.dy);
-        if (horizDominant) {
-            return dist.dx > 0 ? tier.R : tier.L;
+    // "That was X" clip for the key the player pressed.
+    _wasClip: function(pressed) {
+        const bank = GAME_DATA.archive_missVO;
+        if (/^[A-Z]$/.test(pressed)) return `was_${pressed.toLowerCase()}_snu`;
+        if (/^[0-9]$/.test(pressed)) return `was_${pressed}_snu`;
+        if (Object.prototype.hasOwnProperty.call(bank.wasNamed, pressed)) return bank.wasNamed[pressed];
+        return bank.wasOther;
+    },
+
+    // "move_u1_r1_snu" style key: rows first, then keys.
+    _moveClip: function(dx, dy) {
+        const parts = [];
+        if (dy !== 0) parts.push((dy < 0 ? "u" : "d") + Math.abs(dy));
+        if (dx !== 0) parts.push((dx > 0 ? "r" : "l") + Math.abs(dx));
+        return `move_${parts.join("_")}_snu`;
+    },
+
+    // Builds the ordered clip list for one miss.
+    _missClips: function(pressed, targetUpper) {
+        const bank = GAME_DATA.archive_missVO;
+        const dist = this._distance(pressed, targetUpper);
+        const clips = [];
+        if (dist.near) {
+            clips.push(this._pickEncouragement(bank.encNear));
+            clips.push(this._wasClip(pressed));
+            clips.push(this._moveClip(dist.dx, dist.dy));
         } else {
-            return dist.dy > 0 ? tier.D : tier.U;
+            clips.push(this._pickEncouragement(bank.encFar));
+            clips.push(this._wasClip(pressed));
+            clips.push(bank.backHome);
+            clips.push(`guide_${targetUpper.toLowerCase()}_snu`);
         }
+        return clips.filter(k => typeof k === "string" && GAME_DATA.audio_bank && GAME_DATA.audio_bank[k]);
     },
 
+    // Plays clips one after another. Empty fallback so an interrupted clip is
+    // never read late by the screen reader. Every step is S2 token gated.
+    _playChain: function(clips, tok, onDone) {
+        const step = (i) => {
+            if (this.dictationId !== tok) return;            // S2 gate
+            if (i >= clips.length) {
+                if (typeof onDone === "function") onDone();
+                return;
+            }
+            if (KC.audio && typeof KC.audio.playAudio === "function") {
+                KC.audio.playAudio(clips[i], "", () => step(i + 1));
+            } else {
+                step(i + 1);
+            }
+        };
+        step(0);
+    },
     /* ====================================================================
      *  Internal helpers
      * ==================================================================== */

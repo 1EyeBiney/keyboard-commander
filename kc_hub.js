@@ -264,8 +264,8 @@ KC.hub = {
         { id: "vol1", label: "Volume 1: High Frequency (Bear, Lion)",   volume: 1 }
     ],
     archiveGuideModes: [
+        // v3.52.0: "After a miss" removed; misses always get directions.
         { id: "every", label: "Every letter" },
-        { id: "miss",  label: "After a miss" },
         { id: "off",   label: "Off" }
     ],
     archiveSetupRows: ["volume", "guide", "homeRow"],
@@ -284,8 +284,7 @@ KC.hub = {
     // v3.51.0 have no keys yet and get the defaults (Every letter, On).
     getArchiveGuideMode: function() {
         const s = (KC.state.profile && KC.state.profile.settings) ? KC.state.profile.settings : {};
-        if (s.archive_guide === "miss") return "miss";
-        if (s.archive_guide === "off")  return "off";
+        if (s.archive_guide === "off")  return "off";     // saved "miss" (v3.51.0) reads as "every"
         return "every";
     },
 
