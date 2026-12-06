@@ -91,12 +91,18 @@ h1 { font-size: 1.5rem; letter-spacing: 2px; margin: 0; }
 }
 
 #display-text {
-    font-size: 4rem; 
+    font-size: calc(4rem * var(--font-scale, 1)); /* v3.49.2: scaled by the Font Size setting */
     text-align: center;
     white-space: pre-wrap; 
     max-width: 800px;
     line-height: 1.2;
 }
+
+/* v3.49.2: Font Size setting (Settings menu) - classes applied to <body> by KC.hub.applyFontSize() */
+body.font-100 { --font-scale: 1; }
+body.font-125 { --font-scale: 1.25; }
+body.font-150 { --font-scale: 1.5; }
+body.font-200 { --font-scale: 2; }
 
 footer {
     border-top: 1px solid #333;
