@@ -1,4 +1,4 @@
-/* mission_archive.js - v0.7.0 (game v3.55.0)
+/* mission_archive.js - v0.8.0 (game v3.56.0)
  *
  * "The Earth Archive" — Library Mode (parallel track; does NOT feed 9-Quadrant career).
  *
@@ -108,13 +108,35 @@ GAME_DATA.archive_vocab = [
     { id: "eagle", word: "EAGLE", volume: 3,
       audio: { sound: "sfx_animal_eagle", cue: "intro_eagle_snu" } },
     { id: "hyena", word: "HYENA", volume: 3,
-      audio: { sound: "sfx_animal_hyena", cue: "intro_hyena_snu" } }
+      audio: { sound: "sfx_animal_hyena", cue: "intro_hyena_snu" } },
+
+    // ---------------- Level 4 — six- to eight-letter animals (v3.56.0) -------
+    { id: "monkey", word: "MONKEY", volume: 4,
+      audio: { sound: "sfx_animal_monkey", cue: "intro_monkey_snu" } },
+    { id: "donkey", word: "DONKEY", volume: 4,
+      audio: { sound: "sfx_animal_donkey", cue: "intro_donkey_snu" } },
+    { id: "turkey", word: "TURKEY", volume: 4,
+      audio: { sound: "sfx_animal_turkey", cue: "intro_turkey_snu" } },
+    { id: "parrot", word: "PARROT", volume: 4,
+      audio: { sound: "sfx_animal_parrot", cue: "intro_parrot_snu" } },
+    { id: "jaguar", word: "JAGUAR", volume: 4,
+      audio: { sound: "sfx_animal_jaguar", cue: "intro_jaguar_snu" } },
+    { id: "rooster", word: "ROOSTER", volume: 4,
+      audio: { sound: "sfx_animal_rooster", cue: "intro_rooster_snu" } },
+    { id: "dolphin", word: "DOLPHIN", volume: 4,
+      audio: { sound: "sfx_animal_dolphin", cue: "intro_dolphin_snu" } },
+    { id: "cricket", word: "CRICKET", volume: 4,
+      audio: { sound: "sfx_animal_cricket", cue: "intro_cricket_snu" } },
+    { id: "elephant", word: "ELEPHANT", volume: 4,
+      audio: { sound: "sfx_animal_elephant", cue: "intro_elephant_snu" } },
+    { id: "squirrel", word: "SQUIRREL", volume: 4,
+      audio: { sound: "sfx_animal_squirrel", cue: "intro_squirrel_snu" } }
 ];
 
 // v3.53.0: Words per play for each level. A play shuffles the level's pool and
 // takes this many, so replays meet different animals and none repeat within a
 // play. A level missing here plays its whole pool (shuffled).
-GAME_DATA.archive_levelPick = { 1: 5, 2: 5, 3: 5 };
+GAME_DATA.archive_levelPick = { 1: 5, 2: 5, 3: 5, 4: 5 };
 
 // Per-letter feedback is GLOBAL (not per-word) — keeps the asset bank lean.
 // v3.51.0: ElevenLabs chime/knock. Set a key to null to fall back to the synth
