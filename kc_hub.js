@@ -258,8 +258,8 @@ KC.hub = {
     // S1 whitelist: each volume option carries a strict, hard-coded id. No
     // numeric coercion / no string fall-through. Keyboard-only per ux_ui.md.
     archiveSetupOptions: [
-        { id: "vol1", label: "Volume 1: High Frequency (Bear, Lion)",   volume: 1 },
-        { id: "vol3", label: "Volume 3: Rare Keys (Q, Z, X) — pending", volume: 3 }
+        // v3.50.0: Volume 3 (Rare Keys) hidden until its vocab and audio ship.
+        { id: "vol1", label: "Volume 1: High Frequency (Bear, Lion)",   volume: 1 }
     ],
     archiveSetupIndex: 0,
 

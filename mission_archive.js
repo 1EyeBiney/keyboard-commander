@@ -1,4 +1,4 @@
-/* mission_archive.js - v0.1.0
+/* mission_archive.js - v0.2.0 (game v3.50.0)
  *
  * "The Earth Archive" — Library Mode (parallel track; does NOT feed 9-Quadrant career).
  *
@@ -118,20 +118,42 @@ KC.handlers.archive = {
         const m = KC.mission.archive;
 
         // Esc hands the wheel to engine-level S6 killswitch.
-        // (kc_input.js ACTIVE_TYPING branch fires the ordered teardown.)
+        // (kc_input.js ACTIVE_TYPING branch fires the ordered teardown, then
+        //  KC.mission.abortActiveMission() calls this handler's endMission.)
         if (e.key === "Escape") return;
 
-        // ---- S1: Whitelist — input only valid in LISTENING state -----------
-        if (m.state !== "LISTENING") {
-            // Input blocked while VO chains are in flight (per cadence ruling).
+        // v3.50.0: Results screen — Enter returns to Hub.
+        if (m.state === "COMPLETE") {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                m.exitToHub();
+            }
             return;
         }
 
         // Single-character printable keys only. Reject Tab, arrows, F-keys, etc.
         if (typeof e.key !== "string" || e.key.length !== 1) return;
 
+        // Keep typed characters out of #input-trap (prevents screen reader
+        // character echo and buffer build-up while VO is playing).
         e.preventDefault();
+
+        // ---- S1: Whitelist — input only graded in LISTENING state ----------
+        if (m.state !== "LISTENING") {
+            // Input blocked while VO chains are in flight (per cadence ruling).
+            // v3.50.0: soft tick tells the player the key was heard but ignored.
+            if (KC.audio && KC.audio.playSound) KC.audio.playSound('wait');
+            return;
+        }
+
         m._grade(e.key.toUpperCase());
+    },
+
+    // v3.50.0: Engine hook. KC.mission.abortActiveMission() calls endMission on
+    // KC.mission.activeHandler (this object). Without it the engine fell through
+    // to triggerMissionFail(): F rating, +5 Glitch, career history write.
+    endMission: function() {
+        KC.mission.archive.exitToHub();
     }
 };
 
@@ -144,7 +166,7 @@ KC.mission.archive = {
 
     /* -------- runtime fields -------- */
     isActive:        false,
-    state:           "IDLE",      // IDLE | PROMPTING | LISTENING | FEEDBACK_OK | FEEDBACK_WRONG | WORD_COMPLETE | EXITING
+    state:           "IDLE",      // IDLE | PROMPTING | LISTENING | FEEDBACK_WRONG | WORD_COMPLETE | COMPLETE | EXITING
     dictationId:     null,        // S2 cancellation token
     timeouts:        [],          // S3 timer registry
     vocab:           [],          // active queue (volume-filtered upstream by setup)
@@ -153,6 +175,7 @@ KC.mission.archive = {
     currentWord:     null,        // cached vocab record
     consecutiveMisses: 0,         // resets on correct letter; triggers cue replay at 3
     activeVolume:    null,        // captured from init config; drives status bar
+    totalMisses:     0,           // v3.50.0: session total for the results screen
 
     /* ====================================================================
      *  Lifecycle
@@ -176,6 +199,7 @@ KC.mission.archive = {
         this.currentWord       = null;
         this.consecutiveMisses = 0;
         this.activeVolume      = volFilter;
+        this.totalMisses       = 0;
         this.state             = "IDLE";
 
         // v3.47.2: paint status bar at session start. textContent only — no
@@ -198,7 +222,7 @@ KC.mission.archive = {
                 KC.core.announce("Archive empty. Returning to Hub.");
             }
             const t = setTimeout(() => {
-                if (KC.hub && KC.hub.enterHub) KC.hub.enterHub();
+                this.exitToHub();
             }, 1800);
             this.timeouts.push(t);                              // S3: tracked for stop()
             return;
@@ -224,9 +248,20 @@ KC.mission.archive = {
         this.state = "IDLE";
     },
 
-    // Engine hook — KC.mission.abortActiveMission() calls endMission on the active handler.
-    endMission: function() {
+    // v3.50.0: Clean, penalty-free return to Hub. Used by Esc (via
+    // KC.handlers.archive.endMission), the results screen and the empty-volume
+    // path. stop() first (S3), then the S6 killswitch order.
+    exitToHub: function() {
         this.stop();
+        if (KC.mission) KC.mission.activeHandler = null;
+        if (KC.audio && KC.audio.stopIntro)       KC.audio.stopIntro();          // S6 step 1
+        if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();    // S6 step 2
+        if (KC.input && KC.input.flush)           KC.input.flush();              // S6 step 3
+        if (KC.hub && KC.hub.enterHub)            KC.hub.enterHub();             // S6 step 4
+    },
+
+    endMission: function() {
+        this.exitToHub();
     },
 
     /* ====================================================================
@@ -246,7 +281,9 @@ KC.mission.archive = {
         this._promptCurrentWord();
     },
 
-    // Plays:  cue (animal sound) -> Amelia "Spell <word>" -> arm LISTENING.
+    // Plays:  cue (animal intro) -> prompt -> arm LISTENING.
+    // Prompt is "Locate <first letter>" on letter 1; on a 3-miss replay partway
+    // through a word (v3.50.0) it is the CURRENT letter's clip instead.
     // Every step is gated by the captured dictation token (S2).
     _promptCurrentWord: function() {
         this.state = "PROMPTING";
@@ -261,7 +298,11 @@ KC.mission.archive = {
 
         const onCueDone = () => {
             if (this.dictationId !== tok) return;       // S2 gate
-            this._playKey(word.audio.prompt, onPromptDone);
+            if (this.letterIndex === 0) {
+                this._playKey(word.audio.prompt, onPromptDone);
+            } else {
+                this._playLetter(word.word.charAt(this.letterIndex), onPromptDone);
+            }
         };
 
         this._playKey(word.audio.cue, onCueDone);
@@ -284,9 +325,8 @@ KC.mission.archive = {
     },
 
     _onCorrect: function() {
-        this.state = "FEEDBACK_OK";
         this.consecutiveMisses = 0;
-        const tok = this._newToken();
+        const tok = this._newToken();                        // S2: kills any in-flight clip chain
 
         const okKey = GAME_DATA.archive_letterFeedback.correct;
         if (okKey && KC.audio && KC.audio.playSFX) {
@@ -295,23 +335,30 @@ KC.mission.archive = {
             KC.audio.playSound('click');           // synth fallback (zero latency)
         }
 
-        // Brief breathing room, then either advance letter or finish word.
-        const t = setTimeout(() => {
-            if (this.dictationId !== tok) return;            // S2 gate
-            this.letterIndex += 1;
-            this._renderWord();                              // v3.47.2: reveal next letter
-            if (this.letterIndex >= this.currentWord.word.length) {
+        // v3.50.0: advance immediately (no 300ms dead zone that dropped keys).
+        this.letterIndex += 1;
+        this._renderWord();
+
+        if (this.letterIndex >= this.currentWord.word.length) {
+            this.state = "WORD_COMPLETE";
+            // Short gap so the click is heard before the success VO.
+            const t = setTimeout(() => {
+                if (this.dictationId !== tok) return;        // S2 gate
                 this._onWordComplete();
-            } else {
-                this.state = "LISTENING";                    // re-arm for next letter
-            }
-        }, 300);
-        this.timeouts.push(t);
+            }, 250);
+            this.timeouts.push(t);
+        } else {
+            // v3.50.0: speak the next letter. Input stays armed while it plays;
+            // the next keystroke's VO cuts it off via playAudio's stopActiveAudio.
+            this.state = "LISTENING";
+            this._playLetter(this.currentWord.word.charAt(this.letterIndex));
+        }
     },
 
     _onWrong: function(pressedUpper, targetUpper) {
         this.state = "FEEDBACK_WRONG";
         this.consecutiveMisses += 1;
+        this.totalMisses += 1;
         const tok = this._newToken();
 
         const wrongKey = GAME_DATA.archive_letterFeedback.wrong;
@@ -361,12 +408,23 @@ KC.mission.archive = {
         this._playKey(word.audio.success, onSuccessDone);
     },
 
+    // v3.50.0: Results screen. Library mode: no wallet or career writes.
+    // Enter (handled in KC.handlers.archive) or Esc returns to Hub, penalty-free.
     _onArchiveComplete: function() {
-        this.state = "IDLE";
-        if (KC.core && KC.core.announce) {
-            KC.core.announce("Archive defragmentation complete. Snippy is pleased.");
+        this._newToken();
+        this.state = "COMPLETE";
+        const words  = this.vocab.length;
+        const misses = this.totalMisses;
+        const wordTxt = (words === 1) ? "1 word" : `${words} words`;
+        const missTxt = (misses === 1) ? "1 miss" : `${misses} misses`;
+
+        if (KC.els && KC.els.displayText) {
+            KC.els.displayText.textContent =
+                `ARCHIVE RESTORED\n\nWords restored: ${words}\nMisses: ${misses}\n\n[Press Enter to return to the Hub]`;
         }
-        // Library mode: no career stat writes. Hub return is engine-managed.
+        if (KC.core && KC.core.announce) {
+            KC.core.announce(`Archive defragmentation complete. Snippy is pleased. You restored ${wordTxt} with ${missTxt}. Press Enter to return to the Hub.`);
+        }
     },
 
     /* ====================================================================
@@ -445,6 +503,25 @@ KC.mission.archive = {
         const tok = (Date.now() << 0) ^ Math.floor(Math.random() * 0xffff);
         this.dictationId = tok;
         return tok;
+    },
+
+    // v3.50.0: Speaks a single letter with Belle's letter clip (char_x_snu).
+    // Falls back to the screen reader if the clip is not in audio_bank.
+    _playLetter: function(letter, callback) {
+        const key = `char_${letter.toLowerCase()}_snu`;
+        const hasClip = (typeof GAME_DATA !== "undefined" && GAME_DATA.audio_bank && GAME_DATA.audio_bank[key]);
+        if (hasClip && KC.audio && typeof KC.audio.playAudio === "function") {
+            // Fire-and-forget clips (no callback) pass an empty fallback: a fast
+            // typist's next keystroke interrupts the clip, and playAudio would
+            // otherwise announce the stale letter through the screen reader.
+            KC.audio.playAudio(key, (typeof callback === "function") ? letter : "", callback);
+            return;
+        }
+        if (KC.core && KC.core.announce) KC.core.announce(letter);
+        if (typeof callback === "function") {
+            const t = setTimeout(callback, 600);
+            this.timeouts.push(t);
+        }
     },
 
     // Thin wrapper over KC.audio.playAudio with an announce-fallback. Callback

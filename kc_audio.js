@@ -81,6 +81,11 @@ KC.audio = {
                 osc.type = 'sine'; osc.frequency.setValueAtTime(800, now); osc.frequency.exponentialRampToValueAtTime(1200, now+0.05);
                 gain.gain.setValueAtTime(0.3, now); gain.gain.exponentialRampToValueAtTime(0.01, now+0.05);
                 osc.start(now); osc.stop(now+0.05); break;
+            case 'wait':
+                // v3.50.0: Soft low tick — "key heard, but not now" (Earth Archive)
+                osc.type = 'sine'; osc.frequency.setValueAtTime(330, now);
+                gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.01, now+0.04);
+                osc.start(now); osc.stop(now+0.04); break;
             case 'error':
                 // Standard Buzz
                 osc.type = 'sawtooth'; osc.frequency.setValueAtTime(150, now); osc.frequency.linearRampToValueAtTime(100, now+0.3);
