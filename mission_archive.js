@@ -1,4 +1,4 @@
-/* mission_archive.js - v0.4.0 (game v3.52.0)
+/* mission_archive.js - v0.5.0 (game v3.53.0)
  *
  * "The Earth Archive" — Library Mode (parallel track; does NOT feed 9-Quadrant career).
  *
@@ -28,13 +28,36 @@ KC.mission  = KC.mission  || {};
 window.GAME_DATA = window.GAME_DATA || {};
 
 GAME_DATA.archive_vocab = [
-    // ---------------- Volume 1 — Bear & Lion (only assets currently delivered) -----
+    // ---------------- Level 1 — three-letter animals (v3.53.0) ----------------
+    // Each word: animal sound, then Belle's intro ("Listen! That's a dog! Let's
+    // spell dog."), then the first letter + finger guide. No per-word locate or
+    // success clip: the first letter uses char_x + guide_x, and finishing the
+    // word replays the animal sound.
+    { id: "dog", word: "DOG", volume: 1,
+      audio: { sound: "sfx_animal_dog", cue: "intro_dog_snu" } },
+    { id: "cat", word: "CAT", volume: 1,
+      audio: { sound: "sfx_animal_cat", cue: "intro_cat_snu" } },
+    { id: "cow", word: "COW", volume: 1,
+      audio: { sound: "sfx_animal_cow", cue: "intro_cow_snu" } },
+    { id: "pig", word: "PIG", volume: 1,
+      audio: { sound: "sfx_animal_pig", cue: "intro_pig_snu" } },
+    { id: "owl", word: "OWL", volume: 1,
+      audio: { sound: "sfx_animal_owl", cue: "intro_owl_snu" } },
+    { id: "bee", word: "BEE", volume: 1,
+      audio: { sound: "sfx_animal_bee", cue: "intro_bee_snu" } },
+    { id: "hen", word: "HEN", volume: 1,
+      audio: { sound: "sfx_animal_hen", cue: "intro_hen_snu" } },
+    { id: "fox", word: "FOX", volume: 1,
+      audio: { sound: "sfx_animal_fox", cue: "intro_fox_snu" } },
+
+    // ---------------- Level 2 — four-letter animals (Bear & Lion so far) ------
+    // These keep their original locate and success clips.
     {
         id: "bear",
         word: "BEAR",
-        volume: 1,
+        volume: 2,
         audio: {
-            cue:     "intro_bear_snu",     // Amelia/Snippy intro for the animal
+            cue:     "intro_bear_snu",     // Belle's intro for the animal
             prompt:  "locate_b_snu",       // "Locate B" — first-letter prompt
             success: "success_bear_snu"    // word-complete fanfare
         }
@@ -42,7 +65,7 @@ GAME_DATA.archive_vocab = [
     {
         id: "lion",
         word: "LION",
-        volume: 1,
+        volume: 2,
         audio: {
             cue:     "intro_lion_snu",
             prompt:  "locate_l_snu",
@@ -50,6 +73,11 @@ GAME_DATA.archive_vocab = [
         }
     }
 ];
+
+// v3.53.0: Words per play for each level. A play shuffles the level's pool and
+// takes this many, so replays meet different animals and none repeat within a
+// play. A level missing here plays its whole pool (shuffled).
+GAME_DATA.archive_levelPick = { 1: 5 };
 
 // Per-letter feedback is GLOBAL (not per-word) — keeps the asset bank lean.
 // v3.51.0: ElevenLabs chime/knock. Set a key to null to fall back to the synth
@@ -198,9 +226,20 @@ KC.mission.archive = {
 
         // Volume gating (default = all). Setup screen will pass {volume:1|2|3}.
         const volFilter = (config && config.volume) || null;
-        this.vocab = volFilter
+        const pool = volFilter
             ? allVocab.filter(w => w.volume === volFilter)
             : allVocab.slice();
+
+        // v3.53.0: grab bag. Shuffle the level's pool (Fisher-Yates) and take
+        // the level's pick count, so each play meets a different set of animals
+        // with no repeats inside a play.
+        for (let i = pool.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+        }
+        const picks = GAME_DATA.archive_levelPick || {};
+        const n = (volFilter && typeof picks[volFilter] === "number") ? picks[volFilter] : pool.length;
+        this.vocab = pool.slice(0, n);
 
         this.isActive          = true;
         this.wordIndex         = 0;
@@ -339,7 +378,7 @@ KC.mission.archive = {
 
         const onCueDone = () => {
             if (this.dictationId !== tok) return;       // S2 gate
-            if (this.letterIndex === 0) {
+            if (this.letterIndex === 0 && word.audio.prompt) {
                 this._playKey(word.audio.prompt, onPromptDone);
             } else {
                 // v3.51.0: a mid-word replay (3 misses) also gets the finger
@@ -354,7 +393,15 @@ KC.mission.archive = {
             }
         };
 
-        this._playKey(word.audio.cue, onCueDone);
+        // v3.53.0: animal sound first (when the word has one), then Belle's intro.
+        if (word.audio.sound) {
+            this._playSound(word.audio.sound, () => {
+                if (this.dictationId !== tok) return;   // S2 gate
+                this._playKey(word.audio.cue, onCueDone);
+            });
+        } else {
+            this._playKey(word.audio.cue, onCueDone);
+        }
     },
 
     /* ====================================================================
@@ -461,7 +508,14 @@ KC.mission.archive = {
             this._beginWord(this.wordIndex + 1);
         };
 
-        this._playKey(word.audio.success, onSuccessDone);
+        // v3.53.0: words without a success clip replay their animal sound.
+        if (word.audio.success) {
+            this._playKey(word.audio.success, onSuccessDone);
+        } else if (word.audio.sound) {
+            this._playSound(word.audio.sound, onSuccessDone);
+        } else {
+            onSuccessDone();
+        }
     },
 
     // v3.50.0: Results screen. Library mode: no wallet or career writes.
@@ -589,7 +643,7 @@ KC.mission.archive = {
     _renderStatusBar: function() {
         if (!KC.els || !KC.els.statusBar) return;
         const v = this.activeVolume;
-        const tag = (typeof v === "number") ? `Volume ${v}` : "Library";
+        const tag = (typeof v === "number") ? `Level ${v}` : "Library";
         KC.els.statusBar.textContent = `The Earth Archive — ${tag}`;
     },
 
@@ -637,6 +691,19 @@ KC.mission.archive = {
             const t = setTimeout(callback, 50);
             this.timeouts.push(t);
         }
+    },
+
+    // v3.53.0: Animal sound. Empty fallback (never read a key name aloud);
+    // the callback still fires if the clip is missing so the chain never stalls.
+    _playSound: function(key, callback) {
+        const cb = (typeof callback === "function") ? callback : function () {};
+        const hasClip = (typeof GAME_DATA !== "undefined" && GAME_DATA.audio_bank && GAME_DATA.audio_bank[key]);
+        if (hasClip && KC.audio && typeof KC.audio.playAudio === "function") {
+            KC.audio.playAudio(key, "", cb);
+            return;
+        }
+        const t = setTimeout(cb, 50);
+        this.timeouts.push(t);
     },
 
     // Thin wrapper over KC.audio.playAudio with an announce-fallback. Callback

@@ -261,7 +261,9 @@ KC.hub = {
     // Left/Right changes it, Enter begins from any row.
     archiveSetupOptions: [
         // v3.50.0: Volume 3 (Rare Keys) hidden until its vocab and audio ship.
-        { id: "vol1", label: "Volume 1: High Frequency (Bear, Lion)",   volume: 1 }
+        // v3.53.0: levels by word length. Level 1 plays 5 of its 8 animals at random.
+        { id: "vol1", label: "Level 1: Short Words (Dog, Cat, Cow and more)", volume: 1 },
+        { id: "vol2", label: "Level 2: Longer Words (Bear, Lion)",            volume: 2 }
     ],
     archiveGuideModes: [
         // v3.52.0: "After a miss" removed; misses always get directions.
@@ -375,7 +377,7 @@ KC.hub = {
         if (KC.input && KC.input.flush) KC.input.flush();
 
         KC.els.displayText.textContent =
-            `THE EARTH ARCHIVE — VOLUME ${active.volume}\nListen for the cue, then spell the word.\n[Esc to return to Hub]`;
+            `THE EARTH ARCHIVE — LEVEL ${active.volume}\nListen for the cue, then spell the word.\n[Esc to return to Hub]`;
 
         KC.mission.archive.init({
             volume:    active.volume,
