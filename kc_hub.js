@@ -254,39 +254,77 @@ KC.hub = {
         KC.mission.loadLesson(item.target_id);
     },
 
-    // --- EARTH ARCHIVE SETUP (v3.47.0) ---
+    // --- EARTH ARCHIVE SETUP (v3.47.0, rows v3.51.0) ---
     // S1 whitelist: each volume option carries a strict, hard-coded id. No
     // numeric coercion / no string fall-through. Keyboard-only per ux_ui.md.
+    // Rows: Volume, Finger Guide, Home Row Intro. Up/Down picks a row,
+    // Left/Right changes it, Enter begins from any row.
     archiveSetupOptions: [
         // v3.50.0: Volume 3 (Rare Keys) hidden until its vocab and audio ship.
         { id: "vol1", label: "Volume 1: High Frequency (Bear, Lion)",   volume: 1 }
     ],
-    archiveSetupIndex: 0,
+    archiveGuideModes: [
+        { id: "every", label: "Every letter" },
+        { id: "miss",  label: "After a miss" },
+        { id: "off",   label: "Off" }
+    ],
+    archiveSetupRows: ["volume", "guide", "homeRow"],
+    archiveSetupIndex: 0,      // selected row
+    archiveVolumeIndex: 0,     // selected volume option
 
     enterArchiveSetup: function() {
         KC.state.status = "ARCHIVE_SETUP";
         if (KC.input && KC.input.flush) KC.input.flush();
         this.archiveSetupIndex = 0;
+        this.archiveVolumeIndex = 0;
         this.renderArchiveSetup(true);
     },
 
+    // Saved settings, read through a whitelist (S1). Profiles made before
+    // v3.51.0 have no keys yet and get the defaults (Every letter, On).
+    getArchiveGuideMode: function() {
+        const s = (KC.state.profile && KC.state.profile.settings) ? KC.state.profile.settings : {};
+        if (s.archive_guide === "miss") return "miss";
+        if (s.archive_guide === "off")  return "off";
+        return "every";
+    },
+
+    getArchiveHomeRow: function() {
+        const s = (KC.state.profile && KC.state.profile.settings) ? KC.state.profile.settings : {};
+        return (s.archive_home_row === false) ? false : true;
+    },
+
+    archiveRowText: function(row) {
+        if (row === "volume") {
+            return this.archiveSetupOptions[this.archiveVolumeIndex].label;
+        }
+        if (row === "guide") {
+            const mode = this.getArchiveGuideMode();
+            const entry = this.archiveGuideModes.find(m => m.id === mode);
+            return `Finger Guide: ${entry.label}`;
+        }
+        if (row === "homeRow") {
+            return `Home Row Intro: ${this.getArchiveHomeRow() ? "On" : "Off"}`;
+        }
+        return "";
+    },
+
     renderArchiveSetup: function(isEntering = false) {
-        const opts = this.archiveSetupOptions;
-        if (this.archiveSetupIndex < 0) this.archiveSetupIndex = opts.length - 1;
-        if (this.archiveSetupIndex >= opts.length) this.archiveSetupIndex = 0;
+        const rows = this.archiveSetupRows;
+        if (this.archiveSetupIndex < 0) this.archiveSetupIndex = rows.length - 1;
+        if (this.archiveSetupIndex >= rows.length) this.archiveSetupIndex = 0;
 
         let content = "THE EARTH ARCHIVE — DEFRAGMENTATION SETUP\n\n";
-        content += "Snippy is restoring Ancient Earth Archives. Choose a volume:\n\n";
-        opts.forEach((opt, i) => {
+        content += "Snippy is restoring Ancient Earth Archives.\n\n";
+        rows.forEach((row, i) => {
             const cursor = (i === this.archiveSetupIndex) ? "> " : "  ";
-            content += `${cursor}${opt.label}\n`;
+            content += `${cursor}${this.archiveRowText(row)}\n`;
         });
-        content += "\n[Up/Down to select, Enter to begin, Escape to return]";
+        content += "\n[Up/Down to select, Left/Right to change, Enter to begin, Escape to return]";
         KC.els.displayText.textContent = content;
 
-        const active = opts[this.archiveSetupIndex];
-        const lead = isEntering ? "Earth Archive setup. " : "";
-        KC.core.announce(`${lead}${active.label}.`);
+        const lead = isEntering ? "Earth Archive setup. Use Left and Right to change a setting, Enter to begin. " : "";
+        KC.core.announce(`${lead}${this.archiveRowText(rows[this.archiveSetupIndex])}.`);
     },
 
     navigateArchiveSetup: function(dir) {
@@ -294,11 +332,39 @@ KC.hub = {
         this.renderArchiveSetup(false);
     },
 
+    // Left/Right on the selected row. Guide and Home Row are saved to the
+    // profile so they stick between sessions.
+    adjustArchiveSetup: function(dir) {
+        const row = this.archiveSetupRows[this.archiveSetupIndex];
+        if (row === "volume") {
+            const n = this.archiveSetupOptions.length;
+            this.archiveVolumeIndex = (this.archiveVolumeIndex + dir + n) % n;
+        } else if (row === "guide") {
+            const modes = this.archiveGuideModes;
+            const cur = modes.findIndex(m => m.id === this.getArchiveGuideMode());
+            const next = modes[(cur + dir + modes.length) % modes.length];
+            if (KC.state.profile && KC.state.profile.settings) {
+                KC.state.profile.settings.archive_guide = next.id;
+                KC.core.saveProgress();
+            }
+        } else if (row === "homeRow") {
+            if (KC.state.profile && KC.state.profile.settings) {
+                KC.state.profile.settings.archive_home_row = !this.getArchiveHomeRow();
+                KC.core.saveProgress();
+            }
+        } else {
+            return;                                           // S1: unknown row, do nothing
+        }
+        this.renderArchiveSetup(false);
+    },
+
     selectArchiveSetup: function() {
-        const active = this.archiveSetupOptions[this.archiveSetupIndex];
+        const active = this.archiveSetupOptions[this.archiveVolumeIndex];
         if (!active) return;                                  // S1: no fallback coercion
 
         // mission_params.md contract: additive merge, never silently drop fields.
+        // Guide and Home Row go to the mission's own init config, not
+        // missionParams, so that schema is unchanged.
         KC.state.missionParams = Object.assign({}, KC.state.missionParams || {}, {
             voice: "snu",
             volume: active.volume
@@ -312,7 +378,11 @@ KC.hub = {
         KC.els.displayText.textContent =
             `THE EARTH ARCHIVE — VOLUME ${active.volume}\nListen for the cue, then spell the word.\n[Esc to return to Hub]`;
 
-        KC.mission.archive.init({ volume: active.volume });
+        KC.mission.archive.init({
+            volume:    active.volume,
+            guideMode: this.getArchiveGuideMode(),
+            homeRow:   this.getArchiveHomeRow()
+        });
         KC.mission.archive.start();
     },
 

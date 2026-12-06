@@ -434,6 +434,8 @@ KC.input = {
             e.preventDefault();
             if (e.key === "ArrowDown")    { KC.audio.playSound('click'); KC.hub.navigateArchiveSetup(1); }
             else if (e.key === "ArrowUp") { KC.audio.playSound('click'); KC.hub.navigateArchiveSetup(-1); }
+            else if (e.key === "ArrowRight") { KC.audio.playSound('click'); KC.hub.adjustArchiveSetup(1); }
+            else if (e.key === "ArrowLeft")  { KC.audio.playSound('click'); KC.hub.adjustArchiveSetup(-1); }
             else if (e.key === "Enter")   { this.flush(); KC.hub.selectArchiveSetup(); }
             else if (e.key === "Escape") {
                 if (KC.audio && KC.audio.stopIntro)        KC.audio.stopIntro();         // S6 step 1

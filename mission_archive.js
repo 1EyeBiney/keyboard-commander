@@ -1,4 +1,4 @@
-/* mission_archive.js - v0.2.0 (game v3.50.0)
+/* mission_archive.js - v0.3.0 (game v3.51.0)
  *
  * "The Earth Archive" — Library Mode (parallel track; does NOT feed 9-Quadrant career).
  *
@@ -52,18 +52,16 @@ GAME_DATA.archive_vocab = [
 ];
 
 // Per-letter feedback is GLOBAL (not per-word) — keeps the asset bank lean.
-// NOTE: dedicated correct/wrong chimes are not yet in audio_bank; mission falls
-// back to the synth click engine via KC.audio.playSound during alpha. When SFX
-// keys land, set these strings to the asset keys — no other code changes needed.
+// v3.51.0: ElevenLabs chime/knock. Set a key to null to fall back to the synth
+// click engine (KC.audio.playSound 'click' / 'error').
 GAME_DATA.archive_letterFeedback = {
-    correct: null,                         // -> falls back to KC.audio.playSound('click')
-    wrong:   null                          // -> falls back to KC.audio.playSound('error')
+    correct: "sfx_archive_correct",
+    wrong:   "sfx_archive_wrong"
 };
 
 // Spatial nudge VO bank, addressed by distance bucket + cardinal direction.
-// Only tier-1 ("_1_snu") assets exist today. Until tier-2 ships, the `near`
-// bucket reuses tier-1 keys — direction stays correct, magnitude is approximate.
-// `far` and `sameKey` have no asset yet -> null -> spatial VO is skipped.
+// v3.51.0: tier 2 ("A little further ...") for `near`, tier 3 ("Much further
+// ...") for `far`. `sameKey` and off-grid keys have no clip -> VO skipped.
 GAME_DATA.archive_proximityVO = {
     adjacent: {  // Chebyshev distance <= 1.0
         L: "dir_left_1_snu",
@@ -71,14 +69,20 @@ GAME_DATA.archive_proximityVO = {
         U: "dir_up_1_snu",
         D: "dir_down_1_snu"
     },
-    near: {      // 1.0 < dist <= 2.0  (tier-1 reuse pending tier-2 recordings)
-        L: "dir_left_1_snu",
-        R: "dir_right_1_snu",
-        U: "dir_up_1_snu",
-        D: "dir_down_1_snu"
+    near: {      // 1.0 < dist <= 2.0
+        L: "dir_left_2_snu",
+        R: "dir_right_2_snu",
+        U: "dir_up_2_snu",
+        D: "dir_down_2_snu"
     },
-    far:     null,                         // no asset yet — spatial VO skipped
-    sameKey: null                          // edge-case (should not occur)
+    far: {       // dist > 2.0
+        L: "dir_left_3_snu",
+        R: "dir_right_3_snu",
+        U: "dir_up_3_snu",
+        D: "dir_down_3_snu"
+    },
+    sameKey: null,                         // edge-case (should not occur)
+    offGrid: null                          // pressed key not on the map (punctuation etc.)
 };
 
 /* =========================================================================
@@ -121,6 +125,17 @@ KC.handlers.archive = {
         // (kc_input.js ACTIVE_TYPING branch fires the ordered teardown, then
         //  KC.mission.abortActiveMission() calls this handler's endMission.)
         if (e.key === "Escape") return;
+
+        // v3.51.0: Home Row Intro — Enter skips it; other keys get the wait tick.
+        if (m.state === "HOME_ROW") {
+            e.preventDefault();
+            if (e.key === "Enter") {
+                m._skipHomeRow();
+            } else if (KC.audio && KC.audio.playSound) {
+                KC.audio.playSound('wait');
+            }
+            return;
+        }
 
         // v3.50.0: Results screen — Enter returns to Hub.
         if (m.state === "COMPLETE") {
@@ -166,7 +181,7 @@ KC.mission.archive = {
 
     /* -------- runtime fields -------- */
     isActive:        false,
-    state:           "IDLE",      // IDLE | PROMPTING | LISTENING | FEEDBACK_WRONG | WORD_COMPLETE | COMPLETE | EXITING
+    state:           "IDLE",      // IDLE | HOME_ROW | PROMPTING | LISTENING | FEEDBACK_WRONG | WORD_COMPLETE | COMPLETE | EXITING
     dictationId:     null,        // S2 cancellation token
     timeouts:        [],          // S3 timer registry
     vocab:           [],          // active queue (volume-filtered upstream by setup)
@@ -176,6 +191,8 @@ KC.mission.archive = {
     consecutiveMisses: 0,         // resets on correct letter; triggers cue replay at 3
     activeVolume:    null,        // captured from init config; drives status bar
     totalMisses:     0,           // v3.50.0: session total for the results screen
+    guideMode:       "every",     // v3.51.0: finger guide — "every" | "miss" | "off"
+    homeRow:         true,        // v3.51.0: play home_row_snu before the first word
 
     /* ====================================================================
      *  Lifecycle
@@ -202,6 +219,11 @@ KC.mission.archive = {
         this.totalMisses       = 0;
         this.state             = "IDLE";
 
+        // v3.51.0: S1 whitelist on the guide mode; anything else -> "every".
+        const gm = (config && config.guideMode) || "every";
+        this.guideMode = (gm === "miss" || gm === "off") ? gm : "every";
+        this.homeRow   = !(config && config.homeRow === false);
+
         // v3.47.2: paint status bar at session start. textContent only — no
         // ARIA route (Belle's VO is the auditory channel; we must not double-talk).
         this._renderStatusBar();
@@ -227,6 +249,32 @@ KC.mission.archive = {
             this.timeouts.push(t);                              // S3: tracked for stop()
             return;
         }
+        if (this.homeRow) {
+            this._playHomeRow();
+            return;
+        }
+        this._beginWord(0);
+    },
+
+    // v3.51.0: Home Row Intro. Belle walks the player onto the home row once
+    // per session. Enter skips it (KC.handlers.archive). S2 token gated.
+    _playHomeRow: function() {
+        this.state = "HOME_ROW";
+        const tok = this._newToken();
+        if (KC.els && KC.els.displayText) {
+            KC.els.displayText.textContent =
+                "HOME ROW\n\nFind the bumps on F and J.\nLeft hand: A S D F\nRight hand: J K L ;\n\n[Press Enter to skip]";
+        }
+        this._playKey("home_row_snu", () => {
+            if (this.dictationId !== tok) return;            // S2 gate
+            this._beginWord(0);
+        });
+    },
+
+    _skipHomeRow: function() {
+        if (this.state !== "HOME_ROW") return;               // S1
+        this._newToken();                                    // S2: kill the intro's callback
+        if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
         this._beginWord(0);
     },
 
@@ -301,7 +349,15 @@ KC.mission.archive = {
             if (this.letterIndex === 0) {
                 this._playKey(word.audio.prompt, onPromptDone);
             } else {
-                this._playLetter(word.word.charAt(this.letterIndex), onPromptDone);
+                // v3.51.0: a mid-word replay (3 misses) also gets the finger
+                // guide unless the guide is Off. Input arms when the letter
+                // is spoken; the guide plays on and the next key cuts it off.
+                const letter = word.word.charAt(this.letterIndex);
+                this._playLetter(letter, () => {
+                    if (this.dictationId !== tok) return;   // S2 gate
+                    onPromptDone();
+                    if (this.guideMode !== "off") this._playGuide(letter);
+                });
             }
         };
 
@@ -350,8 +406,17 @@ KC.mission.archive = {
         } else {
             // v3.50.0: speak the next letter. Input stays armed while it plays;
             // the next keystroke's VO cuts it off via playAudio's stopActiveAudio.
+            // v3.51.0: in "every" mode the finger guide follows the letter.
             this.state = "LISTENING";
-            this._playLetter(this.currentWord.word.charAt(this.letterIndex));
+            const letter = this.currentWord.word.charAt(this.letterIndex);
+            if (this.guideMode === "every") {
+                this._playLetter(letter, () => {
+                    if (this.dictationId !== tok) return;    // S2 gate
+                    this._playGuide(letter);
+                }, true);
+            } else {
+                this._playLetter(letter);
+            }
         }
     },
 
@@ -380,6 +445,10 @@ KC.mission.archive = {
                 this._promptCurrentWord();                   // bumps token internally
             } else {
                 this.state = "LISTENING";                    // re-arm same letter
+                // v3.51.0: finger guide for the target after a miss (Every
+                // letter and After a miss modes). Fire-and-forget: input is
+                // armed and the next keystroke cuts it off.
+                if (this.guideMode !== "off") this._playGuide(targetUpper);
             }
         };
 
@@ -438,7 +507,7 @@ KC.mission.archive = {
         const a = grid[pressedUpper];
         const b = grid[targetUpper];
         if (!a || !b) {
-            return { bucket: "far", dx: 0, dy: 0 };          // S1: no coercion fallback
+            return { bucket: "offGrid", dx: 0, dy: 0 };      // S1: no direction to give
         }
         const dx   = b[0] - a[0];
         const dy   = b[1] - a[1];
@@ -456,11 +525,12 @@ KC.mission.archive = {
     // Maps a {bucket, dx, dy} into a single audio_bank key.
     _pickProximityVO: function(dist) {
         const bank = GAME_DATA.archive_proximityVO;
-        if (dist.bucket === "far")     return bank.far;
+        if (dist.bucket === "offGrid") return bank.offGrid;
         if (dist.bucket === "sameKey") return bank.sameKey;
 
         // Direction selection — vertical wins ties of equal magnitude.
-        const tier = bank[dist.bucket];                      // adjacent | near
+        const tier = bank[dist.bucket];                      // adjacent | near | far
+        if (!tier) return null;
         const horizDominant = Math.abs(dist.dx) > Math.abs(dist.dy);
         if (horizDominant) {
             return dist.dx > 0 ? tier.R : tier.L;
@@ -507,19 +577,39 @@ KC.mission.archive = {
 
     // v3.50.0: Speaks a single letter with Belle's letter clip (char_x_snu).
     // Falls back to the screen reader if the clip is not in audio_bank.
-    _playLetter: function(letter, callback) {
+    // v3.51.0: `quiet` = true forces the empty fallback even with a callback
+    // (used when the callback only chains the finger guide), so a fast
+    // typist's interrupted clip is never read out late by the screen reader.
+    _playLetter: function(letter, callback, quiet) {
         const key = `char_${letter.toLowerCase()}_snu`;
         const hasClip = (typeof GAME_DATA !== "undefined" && GAME_DATA.audio_bank && GAME_DATA.audio_bank[key]);
         if (hasClip && KC.audio && typeof KC.audio.playAudio === "function") {
             // Fire-and-forget clips (no callback) pass an empty fallback: a fast
             // typist's next keystroke interrupts the clip, and playAudio would
             // otherwise announce the stale letter through the screen reader.
-            KC.audio.playAudio(key, (typeof callback === "function") ? letter : "", callback);
+            const fallback = (typeof callback === "function" && quiet !== true) ? letter : "";
+            KC.audio.playAudio(key, fallback, callback);
             return;
         }
         if (KC.core && KC.core.announce) KC.core.announce(letter);
         if (typeof callback === "function") {
             const t = setTimeout(callback, 600);
+            this.timeouts.push(t);
+        }
+    },
+
+    // v3.51.0: Belle's finger-placement guide for one letter (guide_x_snu).
+    // Empty fallback: if the clip is missing or interrupted, say nothing
+    // rather than read a stale hint through the screen reader.
+    _playGuide: function(letter, callback) {
+        const key = `guide_${letter.toLowerCase()}_snu`;
+        const hasClip = (typeof GAME_DATA !== "undefined" && GAME_DATA.audio_bank && GAME_DATA.audio_bank[key]);
+        if (hasClip && KC.audio && typeof KC.audio.playAudio === "function") {
+            KC.audio.playAudio(key, "", callback);
+            return;
+        }
+        if (typeof callback === "function") {
+            const t = setTimeout(callback, 50);
             this.timeouts.push(t);
         }
     },
