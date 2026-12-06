@@ -1,4 +1,4 @@
-/* mission_archive.js - v0.8.0 (game v3.56.0)
+/* mission_archive.js - v0.9.0 (game v3.57.0)
  *
  * "The Earth Archive" — Library Mode (parallel track; does NOT feed 9-Quadrant career).
  *
@@ -205,10 +205,11 @@ KC.handlers.archive = {
         if (e.key === "Escape") return;
 
         // v3.51.0: Home Row Intro — Enter skips it; other keys get the wait tick.
-        if (m.state === "HOME_ROW") {
+        // v3.57.0: the spacebar reminder skips the same way.
+        if (m.state === "HOME_ROW" || m.state === "TIP") {
             e.preventDefault();
             if (e.key === "Enter") {
-                m._skipHomeRow();
+                if (m.state === "HOME_ROW") m._skipHomeRow(); else m._skipSpaceTip();
             } else if (KC.audio && KC.audio.playSound) {
                 KC.audio.playSound('wait');
             }
@@ -232,6 +233,13 @@ KC.handlers.archive = {
         e.preventDefault();
 
         // ---- S1: Whitelist — input only graded in LISTENING state ----------
+        // v3.57.0: Spacebar replays the current letter (and its finger guide
+        // unless the guide is Off). Never graded, never counted as a miss.
+        if (e.key === " " && m.state === "LISTENING") {
+            m._replayCurrentLetter(m.guideMode !== "off");
+            return;
+        }
+
         if (m.state !== "LISTENING") {
             // Input blocked while VO chains are in flight (per cadence ruling).
             // v3.50.0: soft tick tells the player the key was heard but ignored.
@@ -259,7 +267,7 @@ KC.mission.archive = {
 
     /* -------- runtime fields -------- */
     isActive:        false,
-    state:           "IDLE",      // IDLE | HOME_ROW | PROMPTING | LISTENING | FEEDBACK_WRONG | WORD_COMPLETE | COMPLETE | EXITING
+    state:           "IDLE",      // IDLE | HOME_ROW | TIP | PROMPTING | LISTENING | FEEDBACK_WRONG | WORD_COMPLETE | COMPLETE | EXITING
     dictationId:     null,        // S2 cancellation token
     timeouts:        [],          // S3 timer registry
     vocab:           [],          // active queue (volume-filtered upstream by setup)
@@ -272,6 +280,7 @@ KC.mission.archive = {
     guideMode:       "every",     // v3.51.0: finger guide after correct letters — "every" | "off" (v3.52.0)
     lastEncouragement: null,      // v3.52.0: avoids the same encouragement twice in a row
     homeRow:         true,        // v3.51.0: play home_row_snu before the first word
+    idleTimer:       null,        // v3.57.0: repeats the letter + guide when the player goes quiet
 
     /* ====================================================================
      *  Lifecycle
@@ -344,7 +353,7 @@ KC.mission.archive = {
             this._playHomeRow();
             return;
         }
-        this._beginWord(0);
+        this._playSpaceTip();
     },
 
     // v3.51.0: Home Row Intro. Belle walks the player onto the home row once
@@ -358,13 +367,36 @@ KC.mission.archive = {
         }
         this._playKey("home_row_snu", () => {
             if (this.dictationId !== tok) return;            // S2 gate
-            this._beginWord(0);
+            this._playSpaceTip();
         });
     },
 
     _skipHomeRow: function() {
         if (this.state !== "HOME_ROW") return;               // S1
         this._newToken();                                    // S2: kill the intro's callback
+        if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
+        this._playSpaceTip();
+    },
+
+    // v3.57.0: Spacebar reminder, once per session, after the home row intro
+    // (or first, when the intro is Off) and before the first animal.
+    // Enter skips it. S2 token gated.
+    _playSpaceTip: function() {
+        this.state = "TIP";
+        const tok = this._newToken();
+        if (KC.els && KC.els.displayText) {
+            KC.els.displayText.textContent =
+                "Press the Spacebar any time to hear the current letter again.\n\n[Press Enter to skip]";
+        }
+        this._playKey("space_tip_snu", () => {
+            if (this.dictationId !== tok) return;            // S2 gate
+            this._beginWord(0);
+        });
+    },
+
+    _skipSpaceTip: function() {
+        if (this.state !== "TIP") return;                    // S1
+        this._newToken();                                    // S2
         if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
         this._beginWord(0);
     },
@@ -377,6 +409,7 @@ KC.mission.archive = {
             this.timeouts.forEach(clearTimeout);
         }
         this.timeouts          = [];
+        this._clearIdle();
         this.isActive          = false;
         this.currentWord       = null;
         this.wordIndex         = 0;
@@ -433,6 +466,7 @@ KC.mission.archive = {
         const onPromptDone = () => {
             if (this.dictationId !== tok) return;       // S2 gate
             this.state = "LISTENING";
+            this._armIdle(this.IDLE_FIRST_MS);
         };
 
         const onCueDone = () => {
@@ -447,7 +481,9 @@ KC.mission.archive = {
                 this._playLetter(letter, () => {
                     if (this.dictationId !== tok) return;   // S2 gate
                     onPromptDone();
-                    if (this.guideMode !== "off") this._playGuide(letter);
+                    if (this.guideMode !== "off") this._playGuide(letter, () => {
+                        if (this.dictationId === tok) this._armIdle(this.IDLE_FIRST_MS);
+                    });
                 });
             }
         };
@@ -468,6 +504,7 @@ KC.mission.archive = {
      * ==================================================================== */
 
     _grade: function(pressedUpper) {
+        this._clearIdle();                                   // v3.57.0: any key resets the quiet timer
         const word = this.currentWord;
         if (!word) return;
         const target = word.word.charAt(this.letterIndex);   // canonical UPPERCASE
@@ -508,13 +545,16 @@ KC.mission.archive = {
             // v3.51.0: in "every" mode the finger guide follows the letter.
             this.state = "LISTENING";
             const letter = this.currentWord.word.charAt(this.letterIndex);
+            const armIdle = () => {
+                if (this.dictationId === tok) this._armIdle(this.IDLE_FIRST_MS);
+            };
             if (this.guideMode === "every") {
                 this._playLetter(letter, () => {
                     if (this.dictationId !== tok) return;    // S2 gate
-                    this._playGuide(letter);
+                    this._playGuide(letter, armIdle);
                 }, true);
             } else {
-                this._playLetter(letter);
+                this._playLetter(letter, armIdle, true);
             }
         }
     },
@@ -546,6 +586,8 @@ KC.mission.archive = {
                 // 3-miss policy: replay original cue + prompt, reset counter.
                 this.consecutiveMisses = 0;
                 this._promptCurrentWord();                   // bumps token internally
+            } else {
+                this._armIdle(this.IDLE_FIRST_MS);
             }
         };
 
@@ -749,6 +791,52 @@ KC.mission.archive = {
         if (typeof callback === "function") {
             const t = setTimeout(callback, 50);
             this.timeouts.push(t);
+        }
+    },
+
+    // v3.57.0: Quiet-player help. After a letter is called and the player
+    // types nothing for IDLE_FIRST_MS, the letter and its finger guide repeat
+    // (guide even when the setting is Off); then every IDLE_REPEAT_MS, so a
+    // player who walked away hears where they are when they come back.
+    IDLE_FIRST_MS:  10000,
+    IDLE_REPEAT_MS: 15000,
+
+    _clearIdle: function() {
+        if (this.idleTimer) clearTimeout(this.idleTimer);
+        this.idleTimer = null;
+    },
+
+    _armIdle: function(ms) {
+        this._clearIdle();
+        if (!this.isActive || this.state !== "LISTENING") return;   // S1
+        this.idleTimer = setTimeout(() => {
+            this.idleTimer = null;
+            if (!this.isActive || this.state !== "LISTENING") return; // S1
+            this._replayCurrentLetter(true, this.IDLE_REPEAT_MS);
+        }, ms);
+        this.timeouts.push(this.idleTimer);                   // S3: tracked for stop()
+    },
+
+    // v3.57.0: Says the current letter again (spacebar or quiet timer), with
+    // the finger guide when withGuide is true. Input stays armed; the next key
+    // cuts it off. When the clips finish, the quiet timer re-arms.
+    _replayCurrentLetter: function(withGuide, nextIdleMs) {
+        const word = this.currentWord;
+        if (!word || this.state !== "LISTENING") return;    // S1
+        this._clearIdle();
+        const tok = this._newToken();                        // S2: cuts any clip in flight
+        const letter = word.word.charAt(this.letterIndex);
+        const wait = (typeof nextIdleMs === "number") ? nextIdleMs : this.IDLE_FIRST_MS;
+        const armIdle = () => {
+            if (this.dictationId === tok) this._armIdle(wait);
+        };
+        if (withGuide) {
+            this._playLetter(letter, () => {
+                if (this.dictationId !== tok) return;        // S2 gate
+                this._playGuide(letter, armIdle);
+            }, true);
+        } else {
+            this._playLetter(letter, armIdle, true);
         }
     },
 

@@ -933,6 +933,7 @@ const GAME_DATA = {
       "dir_down_3_snu": "audio/mg_archive/dir_down_3_snu.mp3",
       "sfx_archive_correct": "audio/sfx/archive_correct.mp3",
       "sfx_archive_wrong": "audio/sfx/archive_wrong.mp3",
+      "space_tip_snu": "audio/mg_archive/space_tip_snu.mp3",
       // Earth Archive level 1 animals (v3.53.0)
       "sfx_animal_dog": "audio/mg_archive/level_1/sfx_animal_dog.mp3",
       "intro_dog_snu": "audio/mg_archive/level_1/intro_dog_snu.mp3",
