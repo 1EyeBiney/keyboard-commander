@@ -1,4 +1,4 @@
-/* mission_archive.js - v0.5.0 (game v3.53.0)
+/* mission_archive.js - v0.6.0 (game v3.54.0)
  *
  * "The Earth Archive" — Library Mode (parallel track; does NOT feed 9-Quadrant career).
  *
@@ -50,8 +50,25 @@ GAME_DATA.archive_vocab = [
     { id: "fox", word: "FOX", volume: 1,
       audio: { sound: "sfx_animal_fox", cue: "intro_fox_snu" } },
 
-    // ---------------- Level 2 — four-letter animals (Bear & Lion so far) ------
-    // These keep their original locate and success clips.
+    // ---------------- Level 2 — four-letter animals (v3.54.0) ----------------
+    // Bear and Lion keep their original locate and success clips; the rest play
+    // like Level 1 (sound, intro, first letter + guide, sound again at the end).
+    { id: "duck", word: "DUCK", volume: 2,
+      audio: { sound: "sfx_animal_duck", cue: "intro_duck_snu" } },
+    { id: "frog", word: "FROG", volume: 2,
+      audio: { sound: "sfx_animal_frog", cue: "intro_frog_snu" } },
+    { id: "wolf", word: "WOLF", volume: 2,
+      audio: { sound: "sfx_animal_wolf", cue: "intro_wolf_snu" } },
+    { id: "goat", word: "GOAT", volume: 2,
+      audio: { sound: "sfx_animal_goat", cue: "intro_goat_snu" } },
+    { id: "lamb", word: "LAMB", volume: 2,
+      audio: { sound: "sfx_animal_lamb", cue: "intro_lamb_snu" } },
+    { id: "crow", word: "CROW", volume: 2,
+      audio: { sound: "sfx_animal_crow", cue: "intro_crow_snu" } },
+    { id: "dove", word: "DOVE", volume: 2,
+      audio: { sound: "sfx_animal_dove", cue: "intro_dove_snu" } },
+    { id: "seal", word: "SEAL", volume: 2,
+      audio: { sound: "sfx_animal_seal", cue: "intro_seal_snu" } },
     {
         id: "bear",
         word: "BEAR",
@@ -77,7 +94,7 @@ GAME_DATA.archive_vocab = [
 // v3.53.0: Words per play for each level. A play shuffles the level's pool and
 // takes this many, so replays meet different animals and none repeat within a
 // play. A level missing here plays its whole pool (shuffled).
-GAME_DATA.archive_levelPick = { 1: 5 };
+GAME_DATA.archive_levelPick = { 1: 5, 2: 5 };
 
 // Per-letter feedback is GLOBAL (not per-word) — keeps the asset bank lean.
 // v3.51.0: ElevenLabs chime/knock. Set a key to null to fall back to the synth
