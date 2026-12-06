@@ -323,11 +323,53 @@ KC.hub = {
             const cursor = (i === this.archiveSetupIndex) ? "> " : "  ";
             content += `${cursor}${this.archiveRowText(row)}\n`;
         });
-        content += "\n[Up/Down to select, Left/Right to change, Enter to begin, Escape to return]";
+        content += "\n[Up/Down to select, Left/Right to change, Enter to begin, Escape to return, X to toggle intro]";
         KC.els.displayText.textContent = content;
 
-        const lead = isEntering ? "Earth Archive setup. Use Left and Right to change a setting, Enter to begin. " : "";
-        KC.core.announce(`${lead}${this.archiveRowText(rows[this.archiveSetupIndex])}.`);
+        const lead = isEntering ? "Earth Archive setup. Use Left and Right to change a setting, Enter to begin. Press X to toggle intro message. " : "";
+        const announceText = `${lead}${this.archiveRowText(rows[this.archiveSetupIndex])}.`;
+
+        // v3.58.0: Amelia's mission intro plays on entry, like the other
+        // missions' setup screens. X toggles it (saved in disabled_intros).
+        // While it plays, the screen reader announcement waits for it to end;
+        // moving through the rows cancels that wait and announces at once.
+        if (isEntering && !this.isArchiveIntroDisabled() && KC.audio && KC.audio.playIntro) {
+            KC.audio.playIntro(this.archiveIntroSrc, (prefix) => {
+                KC.core.announce(prefix ? `${prefix} ${announceText}` : announceText);
+            });
+            return;
+        }
+        if (KC.audio && KC.audio.clearIntroCallback) KC.audio.clearIntroCallback();
+        KC.core.announce(announceText);
+    },
+
+    archiveIntroId:  "D00-MISSION-ARCHIVE",
+    archiveIntroSrc: "audio/intros/archive.mp3",
+
+    isArchiveIntroDisabled: function() {
+        const d = (KC.state.profile && KC.state.profile.disabled_intros) ? KC.state.profile.disabled_intros : {};
+        return d[this.archiveIntroId] === true;
+    },
+
+    // v3.58.0: X on the Earth Archive setup screen, matching the missions.
+    toggleArchiveIntro: function() {
+        if (!KC.state.profile) return;
+        KC.state.profile.disabled_intros = KC.state.profile.disabled_intros || {};
+        if (this.isArchiveIntroDisabled()) {
+            KC.state.profile.disabled_intros[this.archiveIntroId] = false;
+            if (KC.audio && KC.audio.playIntro) {
+                KC.audio.playIntro(this.archiveIntroSrc, () => {
+                    KC.core.announce("Intro Audio Enabled. Press X to toggle intro message.");
+                });
+            } else {
+                KC.core.announce("Intro Audio Enabled.");
+            }
+        } else {
+            KC.state.profile.disabled_intros[this.archiveIntroId] = true;
+            if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro(false);
+            KC.core.announce("Intro Audio Disabled.");
+        }
+        if (KC.core && KC.core.saveProgress) KC.core.saveProgress();
     },
 
     navigateArchiveSetup: function(dir) {
@@ -364,6 +406,7 @@ KC.hub = {
     selectArchiveSetup: function() {
         const active = this.archiveSetupOptions[this.archiveVolumeIndex];
         if (!active) return;                                  // S1: no fallback coercion
+        if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro();   // v3.58.0: Enter cuts Amelia's intro
 
         // mission_params.md contract: additive merge, never silently drop fields.
         // Guide and Home Row go to the mission's own init config, not

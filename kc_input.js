@@ -437,6 +437,7 @@ KC.input = {
             else if (e.key === "ArrowRight") { KC.audio.playSound('click'); KC.hub.adjustArchiveSetup(1); }
             else if (e.key === "ArrowLeft")  { KC.audio.playSound('click'); KC.hub.adjustArchiveSetup(-1); }
             else if (e.key === "Enter")   { this.flush(); KC.hub.selectArchiveSetup(); }
+            else if (e.key === "x" || e.key === "X") { KC.hub.toggleArchiveIntro(); }   // v3.58.0
             else if (e.key === "Escape") {
                 if (KC.audio && KC.audio.stopIntro)        KC.audio.stopIntro();         // S6 step 1
                 if (KC.audio && KC.audio.stopActiveAudio)  KC.audio.stopActiveAudio();   // S6 step 2
