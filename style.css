@@ -72,6 +72,14 @@ h1 { font-size: 1.5rem; letter-spacing: 2px; margin: 0; }
     align-items: center;
     justify-content: center;
     position: relative;
+    min-height: 0; /* v3.49.1: let the terminal shrink to the viewport so long screens can scroll */
+}
+
+/* v3.49.1: Long screens (e.g. Launch Codes setup) scroll inside the display instead of being cut off */
+#display-area {
+    max-height: 100%;
+    max-width: 100%;
+    overflow-y: auto;
 }
 
 #input-trap {

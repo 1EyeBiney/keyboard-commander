@@ -257,7 +257,8 @@ KC.mission = {
         if (this.setupCursor < 0)         this.setupCursor = maxCursor;
         const c = this.setupCursor;
 
-        const R = (rowIdx, label) => `${c === rowIdx ? '>' : ' '} ${label}`;
+        // v3.49.1: \u0001 / \u0002 mark the selected row so it can be scrolled into view after rendering
+        const R = (rowIdx, label) => (c === rowIdx) ? `\u0001> ${label}\u0002` : `  ${label}`;
 
         let content = `MISSION BRIEFING: ${lesson.name.toUpperCase()}\n`;
         content += `${lesson.briefing || "No intel available."}\n\n`;
@@ -305,8 +306,12 @@ KC.mission = {
 
         // v3.27.2: Restore visual footer instructions
         let displayHTML = content.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+        displayHTML = displayHTML.replace('\u0001', '<span id="setup-cursor">').replace('\u0002', '</span>');
         displayHTML += "<br><br>[Up/Down: Navigate | Left/Right: Adjust | Enter: Start | Esc: Cancel | X: Toggle Intro]";
         KC.els.displayText.innerHTML = displayHTML;
+        // v3.49.1: Keep the selected row visible when the setup screen is taller than the viewport
+        const cursorRow = document.getElementById('setup-cursor');
+        if (cursorRow && cursorRow.scrollIntoView) cursorRow.scrollIntoView({ block: 'nearest' });
 
         // cancel any pending intro callbacks if navigating
         if (KC.audio && KC.audio.clearIntroCallback) KC.audio.clearIntroCallback();
