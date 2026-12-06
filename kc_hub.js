@@ -261,9 +261,10 @@ KC.hub = {
     // Left/Right changes it, Enter begins from any row.
     archiveSetupOptions: [
         // v3.50.0: Volume 3 (Rare Keys) hidden until its vocab and audio ship.
-        // v3.53.0: levels by word length. Each play picks 5 animals at random (Level 1 has 8, Level 2 has 10).
+        // v3.53.0: levels by word length. Each play picks 5 animals at random (Level 1 has 8, Level 2 has 10, Level 3 has 9).
         { id: "vol1", label: "Level 1: Short Words (Dog, Cat, Cow and more)", volume: 1 },
-        { id: "vol2", label: "Level 2: Longer Words (Bear, Duck, Frog and more)", volume: 2 }
+        { id: "vol2", label: "Level 2: Longer Words (Bear, Duck, Frog and more)", volume: 2 },
+        { id: "vol3", label: "Level 3: Five-Letter Words (Horse, Zebra, Whale and more)", volume: 3 }
     ],
     archiveGuideModes: [
         // v3.52.0: "After a miss" removed; misses always get directions.

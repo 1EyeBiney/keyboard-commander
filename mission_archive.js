@@ -1,4 +1,4 @@
-/* mission_archive.js - v0.6.0 (game v3.54.0)
+/* mission_archive.js - v0.7.0 (game v3.55.0)
  *
  * "The Earth Archive" — Library Mode (parallel track; does NOT feed 9-Quadrant career).
  *
@@ -88,13 +88,33 @@ GAME_DATA.archive_vocab = [
             prompt:  "locate_l_snu",
             success: "success_lion_snu"
         }
-    }
+    },
+
+    // ---------------- Level 3 — five-letter animals (v3.55.0) ----------------
+    { id: "horse", word: "HORSE", volume: 3,
+      audio: { sound: "sfx_animal_horse", cue: "intro_horse_snu" } },
+    { id: "sheep", word: "SHEEP", volume: 3,
+      audio: { sound: "sfx_animal_sheep", cue: "intro_sheep_snu" } },
+    { id: "snake", word: "SNAKE", volume: 3,
+      audio: { sound: "sfx_animal_snake", cue: "intro_snake_snu" } },
+    { id: "mouse", word: "MOUSE", volume: 3,
+      audio: { sound: "sfx_animal_mouse", cue: "intro_mouse_snu" } },
+    { id: "goose", word: "GOOSE", volume: 3,
+      audio: { sound: "sfx_animal_goose", cue: "intro_goose_snu" } },
+    { id: "zebra", word: "ZEBRA", volume: 3,
+      audio: { sound: "sfx_animal_zebra", cue: "intro_zebra_snu" } },
+    { id: "whale", word: "WHALE", volume: 3,
+      audio: { sound: "sfx_animal_whale", cue: "intro_whale_snu" } },
+    { id: "eagle", word: "EAGLE", volume: 3,
+      audio: { sound: "sfx_animal_eagle", cue: "intro_eagle_snu" } },
+    { id: "hyena", word: "HYENA", volume: 3,
+      audio: { sound: "sfx_animal_hyena", cue: "intro_hyena_snu" } }
 ];
 
 // v3.53.0: Words per play for each level. A play shuffles the level's pool and
 // takes this many, so replays meet different animals and none repeat within a
 // play. A level missing here plays its whole pool (shuffled).
-GAME_DATA.archive_levelPick = { 1: 5, 2: 5 };
+GAME_DATA.archive_levelPick = { 1: 5, 2: 5, 3: 5 };
 
 // Per-letter feedback is GLOBAL (not per-word) — keeps the asset bank lean.
 // v3.51.0: ElevenLabs chime/knock. Set a key to null to fall back to the synth
