@@ -484,7 +484,14 @@ KC.mission_launch = {
         
         let blocksEarned = Math.floor(this.score / 10);
         if (KC.state.profile) {
-            KC.state.profile.data_blocks = (KC.state.profile.data_blocks || 0) + blocksEarned;
+            // v3.60.0: pay into the wallet (Data Cache). Earlier versions wrote
+            // to profile.data_blocks, which nothing reads; move any blocks
+            // stranded there into the wallet and drop the stray key.
+            const p = KC.state.profile;
+            if (!p.wallet) p.wallet = { data_blocks: 0, logic_shards: 0, sync_sparks: 0, consecutive_coins: 0, glitch: 0 };
+            const stranded = (typeof p.data_blocks === "number") ? p.data_blocks : 0;
+            delete p.data_blocks;
+            p.wallet.data_blocks = (p.wallet.data_blocks || 0) + stranded + blocksEarned;
             KC.core.saveProgress();
         }
         
@@ -498,7 +505,7 @@ KC.mission_launch = {
             `ACCURACY: ${acc.toFixed(1)}%`,
             `FINAL SCORE: ${this.score}`,
             `REWARD: ${blocksEarned} Data Blocks`,
-            `>> NEW BALANCE: ${KC.state.profile ? KC.state.profile.data_blocks : 0} Data Blocks <<`
+            `>> NEW BALANCE: ${(KC.state.profile && KC.state.profile.wallet) ? KC.state.profile.wallet.data_blocks : 0} Data Blocks <<`
         ];
         KC.state.reportIndex = 0;
         
