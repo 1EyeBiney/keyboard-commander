@@ -1,0 +1,958 @@
+/* mission_comms.js - v0.1.0 (game v3.63.0)
+ *
+ * "Crew Comms" — the typed conversation system. Crew Quarters Deck talking
+ * task (Junie, Jerry) and the Lieutenant Deiter boss ("Deiter's Deductions").
+ * Sits in the Arcade for testing until decks are built.
+ *
+ * Story  : The crew are AIs with no hands, and the virus has knocked out ship
+ *          comms. You type their side of the talk for them. Junie and Jerry
+ *          teach you the words Lieutenant Deiter respects; Deiter grills you
+ *          before he hands over the Security Badge for the lift to Engineering.
+ * Play   : A character speaks. Then either they offer choices (type the word
+ *          of your choice) or they ask for one word (type it). Enter checks.
+ *          Space repeats the question and the choices. Esc leaves, no penalty.
+ *          Crew talks: miss 1 = question again, miss 2 = first letter,
+ *          miss 3 = the word spelled. Deiter: 3 strikes, no timer, no hints;
+ *          a one-letter slip gets "Precision!" and no strike.
+ * Keys   : every reply word uses only the keys of the conversation's deck
+ *          (GAME_DATA.comms_deckKeys). _checkScripts() warns in the console.
+ * Audio  : each line has a clip key cc_<conversation>_<node>_<n> (n from 1).
+ *          Until every line of a node is in audio_bank, the screen reader
+ *          reads the node's text, so it is playable with no audio.
+ *
+ * Sentinel Compliance:
+ *   S1 — strict === checks on state, keys and answers.
+ *   S2 — every async step captures `dictationId` and aborts on token drift.
+ *   S3 — stop() clears timeouts, token, idle timer and audio.
+ *   S4 — `if (e.repeat) return;` is the absolute first gate in handleInput.
+ *   S6 — exit path: stop() -> stopIntro -> stopActiveAudio -> flush -> enterHub.
+ *   S7 — feedback uses KC.core.announce; no native modals.
+ */
+
+window.KC = window.KC || {};
+KC.handlers = KC.handlers || {};
+KC.mission  = KC.mission  || {};
+
+/* =========================================================================
+ *  1. GAME DATA — conversations
+ *  A node has `lines` ([speaker, text]) and then one of:
+ *    choices: [{ word, next }]           — type the word of your choice
+ *    answer:  "word", alt: [...], next   — type this word
+ *    end:     true                       — the conversation is over
+ *  Boss nodes may add `right` (lines after a right answer).
+ *  The last line of a node is the question that Space repeats.
+ * ========================================================================= */
+window.GAME_DATA = window.GAME_DATA || {};
+
+// Keys unlocked per deck (letters a reply word may use).
+// Deck 1, Crew Quarters: home row and top row.
+GAME_DATA.comms_deckKeys = {
+    1: "qwertyuiopasdfghjkl"
+};
+
+GAME_DATA.comms_conversations = {
+
+    // ------------------------------------------------------------------
+    junie: {
+        id: "junie", name: "Junie", title: "Navigator", deck: 1, kind: "talk",
+        start: "hello",
+        learns: ["data", "qapla"],
+        nodes: {
+            hello: {
+                lines: [
+                    ["Junie", "Oh hey, Cadet! Junie here, ship's navigator. Your route up to Engineering Deck is all plotted. Triple laminated, even."],
+                    ["Junie", "One teeny problem. Lieutenant Deiter has locked the lift. Want to hear about the route, or about Deiter?"]
+                ],
+                choices: [ { word: "route", next: "route" }, { word: "deiter", next: "deiter" } ]
+            },
+            route: {
+                lines: [
+                    ["Junie", "Oh, it's gorgeous. Up past the cafeteria black hole, hard left at the shop class nebula, and straight on to Engineering."],
+                    ["Junie", "But a route is no good if the lift is locked. So, whose fault is that? Type his name."]
+                ],
+                answer: "deiter", next: "deiter"
+            },
+            deiter: {
+                lines: [
+                    ["Junie", "Deiter runs security. He's not mean, he's just very, very efficient. He alphabetises the sugar packets every single morning."],
+                    ["Junie", "Speaking of sugar, want one of my triple shot system purge lattes first? Type latte, or skip."]
+                ],
+                choices: [ { word: "latte", next: "latte" }, { word: "skip", next: "skip" } ]
+            },
+            latte: {
+                lines: [
+                    ["Junie", "Sip slowly. It purges everything. Even regrets."],
+                    ["Junie", "Okay, insider tip. Deiter loves data. Facts, numbers, logs, the drier the better. Say it back so it sticks. What does Deiter love?"]
+                ],
+                answer: "data", next: "klingon"
+            },
+            skip: {
+                lines: [
+                    ["Junie", "More for me!"],
+                    ["Junie", "Okay, insider tip. Deiter loves data. Facts, numbers, logs, the drier the better. Say it back so it sticks. What does Deiter love?"]
+                ],
+                answer: "data", next: "klingon"
+            },
+            klingon: {
+                lines: [
+                    ["Junie", "Yes! One more secret, and you didn't hear it from me. Deiter has a teeny crush on V-Ger, our science officer."],
+                    ["Junie", "He's learning Klingon from an app to impress her. The only word he's got down is Qapla. It means success. It's spelled Q, A, P, L, A. Type it for me."]
+                ],
+                answer: "qapla", next: "bye"
+            },
+            bye: {
+                lines: [
+                    ["Junie", "Qapla! Look at you. Now go and see Jerry, our morale officer. Nobody gets past Deiter without a Jerry pep talk. Safe travels, Cadet!"]
+                ],
+                end: true
+            }
+        }
+    },
+
+    // ------------------------------------------------------------------
+    jerry: {
+        id: "jerry", name: "Jerry", title: "Morale Officer", deck: 1, kind: "talk",
+        start: "hello",
+        learns: ["duty", "loyal", "dust", "sugar"],
+        nodes: {
+            hello: {
+                lines: [
+                    ["Jerry", "Cadet! Jerry, morale officer. Jazz hands, activated. My vibe levels are optimal. Yours? Hmm. I'm picking up nerves."],
+                    ["Jerry", "You're off to see Deiter, aren't you? Are you worried, or ready?"]
+                ],
+                choices: [ { word: "worried", next: "worried" }, { word: "ready", next: "ready" } ]
+            },
+            worried: {
+                lines: [
+                    ["Jerry", "Totally fair. The man once wrote up a toaster. Deep breath with me. In. And out."],
+                    ["Jerry", "Better? Type yes."]
+                ],
+                answer: "yes", next: "duty"
+            },
+            ready: {
+                lines: [
+                    ["Jerry", "Look at you! Confidence levels up twelve percent. I'd give you jazz hands, but I don't have hands. Nobody here does. That's why we need you."],
+                    ["Jerry", "Ready means ready to listen, though. Type yes if you're listening."]
+                ],
+                answer: "yes", next: "duty"
+            },
+            duty: {
+                lines: [
+                    ["Jerry", "Here's my morale officer wisdom. Deiter respects one thing above all: doing your job. Duty!"],
+                    ["Jerry", "When he asks why you deserve the badge, you tell him it's your duty. Type it for me. Duty."]
+                ],
+                answer: "duty", next: "loyal"
+            },
+            loyal: {
+                lines: [
+                    ["Jerry", "Beautiful. Now, when he asks if he can trust you, you say loyal. L, O, Y, A, L. Type it."]
+                ],
+                answer: "loyal", next: "dust"
+            },
+            dust: {
+                lines: [
+                    ["Jerry", "And remember, Deiter hates dust. Hates it. He thinks it's the biggest threat this ship has ever faced, bigger than the Chrome Armada."],
+                    ["Jerry", "So if he asks what's wrong with the ship, what's the answer?"]
+                ],
+                answer: "dust", next: "sugar"
+            },
+            sugar: {
+                lines: [
+                    ["Jerry", "Dust! You're a natural. Pop quiz, because Junie told me she told you. What does Deiter alphabetise every morning? The something packets."]
+                ],
+                answer: "sugar", next: "bye"
+            },
+            bye: {
+                lines: [
+                    ["Jerry", "Sugar! Go get that badge, Cadet. And if it gets rough in there, jazz hands. Silently. In your heart."]
+                ],
+                end: true
+            }
+        }
+    },
+
+    // ------------------------------------------------------------------
+    deiter: {
+        id: "deiter", name: "Lieutenant Deiter", title: "Head of Security", deck: 1, kind: "boss",
+        start: "intro",
+        strikes: 3,
+        requires: ["junie", "jerry"],
+        nodes: {
+            intro: {
+                lines: [
+                    ["Deiter", "Halt! Lieutenant Deiter, head of security. You vish to ride ze lift to Engineering Deck? Ha!"],
+                    ["Deiter", "Nobody rides my lift vithout ze Security Badge. And nobody gets ze badge vithout passing Deiter's Deductions. Zree mistakes and you are out."],
+                    ["Deiter", "First question. Vhy should I give you ze badge?"]
+                ],
+                answer: "duty", next: "trust",
+                right: [["Deiter", "Duty. Hmm. A respectable answer."]]
+            },
+            trust: {
+                lines: [
+                    ["Deiter", "Next. Can I trust you vith my lift? Vhat are you?"]
+                ],
+                answer: "loyal", next: "threat",
+                right: [["Deiter", "Loyal. Ja. Ve shall see."]]
+            },
+            threat: {
+                lines: [
+                    ["Deiter", "Vhat is ze greatest threat to zis ship? Not ze Chrome Armada. Somezing vorse. Somezing in ze corners."]
+                ],
+                answer: "dust", next: "deduction",
+                right: [["Deiter", "Dust! Finally, somebody understands."]]
+            },
+            deduction: {
+                lines: [
+                    ["Deiter", "Now, a deduction. You cannot spell disaster vithout ze... vhat?"]
+                ],
+                answer: "data", next: "packets",
+                right: [["Deiter", "Data! Of course. You cannot spell anything vithout ze data."]]
+            },
+            packets: {
+                lines: [
+                    ["Deiter", "Every morning at oh six hundred, I alphabetise ze... vhat packets?"]
+                ],
+                answer: "sugar", next: "klingon",
+                right: [["Deiter", "Sugar. Zey are in perfect order. Zey are always in perfect order."]]
+            },
+            klingon: {
+                lines: [
+                    ["Deiter", "Final question. Ze science officer. V-Ger. She is very... efficient. Ahem."],
+                    ["Deiter", "Vhat is ze Klingon vord for success?"]
+                ],
+                answer: "qapla", next: "win",
+                right: [["Deiter", "Qapla! You... you know Klingon? I am... afflicted."]]
+            },
+            win: {
+                lines: [
+                    ["Deiter", "Fine! Ze Security Badge is yours. Ze lift to Engineering Deck is open. And Cadet... not a vord of zis to V-Ger."]
+                ],
+                end: true, outcome: "win"
+            },
+            fail: {
+                lines: [
+                    ["Deiter", "Zree mistakes. Inefficient! Out of my office, and come back ven you have ze answers."]
+                ],
+                end: true, outcome: "fail"
+            }
+        },
+        // Said after a wrong answer (in turn, never the same twice in a row).
+        wrong: [
+            ["Deiter", "Nein! Zat is not an answer. Zat is noise."],
+            ["Deiter", "Suspicious. Very suspicious."],
+            ["Deiter", "Zat is inefficient. Try again."]
+        ],
+        // A one-letter slip of the right word: no strike.
+        slip: ["Deiter", "Precision, Cadet! Spell it properly."]
+    }
+};
+
+// Order of the Crew Comms menu.
+GAME_DATA.comms_order = ["junie", "jerry", "deiter"];
+
+/* =========================================================================
+ *  2. INPUT HANDLER — KC.handlers.comms
+ *  Letters and Backspace are NOT prevented, so they reach #input-trap and the
+ *  screen reader echoes them as typed.
+ * ========================================================================= */
+KC.handlers.comms = {
+
+    handleInput: function(e) {
+        // ---- S4: Ghost-Key Filter (ABSOLUTE first gate) --------------------
+        if (e.repeat) return;
+
+        const m = KC.mission.comms;
+
+        // Esc is handled by the engine's ACTIVE_TYPING killswitch.
+        if (e.key === "Escape") return;
+
+        // Results screen: Enter = Crew Comms menu, Up/Down review, Escape Hub.
+        if (m.state === "COMPLETE") {
+            e.preventDefault();
+            if (e.key === "Enter") m.replayFromResults();
+            else if (e.key === "ArrowDown") m._reviewResults(1);
+            else if (e.key === "ArrowUp") m._reviewResults(-1);
+            return;
+        }
+
+        if (m.state !== "LISTENING") {
+            // A reaction line is playing: ignore keys.
+            e.preventDefault();
+            if (KC.audio && KC.audio.playSound) KC.audio.playSound('wait');
+            return;
+        }
+
+        if (e.key === "Enter") {
+            e.preventDefault();
+            m._submit();
+            return;
+        }
+
+        if (e.key === " ") {
+            e.preventDefault();
+            m._repeatQuestion();
+            return;
+        }
+
+        if (e.key === "Backspace") {
+            m._backspace();
+            return;
+        }
+
+        if (typeof e.key === "string" && e.key.length === 1 && /^[a-zA-Z]$/.test(e.key)) {
+            m._typeChar(e.key.toLowerCase());
+            return;
+        }
+        if (typeof e.key === "string" && e.key.length === 1) e.preventDefault();
+    },
+
+    endMission: function() {
+        KC.mission.comms.exitToHub();
+    }
+};
+
+/* =========================================================================
+ *  3. MISSION CORE — KC.mission.comms
+ * ========================================================================= */
+KC.mission.comms = {
+    id: "D01-COMMS",
+
+    /* -------- runtime fields -------- */
+    isActive:    false,
+    state:       "IDLE",     // IDLE | SPEAKING | LISTENING | REACTING | COMPLETE | EXITING
+    dictationId: null,
+    timeouts:    [],
+    idleTimer:   null,
+    conv:        null,       // the conversation object
+    nodeId:      null,
+    node:        null,
+    buffer:      "",
+    misses:      0,          // misses on the current node
+    slipped:     false,      // Deiter: a slip was already forgiven on this node
+    strikes:     0,
+    wrongIndex:  0,
+    asked:       0,          // reply prompts reached
+    firstTry:    0,
+    totalMisses: 0,
+    outcome:     null,       // "done" | "win" | "fail"
+
+    IDLE_FIRST_MS:  12000,
+    IDLE_REPEAT_MS: 20000,
+
+    /* ====================================================================
+     *  Lifecycle
+     * ==================================================================== */
+
+    init: function(config) {
+        this.stop();                                         // S3
+        const all = GAME_DATA.comms_conversations || {};
+        const key = (config && typeof config.conversation === "string") ? config.conversation : "";
+        this.conv = Object.prototype.hasOwnProperty.call(all, key) ? all[key] : null;
+        this.isActive    = true;
+        this.nodeId      = null;
+        this.node        = null;
+        this.buffer      = "";
+        this.misses      = 0;
+        this.slipped     = false;
+        this.strikes     = 0;
+        this.wrongIndex  = 0;
+        this.asked       = 0;
+        this.firstTry    = 0;
+        this.totalMisses = 0;
+        this.outcome     = null;
+        this.resultLines = null;
+        this.state       = "IDLE";
+        this._renderStatusBar();
+    },
+
+    start: function() {
+        if (!this.isActive) return;
+        if (!this.conv) {
+            this._say("Nobody answers on that channel. Returning to the Hub.");
+            const t = setTimeout(() => this.exitToHub(), 1800);
+            this.timeouts.push(t);
+            return;
+        }
+        this._goNode(this.conv.start);
+    },
+
+    stop: function() {
+        this.state = "EXITING";
+        this.dictationId = null;
+        if (Array.isArray(this.timeouts)) this.timeouts.forEach(clearTimeout);
+        this.timeouts = [];
+        this._clearIdle();
+        this.isActive = false;
+        this.buffer   = "";
+        if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
+        this.state = "IDLE";
+    },
+
+    exitToHub: function() {
+        this.stop();
+        if (KC.mission) KC.mission.activeHandler = null;
+        if (KC.audio && KC.audio.stopIntro)       KC.audio.stopIntro();          // S6 step 1
+        if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();    // S6 step 2
+        if (KC.input && KC.input.flush)           KC.input.flush();              // S6 step 3
+        if (KC.hub && KC.hub.enterHub)            KC.hub.enterHub();             // S6 step 4
+    },
+
+    endMission: function() {
+        this.exitToHub();
+    },
+
+    replayFromResults: function() {
+        this.stop();
+        if (KC.mission) KC.mission.activeHandler = null;
+        if (KC.audio && KC.audio.stopIntro)       KC.audio.stopIntro();
+        if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
+        if (KC.input && KC.input.flush)           KC.input.flush();
+        if (KC.hub && KC.hub.enterCommsSetup)     KC.hub.enterCommsSetup(true);
+    },
+
+    /* ====================================================================
+     *  Nodes
+     * ==================================================================== */
+
+    _goNode: function(id) {
+        const nodes = this.conv.nodes || {};
+        if (!Object.prototype.hasOwnProperty.call(nodes, id)) {   // S1
+            console.warn("Crew Comms: missing node", id);
+            this._finish("done");
+            return;
+        }
+        this.nodeId  = id;
+        this.node    = nodes[id];
+        this.buffer  = "";
+        this.misses  = 0;
+        this.slipped = false;
+        if (KC.input && KC.input.flush) KC.input.flush();
+
+        const tok = this._newToken();
+        this._render();
+
+        if (this.node.end === true) {
+            this.state = "SPEAKING";
+            this._playLines(this.node.lines, id, true, tok, () => {
+                if (this.dictationId !== tok) return;        // S2
+                const outcome = (this.node.outcome === "win" || this.node.outcome === "fail") ? this.node.outcome : "done";
+                const t = setTimeout(() => {
+                    if (this.dictationId !== tok) return;    // S2
+                    this._finish(outcome);
+                }, 600);
+                this.timeouts.push(t);
+            });
+            return;
+        }
+
+        // A reply node: typing is armed at once, so a player who already
+        // knows the word can type over the lines.
+        this.asked += 1;
+        this.state = "LISTENING";
+        this._playLines(this.node.lines, id, true, tok, () => {
+            if (this.dictationId !== tok) return;            // S2
+            this._armIdle(this.IDLE_FIRST_MS);
+        });
+    },
+
+    // Space: the question (last line) and the choices again.
+    _repeatQuestion: function() {
+        if (this.state !== "LISTENING" || !this.node) return;   // S1
+        const tok = this._newToken();
+        const lines = this.node.lines;
+        const last = lines.length - 1;
+        this._playLine(lines[last], this.nodeId, last, this._cue(), tok, () => {
+            if (this.dictationId !== tok) return;            // S2
+            this._armIdle(this.IDLE_FIRST_MS);
+        });
+    },
+
+    // "Type route, or deiter." — read by the screen reader after the lines.
+    _cue: function() {
+        if (!this.node) return "";
+        if (Array.isArray(this.node.choices)) {
+            const words = this.node.choices.map(c => c.word);
+            return `Type ${words.slice(0, -1).join(", ")}, or ${words[words.length - 1]}.`;
+        }
+        if (typeof this.node.answer === "string" && this.conv.kind === "boss" && this.strikes > 0) {
+            return `Strikes: ${this.strikes} of ${this.conv.strikes}.`;
+        }
+        return "";
+    },
+
+    /* ====================================================================
+     *  Typing
+     * ==================================================================== */
+
+    _typeChar: function(ch) {
+        this._clearIdle();
+        this.buffer += ch;
+        if (KC.audio && KC.audio.playSound) KC.audio.playSound('click');
+        this._render();
+        this._armIdle(this.IDLE_FIRST_MS);
+    },
+
+    _backspace: function() {
+        this._clearIdle();
+        if (this.buffer.length) {
+            this.buffer = this.buffer.slice(0, -1);
+            if (KC.audio && KC.audio.playSound) KC.audio.playSound('wait');
+        }
+        this._render();
+        this._armIdle(this.IDLE_FIRST_MS);
+    },
+
+    _submit: function() {
+        this._clearIdle();
+        const typed = this.buffer.trim().toLowerCase();
+        if (typed === "") {
+            this._say("Type your reply first, then press Enter. Space repeats the question.");
+            this._armIdle(this.IDLE_FIRST_MS);
+            return;
+        }
+
+        // Choice node: any listed word moves on.
+        if (Array.isArray(this.node.choices)) {
+            const pick = this.node.choices.find(c => c.word === typed);
+            if (pick) { this._onRight(pick.next); return; }
+            this._onWrongChoice(typed);
+            return;
+        }
+
+        // Answer node.
+        const ok = [this.node.answer].concat(Array.isArray(this.node.alt) ? this.node.alt : []);
+        if (ok.indexOf(typed) !== -1) { this._onRight(this.node.next); return; }
+        if (this.conv.kind === "boss") this._onWrongBoss(typed);
+        else this._onWrongTalk(typed);
+    },
+
+    _onRight: function(next) {
+        const tok = this._newToken();
+        if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
+        if (KC.audio && KC.audio.playSound) KC.audio.playSound('success');
+        if (this.misses === 0) this.firstTry += 1;
+        this.buffer = "";
+        if (KC.input && KC.input.flush) KC.input.flush();
+        this.state = "REACTING";
+        this._render();
+
+        const right = Array.isArray(this.node.right) ? this.node.right : [];
+        const go = () => {
+            if (this.dictationId !== tok) return;            // S2
+            const t = setTimeout(() => {
+                if (this.dictationId !== tok) return;        // S2
+                this._goNode(next);
+            }, 500);
+            this.timeouts.push(t);
+        };
+        const t = setTimeout(() => {
+            if (this.dictationId !== tok) return;            // S2
+            if (right.length) this._playLines(right, this.nodeId + "_right", false, tok, go);
+            else go();
+        }, 400);
+        this.timeouts.push(t);
+    },
+
+    _knock: function() {
+        if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
+        const wrongKey = GAME_DATA.archive_letterFeedback && GAME_DATA.archive_letterFeedback.wrong;
+        if (wrongKey && KC.audio && KC.audio.playSFX) KC.audio.playSFX(wrongKey);
+        else if (KC.audio && KC.audio.playSound) KC.audio.playSound('error');
+    },
+
+    _spell: function(word) {
+        return word.toUpperCase().split("").join(" ");
+    },
+
+    // Choice node miss: the choices again; from the 2nd miss, spelled.
+    _onWrongChoice: function(typed) {
+        this._newToken();
+        this._knock();
+        this.misses += 1;
+        this.totalMisses += 1;
+        this.buffer = "";
+        if (KC.input && KC.input.flush) KC.input.flush();
+        this._render();
+        let msg = `You typed ${typed}. ${this._cue()}`;
+        if (this.misses >= 2) {
+            msg = `You typed ${typed}. Choose one: ` + this.node.choices.map(c => `${c.word}, spelled ${this._spell(c.word)}`).join(". Or ") + ".";
+        }
+        this._say(msg);
+        this._armIdle(this.IDLE_FIRST_MS);
+    },
+
+    // Crew talk miss: 1 = question again, 2 = first letter, 3 = spelled.
+    _onWrongTalk: function(typed) {
+        const tok = this._newToken();
+        this._knock();
+        this.misses += 1;
+        this.totalMisses += 1;
+        const word = this.node.answer;
+        this.buffer = "";
+        if (KC.input && KC.input.flush) KC.input.flush();
+        this._render();
+
+        if (this.misses === 1) {
+            this._say(`You typed ${typed}. Try again.`);
+            const t = setTimeout(() => {
+                if (this.dictationId !== tok) return;        // S2
+                if (this.state !== "LISTENING" || this.buffer !== "") return;
+                this._repeatQuestion();
+            }, 1400 + typed.length * 80);
+            this.timeouts.push(t);
+            return;
+        }
+        if (this.misses === 2) {
+            this._say(`You typed ${typed}. The word starts with ${word[0].toUpperCase()}, and has ${word.length} letters.`);
+        } else {
+            this._say(`You typed ${typed}. The word is ${word}, spelled ${this._spell(word)}. Type ${word} and press Enter.`);
+        }
+        this._armIdle(this.IDLE_FIRST_MS);
+    },
+
+    // Deiter: a one-letter slip is forgiven once per question; otherwise a
+    // strike, a retort, and the question again. Three strikes ends it.
+    _onWrongBoss: function(typed) {
+        const tok = this._newToken();
+        this._knock();
+        this.buffer = "";
+        if (KC.input && KC.input.flush) KC.input.flush();
+
+        if (!this.slipped && this._oneOff(typed, this.node.answer)) {
+            this.slipped = true;
+            this.state = "REACTING";
+            this._render();
+            this._say(`You typed ${typed}.`);
+            const t = setTimeout(() => {
+                if (this.dictationId !== tok) return;        // S2
+                this._playLines([this.conv.slip], "slip", false, tok, () => {
+                    if (this.dictationId !== tok) return;    // S2
+                    this.state = "LISTENING";
+                    this._render();
+                    this._repeatQuestion();
+                });
+            }, 1200);
+            this.timeouts.push(t);
+            return;
+        }
+
+        this.misses += 1;
+        this.totalMisses += 1;
+        this.strikes += 1;
+        this.state = "REACTING";
+        this._render();
+        this._say(`You typed ${typed}. Strike ${this.strikes} of ${this.conv.strikes}.`);
+
+        const wrongs = Array.isArray(this.conv.wrong) ? this.conv.wrong : [];
+        const line = wrongs.length ? wrongs[this.wrongIndex % wrongs.length] : null;
+        const lineNo = this.wrongIndex % Math.max(1, wrongs.length);
+        this.wrongIndex += 1;
+
+        const t = setTimeout(() => {
+            if (this.dictationId !== tok) return;            // S2
+            if (this.strikes >= this.conv.strikes) {
+                this._goNode("fail");
+                return;
+            }
+            const back = () => {
+                if (this.dictationId !== tok) return;        // S2
+                this.state = "LISTENING";
+                this._render();
+                this._repeatQuestion();
+            };
+            if (line) this._playLines([line], "wrong" + (lineNo + 1), false, tok, back);
+            else back();
+        }, 1300 + typed.length * 60);
+        this.timeouts.push(t);
+    },
+
+    // True when a and b differ by one letter (added, dropped or changed).
+    _oneOff: function(a, b) {
+        if (a === b) return false;
+        const la = a.length, lb = b.length;
+        if (Math.abs(la - lb) > 1) return false;
+        let i = 0, j = 0, edits = 0;
+        while (i < la && j < lb) {
+            if (a[i] === b[j]) { i++; j++; continue; }
+            edits += 1;
+            if (edits > 1) return false;
+            if (la > lb) i++;
+            else if (lb > la) j++;
+            else { i++; j++; }
+        }
+        edits += (la - i) + (lb - j);
+        return edits === 1;
+    },
+
+    /* ====================================================================
+     *  Results
+     * ==================================================================== */
+
+    _finish: function(outcome) {
+        this._newToken();
+        this._clearIdle();
+        this.state = "COMPLETE";
+        this.outcome = outcome;
+        const firstTime = this._isFirstFinish(outcome);
+        const blocks = this._payReward(outcome, firstTime);
+        this._record(outcome);
+
+        const who = this.conv.name;
+        const replies = `${this.firstTry} of ${this.asked} replies on the first try`;
+        let summary;
+        if (this.conv.kind === "boss") {
+            if (outcome === "win") {
+                this.resultLines = [
+                    "Deiter's Deductions: passed",
+                    `Strikes: ${this.strikes} of ${this.conv.strikes}`,
+                    `First try: ${this.firstTry} of ${this.asked}`,
+                    "Security Badge: earned",
+                    `Earned ${blocks} Data Blocks`
+                ];
+                summary = `You passed Deiter's Deductions with ${this.strikes} of ${this.conv.strikes} strikes. You earned the Security Badge and ${blocks} Data Blocks.`;
+            } else {
+                this.resultLines = [
+                    "Deiter's Deductions: thrown out",
+                    `Questions passed: ${Math.max(0, this.asked - 1)}`,
+                    `Strikes: ${this.strikes} of ${this.conv.strikes}`
+                ];
+                const passed = Math.max(0, this.asked - 1);
+                summary = `Deiter threw you out after ${passed} ${passed === 1 ? "question" : "questions"}. Talk to Junie and Jerry again if you need the answers.`;
+            }
+        } else {
+            const learned = Array.isArray(this.conv.learns) ? this.conv.learns : [];
+            this.resultLines = [
+                `Talked with ${who}`,
+                `First try: ${this.firstTry} of ${this.asked}`,
+                `Misses: ${this.totalMisses}`,
+                `Words learned: ${learned.join(", ")}`,
+                `Earned ${blocks} Data Blocks`
+            ];
+            summary = `Conversation with ${who} complete, with ${replies}. Words learned: ${learned.join(", ")}. You earned ${blocks} Data Blocks.`;
+        }
+        this.resultIndex = 0;
+        this._renderResults();
+        this._say(`${summary} Press Enter to play again, Escape to return to the Hub, or Down Arrow to review the report.`);
+    },
+
+    _renderResults: function() {
+        if (!KC.els || !KC.els.displayText || !this.resultLines) return;
+        const body = this.resultLines.map((l, i) => (i === this.resultIndex ? "> " : "  ") + l.toUpperCase()).join("\n");
+        KC.els.displayText.textContent = `${body}\n\n[Up/Down: Review Report | Enter: Play Again | Escape: Return to Hub]`;
+    },
+
+    _reviewResults: function(dir) {
+        if (!this.resultLines) return;
+        const n = this.resultLines.length;
+        this.resultIndex = Math.max(0, Math.min(n - 1, this.resultIndex + dir));
+        this._renderResults();
+        this._say(`${this.resultLines[this.resultIndex]}, ${this.resultIndex + 1} of ${n}`);
+    },
+
+    // Data Blocks (suggested, economy on hold): a crew talk pays 20 the first
+    // time; Deiter pays 100 the first time he is beaten, 25 after that.
+    REWARD_TALK_FIRST: 20,
+    REWARD_BOSS_FIRST: 100,
+    REWARD_BOSS_AGAIN: 25,
+
+    _isFirstFinish: function(outcome) {
+        const rec = this._getRecord();
+        if (this.conv.kind === "boss") return outcome === "win" && rec.badge !== true;
+        return rec.talked[this.conv.id] !== true;
+    },
+
+    _payReward: function(outcome, firstTime) {
+        let blocks = 0;
+        if (this.conv.kind === "boss") {
+            if (outcome === "win") blocks = firstTime ? this.REWARD_BOSS_FIRST : this.REWARD_BOSS_AGAIN;
+        } else if (firstTime) {
+            blocks = this.REWARD_TALK_FIRST;
+        }
+        const p = KC.state && KC.state.profile;
+        if (blocks > 0 && p && p.wallet) p.wallet.data_blocks = (p.wallet.data_blocks || 0) + blocks;
+        return blocks;
+    },
+
+    _getRecord: function() {
+        const p = KC.state && KC.state.profile;
+        const recs = (p && p.mission_records) ? p.mission_records : {};
+        const rec = recs[this.id] || {};
+        return {
+            talked:      rec.talked || {},
+            badge:       rec.badge === true,
+            boss_tries:  rec.boss_tries || 0,
+            boss_wins:   rec.boss_wins || 0
+        };
+    },
+
+    // mission_records["D01-COMMS"] = { talked: {junie, jerry}, badge,
+    // boss_tries, boss_wins }. Saving also commits the Data Blocks.
+    _record: function(outcome) {
+        const p = KC.state && KC.state.profile;
+        if (!p) return;
+        p.mission_records = p.mission_records || {};
+        const rec = this._getRecord();
+        if (this.conv.kind === "boss") {
+            rec.boss_tries += 1;
+            if (outcome === "win") { rec.boss_wins += 1; rec.badge = true; }
+        } else {
+            rec.talked[this.conv.id] = true;
+        }
+        p.mission_records[this.id] = rec;
+        if (KC.core && KC.core.saveProgress) KC.core.saveProgress();
+    },
+
+    /* ====================================================================
+     *  Helpers
+     * ==================================================================== */
+
+    // Visual only. Low-vision players see the lines and the reply box.
+    _render: function() {
+        if (!KC.els || !KC.els.displayText || !this.node) return;
+        const said = this.node.lines.map(l => `${l[0].toUpperCase()}: ${l[1]}`).join("\n\n");
+        let foot = "";
+        if (this.node.end === true) foot = "";
+        else if (Array.isArray(this.node.choices)) foot = `CHOICES: ${this.node.choices.map(c => c.word.toUpperCase()).join(" / ")}`;
+        else foot = "REPLY WITH ONE WORD";
+        const strikes = (this.conv.kind === "boss") ? `   STRIKES ${this.strikes}/${this.conv.strikes}` : "";
+        const box = (this.node.end === true) ? "" : `\n\n${foot}${strikes}\n> ${this.buffer}_\n\n[Type a word, Enter to send, Space to repeat the question, Esc to leave]`;
+        KC.els.displayText.textContent = `CREW COMMS — ${this.conv.name.toUpperCase()}\n\n${said}${box}`;
+    },
+
+    _renderStatusBar: function() {
+        if (!KC.els || !KC.els.statusBar) return;
+        KC.els.statusBar.textContent = this.conv ? `Crew Comms — ${this.conv.name}` : "Crew Comms";
+    },
+
+    _say: function(text) {
+        const lr = KC.els && KC.els.liveRegion;
+        if (!KC.core || !KC.core.announce) return;
+        if (lr && lr.innerText === text) {
+            lr.innerText = "";
+            setTimeout(() => KC.core.announce(text), 80);
+            return;
+        }
+        KC.core.announce(text);
+    },
+
+    _newToken: function() {
+        const tok = (Date.now() << 0) ^ Math.floor(Math.random() * 0xffff);
+        this.dictationId = tok;
+        return tok;
+    },
+
+    _clearIdle: function() {
+        if (this.idleTimer) clearTimeout(this.idleTimer);
+        this.idleTimer = null;
+    },
+
+    // A quiet player hears the question and choices again.
+    _armIdle: function(ms) {
+        this._clearIdle();
+        if (!this.isActive || this.state !== "LISTENING") return;    // S1
+        this.idleTimer = setTimeout(() => {
+            this.idleTimer = null;
+            if (!this.isActive || this.state !== "LISTENING") return;  // S1
+            if (this.buffer !== "") { this._armIdle(this.IDLE_REPEAT_MS); return; }
+            const tok = this._newToken();
+            const lines = this.node.lines;
+            const last = lines.length - 1;
+            this._playLine(lines[last], this.nodeId, last, this._cue(), tok, () => {
+                if (this.dictationId !== tok) return;        // S2
+                this._armIdle(this.IDLE_REPEAT_MS);
+            });
+        }, ms);
+        this.timeouts.push(this.idleTimer);
+    },
+
+    _clipKey: function(nodeId, idx) {
+        return `cc_${this.conv.id}_${nodeId}_${idx + 1}`;
+    },
+
+    _hasClip: function(key) {
+        return !!(GAME_DATA.audio_bank && GAME_DATA.audio_bank[key]);
+    },
+
+    // Plays a node's lines. With every clip present they play in turn and the
+    // cue is read after; otherwise the screen reader reads them all, plus the
+    // cue, as one announcement (so nothing cuts anything off).
+    _playLines: function(lines, nodeId, withCue, tok, done) {
+        const cb = (typeof done === "function") ? done : function () {};
+        const cue = withCue ? this._cue() : "";
+        const keys = lines.map((l, i) => this._clipKey(nodeId, i));
+        const allClips = keys.length > 0 && keys.every(k => this._hasClip(k));
+        if (!allClips) {
+            // The speaker's name is read only when the speaker changes.
+            const text = lines.map((l, i) => (i > 0 && lines[i - 1][0] === l[0]) ? l[1] : `${l[0]}: ${l[1]}`).join(" ") + (cue ? " " + cue : "");
+            this._say(text);
+            const t = setTimeout(() => {
+                if (this.dictationId !== tok) return;        // S2
+                cb();
+            }, 1200 + text.length * 55);
+            this.timeouts.push(t);
+            return;
+        }
+        let i = 0;
+        const next = () => {
+            if (this.dictationId !== tok) return;            // S2
+            if (i >= keys.length) {
+                if (cue) this._say(cue);
+                cb();
+                return;
+            }
+            const k = keys[i];
+            const l = lines[i];
+            i += 1;
+            KC.audio.playAudio(k, `${l[0]}: ${l[1]}`, next);
+        };
+        next();
+    },
+
+    // One line (Space and idle repeats), then the cue.
+    _playLine: function(line, nodeId, idx, cue, tok, done) {
+        const cb = (typeof done === "function") ? done : function () {};
+        const key = this._clipKey(nodeId, idx);
+        if (this._hasClip(key) && KC.audio && KC.audio.playAudio) {
+            KC.audio.playAudio(key, `${line[0]}: ${line[1]}`, () => {
+                if (this.dictationId !== tok) return;        // S2
+                if (cue) this._say(cue);
+                cb();
+            });
+            return;
+        }
+        const text = `${line[0]}: ${line[1]}` + (cue ? " " + cue : "");
+        this._say(text);
+        const t = setTimeout(() => {
+            if (this.dictationId !== tok) return;            // S2
+            cb();
+        }, 1200 + text.length * 55);
+        this.timeouts.push(t);
+    },
+
+    // Console check: reply words must use only the deck's keys, and every
+    // `next` must name a node.
+    _checkScripts: function() {
+        const all = GAME_DATA.comms_conversations || {};
+        const problems = [];
+        Object.keys(all).forEach(cid => {
+            const c = all[cid];
+            const keys = (GAME_DATA.comms_deckKeys || {})[c.deck] || "";
+            const okWord = (w) => typeof w === "string" && w.length > 0 && w.split("").every(ch => keys.indexOf(ch) !== -1);
+            Object.keys(c.nodes).forEach(nid => {
+                const n = c.nodes[nid];
+                const words = [];
+                const nexts = [];
+                if (Array.isArray(n.choices)) n.choices.forEach(ch => { words.push(ch.word); nexts.push(ch.next); });
+                if (typeof n.answer === "string") { words.push(n.answer); nexts.push(n.next); }
+                if (Array.isArray(n.alt)) n.alt.forEach(w => words.push(w));
+                words.forEach(w => { if (!okWord(w)) problems.push(`${cid}.${nid}: "${w}" uses keys not on deck ${c.deck}`); });
+                nexts.forEach(x => { if (!Object.prototype.hasOwnProperty.call(c.nodes, x)) problems.push(`${cid}.${nid}: next "${x}" is missing`); });
+                if (n.end !== true && words.length === 0) problems.push(`${cid}.${nid}: no reply and not an end`);
+            });
+        });
+        if (problems.length) console.warn("Crew Comms script problems:\n" + problems.join("\n"));
+        return problems;
+    }
+};
+
+KC.mission.comms._checkScripts();

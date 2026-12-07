@@ -1334,7 +1334,9 @@ const GAME_DATA = {
         items: [
             { name: "Launch Codes", target_id: "D00-MISSION-LAUNCH", reward_est: 30, desc: "Decrypt and type audio-dictated launch codes to defend against the Glitch Swarm.", obj: "Type each intercepted launch code before time expires." },
             // v3.60.0: Crew Quarters Deck mission, in the arcade for testing.
-            { name: "Acoustic Analysis", type: "acoustic_mission", target_id: "D01-MISSION-ACOUSTIC", reward_est: "up to 160", desc: "The virus has chewed holes in the crew's voice messages. Type the word lost under the static so Snippy can deliver it.", obj: "Listen to each message, type the missing word, and press Enter." }
+            { name: "Acoustic Analysis", type: "acoustic_mission", target_id: "D01-MISSION-ACOUSTIC", reward_est: "up to 160", desc: "The virus has chewed holes in the crew's voice messages. Type the word lost under the static so Snippy can deliver it.", obj: "Listen to each message, type the missing word, and press Enter." },
+            // v3.63.0: Crew Quarters Deck talking task and Deiter boss, in the arcade for testing.
+            { name: "Crew Comms", type: "comms_mission", target_id: "D01-COMMS", reward_est: "up to 140", desc: "The crew have no hands, so you type their side of the talk. Learn what Lieutenant Deiter respects from Junie and Jerry, then win the Security Badge.", obj: "Listen, type the word for your reply, and press Enter. Space repeats the question." }
         ]
     }
   ],

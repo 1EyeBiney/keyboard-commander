@@ -257,6 +257,7 @@ KC.hub = {
         const item = dept.items[KC.state.arcade.index];
         // v3.60.0: Acoustic Analysis has its own setup screen.
         if (item.type === "acoustic_mission") { this.enterAcousticSetup(); return; }
+        if (item.type === "comms_mission") { this.enterCommsSetup(); return; }      // v3.63.0
         KC.mission.loadLesson(item.target_id);
     },
 
@@ -539,6 +540,117 @@ KC.hub = {
 
         KC.mission.acoustic.init({ level: active.level });
         KC.mission.acoustic.start();
+    },
+
+    // --- CREW COMMS SETUP (v3.63.0) ---
+    // Crew Quarters Deck talking task + Lieutenant Deiter boss, in the Arcade
+    // for testing. One row per character: Up/Down or Left/Right choose, Enter
+    // talks, X toggles the intro, Escape returns. Deiter is locked until
+    // Junie and Jerry have been talked to (the talking task).
+    commsIndex:   0,
+    commsIntroId: "D01-COMMS",
+    commsIntroText: "Crew Comms. The virus knocked out ship comms, and the crew are AIs with no hands, so you type their side of the talk. Listen, type the word for your reply, and press Enter. Space repeats the question. Talk to Junie and Jerry to learn the words Lieutenant Deiter respects, then face Deiter's Deductions for the Security Badge.",
+
+    enterCommsSetup: function(replay = false) {
+        KC.state.status = "COMMS_SETUP";
+        if (KC.input && KC.input.flush) KC.input.flush();
+        this.commsSkipIntro = (replay === true);
+        this.renderCommsSetup(true);
+        this.commsSkipIntro = false;
+    },
+
+    commsRecord: function() {
+        const p = KC.state.profile;
+        const rec = (p && p.mission_records && p.mission_records["D01-COMMS"]) ? p.mission_records["D01-COMMS"] : {};
+        return { talked: rec.talked || {}, badge: rec.badge === true };
+    },
+
+    commsLocked: function(conv) {
+        if (!conv || !Array.isArray(conv.requires)) return false;
+        const rec = this.commsRecord();
+        return !conv.requires.every(id => rec.talked[id] === true);
+    },
+
+    commsRowText: function(id) {
+        const conv = GAME_DATA.comms_conversations[id];
+        if (!conv) return "";
+        const rec = this.commsRecord();
+        let status;
+        if (conv.kind === "boss") {
+            if (this.commsLocked(conv)) status = "Locked: talk to Junie and Jerry first";
+            else status = rec.badge ? "Deiter's Deductions, badge earned" : "Deiter's Deductions, the boss";
+        } else {
+            status = (rec.talked[id] === true) ? "talked" : "not talked yet";
+        }
+        return `${conv.name}, ${conv.title}: ${status}`;
+    },
+
+    isCommsIntroDisabled: function() {
+        const d = (KC.state.profile && KC.state.profile.disabled_intros) ? KC.state.profile.disabled_intros : {};
+        return d[this.commsIntroId] === true;
+    },
+
+    renderCommsSetup: function(isEntering = false) {
+        const order = GAME_DATA.comms_order || [];
+        const n = order.length;
+        if (n === 0) { KC.core.announce("Crew Comms offline."); return; }
+        this.commsIndex = ((this.commsIndex % n) + n) % n;
+
+        let content = "CREW COMMS — CREW QUARTERS DECK\n\n";
+        content += "The crew have no hands. You type their side of the talk.\n\n";
+        order.forEach((id, i) => {
+            content += `${i === this.commsIndex ? "> " : "  "}${this.commsRowText(id)}\n`;
+        });
+        content += "\n[Up/Down or Left/Right to choose, Enter to talk, Escape to return, X to toggle intro]";
+        KC.els.displayText.textContent = content;
+
+        const row = `${this.commsRowText(order[this.commsIndex])}, ${this.commsIndex + 1} of ${n}.`;
+        let lead = "";
+        if (isEntering) {
+            lead = "Crew Comms setup. Use the arrow keys to choose who to talk to, Enter to begin. Press X to toggle intro message. ";
+            // No Amelia recording yet: the screen reader reads the intro text.
+            if (!this.commsSkipIntro && !this.isCommsIntroDisabled()) lead = `${this.commsIntroText} ${lead}`;
+        }
+        if (KC.audio && KC.audio.clearIntroCallback) KC.audio.clearIntroCallback();
+        KC.mission.comms._say(`${lead}${row}`);
+    },
+
+    toggleCommsIntro: function() {
+        if (!KC.state.profile) return;
+        KC.state.profile.disabled_intros = KC.state.profile.disabled_intros || {};
+        if (this.isCommsIntroDisabled()) {
+            KC.state.profile.disabled_intros[this.commsIntroId] = false;
+            KC.mission.comms._say(`Intro Enabled. ${this.commsIntroText}`);
+        } else {
+            KC.state.profile.disabled_intros[this.commsIntroId] = true;
+            KC.mission.comms._say("Intro Disabled.");
+        }
+        if (KC.core && KC.core.saveProgress) KC.core.saveProgress();
+    },
+
+    adjustCommsSetup: function(dir) {
+        this.commsIndex += dir;
+        this.renderCommsSetup(false);
+    },
+
+    selectCommsSetup: function() {
+        const order = GAME_DATA.comms_order || [];
+        const id = order[this.commsIndex];
+        const conv = GAME_DATA.comms_conversations[id];
+        if (!conv) return;                                    // S1
+        if (this.commsLocked(conv)) {
+            if (KC.audio && KC.audio.playSound) KC.audio.playSound('error');
+            KC.mission.comms._say("Locked. Talk to Junie and Jerry first.");
+            return;
+        }
+        if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro();
+
+        KC.state.status = "ACTIVE_TYPING";
+        KC.mission.activeHandler = KC.handlers.comms;
+        if (KC.input && KC.input.flush) KC.input.flush();
+
+        KC.mission.comms.init({ conversation: id });
+        KC.mission.comms.start();
     },
 
     // --- FABRICATOR ---
