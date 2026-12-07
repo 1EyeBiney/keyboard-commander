@@ -1,4 +1,4 @@
-/* mission_comms.js - v0.1.0 (game v3.63.0)
+/* mission_comms.js - v0.2.0 (game v3.64.0)
  *
  * "Crew Comms" — the typed conversation system. Crew Quarters Deck talking
  * task (Junie, Jerry) and the Lieutenant Deiter boss ("Deiter's Deductions").
@@ -54,10 +54,23 @@ GAME_DATA.comms_conversations = {
 
     // ------------------------------------------------------------------
     junie: {
-        id: "junie", name: "Junie", title: "Navigator", deck: 1, kind: "talk",
+        id: "junie", name: "Lieutenant Junie", title: "Navigator", deck: 1, kind: "talk",
         start: "hello",
+        returnStart: "back",
         learns: ["data", "qapla"],
         nodes: {
+            back: {
+                lines: [
+                    ["Junie", "Back already, Cadet? Type words for a quick reminder, or talk to hear it all again."]
+                ],
+                choices: [ { word: "words", next: "words" }, { word: "talk", next: "hello" } ]
+            },
+            words: {
+                lines: [
+                    ["Junie", "Quick reminder. Deiter loves data. And the Klingon word for success is qapla. Go get him, Cadet!"]
+                ],
+                end: true, reminder: true
+            },
             hello: {
                 lines: [
                     ["Junie", "Oh hey, Cadet! Junie here, ship's navigator. Your route up to Engineering Deck is all plotted. Triple laminated, even."],
@@ -111,10 +124,23 @@ GAME_DATA.comms_conversations = {
 
     // ------------------------------------------------------------------
     jerry: {
-        id: "jerry", name: "Jerry", title: "Morale Officer", deck: 1, kind: "talk",
+        id: "jerry", name: "Ensign Jerry", title: "Morale Officer", deck: 1, kind: "talk",
         start: "hello",
+        returnStart: "back",
         learns: ["duty", "loyal", "dust", "sugar"],
         nodes: {
+            back: {
+                lines: [
+                    ["Jerry", "Cadet! Missed me already? Type words for a quick reminder, or talk to hear it all again."]
+                ],
+                choices: [ { word: "words", next: "words" }, { word: "talk", next: "hello" } ]
+            },
+            words: {
+                lines: [
+                    ["Jerry", "Here's your cheat sheet. Why you deserve the badge: duty. Can he trust you: loyal. The ship's biggest threat: dust. His morning packets: sugar. Now go. Jazz hands!"]
+                ],
+                end: true, reminder: true
+            },
             hello: {
                 lines: [
                     ["Jerry", "Cadet! Jerry, morale officer. Jazz hands, activated. My vibe levels are optimal. Yours? Hmm. I'm picking up nerves."],
@@ -203,7 +229,7 @@ GAME_DATA.comms_conversations = {
             },
             deduction: {
                 lines: [
-                    ["Deiter", "Now, a deduction. You cannot spell disaster vithout ze... vhat?"]
+                    ["Deiter", "Now, one of my famous deductions. You cannot spell disaster vithout ze... vhat? Ze thing I love most. Facts. Numbers. Logs."]
                 ],
                 answer: "data", next: "packets",
                 right: [["Deiter", "Data! Of course. You cannot spell anything vithout ze data."]]
@@ -373,7 +399,11 @@ KC.mission.comms = {
             this.timeouts.push(t);
             return;
         }
-        this._goNode(this.conv.start);
+        // Return visit (Brian, 2026-12-07): a crew member already talked to
+        // offers a quick reminder of their words instead of the whole talk.
+        const rec = this._getRecord();
+        const back = (typeof this.conv.returnStart === "string" && rec.talked[this.conv.id] === true);
+        this._goNode(back ? this.conv.returnStart : this.conv.start);
     },
 
     stop: function() {
@@ -721,6 +751,16 @@ KC.mission.comms = {
             }
         } else {
             const learned = Array.isArray(this.conv.learns) ? this.conv.learns : [];
+            if (this.node && this.node.reminder === true) {
+                this.resultLines = [
+                    `Reminder from ${who}`,
+                    `Words: ${learned.join(", ")}`
+                ];
+                this.resultIndex = 0;
+                this._renderResults();
+                this._say(`${who}'s words: ${learned.map(w => `${w}, spelled ${this._spell(w)}`).join(". ")}. Press Enter to play again, Escape to return to the Hub, or Down Arrow to review the report.`);
+                return;
+            }
             this.resultLines = [
                 `Talked with ${who}`,
                 `First try: ${this.firstTry} of ${this.asked}`,

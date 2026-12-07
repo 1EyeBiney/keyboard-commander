@@ -549,6 +549,7 @@ KC.hub = {
     // Junie and Jerry have been talked to (the talking task).
     commsIndex:   0,
     commsIntroId: "D01-COMMS",
+    commsIntroSrc: "audio/intros/comms.mp3",
     commsIntroText: "Crew Comms. The virus knocked out ship comms, and the crew are AIs with no hands, so you type their side of the talk. Listen, type the word for your reply, and press Enter. Space repeats the question. Talk to Junie and Jerry to learn the words Lieutenant Deiter respects, then face Deiter's Deductions for the Security Badge.",
 
     enterCommsSetup: function(replay = false) {
@@ -605,14 +606,19 @@ KC.hub = {
         KC.els.displayText.textContent = content;
 
         const row = `${this.commsRowText(order[this.commsIndex])}, ${this.commsIndex + 1} of ${n}.`;
-        let lead = "";
-        if (isEntering) {
-            lead = "Crew Comms setup. Use the arrow keys to choose who to talk to, Enter to begin. Press X to toggle intro message. ";
-            // No Amelia recording yet: the screen reader reads the intro text.
-            if (!this.commsSkipIntro && !this.isCommsIntroDisabled()) lead = `${this.commsIntroText} ${lead}`;
+        const lead = isEntering ? "Crew Comms setup. Use the arrow keys to choose who to talk to, Enter to begin. Press X to toggle intro message. " : "";
+        const announceText = `${lead}${row}`;
+
+        // v3.64.0: Amelia's recorded intro, like the other missions' setup
+        // screens; the announcement waits for it, arrows cancel the wait.
+        if (isEntering && !this.commsSkipIntro && !this.isCommsIntroDisabled() && KC.audio && KC.audio.playIntro) {
+            KC.audio.playIntro(this.commsIntroSrc, (prefix) => {
+                KC.core.announce(prefix ? `${prefix} ${announceText}` : announceText);
+            });
+            return;
         }
         if (KC.audio && KC.audio.clearIntroCallback) KC.audio.clearIntroCallback();
-        KC.mission.comms._say(`${lead}${row}`);
+        KC.mission.comms._say(announceText);
     },
 
     toggleCommsIntro: function() {
@@ -620,10 +626,17 @@ KC.hub = {
         KC.state.profile.disabled_intros = KC.state.profile.disabled_intros || {};
         if (this.isCommsIntroDisabled()) {
             KC.state.profile.disabled_intros[this.commsIntroId] = false;
-            KC.mission.comms._say(`Intro Enabled. ${this.commsIntroText}`);
+            if (KC.audio && KC.audio.playIntro) {
+                KC.audio.playIntro(this.commsIntroSrc, () => {
+                    KC.core.announce("Intro Audio Enabled. Press X to toggle intro message.");
+                });
+            } else {
+                KC.core.announce("Intro Audio Enabled.");
+            }
         } else {
             KC.state.profile.disabled_intros[this.commsIntroId] = true;
-            KC.mission.comms._say("Intro Disabled.");
+            if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro(false);
+            KC.core.announce("Intro Audio Disabled.");
         }
         if (KC.core && KC.core.saveProgress) KC.core.saveProgress();
     },
