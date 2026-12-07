@@ -216,11 +216,12 @@ KC.handlers.archive = {
             return;
         }
 
-        // v3.50.0: Results screen — Enter returns to Hub.
+        // v3.50.0: Results screen. v3.60.0: Enter goes back to the setup
+        // screen to play again; Escape (engine killswitch) returns to the Hub.
         if (m.state === "COMPLETE") {
             if (e.key === "Enter") {
                 e.preventDefault();
-                m.exitToHub();
+                m.replayFromResults();
             }
             return;
         }
@@ -436,6 +437,17 @@ KC.mission.archive = {
         this.exitToHub();
     },
 
+    // v3.60.0: Results screen Enter. Same teardown as exitToHub, then the
+    // Earth Archive setup screen (level kept, intro skipped) instead of the Hub.
+    replayFromResults: function() {
+        this.stop();
+        if (KC.mission) KC.mission.activeHandler = null;
+        if (KC.audio && KC.audio.stopIntro)       KC.audio.stopIntro();
+        if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
+        if (KC.input && KC.input.flush)           KC.input.flush();
+        if (KC.hub && KC.hub.enterArchiveSetup)   KC.hub.enterArchiveSetup(true);
+    },
+
     /* ====================================================================
      *  Word / Letter pacing
      * ==================================================================== */
@@ -631,10 +643,10 @@ KC.mission.archive = {
 
         if (KC.els && KC.els.displayText) {
             KC.els.displayText.textContent =
-                `ARCHIVE RESTORED\n\nWords restored: ${words}\nMisses: ${misses}\n\n[Press Enter to return to the Hub]`;
+                `ARCHIVE RESTORED\n\nWords restored: ${words}\nMisses: ${misses}\n\n[Enter: Play Again | Escape: Return to Hub]`;
         }
         if (KC.core && KC.core.announce) {
-            KC.core.announce(`Archive defragmentation complete. Snippy is pleased. You restored ${wordTxt} with ${missTxt}. Press Enter to return to the Hub.`);
+            KC.core.announce(`Archive defragmentation complete. Snippy is pleased. You restored ${wordTxt} with ${missTxt}. Press Enter to play again, or Escape to return to the Hub.`);
         }
     },
 

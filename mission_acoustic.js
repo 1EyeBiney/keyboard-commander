@@ -148,10 +148,11 @@ KC.handlers.acoustic = {
             return;
         }
 
-        // Results screen — Enter returns to Hub.
+        // Results screen — Enter: setup screen to play again (v3.60.0).
+        // Escape is the engine killswitch -> Hub.
         if (m.state === "COMPLETE") {
             e.preventDefault();
-            if (e.key === "Enter") m.exitToHub();
+            if (e.key === "Enter") m.replayFromResults();
             return;
         }
 
@@ -313,6 +314,15 @@ KC.mission.acoustic = {
 
     endMission: function() {
         this.exitToHub();
+    },
+
+    replayFromResults: function() {
+        this.stop();
+        if (KC.mission) KC.mission.activeHandler = null;
+        if (KC.audio && KC.audio.stopIntro)       KC.audio.stopIntro();
+        if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
+        if (KC.input && KC.input.flush)           KC.input.flush();
+        if (KC.hub && KC.hub.enterAcousticSetup)  KC.hub.enterAcousticSetup(true);
     },
 
     /* ====================================================================
@@ -545,10 +555,10 @@ KC.mission.acoustic = {
         const firstTxt = `${first} of ${gaps} words on the first try`;
         if (KC.els && KC.els.displayText) {
             KC.els.displayText.textContent =
-                `MESSAGES RESTORED\n\nLevel ${this.level}\nMessages restored: ${msgs}\nFirst try: ${first} of ${gaps}\nMisses: ${this.totalMisses}\n+${blocks} Data Blocks\n\n[Press Enter to return to the Hub]`;
+                `MESSAGES RESTORED\n\nLevel ${this.level}\nMessages restored: ${msgs}\nFirst try: ${first} of ${gaps}\nMisses: ${this.totalMisses}\n+${blocks} Data Blocks\n\n[Enter: Play Again | Escape: Return to Hub]`;
         }
         if (KC.core && KC.core.announce) {
-            this._say(`All messages delivered. You restored ${msgTxt}, with ${firstTxt}. You earned ${blocks} Data Blocks. Press Enter to return to the Hub.`);
+            this._say(`All messages delivered. You restored ${msgTxt}, with ${firstTxt}. You earned ${blocks} Data Blocks. Press Enter to play again, or Escape to return to the Hub.`);
         }
     },
 

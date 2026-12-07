@@ -100,7 +100,6 @@ const GAME_DATA = {
         { label: "Keyboard Commander", type: "mission", target_id: "D00-MISSION-RACE", desc: "Race against your rival, Commander Keyboard, by typing words as fast as you can to win." },
         { label: "Data Dump", type: "mission", target_id: "ARC-STREAM-01", desc: "Survival mode: Type a continuous stream of characters before the system overflows." },
         { label: "The Earth Archive", type: "archive_mission", desc: "Library mode for new typists. Snippy plays animal sounds; you spell the word. Zero time pressure." },
-        { label: "Acoustic Analysis", type: "acoustic_mission", desc: "Crew Quarters Deck mission, here for testing. The virus has chewed holes in the crew's voice messages; type the word lost under the static." },
         { label: "Arcade", type: "arcade", desc: "Access specialized typing drills and alternate missions." },
         { label: "Archive", type: "archive", desc: "Review your career stats, old story logs, and mission briefings." },
         { label: "Data Cache", type: "cache", desc: "Check your digital wallet and currency balances." },
@@ -1333,7 +1332,9 @@ const GAME_DATA = {
     {
         name: "Combat Training",
         items: [
-            { name: "Launch Codes", target_id: "D00-MISSION-LAUNCH", reward_est: 30, desc: "Decrypt and type audio-dictated launch codes to defend against the Glitch Swarm.", obj: "Type each intercepted launch code before time expires." }
+            { name: "Launch Codes", target_id: "D00-MISSION-LAUNCH", reward_est: 30, desc: "Decrypt and type audio-dictated launch codes to defend against the Glitch Swarm.", obj: "Type each intercepted launch code before time expires." },
+            // v3.60.0: Crew Quarters Deck mission, in the arcade for testing.
+            { name: "Acoustic Analysis", type: "acoustic_mission", target_id: "D01-MISSION-ACOUSTIC", reward_est: "up to 160", desc: "The virus has chewed holes in the crew's voice messages. Type the word lost under the static so Snippy can deliver it.", obj: "Listen to each message, type the missing word, and press Enter." }
         ]
     }
   ],

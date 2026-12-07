@@ -502,11 +502,12 @@ KC.mission_launch = {
         ];
         KC.state.reportIndex = 0;
         
-        let reportHTML = KC.state.reportLines.join("<br>") + "<br><br>[Up/Down: Review Report | Space: Return to Hub]";
+        let reportHTML = KC.state.reportLines.join("<br>") + "<br><br>[Up/Down: Review Report | Enter: Play Again | Escape: Return to Hub]";
         KC.els.displayText.innerHTML = reportHTML;
         
         setTimeout(() => {
-            KC.core.announce(`Time expired. Mission Complete. Final Score: ${this.score}. Earned ${blocksEarned} Data Blocks. Press Space to return to Hub, or Down Arrow to review report.`);
+            if (KC.state.status !== "REPORT") return;   // v3.60.0: player already left the report
+            KC.core.announce(`Time expired. Mission Complete. Final Score: ${this.score}. Earned ${blocksEarned} Data Blocks. Press Enter to play again, Escape to return to the Hub, or Down Arrow to review the report.`);
         }, 4000);
     }
 };

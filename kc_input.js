@@ -291,6 +291,16 @@ KC.input = {
                 KC.mission.navigateReport(-1);
             } else if (e.key === "ArrowDown") {
                 KC.mission.navigateReport(1);
+            } else if (e.key === "Escape") {
+                // v3.60.0: Enter replays (mission setup), Escape returns to the Hub.
+                // Tutorials keep Enter-only so the lesson chain is not skipped.
+                const lesson = KC.state.activeLesson;
+                if (lesson && lesson.type === "tutorial") return;
+                if (KC.audio && KC.audio.stopIntro)       KC.audio.stopIntro();         // S6 step 1
+                if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();   // S6 step 2
+                this.flush();                                                           // S6 step 3
+                if (KC.mission) KC.mission.activeHandler = null;
+                KC.hub.enterHub();                                                      // S6 step 4
             }
             return;
         }

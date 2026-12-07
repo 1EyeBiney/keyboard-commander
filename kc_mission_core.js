@@ -852,7 +852,10 @@ KC.mission = {
             rewardLog.forEach(r => lines.push(r));
         }
         
-        lines.push("[Press Enter to Continue]");
+        // v3.60.0: missions replay from the report (Enter = setup screen,
+        // Escape = Hub). Tutorials still just continue.
+        const isTutorial = !!(KC.state.activeLesson && KC.state.activeLesson.type === "tutorial");
+        lines.push(isTutorial ? "[Press Enter to Continue]" : "[Enter: Play Again | Escape: Return to Hub]");
 
         KC.state.reportLines = lines;
         KC.state.reportIndex = 0;
@@ -860,11 +863,7 @@ KC.mission = {
         
         let audioSum = `${note}. Rating ${grade.split(' ')[0]}. Time ${time}. Accuracy ${acc} percent. Transmission Rate ${transmissionRate}. Max Streak ${maxStreak}. `;
         if (rewardLog && rewardLog.length > 0) audioSum += `Rewards: ${rewardLog.join(', ')}. `;
-        audioSum += "Press Enter.";
-        if (rewardLog && rewardLog.length > 0) {
-            audioSum += `Results: ${rewardLog.join('. ')}. `;
-        }
-        audioSum += "Press Enter to continue.";
+        audioSum += isTutorial ? "Press Enter to continue." : "Press Enter to play again, or Escape to return to the Hub.";
         
         KC.core.announce(audioSum);
     },

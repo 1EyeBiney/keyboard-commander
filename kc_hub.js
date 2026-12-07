@@ -255,6 +255,8 @@ KC.hub = {
     processArcadeSelection: function() {
         const dept = GAME_DATA.arcade[KC.state.arcade.tab];
         const item = dept.items[KC.state.arcade.index];
+        // v3.60.0: Acoustic Analysis has its own setup screen.
+        if (item.type === "acoustic_mission") { this.enterAcousticSetup(); return; }
         KC.mission.loadLesson(item.target_id);
     },
 
@@ -280,12 +282,16 @@ KC.hub = {
     archiveSetupIndex: 0,      // selected row
     archiveVolumeIndex: 0,     // selected volume option
 
-    enterArchiveSetup: function() {
+    // v3.60.0: replay = true when coming back from the results screen: keep
+    // the chosen level and skip Amelia's intro.
+    enterArchiveSetup: function(replay = false) {
         KC.state.status = "ARCHIVE_SETUP";
         if (KC.input && KC.input.flush) KC.input.flush();
         this.archiveSetupIndex = 0;
-        this.archiveVolumeIndex = 0;
+        if (replay !== true) this.archiveVolumeIndex = 0;
+        this.archiveSkipIntro = (replay === true);
         this.renderArchiveSetup(true);
+        this.archiveSkipIntro = false;
     },
 
     // Saved settings, read through a whitelist (S1). Profiles made before
@@ -337,7 +343,7 @@ KC.hub = {
         // missions' setup screens. X toggles it (saved in disabled_intros).
         // While it plays, the screen reader announcement waits for it to end;
         // moving through the rows cancels that wait and announces at once.
-        if (isEntering && !this.isArchiveIntroDisabled() && KC.audio && KC.audio.playIntro) {
+        if (isEntering && !this.archiveSkipIntro && !this.isArchiveIntroDisabled() && KC.audio && KC.audio.playIntro) {
             KC.audio.playIntro(this.archiveIntroSrc, (prefix) => {
                 KC.core.announce(prefix ? `${prefix} ${announceText}` : announceText);
             });
@@ -450,10 +456,14 @@ KC.hub = {
     acousticIntroId:  "D01-MISSION-ACOUSTIC",
     acousticIntroSrc: "audio/intros/acoustic.mp3",
 
-    enterAcousticSetup: function() {
+    // v3.60.0: replay = true when coming back from the results screen: the
+    // level stays as chosen and Amelia's intro is skipped.
+    enterAcousticSetup: function(replay = false) {
         KC.state.status = "ACOUSTIC_SETUP";
         if (KC.input && KC.input.flush) KC.input.flush();
+        this.acousticSkipIntro = (replay === true);
         this.renderAcousticSetup(true);
+        this.acousticSkipIntro = false;
     },
 
     renderAcousticSetup: function(isEntering = false) {
@@ -474,7 +484,7 @@ KC.hub = {
         const lead = isEntering ? "Acoustic Analysis setup. Use the arrow keys to choose a level, Enter to begin. Press X to toggle intro message. " : "";
         const announceText = `${lead}${label}. ${this.acousticLevelIndex + 1} of ${n}.`;
 
-        if (isEntering && !this.isAcousticIntroDisabled() && KC.audio && KC.audio.playIntro) {
+        if (isEntering && !this.acousticSkipIntro && !this.isAcousticIntroDisabled() && KC.audio && KC.audio.playIntro) {
             KC.audio.playIntro(this.acousticIntroSrc, (prefix) => {
                 KC.core.announce(prefix ? `${prefix} ${announceText}` : announceText);
             });
