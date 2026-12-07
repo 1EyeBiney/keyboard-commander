@@ -1,4 +1,4 @@
-/* mission_launch.js - v3.43.2 */
+/* mission_launch.js - v3.61.0 */
 window.KC = window.KC || {};
 
 KC.mission_launch = {
@@ -14,12 +14,17 @@ KC.mission_launch = {
     state: "WAITING", 
     codeLength: 4,
     zone: "Numbers (Numpad)",
-    mode: "shadow", // v3.43: 'shadow' (type-along) | 'recall' (wait-for-tone)
+    mode: "shadow", // v3.43: 'shadow' (type-along) | 'recall' (wait-for-tone) | v3.61: 'sequence' (growing chain)
+    startLength: 3,       // v3.61: Sequence mode starting chain length
+    repeatUsed: false,    // v3.61: Sequence mode allows one Down Arrow repeat per run
+    chainBroken: false,   // v3.61: set when a wrong key ends a Sequence run
+    advanceTimer: null,   // v3.61: pending auto-advance to the next link
     timerInterval: null,
     
     pools: {
         "Numbers (Numpad)": "0123456789".split(''),
         "Numbers (Number Row)": "0123456789".split(''),
+        "Bottom Row": "ZXCVBNM,.".split(''),
         "Numbers and Alpha": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ".split(''),
         "Numbers and Symbols": "0123456789!@#$%^&*()".split(''),
         "Numbers, Letters and Symbols": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$%^&*()".split(''),
@@ -41,7 +46,8 @@ KC.mission_launch = {
                     "$": "sym_dollar_sign", "%": "sym_percent", "^": "sym_carat",
                     "&": "sym_ampersand", "*": "sym_asterisk", "(": "sym_open_parenthesis",
                     ")": "sym_closed_parenthesis", "-": "sym_dash", "=": "sym_equals",
-                    "/": "sym_forward_slash", "?": "sym_question_mark", "+": "sym_plus"
+                    "/": "sym_forward_slash", "?": "sym_question_mark", "+": "sym_plus",
+                    ",": "sym_comma", ".": "sym_period"
                 };
                 if(symMapSnu[char]) snuKey = `${symMapSnu[char]}_snu`;
             }
@@ -64,12 +70,52 @@ KC.mission_launch = {
                     "!": "sym_exclamation_point_am", "@": "sym_at_symbol_am", "#": "sym_hash_am",
                     "$": "sym_dollar_sign_am", "%": "sym_percent_am", "^": "sym_carat_am",
                     "&": "sym_ampersand_am", "*": "sym_asterisk_am", "(": "sym_open_parenthesis_am",
-                    ")": "sym_close_parenthesis_am"
+                    ")": "sym_close_parenthesis_am",
+                    ",": "sym_comma_am", ".": "sym_period_am"
                 };
                 if(symMap[char]) path = `audio/symbols/${symMap[char]}`;
             }
         }
         return path;
+    },
+
+    // v3.61: Screen-reader-friendly name for a code character (punctuation by name).
+    speakChar: function(ch) {
+        const names = {
+            ",": "comma", ".": "period", "!": "exclamation point", "@": "at sign", "#": "hash",
+            "$": "dollar sign", "%": "percent", "^": "caret", "&": "ampersand", "*": "asterisk",
+            "(": "open parenthesis", ")": "close parenthesis", " ": "space"
+        };
+        return names[ch] || ch;
+    },
+
+    // v3.61: Announce, re-sending when the text matches the last announcement so it is still read.
+    say: function(text) {
+        const lr = KC.els && KC.els.liveRegion;
+        if (lr && lr.innerText === text) {
+            lr.innerText = "";
+            setTimeout(() => KC.core.announce(text), 80);
+            return;
+        }
+        KC.core.announce(text);
+    },
+
+    isSequence: function() { return this.mode === "sequence"; },
+
+    // v3.61: Best Sequence chain per zone, kept in profile.mission_records.
+    getSequenceBest: function() {
+        const p = KC.state.profile;
+        const rec = p && p.mission_records && p.mission_records[this.id];
+        return (rec && rec.sequence_best && rec.sequence_best[this.zone]) || 0;
+    },
+
+    updateStatus: function() {
+        if (this.isSequence()) {
+            const chain = this.codesCleared ? (this.startLength + this.codesCleared - 1) : 0;
+            KC.core.updateStatusBar(`LAUNCH CODES SEQUENCE | CHAIN: ${chain} | BEST: ${this.getSequenceBest()}`);
+        } else {
+            KC.core.updateStatusBar(`LAUNCH CODES | SCORE: ${this.score} | TIME: ${this.timeRemaining}`);
+        }
     },
 
     init: function(config) {
@@ -85,7 +131,13 @@ KC.mission_launch = {
         this.codeLength = config.codeLength || 4;
         this.zone = config.zone || "Numbers (Numpad)";
         // v3.43: Gameplay mode. Defaults to legacy Shadow behavior.
-        this.mode = (config.mode === "recall") ? "recall" : "shadow";
+        this.mode = (config.mode === "recall" || config.mode === "sequence") ? config.mode : "shadow";
+        this.startLength = Math.min(6, Math.max(2, config.startLength || 3));
+        this.repeatUsed = false;
+        this.chainBroken = false;
+        this.targetCode = "";
+        if (this.advanceTimer) clearTimeout(this.advanceTimer);
+        this.advanceTimer = null;
         this.currentIndex = 0;
         this.state = "WAITING";
         
@@ -104,6 +156,14 @@ KC.mission_launch = {
         this._diag = [];
         this._diagMax = 300;
         
+        if (this.isSequence()) {
+            this.updateStatus();
+            KC.els.displayText.innerHTML = `MISSION: LAUNCH CODES - SEQUENCE<br>The Core reads a chain. After the tone, type the whole chain.<br>Each round adds one link. One wrong key breaks the chain.<br>Press SPACE to hear the first chain.<br>Press DOWN ARROW to repeat the chain (once per run).`;
+            const intros = (KC.state.profile && KC.state.profile.disabled_intros) || {};
+            const story = intros[this.id] ? "" : "The virus knocked out the Core's security lattice. The Core is rebuilding it one link at a time. Echo each chain back after the tone, and it adds a link. ";
+            this.say(`Sequence mode. ${story}Starting length ${this.startLength}. Best chain in this zone: ${this.getSequenceBest()}. Press Space to hear the first chain.`);
+            return;
+        }
         KC.core.updateStatusBar(`LAUNCH CODES | SCORE: 0 | TIME: ${this.timeRemaining}`);
         KC.els.displayText.innerHTML = `MISSION: LAUNCH CODES<br>Press SPACE to dictate the first code.<br>Press DOWN ARROW to repeat code (-10s penalty).`;
         
@@ -113,6 +173,12 @@ KC.mission_launch = {
     start: function() {
         this.state = "STARTING";
         if (KC.audio && KC.audio.playSound) KC.audio.playSound('powerup');
+        if (this.isSequence()) {
+            // v3.61: Sequence mode is untimed.
+            KC.core.announce("Linking to the Core. Stand by.");
+            setTimeout(() => this.generateCode(), 1500);
+            return;
+        }
         KC.core.announce("Intercepting launch codes. Stand by.");
         this.startTimer();
         setTimeout(() => this.generateCode(), 1500);
@@ -184,10 +250,22 @@ KC.mission_launch = {
     generateCode: function() {
         // v3.39.5-fix: Invalidate any in-flight dictation chain BEFORE building the new code.
         this.dictationId = (this.dictationId || 0) + 1;
+        if (!this.isActive) return;
+        if (this.advanceTimer) { clearTimeout(this.advanceTimer); this.advanceTimer = null; }
         const pool = this.pools[this.zone] || this.pools["Numbers (Numpad)"];
-        this.targetCode = "";
-        for(let i = 0; i < this.codeLength; i++) {
-            this.targetCode += pool[Math.floor(Math.random() * pool.length)];
+        const pick = () => pool[Math.floor(Math.random() * pool.length)];
+        if (this.isSequence()) {
+            // v3.61: Same chain each round, plus one new link at the end.
+            if (!this.targetCode) {
+                for (let i = 0; i < this.startLength; i++) this.targetCode += pick();
+            } else {
+                this.targetCode += pick();
+            }
+        } else {
+            this.targetCode = "";
+            for(let i = 0; i < this.codeLength; i++) {
+                this.targetCode += pick();
+            }
         }
         this.currentIndex = 0;
         this.state = "DICTATING";
@@ -243,7 +321,7 @@ KC.mission_launch = {
                 this.state = "TYPING";
                 // v3.43: Recall Mode end-of-dictation "Go" cue. Shadow mode plays nothing.
                 // v3.43.2: Triple-fire for phase-aligned waveform summing (amplitude boost).
-                if (this.mode === "recall" && KC.audio && KC.audio.playSynth) {
+                if ((this.mode === "recall" || this.mode === "sequence") && KC.audio && KC.audio.playSynth) {
                     KC.audio.playSynth(23);
                     KC.audio.playSynth(23);
                     KC.audio.playSynth(23);
@@ -311,6 +389,7 @@ KC.mission_launch = {
                 this.start();
                 return;
             }
+            if (this.isSequence()) return; // v3.61: rounds advance on their own
             if(this.state === "DONE" || this.state === "FAILED") {
                 this.generateCode();
             }
@@ -322,6 +401,22 @@ KC.mission_launch = {
         // WAITING/STARTING are all correctly rejected here.
         const allow = (this.state === "TYPING" || this.state === "DICTATING");
         if (!allow) return;
+
+        if (e.key === "ArrowDown" && this.isSequence()) {
+            if (this.repeatUsed) {
+                if (KC.audio && KC.audio.playSound) KC.audio.playSound('error');
+                this.say("Repeat already used this run.");
+                return;
+            }
+            this.repeatUsed = true;
+            this.say("Repeating the chain. That was your one repeat.");
+            this.currentIndex = 0;
+            this.dictationId = (this.dictationId || 0) + 1;
+            this.state = "DICTATING";
+            this.updateDisplay();
+            setTimeout(() => { if (this.isActive && this.state === "DICTATING") this.dictateCode(); }, 1200);
+            return;
+        }
 
         if (e.key === "ArrowDown") {
             this.timeRemaining -= 10;
@@ -364,6 +459,16 @@ KC.mission_launch = {
             // Sentinel S2: dictationId is intentionally NOT bumped — we want the
             // current chain to keep running so the cue still fires at the end.
             // Sentinel S3: currentIndex reset to 0 to keep evaluation aligned.
+            // v3.61: Sequence mode — same wait-for-tone rule, but no time penalty.
+            if (this.isSequence() && this.state === "DICTATING") {
+                this.currentIndex = 0;
+                this.diag('EARLY_LAUNCH', { rawKey: e.key, rawCode: e.code });
+                if (KC.audio && KC.audio.playSound) KC.audio.playSound('error');
+                this.say("Wait for the tone, then type the whole chain.");
+                this.updateDisplay();
+                return;
+            }
+
             if (this.mode === "recall" && this.state === "DICTATING") {
                 this.timeRemaining -= 10;
                 if (this.timeRemaining <= 0) {
@@ -404,6 +509,26 @@ KC.mission_launch = {
                     // success announcement.
                     this.dictationId = (this.dictationId || 0) + 1;
                     
+                    if (this.isSequence()) {
+                        this.score += (this.targetCode.length * 10);
+                        const len = this.targetCode.length;
+                        this.updateStatus();
+                        this.updateDisplay();
+                        if (len % 5 === 0) {
+                            if (KC.audio && KC.audio.playSound) KC.audio.playSound('success');
+                            this.say(`Chain ${len} locked. Next link coming.`);
+                        } else {
+                            if (KC.audio && KC.audio.playSound) KC.audio.playSound('click');
+                            this.say(`Link ${len} locked.`);
+                        }
+                        const myId = this.dictationId;
+                        this.advanceTimer = setTimeout(() => {
+                            this.advanceTimer = null;
+                            if (this.isActive && this.state === "DONE" && this.dictationId === myId) this.generateCode();
+                        }, 1800);
+                        return;
+                    }
+
                     // v3.39.4: ARIA Mutation Toggle
                     this.ariaToggle = !this.ariaToggle;
                     const successMsg = this.ariaToggle ? "Code accepted. Press Space for next code." : "Code verified. Press Space for next code.";
@@ -426,8 +551,17 @@ KC.mission_launch = {
                 // don't keep announcing over the rejection message.
                 this.dictationId = (this.dictationId || 0) + 1;
 
+                if (this.isSequence()) {
+                    this.chainBroken = true;
+                    if (KC.audio && KC.audio.playSound) KC.audio.playSound('failure');
+                    this.updateDisplay();
+                    this.say(`Chain broken at link ${this.currentIndex + 1} of ${this.targetCode.length}. Expected ${this.speakChar(targetChar)}, you typed ${this.speakChar(typedChar)}.`);
+                    setTimeout(() => { if (this.isActive) this.endMission(); }, 3500);
+                    return;
+                }
+
                 // v3.39.5: Verbose error reporting
-                KC.core.announce(`Code rejected. Expected ${targetChar}, but received ${typedChar}. Press Space for next code.`);
+                KC.core.announce(`Code rejected. Expected ${this.speakChar(targetChar)}, but received ${this.speakChar(typedChar)}. Press Space for next code.`);
                 if(KC.audio && KC.audio.playSound) KC.audio.playSound('error');
             }
             this.updateDisplay();
@@ -435,12 +569,17 @@ KC.mission_launch = {
     },
 
     updateDisplay: function() {
-        let displayHTML = `MISSION: LAUNCH CODES<br><br>`;
+        let displayHTML = this.isSequence() ? `MISSION: LAUNCH CODES - SEQUENCE<br><br>` : `MISSION: LAUNCH CODES<br><br>`;
+        if (this.isSequence()) displayHTML += `CHAIN LENGTH: ${this.targetCode.length} | BEST: ${this.getSequenceBest()}<br>`;
         displayHTML += `TARGET: [ENCRYPTED]<br>`;
         
         let typedPart = this.targetCode.substring(0, this.currentIndex);
         
-        if (this.state === "FAILED") {
+        if (this.state === "FAILED" && this.isSequence()) {
+            displayHTML += `INPUT: ${typedPart}[X] - CHAIN BROKEN`;
+        } else if (this.state === "DONE" && this.isSequence()) {
+            displayHTML += `INPUT: ${typedPart} - LINK LOCKED<br><br>Next link coming.`;
+        } else if (this.state === "FAILED") {
             displayHTML += `INPUT: ${typedPart}[X] - REJECTED<br><br>Press SPACE for next code.`;
         } else if (this.state === "DONE") {
             displayHTML += `INPUT: ${typedPart} - ACCEPTED<br><br>Press SPACE for next code.`;
@@ -452,8 +591,12 @@ KC.mission_launch = {
     },
 
     endMission: function() {
+        if (!this.isActive) return; // v3.61: guard double end (broken chain timer + Escape)
         this.isActive = false;
         clearInterval(this.timerInterval);
+        this.timerInterval = null;
+        if (this.advanceTimer) { clearTimeout(this.advanceTimer); this.advanceTimer = null; }
+        this.dictationId = (this.dictationId || 0) + 1;
         if (KC.mission) KC.mission.activeHandler = null;
 
         // Triple-Staggered Spatial Explosion Sequence
@@ -496,6 +639,10 @@ KC.mission_launch = {
         }
         
         KC.state.status = "REPORT";
+        if (this.isSequence()) {
+            this.sequenceReport(acc, blocksEarned);
+            return;
+        }
         KC.state.reportLines = [
             ">> LAUNCH CODES: AFTER ACTION REPORT <<",
             "STATUS: TIME EXPIRED",
@@ -515,6 +662,42 @@ KC.mission_launch = {
         setTimeout(() => {
             if (KC.state.status !== "REPORT") return;   // v3.60.0: player already left the report
             KC.core.announce(`Time expired. Mission Complete. Final Score: ${this.score}. Earned ${blocksEarned} Data Blocks. Press Enter to play again, Escape to return to the Hub, or Down Arrow to review the report.`);
+        }, 4000);
+    },
+
+    // v3.61: Sequence mode results. Longest chain = the longest chain typed back in full.
+    sequenceReport: function(acc, blocksEarned) {
+        const longest = this.codesCleared ? (this.startLength + this.codesCleared - 1) : 0;
+        const oldBest = this.getSequenceBest();
+        const isRecord = longest > oldBest;
+        const p = KC.state.profile;
+        if (p) {
+            p.mission_records = p.mission_records || {};
+            const rec = p.mission_records[this.id] || {};
+            rec.sequence_best = rec.sequence_best || {};
+            rec.sequence_runs = (rec.sequence_runs || 0) + 1;
+            if (isRecord) rec.sequence_best[this.zone] = longest;
+            p.mission_records[this.id] = rec;
+            KC.core.saveProgress();
+        }
+        const status = this.chainBroken ? "CHAIN BROKEN" : "RUN ENDED";
+        KC.state.reportLines = [
+            ">> LAUNCH CODES SEQUENCE: AFTER ACTION REPORT <<",
+            `STATUS: ${status}`,
+            `ZONE: ${this.zone}`,
+            `LONGEST CHAIN: ${longest}`,
+            isRecord ? `NEW RECORD! (Previous best: ${oldBest})` : `BEST CHAIN: ${oldBest}`,
+            `ROUNDS CLEARED: ${this.codesCleared}`,
+            `ACCURACY: ${acc.toFixed(1)}%`,
+            `REWARD: ${blocksEarned} Data Blocks`,
+            `>> NEW BALANCE: ${(p && p.wallet) ? p.wallet.data_blocks : 0} Data Blocks <<`
+        ];
+        KC.state.reportIndex = 0;
+        KC.els.displayText.innerHTML = KC.state.reportLines.join("<br>") + "<br><br>[Up/Down: Review Report | Enter: Play Again | Escape: Return to Hub]";
+        const recordText = isRecord ? "New record! " : "";
+        setTimeout(() => {
+            if (KC.state.status !== "REPORT") return;
+            this.say(`${status === "CHAIN BROKEN" ? "Chain broken." : "Run ended."} Longest chain: ${longest}. ${recordText}Earned ${blocksEarned} Data Blocks. Press Enter to play again, Escape to return to the Hub, or Down Arrow to review the report.`);
         }, 4000);
     }
 };

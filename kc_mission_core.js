@@ -36,6 +36,7 @@ KC.mission = {
     regionsLaunch: [
         { name: "Numbers (Numpad)",                 forceBoth: true },
         { name: "Numbers (Number Row)",             forceBoth: true },
+        { name: "Bottom Row",                       forceBoth: true },   // v3.61: Z to M, comma, period
         { name: "Numbers and Alpha",                forceBoth: true },
         { name: "Numbers and Symbols",              forceBoth: true },
         { name: "Numbers, Letters and Symbols",     forceBoth: true },
@@ -128,6 +129,7 @@ KC.mission = {
             lengthMode: 1,
             codeLength: lesson.params?.codeLength || 4,
             launchMode: lesson.params?.launchMode || "shadow",
+            seqStartLength: 3,   // v3.61: Sequence mode starting chain length (2-6)
             voice: defaultVoice
         };
 
@@ -201,6 +203,8 @@ KC.mission = {
             if (params.lengthMode === 0) lenLabel = "SHORT (3x10s)";
             else if (params.lengthMode === 1) lenLabel = "MEDIUM (3x20s)";
             else                              lenLabel = "LONG (3x30s)";
+        } else if (isLaunch && params.launchMode === "sequence") {
+            lenLabel = "UNTIMED (Sequence)";
         } else if (isLaunch) {
             if (params.lengthMode === 0) { lesson.drill_length = 30;  lenLabel = "SHORT (30s)"; }
             else if (params.lengthMode === 1) { lesson.drill_length = 60; lenLabel = "MEDIUM (60s)"; }
@@ -242,6 +246,8 @@ KC.mission = {
         } else if (isReflex) {
             const wMap = { 1: "1600ms", 2: "1400ms", 3: "1200ms", 4: "1000ms", 5: "800ms" };
             specialLabel = `Window:      ${wMap[params.difficulty] || "1200ms"} reaction`;
+        } else if (isLaunch && params.launchMode === "sequence") {
+            specialLabel = `Start Length: ${params.seqStartLength || 3}`;
         } else if (isLaunch) {
             specialLabel = `Code Length: ${params.codeLength || 4}`;
         }
@@ -274,7 +280,7 @@ KC.mission = {
         // v3.43: Launch Mode row (Shadow vs Recall)
         let launchModeLabel = "";
         if (isLaunch) {
-            launchModeLabel = (params.launchMode === "recall") ? "Recall" : "Shadow";
+            launchModeLabel = (params.launchMode === "recall") ? "Recall" : (params.launchMode === "sequence") ? "Sequence" : "Shadow";
             content += R(6, `Mode:        ${launchModeLabel}`) + '\n';
         }
         content += R(startRow, `[ START MISSION ]`) + '\n';
@@ -330,7 +336,9 @@ KC.mission = {
             }
         }
 
-        let announceText = `${rowLabels[this.setupCursor]}: ${rowValues[this.setupCursor]}`;
+        // v3.61: Announce the row's position, e.g. "Mode: Sequence, 7 of 9".
+        const rowVal = rowValues[this.setupCursor];
+        let announceText = `${rowLabels[this.setupCursor]}${rowVal ? ": " + rowVal : ""}, ${this.setupCursor + 1} of ${rowLabels.length}`;
 
         if (!silent && !navOnly) {
             let instructions = "Use Arrow keys to adjust. Press Enter to start, or Escape to cancel.";
@@ -349,8 +357,23 @@ KC.mission = {
                 KC.core.announce(announceText);
             }
         } else if (!silent) {
-            KC.core.announce(announceText);
+            this._say(announceText);
         }
+    },
+
+    // v3.61: Announce, re-sending when the text matches the last announcement so it is still read.
+    _say: function(text) {
+        const lr = KC.els && KC.els.liveRegion;
+        if (lr && lr.innerText === text) {
+            lr.innerText = "";
+            setTimeout(() => KC.core.announce(text), 80);
+            return;
+        }
+        KC.core.announce(text);
+    },
+
+    _isSequenceMode: function() {
+        return this._isLaunchMission() && KC.state.missionParams && KC.state.missionParams.launchMode === "sequence";
     },
 
     changeMissionSetting: function(dir) {
@@ -409,10 +432,16 @@ KC.mission = {
         this.renderMissionStart(KC.state.activeLesson, true);
         
         const regionName = currentRegions[current].name;
-        KC.core.announce(`Target Zone: ${regionName}`);
+        this._say(`Target Zone: ${regionName}, ${current + 1} of ${currentRegions.length}`);
     },
 
     changeMissionLength: function(dir) {
+        // v3.61: Sequence mode has no clock.
+        if (this._isSequenceMode()) {
+            KC.audio.playSound('error');
+            this._say("Length: Untimed in Sequence mode. The run ends when the chain breaks.");
+            return;
+        }
         if (KC.audio.playSynth) {
             if (dir > 0) KC.audio.playSynth(3);
             else KC.audio.playSynth(4);
@@ -529,19 +558,29 @@ KC.mission = {
 
     changeCodeLength: function(dir) {
         if (KC.audio.playSynth) KC.audio.playSynth(34); else KC.audio.playSound('click');
+        // v3.61: In Sequence mode this row is the starting chain length, 2 to 6.
+        if (this._isSequenceMode()) {
+            let n = (KC.state.missionParams.seqStartLength || 3) + dir;
+            if (n < 2) n = 6;
+            if (n > 6) n = 2;
+            KC.state.missionParams.seqStartLength = n;
+            this.renderMissionStart(KC.state.activeLesson, true);
+            this._say(`Start Length: ${n}, ${n - 1} of 5`);
+            return;
+        }
         let current = KC.state.missionParams.codeLength || 4;
         current += dir;
         if (current < 4) current = 12;
         if (current > 12) current = 4;
         KC.state.missionParams.codeLength = current;
         this.renderMissionStart(KC.state.activeLesson, true);
-        KC.core.announce(`Code Length: ${current}`);
+        this._say(`Code Length: ${current}, ${current - 3} of 9`);
     },
 
     // v3.43: Toggle between Shadow Mode (type-along) and Recall Mode (working-memory).
     changeLaunchMode: function(dir) {
         if (KC.audio.playSynth) KC.audio.playSynth(34); else KC.audio.playSound('click');
-        const modes = ["shadow", "recall"];
+        const modes = ["shadow", "recall", "sequence"];
         let current = modes.indexOf(KC.state.missionParams.launchMode || "shadow");
         if (current < 0) current = 0;
         current += dir;
@@ -551,9 +590,10 @@ KC.mission = {
         this.renderMissionStart(KC.state.activeLesson, true);
         const announceMap = {
             shadow: "Shadow Mode. Type-along permitted during dictation.",
-            recall: "Recall Mode. Wait for the launch tone before typing."
+            recall: "Recall Mode. Wait for the launch tone before typing.",
+            sequence: "Sequence Mode. The Core reads a chain, you type it all back after the tone, and each round adds one link. One wrong key breaks the chain. Untimed."
         };
-        KC.core.announce(announceMap[modes[current]]);
+        this._say(`${announceMap[modes[current]]} ${current + 1} of ${modes.length}`);
     },
 
     changeVoice: function(dir) {
@@ -619,7 +659,8 @@ KC.mission = {
                 time: timeLimit,
                 codeLength: KC.state.missionParams.codeLength || 4,
                 zone: zoneName,
-                mode: KC.state.missionParams.launchMode || "shadow"
+                mode: KC.state.missionParams.launchMode || "shadow",
+                startLength: KC.state.missionParams.seqStartLength || 3
             };
             KC.state.status = "ACTIVE_TYPING";
             this.activeHandler = KC.mission_launch;
