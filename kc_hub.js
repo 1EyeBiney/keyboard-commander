@@ -258,6 +258,7 @@ KC.hub = {
         // v3.60.0: Acoustic Analysis has its own setup screen.
         if (item.type === "acoustic_mission") { this.enterAcousticSetup(); return; }
         if (item.type === "comms_mission") { this.enterCommsSetup(); return; }      // v3.63.0
+        if (item.type === "incinerator_mission") { this.enterIncinSetup(); return; } // v3.65.0
         KC.mission.loadLesson(item.target_id);
     },
 
@@ -664,6 +665,114 @@ KC.hub = {
 
         KC.mission.comms.init({ conversation: id });
         KC.mission.comms.start();
+    },
+
+    // --- THE INCINERATOR SETUP (v3.65.0) ---
+    // Garbage Deck boss, in the Arcade for testing. Two rows: the Snippy talk
+    // (the talking task) and the fight, locked until Snippy has been talked
+    // to. Up/Down or Left/Right choose, Enter begins, X toggles the intro,
+    // Escape returns. The plan's 500 Data Blocks unlock is not enforced yet.
+    incinIndex:  0,
+    incinRows:   ["talk", "boss"],
+    incinIntroId: "D00-INCINERATOR",
+    incinIntroText: "The Incinerator, the Garbage Deck boss. The garbage chute jammed and the incinerator is overheating. Talk to Snippy first. Then type home row keys to vent the heat through three stages: single keys, a burn queue, and whole words. A crackling drone rises with the heat. If it reaches the top, the chamber melts down and only that stage starts again. Space repeats the target and tells you the heat. Beat it for the Access Card to the Service Elevator.",
+
+    enterIncinSetup: function(replay = false) {
+        KC.state.status = "INCIN_SETUP";
+        if (KC.input && KC.input.flush) KC.input.flush();
+        this.incinIndex = this.incinTalked() ? 1 : 0;      // the fight once Snippy is talked to
+        this.incinSkipIntro = (replay === true);
+        this.renderIncinSetup(true);
+        this.incinSkipIntro = false;
+    },
+
+    incinRecord: function() {
+        const p = KC.state.profile;
+        return (p && p.mission_records && p.mission_records["D00-INCINERATOR"]) ? p.mission_records["D00-INCINERATOR"] : {};
+    },
+
+    incinTalked: function() {
+        const rec = this.incinRecord();
+        return !!(rec.talked && rec.talked.snippy === true);
+    },
+
+    incinRowText: function(row) {
+        const rec = this.incinRecord();
+        if (row === "talk") return `Talk to Snippy: ${this.incinTalked() ? "talked" : "not talked yet"}`;
+        if (row === "boss") {
+            if (!this.incinTalked()) return "The Incinerator: locked, talk to Snippy first";
+            return rec.access_card === true ? "The Incinerator: Access Card earned" : "The Incinerator: the boss";
+        }
+        return "";
+    },
+
+    isIncinIntroDisabled: function() {
+        const d = (KC.state.profile && KC.state.profile.disabled_intros) ? KC.state.profile.disabled_intros : {};
+        return d[this.incinIntroId] === true;
+    },
+
+    renderIncinSetup: function(isEntering = false) {
+        const rows = this.incinRows;
+        const n = rows.length;
+        this.incinIndex = ((this.incinIndex % n) + n) % n;
+
+        let content = "THE INCINERATOR — GARBAGE DECK BOSS\n\n";
+        content += "The garbage chute jammed. Vent the heat before the chamber melts down.\n\n";
+        rows.forEach((row, i) => {
+            content += `${i === this.incinIndex ? "> " : "  "}${this.incinRowText(row)}\n`;
+        });
+        content += "\n[Up/Down or Left/Right to choose, Enter to begin, Escape to return, X to toggle intro]";
+        KC.els.displayText.textContent = content;
+
+        const row = `${this.incinRowText(rows[this.incinIndex])}, ${this.incinIndex + 1} of ${n}.`;
+        const lead = isEntering ? "Incinerator setup. Use the arrow keys to choose, Enter to begin. Press X to toggle intro message. " : "";
+        // No recorded intro yet: the screen reader reads it first.
+        const intro = (isEntering && !this.incinSkipIntro && !this.isIncinIntroDisabled()) ? this.incinIntroText + " " : "";
+        if (KC.audio && KC.audio.clearIntroCallback) KC.audio.clearIntroCallback();
+        KC.mission.incinerator._say(`${intro}${lead}${row}`);
+    },
+
+    toggleIncinIntro: function() {
+        if (!KC.state.profile) return;
+        KC.state.profile.disabled_intros = KC.state.profile.disabled_intros || {};
+        if (this.isIncinIntroDisabled()) {
+            KC.state.profile.disabled_intros[this.incinIntroId] = false;
+            KC.core.announce(`Intro Enabled. ${this.incinIntroText}`);
+        } else {
+            KC.state.profile.disabled_intros[this.incinIntroId] = true;
+            KC.core.announce("Intro Disabled.");
+        }
+        if (KC.core && KC.core.saveProgress) KC.core.saveProgress();
+    },
+
+    adjustIncinSetup: function(dir) {
+        this.incinIndex += dir;
+        this.renderIncinSetup(false);
+    },
+
+    selectIncinSetup: function() {
+        const row = this.incinRows[this.incinIndex];
+        if (row === "talk") {
+            if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro();
+            KC.state.status = "ACTIVE_TYPING";
+            KC.mission.activeHandler = KC.handlers.comms;
+            if (KC.input && KC.input.flush) KC.input.flush();
+            KC.mission.comms.init({ conversation: "snippy" });
+            KC.mission.comms.start();
+            return;
+        }
+        if (row !== "boss") return;                           // S1
+        if (!this.incinTalked()) {
+            if (KC.audio && KC.audio.playSound) KC.audio.playSound('error');
+            KC.mission.incinerator._say("Locked. Talk to Snippy first.");
+            return;
+        }
+        if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro();
+        KC.state.status = "ACTIVE_TYPING";
+        KC.mission.activeHandler = KC.handlers.incinerator;
+        if (KC.input && KC.input.flush) KC.input.flush();
+        KC.mission.incinerator.init();
+        KC.mission.incinerator.start();
     },
 
     // --- FABRICATOR ---

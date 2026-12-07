@@ -400,6 +400,7 @@ const GAME_DATA = {
       "word_ju_ash": "audio/words/ash_ju.mp3",
       "word_ju_gash": "audio/words/gash_ju.mp3",
       "word_ju_flask": "audio/words/flask_ju.mp3",
+      "word_ju_alfalfa": "audio/words/alfalfa_ju.mp3", "word_ju_lass": "audio/words/lass_ju.mp3", // v3.65.0 (Incinerator)
       "word_ju_slash": "audio/words/slash_ju.mp3",
       "word_ju_salad": "audio/words/salad_ju.mp3",
       "word_ju_alas": "audio/words/alas_ju.mp3",
@@ -1388,7 +1389,9 @@ const GAME_DATA = {
             // v3.60.0: Crew Quarters Deck mission, in the arcade for testing.
             { name: "Acoustic Analysis", type: "acoustic_mission", target_id: "D01-MISSION-ACOUSTIC", reward_est: "up to 160", desc: "The virus has chewed holes in the crew's voice messages. Type the word lost under the static so Snippy can deliver it.", obj: "Listen to each message, type the missing word, and press Enter." },
             // v3.63.0: Crew Quarters Deck talking task and Deiter boss, in the arcade for testing.
-            { name: "Crew Comms", type: "comms_mission", target_id: "D01-COMMS", reward_est: "up to 140", desc: "The crew have no hands, so you type their side of the talk. Learn what Lieutenant Deiter respects from Junie and Jerry, then win the Security Badge.", obj: "Listen, type the word for your reply, and press Enter. Space repeats the question." }
+            { name: "Crew Comms", type: "comms_mission", target_id: "D01-COMMS", reward_est: "up to 140", desc: "The crew have no hands, so you type their side of the talk. Learn what Lieutenant Deiter respects from Junie and Jerry, then win the Security Badge.", obj: "Listen, type the word for your reply, and press Enter. Space repeats the question." },
+            // v3.65.0: Garbage Deck boss and its Snippy talk, in the arcade for testing.
+            { name: "The Incinerator", type: "incinerator_mission", target_id: "D00-INCINERATOR", reward_est: "up to 120", desc: "The garbage chute jammed and the incinerator is overheating. Talk to Snippy, then vent the heat through three stages of home row typing to win the Access Card for the Service Elevator.", obj: "Type the home row keys Snippy calls. Right keys vent heat; a meltdown restarts only that stage." }
         ]
     }
   ],

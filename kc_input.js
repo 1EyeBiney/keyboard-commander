@@ -494,6 +494,23 @@ KC.input = {
             return;
         }
 
+        // --- INCIN_SETUP (v3.65.0) --- same shape as COMMS_SETUP.
+        if (KC.state.status === "INCIN_SETUP") {
+            if (e.repeat) return;                                // S4
+            e.preventDefault();
+            if (e.key === "ArrowRight" || e.key === "ArrowDown")   { KC.audio.playSound('click'); KC.hub.adjustIncinSetup(1); }
+            else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { KC.audio.playSound('click'); KC.hub.adjustIncinSetup(-1); }
+            else if (e.key === "Enter")     { this.flush(); KC.hub.selectIncinSetup(); }
+            else if (e.key === "x" || e.key === "X") { KC.hub.toggleIncinIntro(); }
+            else if (e.key === "Escape") {
+                if (KC.audio && KC.audio.stopIntro)        KC.audio.stopIntro();         // S6 step 1
+                if (KC.audio && KC.audio.stopActiveAudio)  KC.audio.stopActiveAudio();   // S6 step 2
+                this.flush();                                                            // S6 step 3
+                KC.hub.enterHub();                                                       // S6 step 4
+            }
+            return;
+        }
+
         // --- CACHE ---
         if (KC.state.status === "CACHE") {
             e.preventDefault(); 

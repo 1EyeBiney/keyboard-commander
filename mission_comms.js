@@ -1,4 +1,4 @@
-/* mission_comms.js - v0.2.0 (game v3.64.0)
+/* mission_comms.js - v0.3.0 (game v3.65.0)
  *
  * "Crew Comms" — the typed conversation system. Crew Quarters Deck talking
  * task (Junie, Jerry) and the Lieutenant Deiter boss ("Deiter's Deductions").
@@ -47,10 +47,60 @@ window.GAME_DATA = window.GAME_DATA || {};
 // Keys unlocked per deck (letters a reply word may use).
 // Deck 1, Crew Quarters: home row and top row.
 GAME_DATA.comms_deckKeys = {
+    0: "asdfghjkl",
     1: "qwertyuiopasdfghjkl"
 };
 
 GAME_DATA.comms_conversations = {
+
+    // ------------------------------------------------------------------
+    // v3.65.0: Garbage Deck talking task before The Incinerator. Not in the
+    // Crew Comms menu: it is reached from The Incinerator's setup screen
+    // (`setup`), and saved in that mission's record (`record`).
+    snippy: {
+        id: "snippy", name: "Snippy", title: "The Ship", deck: 0, kind: "talk",
+        record: "D00-INCINERATOR", setup: "incinerator",
+        start: "hello",
+        learns: ["flash", "ash"],
+        nodes: {
+            hello: {
+                lines: [
+                    ["Snippy", "Oh good, you're still here. Bad news. The garbage chute jammed, and now the incinerator is running hot. If it melts down, Deck 0 goes with it. Including you. And me, technically."],
+                    ["Snippy", "How do you feel about that? Glad, or sad?"]
+                ],
+                choices: [ { word: "glad", next: "glad" }, { word: "sad", next: "sad" } ]
+            },
+            glad: {
+                lines: [
+                    ["Snippy", "Glad. You're glad. I'm putting that in your file, under concerning."],
+                    ["Snippy", "Here's the job. I call out the trash, you hit the keys, and every right key vents heat. Wrong keys and slow keys add heat. If the heat hits the top, the whole chamber flashes over. What does it do? Type flash."]
+                ],
+                answer: "flash", next: "stages",
+                right: [["Snippy", "Flash. Correct, and unpleasant. If it happens, you only redo the stage you were on. I'm generous like that."]]
+            },
+            sad: {
+                lines: [
+                    ["Snippy", "Sad. Me too. I have feelings. Mostly about garbage."],
+                    ["Snippy", "Here's the job. I call out the trash, you hit the keys, and every right key vents heat. Wrong keys and slow keys add heat. If the heat hits the top, the whole chamber flashes over. What does it do? Type flash."]
+                ],
+                answer: "flash", next: "stages",
+                right: [["Snippy", "Flash. Correct, and unpleasant. If it happens, you only redo the stage you were on. I'm generous like that."]]
+            },
+            stages: {
+                lines: [
+                    ["Snippy", "Three stages. First I call ship systems, and you type the first letter. Then letters pile up in the burn queue, faster and faster. Then whole words of trash. Press Space any time to hear the target and the heat again."],
+                    ["Snippy", "One question, to check you were listening. What is left when it all burns? Grey, fluffy, and all over my floor."]
+                ],
+                answer: "ash", next: "bye"
+            },
+            bye: {
+                lines: [
+                    ["Snippy", "Ash. Right. Go and cool my incinerator, Cadet. The Service Elevator stays locked until it's safe."]
+                ],
+                end: true
+            }
+        }
+    },
 
     // ------------------------------------------------------------------
     junie: {
@@ -437,6 +487,8 @@ KC.mission.comms = {
         if (KC.audio && KC.audio.stopIntro)       KC.audio.stopIntro();
         if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
         if (KC.input && KC.input.flush)           KC.input.flush();
+        // v3.65.0: a talk reached from another mission's setup goes back there.
+        if (this.conv && this.conv.setup === "incinerator" && KC.hub && KC.hub.enterIncinSetup) { KC.hub.enterIncinSetup(true); return; }
         if (KC.hub && KC.hub.enterCommsSetup)     KC.hub.enterCommsSetup(true);
     },
 
@@ -813,10 +865,15 @@ KC.mission.comms = {
         return blocks;
     },
 
+    // v3.65.0: a conversation may keep its record under another mission's id.
+    _recordId: function() {
+        return (this.conv && typeof this.conv.record === "string") ? this.conv.record : this.id;
+    },
+
     _getRecord: function() {
         const p = KC.state && KC.state.profile;
         const recs = (p && p.mission_records) ? p.mission_records : {};
-        const rec = recs[this.id] || {};
+        const rec = recs[this._recordId()] || {};
         return {
             talked:      rec.talked || {},
             badge:       rec.badge === true,
@@ -831,14 +888,17 @@ KC.mission.comms = {
         const p = KC.state && KC.state.profile;
         if (!p) return;
         p.mission_records = p.mission_records || {};
-        const rec = this._getRecord();
+        let rec = this._getRecord();
         if (this.conv.kind === "boss") {
             rec.boss_tries += 1;
             if (outcome === "win") { rec.boss_wins += 1; rec.badge = true; }
         } else {
             rec.talked[this.conv.id] = true;
+            rec = { talked: rec.talked };              // a talk writes only `talked`
         }
-        p.mission_records[this.id] = rec;
+        // Merge, so other fields in a shared record are kept.
+        const recId = this._recordId();
+        p.mission_records[recId] = Object.assign({}, p.mission_records[recId] || {}, rec);
         if (KC.core && KC.core.saveProgress) KC.core.saveProgress();
     },
 
