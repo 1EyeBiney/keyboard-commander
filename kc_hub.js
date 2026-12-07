@@ -201,6 +201,10 @@ KC.hub = {
             setTimeout(() => {
                 this.enterArchiveSetup();
             }, 600);
+        } else if (selected.type === "acoustic_mission") {
+            setTimeout(() => {
+                this.enterAcousticSetup();
+            }, 600);
         } else if (selected.type === "engineering") {
              setTimeout(() => {
                  // Engineering Module stub
@@ -430,6 +434,97 @@ KC.hub = {
             homeRow:   this.getArchiveHomeRow()
         });
         KC.mission.archive.start();
+    },
+
+    // --- ACOUSTIC ANALYSIS SETUP (v3.59.0) ---
+    // Crew Quarters Deck mission, on the Garbage Deck menu for testing.
+    // One row (Level). Left/Right changes it, Enter begins, X toggles
+    // Amelia's intro, Escape returns. S1 whitelist: hard-coded level ids.
+    acousticLevels: [
+        { id: "lvl1", label: "Level 1: Short Words (home row and top row keys)", level: 1 },
+        { id: "lvl2", label: "Level 2: Longer Words (home row and top row keys)", level: 2 },
+        { id: "lvl3", label: "Level 3: Any Letters (longer messages)", level: 3 },
+        { id: "lvl4", label: "Level 4: Two Missing Words", level: 4 }
+    ],
+    acousticLevelIndex: 0,
+    acousticIntroId:  "D01-MISSION-ACOUSTIC",
+    acousticIntroSrc: "audio/intros/acoustic.mp3",
+
+    enterAcousticSetup: function() {
+        KC.state.status = "ACOUSTIC_SETUP";
+        if (KC.input && KC.input.flush) KC.input.flush();
+        this.renderAcousticSetup(true);
+    },
+
+    renderAcousticSetup: function(isEntering = false) {
+        const n = this.acousticLevels.length;
+        this.acousticLevelIndex = ((this.acousticLevelIndex % n) + n) % n;
+        const label = this.acousticLevels[this.acousticLevelIndex].label;
+
+        let content = "ACOUSTIC ANALYSIS — COMMS REPAIR SETUP\n\n";
+        content += "The virus has chewed holes in the crew's voice messages.\n";
+        content += "Type the word lost under the static so Snippy can deliver it.\n\n";
+        content += `> ${label}\n`;
+        content += "\n[Left/Right to change level, Enter to begin, Escape to return, X to toggle intro]";
+        KC.els.displayText.textContent = content;
+
+        const lead = isEntering ? "Acoustic Analysis setup. Use Left and Right to change the level, Enter to begin. Press X to toggle intro message. " : "";
+        const announceText = `${lead}${label}.`;
+
+        if (isEntering && !this.isAcousticIntroDisabled() && KC.audio && KC.audio.playIntro) {
+            KC.audio.playIntro(this.acousticIntroSrc, (prefix) => {
+                KC.core.announce(prefix ? `${prefix} ${announceText}` : announceText);
+            });
+            return;
+        }
+        if (KC.audio && KC.audio.clearIntroCallback) KC.audio.clearIntroCallback();
+        KC.core.announce(announceText);
+    },
+
+    isAcousticIntroDisabled: function() {
+        const d = (KC.state.profile && KC.state.profile.disabled_intros) ? KC.state.profile.disabled_intros : {};
+        return d[this.acousticIntroId] === true;
+    },
+
+    toggleAcousticIntro: function() {
+        if (!KC.state.profile) return;
+        KC.state.profile.disabled_intros = KC.state.profile.disabled_intros || {};
+        if (this.isAcousticIntroDisabled()) {
+            KC.state.profile.disabled_intros[this.acousticIntroId] = false;
+            if (KC.audio && KC.audio.playIntro) {
+                KC.audio.playIntro(this.acousticIntroSrc, () => {
+                    KC.core.announce("Intro Audio Enabled. Press X to toggle intro message.");
+                });
+            } else {
+                KC.core.announce("Intro Audio Enabled.");
+            }
+        } else {
+            KC.state.profile.disabled_intros[this.acousticIntroId] = true;
+            if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro(false);
+            KC.core.announce("Intro Audio Disabled.");
+        }
+        if (KC.core && KC.core.saveProgress) KC.core.saveProgress();
+    },
+
+    adjustAcousticSetup: function(dir) {
+        this.acousticLevelIndex += dir;
+        this.renderAcousticSetup(false);
+    },
+
+    selectAcousticSetup: function() {
+        const active = this.acousticLevels[this.acousticLevelIndex];
+        if (!active) return;                                  // S1
+        if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro();
+
+        KC.state.status = "ACTIVE_TYPING";
+        KC.mission.activeHandler = KC.handlers.acoustic;
+        if (KC.input && KC.input.flush) KC.input.flush();
+
+        KC.els.displayText.textContent =
+            `ACOUSTIC ANALYSIS — LEVEL ${active.level}\nListen to the message, then type the missing word.\n[Esc to return to Hub]`;
+
+        KC.mission.acoustic.init({ level: active.level });
+        KC.mission.acoustic.start();
     },
 
     // --- FABRICATOR ---

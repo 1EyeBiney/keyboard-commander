@@ -340,6 +340,7 @@ KC.input = {
                 else if (selected.type === "cache") KC.hub.enterDataCache();
                 else if (selected.type === "archive") KC.hub.enterArchive();
                 else if (selected.type === "archive_mission") KC.hub.enterArchiveSetup();
+                else if (selected.type === "acoustic_mission") KC.hub.enterAcousticSetup();
                 else if (selected.type === "echoc") KC.echoc.init(); 
                 else if (selected.type === "settings") KC.hub.openSettingsMenu();
                 else if (selected.type === "stay_out") {
@@ -438,6 +439,24 @@ KC.input = {
             else if (e.key === "ArrowLeft")  { KC.audio.playSound('click'); KC.hub.adjustArchiveSetup(-1); }
             else if (e.key === "Enter")   { this.flush(); KC.hub.selectArchiveSetup(); }
             else if (e.key === "x" || e.key === "X") { KC.hub.toggleArchiveIntro(); }   // v3.58.0
+            else if (e.key === "Escape") {
+                if (KC.audio && KC.audio.stopIntro)        KC.audio.stopIntro();         // S6 step 1
+                if (KC.audio && KC.audio.stopActiveAudio)  KC.audio.stopActiveAudio();   // S6 step 2
+                this.flush();                                                            // S6 step 3
+                KC.hub.enterHub();                                                       // S6 step 4
+            }
+            return;
+        }
+
+        // --- ACOUSTIC_SETUP (v3.59.0) --- same shape as ARCHIVE_SETUP.
+        if (KC.state.status === "ACOUSTIC_SETUP") {
+            if (e.repeat) return;                                // S4
+            e.preventDefault();
+            if (e.key === "ArrowRight")     { KC.audio.playSound('click'); KC.hub.adjustAcousticSetup(1); }
+            else if (e.key === "ArrowLeft") { KC.audio.playSound('click'); KC.hub.adjustAcousticSetup(-1); }
+            else if (e.key === "ArrowDown" || e.key === "ArrowUp") { KC.audio.playSound('click'); KC.hub.renderAcousticSetup(false); }
+            else if (e.key === "Enter")     { this.flush(); KC.hub.selectAcousticSetup(); }
+            else if (e.key === "x" || e.key === "X") { KC.hub.toggleAcousticIntro(); }
             else if (e.key === "Escape") {
                 if (KC.audio && KC.audio.stopIntro)        KC.audio.stopIntro();         // S6 step 1
                 if (KC.audio && KC.audio.stopActiveAudio)  KC.audio.stopActiveAudio();   // S6 step 2
