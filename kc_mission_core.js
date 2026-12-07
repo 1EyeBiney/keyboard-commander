@@ -896,7 +896,7 @@ KC.mission = {
         // v3.60.0: missions replay from the report (Enter = setup screen,
         // Escape = Hub). Tutorials still just continue.
         const isTutorial = !!(KC.state.activeLesson && KC.state.activeLesson.type === "tutorial");
-        lines.push(isTutorial ? "[Press Enter to Continue]" : "[Enter: Play Again | Escape: Return to Hub]");
+        lines.push(isTutorial ? "[Enter: Continue | Up/Down: Review Report]" : "[Up/Down: Review Report | Enter: Play Again | Escape: Return to Hub]");
 
         KC.state.reportLines = lines;
         KC.state.reportIndex = 0;
@@ -904,7 +904,8 @@ KC.mission = {
         
         let audioSum = `${note}. Rating ${grade.split(' ')[0]}. Time ${time}. Accuracy ${acc} percent. Transmission Rate ${transmissionRate}. Max Streak ${maxStreak}. `;
         if (rewardLog && rewardLog.length > 0) audioSum += `Rewards: ${rewardLog.join(', ')}. `;
-        audioSum += isTutorial ? "Press Enter to continue." : "Press Enter to play again, or Escape to return to the Hub.";
+        // v3.62.0: every results screen names Enter, Escape and Down Arrow (Brian's standard).
+        audioSum += isTutorial ? "Press Enter to continue, or Down Arrow to review the report." : "Press Enter to play again, Escape to return to the Hub, or Down Arrow to review the report.";
         
         KC.core.announce(audioSum);
     },
@@ -916,7 +917,9 @@ KC.mission = {
         if (KC.state.reportIndex < 0) KC.state.reportIndex = 0;
         if (KC.state.reportIndex >= KC.state.reportLines.length) KC.state.reportIndex = KC.state.reportLines.length - 1;
         this.renderReport();
-        KC.core.announce(KC.state.reportLines[KC.state.reportIndex]);
+        // v3.62.0: say the line's position; re-sent at the ends so it is still read.
+        const line = String(KC.state.reportLines[KC.state.reportIndex]).replace(/&gt;/g, '').replace(/&lt;/g, '').trim();
+        this._say(`${line}, ${KC.state.reportIndex + 1} of ${KC.state.reportLines.length}`);
     },
 
     renderReport: function() {

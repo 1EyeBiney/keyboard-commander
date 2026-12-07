@@ -218,11 +218,12 @@ KC.handlers.archive = {
 
         // v3.50.0: Results screen. v3.60.0: Enter goes back to the setup
         // screen to play again; Escape (engine killswitch) returns to the Hub.
+        // v3.62.0: Up/Down read the results one line at a time.
         if (m.state === "COMPLETE") {
-            if (e.key === "Enter") {
-                e.preventDefault();
-                m.replayFromResults();
-            }
+            e.preventDefault();
+            if (e.key === "Enter") m.replayFromResults();
+            else if (e.key === "ArrowDown") m._reviewResults(1);
+            else if (e.key === "ArrowUp") m._reviewResults(-1);
             return;
         }
 
@@ -641,13 +642,38 @@ KC.mission.archive = {
         const wordTxt = (words === 1) ? "1 word" : `${words} words`;
         const missTxt = (misses === 1) ? "1 miss" : `${misses} misses`;
 
-        if (KC.els && KC.els.displayText) {
-            KC.els.displayText.textContent =
-                `ARCHIVE RESTORED\n\nWords restored: ${words}\nMisses: ${misses}\n\n[Enter: Play Again | Escape: Return to Hub]`;
-        }
+        this.resultLines = ["Archive restored", `Words restored: ${words}`, `Misses: ${misses}`];
+        this.resultIndex = 0;
+        this._renderResults();
         if (KC.core && KC.core.announce) {
-            KC.core.announce(`Archive defragmentation complete. Snippy is pleased. You restored ${wordTxt} with ${missTxt}. Press Enter to play again, or Escape to return to the Hub.`);
+            this._sayResult(`Archive defragmentation complete. Snippy is pleased. You restored ${wordTxt} with ${missTxt}. Press Enter to play again, Escape to return to the Hub, or Down Arrow to review the report.`);
         }
+    },
+
+    // v3.62.0: results screen review, one line per Up/Down press.
+    _renderResults: function() {
+        if (!KC.els || !KC.els.displayText || !this.resultLines) return;
+        const body = this.resultLines.map((l, i) => (i === this.resultIndex ? "> " : "  ") + l.toUpperCase()).join("\n");
+        KC.els.displayText.textContent = `${body}\n\n[Up/Down: Review Report | Enter: Play Again | Escape: Return to Hub]`;
+    },
+
+    _reviewResults: function(dir) {
+        if (!this.resultLines) return;
+        const n = this.resultLines.length;
+        this.resultIndex = Math.max(0, Math.min(n - 1, this.resultIndex + dir));
+        this._renderResults();
+        this._sayResult(`${this.resultLines[this.resultIndex]}, ${this.resultIndex + 1} of ${n}`);
+    },
+
+    // Announce, re-sending when the text matches the last announcement so it is still read.
+    _sayResult: function(text) {
+        const lr = KC.els && KC.els.liveRegion;
+        if (lr && lr.innerText === text) {
+            lr.innerText = "";
+            setTimeout(() => KC.core.announce(text), 80);
+            return;
+        }
+        KC.core.announce(text);
     },
 
     /* ====================================================================

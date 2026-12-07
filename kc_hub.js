@@ -337,7 +337,8 @@ KC.hub = {
         KC.els.displayText.textContent = content;
 
         const lead = isEntering ? "Earth Archive setup. Use Left and Right to change a setting, Enter to begin. Press X to toggle intro message. " : "";
-        const announceText = `${lead}${this.archiveRowText(rows[this.archiveSetupIndex])}.`;
+        // v3.62.0: row position, e.g. "Finger Guide: Every letter, 2 of 3".
+        const announceText = `${lead}${this.archiveRowText(rows[this.archiveSetupIndex])}, ${this.archiveSetupIndex + 1} of ${rows.length}.`;
 
         // v3.58.0: Amelia's mission intro plays on entry, like the other
         // missions' setup screens. X toggles it (saved in disabled_intros).

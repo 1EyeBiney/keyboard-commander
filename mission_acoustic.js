@@ -150,9 +150,12 @@ KC.handlers.acoustic = {
 
         // Results screen — Enter: setup screen to play again (v3.60.0).
         // Escape is the engine killswitch -> Hub.
+        // v3.62.0: Up/Down read the results one line at a time.
         if (m.state === "COMPLETE") {
             e.preventDefault();
             if (e.key === "Enter") m.replayFromResults();
+            else if (e.key === "ArrowDown") m._reviewResults(1);
+            else if (e.key === "ArrowUp") m._reviewResults(-1);
             return;
         }
 
@@ -553,13 +556,34 @@ KC.mission.acoustic = {
 
         const msgTxt = (msgs === 1) ? "1 message" : `${msgs} messages`;
         const firstTxt = `${first} of ${gaps} words on the first try`;
-        if (KC.els && KC.els.displayText) {
-            KC.els.displayText.textContent =
-                `MESSAGES RESTORED\n\nLevel ${this.level}\nMessages restored: ${msgs}\nFirst try: ${first} of ${gaps}\nMisses: ${this.totalMisses}\n+${blocks} Data Blocks\n\n[Enter: Play Again | Escape: Return to Hub]`;
-        }
+        this.resultLines = [
+            "Messages restored",
+            `Level ${this.level}`,
+            `Messages restored: ${msgs}`,
+            `First try: ${first} of ${gaps}`,
+            `Misses: ${this.totalMisses}`,
+            `Earned ${blocks} Data Blocks`
+        ];
+        this.resultIndex = 0;
+        this._renderResults();
         if (KC.core && KC.core.announce) {
-            this._say(`All messages delivered. You restored ${msgTxt}, with ${firstTxt}. You earned ${blocks} Data Blocks. Press Enter to play again, or Escape to return to the Hub.`);
+            this._say(`All messages delivered. You restored ${msgTxt}, with ${firstTxt}. You earned ${blocks} Data Blocks. Press Enter to play again, Escape to return to the Hub, or Down Arrow to review the report.`);
         }
+    },
+
+    // v3.62.0: results screen review, one line per Up/Down press.
+    _renderResults: function() {
+        if (!KC.els || !KC.els.displayText || !this.resultLines) return;
+        const body = this.resultLines.map((l, i) => (i === this.resultIndex ? "> " : "  ") + l.toUpperCase()).join("\n");
+        KC.els.displayText.textContent = `${body}\n\n[Up/Down: Review Report | Enter: Play Again | Escape: Return to Hub]`;
+    },
+
+    _reviewResults: function(dir) {
+        if (!this.resultLines) return;
+        const n = this.resultLines.length;
+        this.resultIndex = Math.max(0, Math.min(n - 1, this.resultIndex + dir));
+        this._renderResults();
+        this._say(`${this.resultLines[this.resultIndex]}, ${this.resultIndex + 1} of ${n}`);
     },
 
     // Data Blocks (Brian, 2026-12-06). Only a finished play pays; Esc pays
