@@ -464,12 +464,15 @@ KC.hub = {
         let content = "ACOUSTIC ANALYSIS — COMMS REPAIR SETUP\n\n";
         content += "The virus has chewed holes in the crew's voice messages.\n";
         content += "Type the word lost under the static so Snippy can deliver it.\n\n";
-        content += `> ${label}\n`;
-        content += "\n[Left/Right to change level, Enter to begin, Escape to return, X to toggle intro]";
+        this.acousticLevels.forEach((lv, i) => {
+            content += `${i === this.acousticLevelIndex ? "> " : "  "}${lv.label}\n`;
+        });
+        content += "\n[Up/Down or Left/Right to choose a level, Enter to begin, Escape to return, X to toggle intro]";
         KC.els.displayText.textContent = content;
 
-        const lead = isEntering ? "Acoustic Analysis setup. Use Left and Right to change the level, Enter to begin. Press X to toggle intro message. " : "";
-        const announceText = `${lead}${label}.`;
+        // v3.59.1: position in the list, so every arrow press says something new.
+        const lead = isEntering ? "Acoustic Analysis setup. Use the arrow keys to choose a level, Enter to begin. Press X to toggle intro message. " : "";
+        const announceText = `${lead}${label}. ${this.acousticLevelIndex + 1} of ${n}.`;
 
         if (isEntering && !this.isAcousticIntroDisabled() && KC.audio && KC.audio.playIntro) {
             KC.audio.playIntro(this.acousticIntroSrc, (prefix) => {
@@ -478,7 +481,7 @@ KC.hub = {
             return;
         }
         if (KC.audio && KC.audio.clearIntroCallback) KC.audio.clearIntroCallback();
-        KC.core.announce(announceText);
+        KC.mission.acoustic._say(announceText);
     },
 
     isAcousticIntroDisabled: function() {

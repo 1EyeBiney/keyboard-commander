@@ -452,9 +452,10 @@ KC.input = {
         if (KC.state.status === "ACOUSTIC_SETUP") {
             if (e.repeat) return;                                // S4
             e.preventDefault();
-            if (e.key === "ArrowRight")     { KC.audio.playSound('click'); KC.hub.adjustAcousticSetup(1); }
-            else if (e.key === "ArrowLeft") { KC.audio.playSound('click'); KC.hub.adjustAcousticSetup(-1); }
-            else if (e.key === "ArrowDown" || e.key === "ArrowUp") { KC.audio.playSound('click'); KC.hub.renderAcousticSetup(false); }
+            // v3.59.1: Up/Down move through the levels too. They used to repeat
+            // the same label, which screen readers skip, so only "blank" was heard.
+            if (e.key === "ArrowRight" || e.key === "ArrowDown")   { KC.audio.playSound('click'); KC.hub.adjustAcousticSetup(1); }
+            else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { KC.audio.playSound('click'); KC.hub.adjustAcousticSetup(-1); }
             else if (e.key === "Enter")     { this.flush(); KC.hub.selectAcousticSetup(); }
             else if (e.key === "x" || e.key === "X") { KC.hub.toggleAcousticIntro(); }
             else if (e.key === "Escape") {

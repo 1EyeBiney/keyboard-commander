@@ -259,7 +259,7 @@ KC.mission.acoustic = {
     start: function() {
         if (!this.isActive) return;
         if (!this.queue.length) {
-            if (KC.core && KC.core.announce) KC.core.announce("No messages found. Returning to Hub.");
+            if (KC.core && KC.core.announce) this._say("No messages found. Returning to Hub.");
             const t = setTimeout(() => this.exitToHub(), 1800);
             this.timeouts.push(t);
             return;
@@ -406,7 +406,7 @@ KC.mission.acoustic = {
         this._clearIdle();
         const typed = this.buffer.trim().toLowerCase();
         if (typed === "") {
-            if (KC.core && KC.core.announce) KC.core.announce("Type the missing word first, then press Enter.");
+            if (KC.core && KC.core.announce) this._say("Type the missing word first, then press Enter.");
             this._armIdle(this.IDLE_FIRST_MS);
             return;
         }
@@ -431,7 +431,7 @@ KC.mission.acoustic = {
             this._resetGap();
             this.state = "LISTENING";
             this._render();
-            if (KC.core && KC.core.announce) KC.core.announce("Correct. Now the second missing word.");
+            if (KC.core && KC.core.announce) this._say("Correct. Now the second missing word.");
             this._armIdle(this.IDLE_FIRST_MS);
             return;
         }
@@ -487,7 +487,7 @@ KC.mission.acoustic = {
             this.revealed = true;
             msg = `You typed ${typed}. The word is ${word}, spelled ${word.toUpperCase().split("").join(" ")}. Type ${word} and press Enter.`;
         }
-        if (KC.core && KC.core.announce) KC.core.announce(msg);
+        if (KC.core && KC.core.announce) this._say(msg);
 
         // Replay the message once the screen reader has had time to speak,
         // unless the player has already started typing.
@@ -503,7 +503,7 @@ KC.mission.acoustic = {
     // 2nd miss: Snippy's line, then the clean missing word. Missing clips fall
     // back to the screen reader so the hint still works before audio exists.
     _playWordHint: function(typed, word, tok) {
-        if (KC.core && KC.core.announce) KC.core.announce(`You typed ${typed}.`);
+        if (KC.core && KC.core.announce) this._say(`You typed ${typed}.`);
         const lines = GAME_DATA.acoustic_hintVO || [];
         let pick = null;
         if (lines.length) {
@@ -548,7 +548,7 @@ KC.mission.acoustic = {
                 `MESSAGES RESTORED\n\nLevel ${this.level}\nMessages restored: ${msgs}\nFirst try: ${first} of ${gaps}\nMisses: ${this.totalMisses}\n+${blocks} Data Blocks\n\n[Press Enter to return to the Hub]`;
         }
         if (KC.core && KC.core.announce) {
-            KC.core.announce(`All messages delivered. You restored ${msgTxt}, with ${firstTxt}. You earned ${blocks} Data Blocks. Press Enter to return to the Hub.`);
+            this._say(`All messages delivered. You restored ${msgTxt}, with ${firstTxt}. You earned ${blocks} Data Blocks. Press Enter to return to the Hub.`);
         }
     },
 
@@ -614,6 +614,20 @@ KC.mission.acoustic = {
         KC.els.statusBar.textContent = `Acoustic Analysis — Level ${this.level}`;
     },
 
+    // v3.59.1: Screen readers skip a live-region update whose text is the
+    // same as before (e.g. "You typed tee. Try again." twice). Repeated text
+    // is cleared first and written back a moment later so it is always read.
+    _say: function(text) {
+        const lr = KC.els && KC.els.liveRegion;
+        if (!KC.core || !KC.core.announce) return;
+        if (lr && lr.innerText === text) {
+            lr.innerText = "";
+            setTimeout(() => KC.core.announce(text), 80);
+            return;
+        }
+        KC.core.announce(text);
+    },
+
     _newToken: function() {
         const tok = (Date.now() << 0) ^ Math.floor(Math.random() * 0xffff);
         this.dictationId = tok;
@@ -645,7 +659,7 @@ KC.mission.acoustic = {
             KC.audio.playAudio(key, "", cb);
             return;
         }
-        if (KC.core && KC.core.announce) KC.core.announce(text);
+        if (KC.core && KC.core.announce) this._say(text);
         const t = setTimeout(cb, estMs);
         this.timeouts.push(t);
     }
