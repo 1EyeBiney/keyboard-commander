@@ -1,6 +1,6 @@
 # Keyboard Commander: Mission Music Plan
 
-Written 2026-12-08 for game version 3.65.6. Updated 2026-12-08: Earth Archive now African safari, The Incinerator less industrial. This is a planning document only. The game does not read it, and no music is wired in yet.
+Written 2026-12-08 for game version 3.65.6. Updated 2026-12-08: Earth Archive now African safari, The Incinerator now light industrial (third try). This is a planning document only. The game does not read it, and no music is wired in yet.
 
 ## How music works in the game today
 
@@ -39,18 +39,20 @@ Listed in the order I would make them.
 
 - Story: the garbage chute jammed and the incinerator is overheating. Three stages, heat rising. Snippy talks first, then the Incinerator itself growls in a robot voice.
 - Watch out: the heat meter is a sound. The game plays a low drone that rises in pitch with the heat, plus a fire loop and a crackle band. The music must leave room for it, so no sub bass rumble, no fire or crackle textures, and no alarm sounds.
-- Changed 2026-12-08: Brian's first two Suno tracks from the heavy industrial prompt were too harsh for students. The new direction is a friendly action-adventure feel, not industrial.
-- Mood: upbeat, energetic and a bit playful, like a cartoon adventure race against the clock. Exciting, but never harsh or dark.
+- History: try 1 was heavy industrial (too harsh for students). Try 2 was a cartoon adventure (not appealing). Try 3 below, 2026-12-08: industrial, but light. Keep the pipes and metal thumping, lose the heavy metal guitar and the grungy, distorted sounds.
+- Mood: a busy, clanking engine room that is working hard. Driving and focused, but clean and bright, never angry or dark.
 - Tempo: about 110 BPM.
-- Instruments: bouncy plucked synths, a funky bass guitar in the low mids, light electronic drums, pizzicato strings, maybe a little soft marimba or glockenspiel. Keep metal clanks, distortion, grinding sounds and heavy hits out, and nothing sustained down low.
+- Instruments: pipe and metal percussion (struck pipes, tin cans, anvil taps), a tight mid-range kick and snare, clean muted bass guitar or clean synth bass in the low mids, short clean synth stabs or a pulsing clean arpeggio. Keep out electric guitar (distorted or heavy), grinding noise, fuzz, screeching feedback and sub bass.
 - Option: three versions, one per stage, at 100, 115 and 125 BPM, so the music climbs with the stages. One set of 4 tracks is also fine.
 - Suno style prompt (one set):
 
-  `instrumental upbeat cartoon adventure, bouncy plucked synths, funky bass guitar, light electronic drums, playful pizzicato strings, energetic and fun, friendly sci fi action, 110 bpm, bright and clean, no distortion, no heavy drums, no sub bass, no vocals, no alarms`
+  `instrumental light industrial groove, clanking metal pipes and tin percussion, crisp tight drums, clean muted bass guitar, clean pulsing synth arpeggio, busy engine room, driving but bright, 110 bpm, no guitar, no distortion, no grunge, no heavy metal, no sub bass, no vocals, no alarms`
 
-- Stage 3 version (faster, more excitement, still friendly):
+- Stage 3 version (faster, more urgent, still clean):
 
-  `instrumental fast fun adventure chase, driving funky bass, quick plucked synth arpeggios, crisp light drums, excited pizzicato strings, heroic and playful, 125 bpm, bright, no distortion, no industrial sounds, no sub bass, no vocals, no sirens`
+  `instrumental fast light industrial, rapid metal pipe percussion, crisp driving drums, clean bass ostinato, tense clean synth stabs, urgent factory rhythm, 125 bpm, bright and clean, no guitar, no distortion, no grunge, no heavy metal, no sub bass, no vocals, no sirens`
+
+- If it still comes out too rough, add `minimal, polished, lo-fi warmth` to the prompt, or add `glockenspiel accents` to soften it.
 
 ### 2. Deiter's Deductions (Crew Comms boss)
 
