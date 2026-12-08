@@ -675,6 +675,7 @@ KC.hub = {
     incinIndex:  0,
     incinRows:   ["talk", "boss"],
     incinIntroId: "D00-INCINERATOR",
+    incinIntroSrc: "audio/intros/incinerator.mp3",            // v3.65.2: Amelia's recorded intro
     incinIntroText: "The Incinerator, the Garbage Deck boss. The garbage chute jammed and the incinerator is overheating. Talk to Snippy first. Then type home row keys to vent the heat through three stages: single keys, a burn queue, and whole words. A crackling drone rises with the heat. If it reaches the top, the chamber melts down and only that stage starts again. Space repeats the target and tells you the heat. Beat it for the Access Card to the Service Elevator.",
 
     enterIncinSetup: function(replay = false) {
@@ -726,10 +727,17 @@ KC.hub = {
 
         const row = `${this.incinRowText(rows[this.incinIndex])}, ${this.incinIndex + 1} of ${n}.`;
         const lead = isEntering ? "Incinerator setup. Use the arrow keys to choose, Enter to begin. Press X to toggle intro message. " : "";
-        // No recorded intro yet: the screen reader reads it first.
-        const intro = (isEntering && !this.incinSkipIntro && !this.isIncinIntroDisabled()) ? this.incinIntroText + " " : "";
+        const announceText = `${lead}${row}`;
+        // v3.65.2: Amelia's recorded intro, like the other missions' setup
+        // screens; the announcement waits for it, arrows cancel the wait.
+        if (isEntering && !this.incinSkipIntro && !this.isIncinIntroDisabled() && KC.audio && KC.audio.playIntro) {
+            KC.audio.playIntro(this.incinIntroSrc, (prefix) => {
+                KC.core.announce(prefix ? `${prefix} ${announceText}` : announceText);
+            });
+            return;
+        }
         if (KC.audio && KC.audio.clearIntroCallback) KC.audio.clearIntroCallback();
-        KC.mission.incinerator._say(`${intro}${lead}${row}`);
+        KC.mission.incinerator._say(announceText);
     },
 
     toggleIncinIntro: function() {
@@ -737,10 +745,17 @@ KC.hub = {
         KC.state.profile.disabled_intros = KC.state.profile.disabled_intros || {};
         if (this.isIncinIntroDisabled()) {
             KC.state.profile.disabled_intros[this.incinIntroId] = false;
-            KC.core.announce(`Intro Enabled. ${this.incinIntroText}`);
+            if (KC.audio && KC.audio.playIntro) {
+                KC.audio.playIntro(this.incinIntroSrc, () => {
+                    KC.core.announce("Intro Audio Enabled. Press X to toggle intro message.");
+                });
+            } else {
+                KC.core.announce("Intro Audio Enabled.");
+            }
         } else {
             KC.state.profile.disabled_intros[this.incinIntroId] = true;
-            KC.core.announce("Intro Disabled.");
+            if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro(false);
+            KC.core.announce("Intro Audio Disabled.");
         }
         if (KC.core && KC.core.saveProgress) KC.core.saveProgress();
     },

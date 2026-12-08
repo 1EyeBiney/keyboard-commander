@@ -1,4 +1,4 @@
-/* mission_incinerator.js - v0.1.1 (game v3.65.1)
+/* mission_incinerator.js - v0.2.0 (game v3.65.2)
  *
  * "The Incinerator" — the Garbage Deck (Deck 0) boss. Sits in the Arcade for
  * testing until decks are built. Beating it gives the Access Card for the
@@ -365,7 +365,12 @@ KC.mission.incinerator = {
             this.warned = true;
             const id = "warn_" + ((this.warnIndex % 3) + 1);
             this.warnIndex += 1;
-            this._sayLine(id);
+            if (this._hasSfx("inc_sfx_alarm")) {
+                KC.audio.playSFX("inc_sfx_alarm");
+                this._later(900, () => this._sayLine(id));
+            } else {
+                this._sayLine(id);
+            }
         } else if (this.warned && this.heat < this.WARN_RESET) {
             this.warned = false;
         }
@@ -390,7 +395,8 @@ KC.mission.incinerator = {
         this.tickTimer = null;
         if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
         const ex = Math.floor(Math.random() * 7) + 1;
-        if (KC.audio && KC.audio.playSFX && GAME_DATA.audio_bank && GAME_DATA.audio_bank["explode_" + ex]) KC.audio.playSFX("explode_" + ex);
+        if (this._hasSfx("inc_sfx_flashover")) KC.audio.playSFX("inc_sfx_flashover");
+        else if (this._hasSfx("explode_" + ex)) KC.audio.playSFX("explode_" + ex);
         else if (KC.audio && KC.audio.playSound) KC.audio.playSound('failure');
         this._render();
         this._say(`Meltdown! Stage ${this.stage.id} restarts.`);
@@ -415,6 +421,7 @@ KC.mission.incinerator = {
         if (this.tickTimer) clearInterval(this.tickTimer);
         this.tickTimer = null;
         if (KC.audio && KC.audio.playSound) KC.audio.playSound('success');
+        if (this._hasSfx("inc_sfx_vent")) KC.audio.playSFX("inc_sfx_vent");
         this._render();
         const last = this.stageIdx >= GAME_DATA.incinerator_stages.length - 1;
         const t = setTimeout(() => {
@@ -427,6 +434,7 @@ KC.mission.incinerator = {
 
     _win: function() {
         this._fadeHeatAudio();
+        if (this._hasSfx("inc_sfx_powerdown")) KC.audio.playSFX("inc_sfx_powerdown");
         this._brief(["win_in", "win"], () => this._finish());
     },
 
@@ -509,7 +517,9 @@ KC.mission.incinerator = {
         this.lastKey = k;
         this.queue.push(k);
         this.issued += 1;
-        this._dropSound(false);
+        const clank = "inc_sfx_clank_" + (Math.floor(Math.random() * 3) + 1);
+        if (this._hasSfx(clank)) KC.audio.playSFX(clank);
+        else this._dropSound(false);
         if (this.queue.length === 1) this._speakLetter(k);
         this._render();
     },
@@ -786,7 +796,12 @@ KC.mission.incinerator = {
 
             noise.start();
             osc.start();
-            this.heatAudio = { master, noise, band, crackle, osc, low, drone };
+            // v3.65.2: a recorded furnace loop under the synth, louder with heat.
+            const fire = ctx.createGain();
+            fire.gain.value = 0;
+            fire.connect(master);
+            this.heatAudio = { master, noise, band, crackle, osc, low, drone, fire, fireSrc: null };
+            this._loadFire(ctx);
             this.crackleTimer = setInterval(() => {
                 const a = this.heatAudio;
                 if (!a) return;
@@ -812,11 +827,39 @@ KC.mission.incinerator = {
         a.low.frequency.setTargetAtTime(200 + 900 * h, now, 0.3);
         a.drone.gain.setTargetAtTime(0.015 + 0.09 * h * h, now, 0.3);
         a.band.frequency.setTargetAtTime(700 + 1800 * h, now, 0.3);
+        if (a.fire) a.fire.gain.setTargetAtTime(0.06 + 0.3 * Math.pow(h, 1.5), now, 0.3);
+        if (a.fireSrc) a.fireSrc.playbackRate.setTargetAtTime(0.9 + 0.25 * h, now, 0.5);
     },
 
     _fadeHeatAudio: function() {
         this.heat = 0;
         this._updateHeatAudio();
+    },
+
+    _hasSfx: function(key) {
+        return !!(GAME_DATA.audio_bank && GAME_DATA.audio_bank[key] && KC.audio && KC.audio.playSFX);
+    },
+
+    // Decodes the fire loop once, then starts it under the current heat sound.
+    _loadFire: function(ctx) {
+        const path = GAME_DATA.audio_bank && GAME_DATA.audio_bank.inc_sfx_fire;
+        if (!path) return;
+        const startIt = (buf) => {
+            const a = this.heatAudio;
+            if (!a || a.fireSrc) return;
+            const src = ctx.createBufferSource();
+            src.buffer = buf;
+            src.loop = true;
+            src.connect(a.fire);
+            src.start();
+            a.fireSrc = src;
+            this._updateHeatAudio();
+        };
+        if (this.fireBuffer) { startIt(this.fireBuffer); return; }
+        fetch(path).then(r => r.arrayBuffer()).then(b => ctx.decodeAudioData(b)).then(buf => {
+            this.fireBuffer = buf;
+            startIt(buf);
+        }).catch(err => console.warn("Incinerator fire loop failed:", err));
     },
 
     _stopHeatAudio: function() {
@@ -825,7 +868,7 @@ KC.mission.incinerator = {
         const a = this.heatAudio;
         this.heatAudio = null;
         if (!a) return;
-        try { a.noise.stop(); a.osc.stop(); a.master.disconnect(); } catch (err) { /* already stopped */ }
+        try { a.noise.stop(); a.osc.stop(); if (a.fireSrc) a.fireSrc.stop(); a.master.disconnect(); } catch (err) { /* already stopped */ }
     },
 
     /* ====================================================================
