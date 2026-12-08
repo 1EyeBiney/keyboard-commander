@@ -449,6 +449,11 @@ KC.mission.comms = {
             this.timeouts.push(t);
             return;
         }
+        // v3.67.0: Deiter has his own music; the Snippy talk keeps the Incinerator's.
+        if (KC.bgm && KC.bgm.switchToStyle) {
+            const style = { deiter: "deiter", snippy: "incinerator" }[this.conv.id] || "comms";
+            KC.bgm.switchToStyle(style);
+        }
         // Return visit (Brian, 2026-12-07): a crew member already talked to
         // offers a quick reminder of their words instead of the whole talk.
         const rec = this._getRecord();

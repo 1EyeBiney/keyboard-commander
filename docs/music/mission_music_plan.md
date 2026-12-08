@@ -31,6 +31,10 @@ These matter more than the style, because players listen for letters, words and 
 - Length 2 to 4 minutes per track. 4 to 6 tracks per mission is enough. The game can handle any number, it does not need 8.
 - Suno's style box: paste the prompt as it is. Suno refuses artist and band names, so the prompts below describe sounds instead.
 
+## Status (v3.67.0, 2026-12-08)
+
+In the game now: Earth Archive (bmu_archive1-4), Crew Comms talks (bmu_comms1-6), Deiter's Deductions (bmu_deiter1-4), The Incinerator including the Snippy talk (bmu_incinerator1-6), Launch Codes Sequence mode (bmu_sequence1-4). Still on hub music: Acoustic Analysis.
+
 ## Missions that would benefit from their own music
 
 Listed in the order I would make them.

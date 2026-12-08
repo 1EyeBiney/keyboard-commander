@@ -289,6 +289,7 @@ KC.hub = {
     // the chosen level and skip Amelia's intro.
     enterArchiveSetup: function(replay = false) {
         KC.state.status = "ARCHIVE_SETUP";
+        if (KC.bgm && KC.bgm.switchToStyle) KC.bgm.switchToStyle("archive");   // v3.67.0
         if (KC.input && KC.input.flush) KC.input.flush();
         this.archiveSetupIndex = 0;
         if (replay !== true) this.archiveVolumeIndex = 0;
@@ -556,6 +557,7 @@ KC.hub = {
 
     enterCommsSetup: function(replay = false) {
         KC.state.status = "COMMS_SETUP";
+        if (KC.bgm && KC.bgm.switchToStyle) KC.bgm.switchToStyle("comms");     // v3.67.0
         if (KC.input && KC.input.flush) KC.input.flush();
         this.commsSkipIntro = (replay === true);
         this.renderCommsSetup(true);
@@ -681,6 +683,7 @@ KC.hub = {
 
     enterIncinSetup: function(replay = false) {
         KC.state.status = "INCIN_SETUP";
+        if (KC.bgm && KC.bgm.switchToStyle) KC.bgm.switchToStyle("incinerator"); // v3.67.0
         if (KC.input && KC.input.flush) KC.input.flush();
         this.incinIndex = this.incinTalked() ? 1 : 0;      // the fight once Snippy is talked to
         this.incinSkipIntro = (replay === true);

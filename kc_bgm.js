@@ -21,8 +21,17 @@ KC.bgm = {
         systems: ["bmu_systems1", "bmu_systems2", "bmu_systems3", "bmu_systems4", "bmu_systems5", "bmu_systems6", "bmu_systems7", "bmu_systems8"],
         launch: ["bmu_launch1", "bmu_launch2", "bmu_launch3", "bmu_launch4", "bmu_launch5", "bmu_launch6", "bmu_launch7", "bmu_launch8"],
         bluegrass: ["mu_bluegrass1", "mu_bluegrass2", "mu_bluegrass3", "mu_bluegrass4", "mu_bluegrass5", "mu_bluegrass6", "mu_bluegrass7", "mu_bluegrass8"],
-        celestial: ["mu_celestial1", "mu_celestial2", "mu_celestial3", "mu_celestial4", "mu_celestial5", "mu_celestial6", "mu_celestial7", "mu_celestial8"]
+        celestial: ["mu_celestial1", "mu_celestial2", "mu_celestial3", "mu_celestial4", "mu_celestial5", "mu_celestial6", "mu_celestial7", "mu_celestial8"],
+        // v3.67.0: mission music made by Brian in Suno (docs/music/mission_music_plan.md)
+        archive: ["bmu_archive1", "bmu_archive2", "bmu_archive3", "bmu_archive4"],
+        comms: ["bmu_comms1", "bmu_comms2", "bmu_comms3", "bmu_comms4", "bmu_comms5", "bmu_comms6"],
+        deiter: ["bmu_deiter1", "bmu_deiter2", "bmu_deiter3", "bmu_deiter4"],
+        incinerator: ["bmu_incinerator1", "bmu_incinerator2", "bmu_incinerator3", "bmu_incinerator4", "bmu_incinerator5", "bmu_incinerator6"],
+        sequence: ["bmu_sequence1", "bmu_sequence2", "bmu_sequence3", "bmu_sequence4"]
     },
+
+    // v3.67.0: mission styles are not hub choices, so cycleStyle skips them.
+    missionOnly: ["archive", "comms", "deiter", "incinerator", "sequence"],
 
     init: function() {
         this.activeAudio = this.audioA;
@@ -43,7 +52,7 @@ KC.bgm = {
         
         console.log("BGM Engine: Crossfading to style ->", style);
         this.currentStyle = style;
-        this.grabBag = [...this.playlists[style]];
+        this.grabBag = []; // v3.67.0: empty bag makes getNextTrack shuffle, so the first track varies
         this.playNextTrack(); // Triggers the crossfade to the new style
     },
 
@@ -201,7 +210,7 @@ KC.bgm = {
     },
 
     cycleStyle: function() {
-        const styles = Object.keys(this.playlists);
+        const styles = Object.keys(this.playlists).filter(s => this.missionOnly.indexOf(s) === -1);
         let idx = styles.indexOf(this.currentStyle);
         idx++;
         if (idx >= styles.length) idx = 0;

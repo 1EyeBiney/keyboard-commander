@@ -332,6 +332,7 @@ KC.mission = {
             };
             if (KC.bgm && KC.bgm.switchToStyle) {
                 let targetAmbient = ambientMap[lesson.id] || "default";
+                if (targetAmbient === "launch" && KC.state.missionParams && KC.state.missionParams.launchMode === "sequence") targetAmbient = "sequence"; // v3.67.0
                 KC.bgm.switchToStyle(targetAmbient);
             }
         }
@@ -587,6 +588,8 @@ KC.mission = {
         if (current < 0) current = modes.length - 1;
         if (current >= modes.length) current = 0;
         KC.state.missionParams.launchMode = modes[current];
+        // v3.67.0: Sequence mode has its own music; Shadow and Recall use Launch music.
+        if (KC.bgm && KC.bgm.switchToStyle) KC.bgm.switchToStyle(modes[current] === "sequence" ? "sequence" : "launch");
         this.renderMissionStart(KC.state.activeLesson, true);
         const announceMap = {
             shadow: "Shadow Mode. Type-along permitted during dictation.",
@@ -624,6 +627,7 @@ KC.mission = {
                 "D00-MISSION-LAUNCH": "launch"
             };
             let targetStyle = lesson && lesson.bgm_style ? lesson.bgm_style : (ambientMap[lesson.id] || "arcade");
+            if (targetStyle === "launch" && KC.state.missionParams && KC.state.missionParams.launchMode === "sequence") targetStyle = "sequence"; // v3.67.0
             KC.bgm.switchToStyle(targetStyle);
         }
 
