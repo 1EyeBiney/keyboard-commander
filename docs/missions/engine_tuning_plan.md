@@ -36,7 +36,7 @@ From `z.archive/ship progression merged v1.8.xlsx`:
 
 - **Commander Amelia Circuit**: the mission intro on the setup screen (X toggles it, like the other missions).
 - **Snippy**: runs the mission. She counts you in, plays each pattern, and tells you how the round went. Her count-in reuses her existing number clips (one to four), which already have your Snippy effect.
-- **Commander V-Ger** (suggested): the Engineering Deck has no characters yet, so I suggest V-Ger lives here. As science officer, V-Ger listens to the engine's harmonics ("Resonance at 80 percent"). V-Ger's pet Fluffernaut shrieks when the engine backfires, which gives misses a funny sound. A short line from her at a few milestones, not every round.
+- **Commander V-Ger** (suggested): the Engineering Deck has no characters yet, so I suggest V-Ger lives here. As science officer, V-Ger listens to the engine's harmonics ("Resonance at 80 percent"). V-Ger's pet Fluffernaut shrieks when the engine backfires, which gives misses a funny sound. A short line from V-Ger at a few milestones, not every round.
 
 ## Keys
 
