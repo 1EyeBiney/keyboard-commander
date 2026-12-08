@@ -88,7 +88,7 @@ GAME_DATA.incinerator_lines = {
     stage1_in: ["Incinerator", "More. Fuel."],
     stage2:    ["Snippy", "Stage two. The burn queue. Letters pile up in the chute. Type the one at the front to clear it. The longer the queue, the hotter it runs."],
     stage2_in: ["Incinerator", "Feed me faster."],
-    stage3:    ["Snippy", "Stage three. The heavy stuff. Type each word of trash, letter by letter. Slow is fine. Wrong is hot."],
+    stage3:    ["Snippy", "Stage three. The heavy stuff. Type each word of trash, letter by letter. No need to press Enter here. Slow is fine. Wrong is hot."],
     stage3_in: ["Incinerator", "I. Hunger."],
     retry:     ["Snippy", "Chamber vented. Same stage, from the top."],
     warn_1:    ["Snippy", "Heat critical! Vent it, Cadet!"],

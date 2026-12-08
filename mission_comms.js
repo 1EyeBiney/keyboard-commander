@@ -1,4 +1,4 @@
-/* mission_comms.js - v0.3.0 (game v3.65.0)
+/* mission_comms.js - v0.3.1 (game v3.65.4)
  *
  * "Crew Comms" — the typed conversation system. Crew Quarters Deck talking
  * task (Junie, Jerry) and the Lieutenant Deiter boss ("Deiter's Deductions").
@@ -66,14 +66,14 @@ GAME_DATA.comms_conversations = {
             hello: {
                 lines: [
                     ["Snippy", "Oh good, you're still here. Bad news. The garbage chute jammed, and now the incinerator is running hot. If it melts down, Deck 0 goes with it. Including you. And me, technically."],
-                    ["Snippy", "How do you feel about that? Glad, or sad?"]
+                    ["Snippy", "How do you feel about that? Type glad, or sad, then press Enter."]
                 ],
                 choices: [ { word: "glad", next: "glad" }, { word: "sad", next: "sad" } ]
             },
             glad: {
                 lines: [
                     ["Snippy", "Glad. You're glad. I'm putting that in your file, under concerning."],
-                    ["Snippy", "Here's the job. I call out the trash, you hit the keys, and every right key vents heat. Wrong keys and slow keys add heat. If the heat hits the top, the whole chamber flashes over. What does it do? Type flash."]
+                    ["Snippy", "Here's the job. I call out the trash, you hit the keys, and every right key vents heat. Wrong keys and slow keys add heat. If the heat hits the top, the whole chamber flashes over. What does it do? Type flash, then press Enter."]
                 ],
                 answer: "flash", next: "stages",
                 right: [["Snippy", "Flash. Correct, and unpleasant. If it happens, you only redo the stage you were on. I'm generous like that."]]
@@ -81,7 +81,7 @@ GAME_DATA.comms_conversations = {
             sad: {
                 lines: [
                     ["Snippy", "Sad. Me too. I have feelings. Mostly about garbage."],
-                    ["Snippy", "Here's the job. I call out the trash, you hit the keys, and every right key vents heat. Wrong keys and slow keys add heat. If the heat hits the top, the whole chamber flashes over. What does it do? Type flash."]
+                    ["Snippy", "Here's the job. I call out the trash, you hit the keys, and every right key vents heat. Wrong keys and slow keys add heat. If the heat hits the top, the whole chamber flashes over. What does it do? Type flash, then press Enter."]
                 ],
                 answer: "flash", next: "stages",
                 right: [["Snippy", "Flash. Correct, and unpleasant. If it happens, you only redo the stage you were on. I'm generous like that."]]
@@ -89,7 +89,7 @@ GAME_DATA.comms_conversations = {
             stages: {
                 lines: [
                     ["Snippy", "Three stages. First I call ship systems, and you type the first letter. Then letters pile up in the burn queue, faster and faster. Then whole words of trash. Press Space any time to hear the target and the heat again."],
-                    ["Snippy", "One question, to check you were listening. What is left when it all burns? Grey, fluffy, and all over my floor."]
+                    ["Snippy", "One question, to check you were listening. What is left when it all burns? Grey, fluffy, and all over my floor. Type it, then press Enter."]
                 ],
                 answer: "ash", next: "bye"
             },
@@ -508,6 +508,7 @@ KC.mission.comms = {
         this.buffer  = "";
         this.misses  = 0;
         this.slipped = false;
+        this.nudged  = false;
         if (KC.input && KC.input.flush) KC.input.flush();
 
         const tok = this._newToken();
@@ -572,6 +573,32 @@ KC.mission.comms = {
         if (KC.audio && KC.audio.playSound) KC.audio.playSound('click');
         this._render();
         this._armIdle(this.IDLE_FIRST_MS);
+        this._armEnterNudge();
+    },
+
+    // v3.65.4 (Brian): a player who types a whole reply word and waits is
+    // told to press Enter, once per reply, after a short pause.
+    ENTER_NUDGE_MS: 2500,
+
+    _replyWords: function() {
+        if (!this.node) return [];
+        if (Array.isArray(this.node.choices)) return this.node.choices.map(c => c.word);
+        return [this.node.answer].concat(Array.isArray(this.node.alt) ? this.node.alt : []);
+    },
+
+    _armEnterNudge: function() {
+        if (this.nudgeTimer) clearTimeout(this.nudgeTimer);
+        this.nudgeTimer = null;
+        if (this.nudged || this._replyWords().indexOf(this.buffer) === -1) return;
+        const tok = this.dictationId;
+        const typed = this.buffer;
+        this.nudgeTimer = setTimeout(() => {
+            this.nudgeTimer = null;
+            if (this.dictationId !== tok || this.state !== "LISTENING" || this.buffer !== typed) return;   // S2
+            this.nudged = true;
+            this._say(`Press Enter to send ${typed}.`);
+        }, this.ENTER_NUDGE_MS);
+        this.timeouts.push(this.nudgeTimer);
     },
 
     _backspace: function() {
