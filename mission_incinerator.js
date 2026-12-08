@@ -1,4 +1,4 @@
-/* mission_incinerator.js - v0.1.0 (game v3.65.0)
+/* mission_incinerator.js - v0.1.1 (game v3.65.1)
  *
  * "The Incinerator" — the Garbage Deck (Deck 0) boss. Sits in the Arcade for
  * testing until decks are built. Beating it gives the Access Card for the
@@ -55,9 +55,9 @@ GAME_DATA.incinerator_words = [
 ];
 
 // Tuning. Heat numbers are percent; rates are percent per second.
-// Simulated (2026-12-07): about 1 key a second with 10% misses runs hot
-// (peak near 80) but rarely melts; 1.2 s with 12% misses melts about once a
-// stage; 1.5 s a key cannot keep up with stages 2 and 3.
+// Simulated (v3.65.1, eased for starting players after Brian's test):
+// 1 key a second with 10% misses peaks near 57 and never melts; 1.2 s with
+// 12% misses runs hot (near 80); 1.5 s with 15% misses melts about 3 times.
 GAME_DATA.incinerator_stages = [
     {
         id: 1, kind: "calls", name: "Sort the Trash",
@@ -69,15 +69,15 @@ GAME_DATA.incinerator_stages = [
     {
         id: 2, kind: "stream", name: "Burn Queue",
         count: 30, startHeat: 25,
-        passiveStart: 1.5, passiveEnd: 2.5, perQueued: 1.0,
-        dropStart: 1600, dropEnd: 950,            // ms between drops
+        passiveStart: 1.2, passiveEnd: 2.0, perQueued: 0.8,
+        dropStart: 1800, dropEnd: 1400,           // ms between drops (v3.65.1: was 1600 to 950)
         maxQueue: 6, overflowHeat: 8,
         vent: 4, missHeat: 8
     },
     {
         id: 3, kind: "words", name: "Heavy Trash",
         count: 8, startHeat: 30,
-        passiveStart: 2.0, passiveEnd: 3.5,
+        passiveStart: 1.5, passiveEnd: 2.5,
         ventLetter: 1.5, ventWord: 6, missHeat: 6
     }
 ];
@@ -379,6 +379,7 @@ KC.mission.incinerator = {
 
     _meltdown: function() {
         const tok = this._newToken();
+        this._clearTyped();
         this.state = "MELTDOWN";
         this.meltdowns += 1;
         this.meltByStage[this.stageIdx] += 1;
@@ -407,6 +408,7 @@ KC.mission.incinerator = {
 
     _stageCleared: function() {
         const tok = this._newToken();
+        this._clearTyped();
         this.state = "CLEARED";
         this.target = null;
         this.word = null;
@@ -432,8 +434,16 @@ KC.mission.incinerator = {
      *  Stage 1 — Sort the Trash (calls)
      * ==================================================================== */
 
+    // v3.65.1: letters reach #input-trap so the screen reader echoes them;
+    // empty it as play moves on, or the results screen reads them all back.
+    _clearTyped: function() {
+        if (KC.input && KC.input.flush) KC.input.flush();
+        setTimeout(() => { if (KC.input && KC.input.flush) KC.input.flush(); }, 0);
+    },
+
     _nextCall: function() {
         if (this.state !== "PLAYING") return;
+        this._clearTyped();
         const s = this.stage;
         if (this.issued >= s.count) { this._stageCleared(); return; }
         const keys = GAME_DATA.incinerator_keys;
@@ -543,6 +553,7 @@ KC.mission.incinerator = {
     _nextWord: function() {
         if (this.state !== "PLAYING") return;
         if (this.done >= this.words.length) { this._stageCleared(); return; }
+        this._clearTyped();
         this.word = this.words[this.done];
         this.pos = 0;
         this._speakWord();
@@ -585,6 +596,7 @@ KC.mission.incinerator = {
                 if (KC.audio && KC.audio.playSound) KC.audio.playSound('click');
                 this.queue.shift();
                 this.done += 1;
+                this._clearTyped();
                 this._vent(s.vent);
                 if (this.done >= s.count) { this._stageCleared(); return; }
                 if (this.queue.length) this._speakLetter(this.queue[0]);
@@ -657,6 +669,7 @@ KC.mission.incinerator = {
     _finish: function() {
         this._newToken();
         this._stopHeatAudio();
+        this._clearTyped();
         this.state = "COMPLETE";
         const rec = this._getRecord();
         const firstTime = rec.access_card !== true;
