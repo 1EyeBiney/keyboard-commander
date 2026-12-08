@@ -259,6 +259,7 @@ KC.hub = {
         if (item.type === "acoustic_mission") { this.enterAcousticSetup(); return; }
         if (item.type === "comms_mission") { this.enterCommsSetup(); return; }      // v3.63.0
         if (item.type === "incinerator_mission") { this.enterIncinSetup(); return; } // v3.65.0
+        if (item.type === "engine_mission") { this.enterEngineSetup(); return; }     // v3.66.0
         KC.mission.loadLesson(item.target_id);
     },
 
@@ -788,6 +789,171 @@ KC.hub = {
         if (KC.input && KC.input.flush) KC.input.flush();
         KC.mission.incinerator.init();
         KC.mission.incinerator.start();
+    },
+
+    // --- ENGINE TUNING SETUP (v3.66.0) ---
+    // Engineering Deck rhythm mission, in the Arcade for testing. Up/Down
+    // move between rows, Left/Right change the value, Enter starts (or runs
+    // the timing check on its row), X toggles the intro, Escape returns.
+    // Choices are saved in profile.settings.engine.
+    engineIndex: 0,
+    engineRows: ["mode", "level", "keys", "tempo", "voice", "timing", "between", "challenge", "calibrate", "start"],
+    engineIntroId: "D02-ENGINE",
+    engineIntroSrc: null,                                   // Amelia's intro is not recorded yet
+    engineIntroText: "Engine Tuning, on the Engineering Deck. The virus knocked the engine's timing out. Every key fires one cylinder, and the crew have no hands, so you fire them on the beat. Snippy counts to four and plays a pattern, then you play it back. Listen to the engine's hum: the more you play in time, the smoother it gets.",
+    engineTempos: ["auto", 50, 60, 70, 80, 90, 100, 110, 120, 130, 140],
+    engineChoices: {
+        voice:     [["letters", "Letters and tones"], ["tones", "Tones only"]],
+        timing:    [["relaxed", "Relaxed"], ["standard", "Standard"], ["precise", "Precise"]],
+        between:   [["wait", "Wait for Enter"], ["auto", "Automatic"]],
+        challenge: [["off", "Off"], ["speed", "Speed up each round"], ["stall", "Engine Stall"], ["both", "Speed up and Engine Stall"]]
+    },
+
+    engineSettings: function() {
+        const s = KC.mission.engine._settings();
+        const d = { mode: "cr", level: 1, keys: "bottom", tempo: "auto", voice: "letters", timing: "relaxed", between: "wait", challenge: "off" };
+        Object.keys(d).forEach(k => { if (s[k] === undefined) s[k] = d[k]; });
+        return s;
+    },
+
+    enterEngineSetup: function(replay = false, afterCalibration = false) {
+        KC.state.status = "ENGINE_SETUP";
+        if (KC.input && KC.input.flush) KC.input.flush();
+        if (!replay) this.engineIndex = 0;
+        if (afterCalibration) this.engineIndex = this.engineRows.indexOf("start");
+        this.engineSkipIntro = (replay === true);
+        this.renderEngineSetup(true);
+        this.engineSkipIntro = false;
+    },
+
+    engineRowText: function(row) {
+        const s = this.engineSettings();
+        const choice = (list, v) => { const c = list.find(x => x[0] === v); return c ? c[1] : list[0][1]; };
+        switch (row) {
+            case "mode": return `Mode: ${GAME_DATA.engine_modes[s.mode] || "Call and Response"}`;
+            case "level": {
+                const L = GAME_DATA.engine_levels[(s.level | 0) - 1] || GAME_DATA.engine_levels[0];
+                return `Level: ${L.n}, ${L.name}`;
+            }
+            case "keys":
+                if (s.mode === "words") return "Keys: All Letter Rows, set by Firing Order";
+                return `Keys: ${(GAME_DATA.engine_keysets[s.keys] || GAME_DATA.engine_keysets.bottom).name}`;
+            case "tempo": {
+                if (s.tempo === "auto") {
+                    const L = GAME_DATA.engine_levels[(s.level | 0) - 1] || GAME_DATA.engine_levels[0];
+                    return `Tempo: Auto, ${L.bpm} beats a minute`;
+                }
+                return `Tempo: ${s.tempo} beats a minute`;
+            }
+            case "voice": return `Call voice: ${choice(this.engineChoices.voice, s.voice)}`;
+            case "timing": return `Timing: ${choice(this.engineChoices.timing, s.timing)}`;
+            case "between": return `Between rounds: ${choice(this.engineChoices.between, s.between)}`;
+            case "challenge": return `Challenge: ${choice(this.engineChoices.challenge, s.challenge)}`;
+            case "calibrate": {
+                if (typeof s.offset !== "number") return "Calibrate timing: not done yet, press Enter";
+                const ms = Math.round(s.offset * 1000);
+                return `Calibrate timing: allowing ${Math.abs(ms)} milliseconds ${ms < 0 ? "early" : "late"}, press Enter to redo`;
+            }
+            case "start": return "Start Engine Tuning";
+        }
+        return "";
+    },
+
+    isEngineIntroDisabled: function() {
+        const d = (KC.state.profile && KC.state.profile.disabled_intros) ? KC.state.profile.disabled_intros : {};
+        return d[this.engineIntroId] === true;
+    },
+
+    renderEngineSetup: function(isEntering = false) {
+        const rows = this.engineRows;
+        const n = rows.length;
+        this.engineIndex = ((this.engineIndex % n) + n) % n;
+
+        let content = "ENGINE TUNING — ENGINEERING DECK\n\n";
+        content += "Fire each cylinder on the beat.\n\n";
+        rows.forEach((row, i) => {
+            content += `${i === this.engineIndex ? "> " : "  "}${this.engineRowText(row)}\n`;
+        });
+        content += "\n[Up/Down: row | Left/Right: change | Enter: start | Escape: return | X: toggle intro]";
+        KC.els.displayText.textContent = content;
+
+        const row = `${this.engineRowText(rows[this.engineIndex])}, ${this.engineIndex + 1} of ${n}.`;
+        let lead = "";
+        if (isEntering) {
+            lead = "Engine Tuning setup. Up and Down choose a row, Left and Right change it, Enter starts. Press X to toggle intro message. ";
+            const s = this.engineSettings();
+            if (typeof s.offset !== "number") lead += `Timing is not calibrated yet. The Calibrate timing row, ${rows.indexOf("calibrate") + 1} of ${n}, takes about ten seconds. `;
+        }
+        const announceText = `${lead}${row}`;
+        if (isEntering && !this.engineSkipIntro && !this.isEngineIntroDisabled()) {
+            if (this.engineIntroSrc && KC.audio && KC.audio.playIntro) {
+                KC.audio.playIntro(this.engineIntroSrc, (prefix) => {
+                    KC.core.announce(prefix ? `${prefix} ${announceText}` : announceText);
+                });
+                return;
+            }
+            KC.mission.engine._say(`${this.engineIntroText} ${announceText}`);
+            return;
+        }
+        if (KC.audio && KC.audio.clearIntroCallback) KC.audio.clearIntroCallback();
+        KC.mission.engine._say(announceText);
+    },
+
+    toggleEngineIntro: function() {
+        if (!KC.state.profile) return;
+        KC.state.profile.disabled_intros = KC.state.profile.disabled_intros || {};
+        if (this.isEngineIntroDisabled()) {
+            KC.state.profile.disabled_intros[this.engineIntroId] = false;
+            KC.core.announce(`Intro Enabled. ${this.engineIntroText}`);
+        } else {
+            KC.state.profile.disabled_intros[this.engineIntroId] = true;
+            if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro(false);
+            KC.core.announce("Intro Disabled.");
+        }
+        if (KC.core && KC.core.saveProgress) KC.core.saveProgress();
+    },
+
+    moveEngineSetup: function(dir) {
+        this.engineIndex += dir;
+        this.renderEngineSetup(false);
+    },
+
+    changeEngineSetup: function(dir) {
+        const row = this.engineRows[this.engineIndex];
+        const s = this.engineSettings();
+        const cycle = (list, v) => {
+            const i = list.indexOf(v);
+            return list[(((i === -1 ? 0 : i) + dir) % list.length + list.length) % list.length];
+        };
+        if (row === "mode") s.mode = cycle(GAME_DATA.engine_mode_order, s.mode);
+        else if (row === "level") s.level = Math.max(1, Math.min(5, (s.level | 0) + dir));
+        else if (row === "keys") {
+            if (s.mode === "words") { KC.mission.engine._say("Firing Order always uses all letter rows. " + this.engineRowText("keys")); return; }
+            s.keys = cycle(GAME_DATA.engine_keyset_order, s.keys);
+        }
+        else if (row === "tempo") {
+            const i = this.engineTempos.indexOf(s.tempo);
+            s.tempo = this.engineTempos[Math.max(0, Math.min(this.engineTempos.length - 1, (i === -1 ? 0 : i) + dir))];
+        }
+        else if (this.engineChoices[row]) s[row] = cycle(this.engineChoices[row].map(c => c[0]), s[row]);
+        else { this.renderEngineSetup(false); return; }
+        if (KC.core && KC.core.saveProgress) KC.core.saveProgress();
+        this.renderEngineSetup(false);
+    },
+
+    selectEngineSetup: function() {
+        const row = this.engineRows[this.engineIndex];
+        if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro();
+        KC.state.status = "ACTIVE_TYPING";
+        KC.mission.activeHandler = KC.handlers.engine;
+        if (KC.input && KC.input.flush) KC.input.flush();
+        if (row === "calibrate") {
+            KC.mission.engine.startCalibration();
+            return;
+        }
+        const s = this.engineSettings();
+        KC.mission.engine.init({ mode: s.mode, level: s.level, keys: s.keys, tempo: s.tempo, voice: s.voice, timing: s.timing, between: s.between, challenge: s.challenge });
+        KC.mission.engine.start();
     },
 
     // --- FABRICATOR ---

@@ -1,0 +1,1279 @@
+/* mission_engine.js - v0.1.0 (game v3.66.0)
+ *
+ * "Engine Tuning" — the Engineering Deck (Deck 2) rhythm mission. Sits in
+ * the Arcade for testing until decks are built.
+ *
+ * Story  : the virus knocked the engine's firing timing out. Each key fires
+ *          one cylinder. Snippy has no hands, so you fire them on the beat.
+ *          The engine's hum is the score you can hear: two tones wobbling
+ *          against each other that merge into one clean tone as you play in
+ *          time. V-Ger listens to the harmonics.
+ * Modes  : Warm Up (one cylinder, every beat), Call and Response (hear a
+ *          pattern, play it back), Firing Order (a word, one letter a beat).
+ * Beat   : made here in Web Audio and scheduled on the audio clock, so every
+ *          press is judged to the millisecond. Suno music fades out while you
+ *          play (KC.bgm.duck) and comes back on the results screen.
+ * Timing : each press is compared with its beat after the player's saved
+ *          calibration offset (settings.engine.offset, seconds) is taken off.
+ * Protect: count-in every round, first round is an unscored warm-up, wide
+ *          default windows, no speed-up and no stall unless chosen.
+ * Audio  : voice lines have clip keys eng_<id>; until a clip exists the screen
+ *          reader reads it. Count-in uses Snippy's number clips (num_sn_1..4),
+ *          letter calls use Amelia's char_ clips, decoded and trimmed so the
+ *          letter lands on the beat. Every other sound is synthesised.
+ *
+ * Sentinel Compliance:
+ *   S1 — strict === checks on state, keys and ids.
+ *   S2 — every async step captures `dictationId` and aborts on token drift.
+ *   S3 — stop() clears timeouts, the poll, the token, the audio bus.
+ *   S4 — `if (e.repeat) return;` is the absolute first gate in handleInput.
+ *   S6 — exit path: stop() -> stopIntro -> stopActiveAudio -> flush -> enterHub.
+ *   S7 — feedback uses KC.core.announce; no native modals.
+ */
+
+window.KC = window.KC || {};
+KC.handlers = KC.handlers || {};
+KC.mission  = KC.mission  || {};
+window.GAME_DATA = window.GAME_DATA || {};
+
+/* =========================================================================
+ *  1. GAME DATA
+ * ========================================================================= */
+
+// Keys arrive a few at a time: a level uses the first N keys of `order`.
+GAME_DATA.engine_keysets = {
+    bottom:     { name: "Bottom Row", order: ["v", "m", "c", ",", "x", ".", "z", "b", "n"] },
+    homebottom: { name: "Home and Bottom Rows", order: ["f", "j", "v", "m", "d", "k", "c", ",", "s", "l", "x", ".", "a", "z", "g", "h", "b", "n"] },
+    number:     { name: "Number Row", order: ["4", "7", "3", "8", "5", "6", "2", "9", "1", "0"] },
+    numpad:     { name: "Numpad", order: ["4", "5", "6", "1", "2", "3", "7", "8", "9", "0"], numpad: true },
+    letters:    { name: "All Letter Rows", order: ["f", "j", "d", "k", "s", "l", "a", "g", "h", "r", "u", "e", "i", "w", "o", "q", "p", "t", "y", "v", "m", "c", "x", "z", "b", "n", ",", "."] }
+};
+GAME_DATA.engine_keyset_order = ["bottom", "homebottom", "number", "numpad", "letters"];
+
+// bpm = default tempo; keys = how many of the key set's keys; beats = bar
+// length; rests = silent beats in your bar; pairs = half-beat double presses;
+// breath = two "your turn" beats between the call and your bar.
+GAME_DATA.engine_levels = [
+    { n: 1, name: "Idle",          bpm: 60,  keys: 2,  beats: 4, rests: 0, pairs: 0, breath: true  },
+    { n: 2, name: "Warm",          bpm: 70,  keys: 4,  beats: 4, rests: 0, pairs: 0, breath: true  },
+    { n: 3, name: "Cruise",        bpm: 80,  keys: 6,  beats: 4, rests: 1, pairs: 0, breath: false },
+    { n: 4, name: "Full Throttle", bpm: 90,  keys: 99, beats: 8, rests: 2, pairs: 0, breath: false },
+    { n: 5, name: "Overdrive",     bpm: 100, keys: 99, beats: 8, rests: 1, pairs: 2, breath: false }
+];
+
+// Windows in milliseconds either side of the beat.
+GAME_DATA.engine_timing = {
+    relaxed:  { name: "Relaxed",  perfect: 80, good: 160, ok: 250 },
+    standard: { name: "Standard", perfect: 50, good: 100, ok: 170 },
+    precise:  { name: "Precise",  perfect: 35, good: 70,  ok: 120 }
+};
+
+GAME_DATA.engine_modes = {
+    warmup: "Warm Up",
+    cr:     "Call and Response",
+    words:  "Firing Order"
+};
+GAME_DATA.engine_mode_order = ["cr", "warmup", "words"];
+
+// Firing Order words: each has at least one bottom row letter.
+GAME_DATA.engine_words = {
+    short:  ["bag", "bed", "big", "box", "bus", "cab", "can", "cub", "cut", "fan", "fix", "jam", "man", "map", "mix", "mob", "net", "nut", "tax", "ten", "van", "web", "win", "zip"],
+    medium: ["back", "band", "bank", "cave", "coin", "comb", "cozy", "exam", "fizz", "jazz", "lamb", "mind", "moon", "name", "next", "oven", "quiz", "snow", "vent", "wave", "zinc", "zone"],
+    long:   ["brave", "cabin", "camel", "civic", "comet", "crane", "dance", "dozen", "exact", "fancy", "gizmo", "lemon", "magic", "mixer", "novel", "ocean", "panic", "zebra", "vivid", "voice"]
+};
+
+// Voice lines: [speaker, text]. Clip key = "eng_" + id.
+GAME_DATA.engine_lines = {
+    brief_cr:    ["Snippy", "Engine Tuning. Every key fires one cylinder. I count to four, then play a firing pattern. You play it back, one key on each beat. The first round is a warm-up."],
+    brief_warmup:["Snippy", "Warm Up. I name one cylinder and count to four. Then press it on every beat, eight times. The first round is a warm-up."],
+    brief_words: ["Snippy", "Firing Order. I say a word, count to four, then spell it on the beat. You type it back, one letter on each beat. No Enter needed. The first round is a warm-up."],
+    brief_vger:  ["V-Ger", "I will monitor the harmonics. Fluffernaut is wearing ear protection."],
+    your_turn:   ["Snippy", "Your turn."],
+    rush:        ["Snippy", "You're rushing a little. Wait for the click."],
+    drag:        ["Snippy", "You're dragging a little. Press right on the click."],
+    m25:         ["Snippy", "Twenty five percent. The engine has stopped coughing. Mostly."],
+    m50:         ["Snippy", "Halfway tuned."],
+    m50_vger:    ["V-Ger", "Resonance at fifty percent. Fluffernaut has stopped shrieking."],
+    m75:         ["Snippy", "Seventy five percent. I can almost hear myself think."],
+    m100:        ["Snippy", "Engine tuned! Listen to that."],
+    m100_vger:   ["V-Ger", "Perfect harmonic lock. Fluffernaut approves."],
+    stall:       ["Snippy", "The engine stalled. Same round again."],
+    finish:      ["Snippy", "That was the last round. The engine is running."]
+};
+
+/* =========================================================================
+ *  2. INPUT HANDLER — KC.handlers.engine
+ * ========================================================================= */
+KC.handlers.engine = {
+
+    handleInput: function(e) {
+        // ---- S4: Ghost-Key Filter (ABSOLUTE first gate) --------------------
+        if (e.repeat) return;
+
+        const m = KC.mission.engine;
+
+        // Esc is handled by the engine's ACTIVE_TYPING killswitch.
+        if (e.key === "Escape") return;
+
+        if (m.state === "COMPLETE") {
+            e.preventDefault();
+            if (e.key === "Enter") m.replayFromResults();
+            else if (e.key === "ArrowDown") m._reviewResults(1);
+            else if (e.key === "ArrowUp") m._reviewResults(-1);
+            return;
+        }
+
+        if (m.state === "CALIBRATE") {
+            e.preventDefault();
+            if (e.key === " ") m._calTap(e);
+            return;
+        }
+
+        if (m.state === "BRIEFING") {
+            e.preventDefault();
+            if (e.key === "Enter") m._skipBriefing();
+            return;
+        }
+
+        if (m.state === "WAITING") {
+            e.preventDefault();
+            if (e.key === "Enter") m._nextRound();
+            else if (e.key === " ") m._replay();
+            return;
+        }
+
+        if (m.state === "ROUND") {
+            if (typeof e.key === "string" && e.key.length === 1) {
+                e.preventDefault();                          // keep #input-trap empty
+                if (e.key !== " ") m._key(e);
+            }
+            return;
+        }
+
+        // Announcing, summary, replay: keys do nothing.
+        if (typeof e.key === "string" && e.key.length === 1) e.preventDefault();
+    },
+
+    endMission: function() {
+        KC.mission.engine.exitToHub();
+    }
+};
+
+/* =========================================================================
+ *  3. MISSION CORE — KC.mission.engine
+ * ========================================================================= */
+KC.mission.engine = {
+    id: "D02-ENGINE",
+
+    /* -------- runtime fields -------- */
+    isActive:    false,
+    state:       "IDLE",   // IDLE | BRIEFING | ANNOUNCE | ROUND | SUMMARY | WAITING | REPLAY | COMPLETE | CALIBRATE | EXITING
+    dictationId: null,
+    timeouts:    [],
+    pollTimer:   null,
+    briefSkip:   null,
+
+    cfg:         null,
+    level:       null,
+    win:         null,     // timing windows in seconds
+    bpm:         60,
+    pool:        [],
+    round:       0,
+    totalRounds: 8,
+    tune:        0,
+    maxTune:     0,
+    milestones:  {},
+    lastPattern: null,
+    lastWord:    "",
+    events:      [],
+    respStart:   0,
+    respEnd:     0,
+    roundEnd:    0,
+    offsets:     [],
+    totals:      null,
+    stalls:      0,
+    startTime:   0,
+    resultLines: null,
+    resultIndex: 0,
+
+    bus:         null,     // this round's sounds (disconnect to cancel)
+    master:      null,
+    hum:         null,
+    noiseBuf:    null,
+    buffers:     {},       // key -> { buf, offset }
+
+    POLL_MS:     25,
+
+    /* ====================================================================
+     *  Lifecycle
+     * ==================================================================== */
+
+    init: function(cfg) {
+        this.stop();                                         // S3
+        this.isActive = true;
+        this.cfg = Object.assign({ mode: "cr", level: 1, keys: "bottom", tempo: "auto", voice: "letters", timing: "relaxed", between: "wait", challenge: "off" }, cfg || {});
+        if (this.cfg.mode === "words") this.cfg.keys = "letters";
+        this.level = GAME_DATA.engine_levels[Math.max(0, Math.min(4, (this.cfg.level | 0) - 1))];
+        const t = GAME_DATA.engine_timing[this.cfg.timing] || GAME_DATA.engine_timing.relaxed;
+        this.win = { perfect: t.perfect / 1000, good: t.good / 1000, ok: t.ok / 1000 };
+        this.bpm = (this.cfg.tempo === "auto") ? this.level.bpm : Math.max(40, Math.min(160, Number(this.cfg.tempo) || this.level.bpm));
+        const set = GAME_DATA.engine_keysets[this.cfg.keys] || GAME_DATA.engine_keysets.bottom;
+        this.keyset = set;
+        this.pool = set.order.slice(0, Math.min(set.order.length, this.level.keys));
+        this.round = 0;
+        this.shownRound = 0;
+        this.tune = 0;
+        this.maxTune = 0;
+        this.milestones = {};
+        this.lastPattern = null;
+        this.lastWord = "";
+        this.stalls = 0;
+        this.usedWords = [];
+        this.totals = { notes: 0, perfect: 0, good: 0, ok: 0, missed: 0, wrong: 0, extra: 0, offsets: [] };
+        this.startTime = Date.now();
+        this.resultLines = null;
+        this.state = "IDLE";
+        if (KC.els && KC.els.statusBar) KC.els.statusBar.textContent = "Engine Tuning";
+    },
+
+    start: function() {
+        if (!this.isActive) return;
+        const ctx = this._ctx();
+        if (!ctx) { this._say("Sound is not available, so Engine Tuning cannot run."); return; }
+        if (KC.bgm && KC.bgm.duck) KC.bgm.duck(true);
+        this._startHum();
+        const tok = this._newToken();
+        let loaded = false, briefed = false;
+        const go = () => { if (loaded && briefed && this.dictationId !== null) this._startRound(); };
+        this._loadBuffers().then(() => { loaded = true; go(); });
+        const ids = ["brief_" + this.cfg.mode];
+        if (this.cfg.mode === "cr") ids.push("brief_vger");
+        this._brief(ids, () => { briefed = true; this.state = "ANNOUNCE"; go(); });
+        this._render();
+        return tok;
+    },
+
+    stop: function() {
+        this.state = "EXITING";
+        this.dictationId = null;
+        if (Array.isArray(this.timeouts)) this.timeouts.forEach(clearTimeout);
+        this.timeouts = [];
+        if (this.pollTimer) clearInterval(this.pollTimer);
+        this.pollTimer = null;
+        this.briefSkip = null;
+        this._cancelBus();
+        this._stopHum();
+        if (this.master) { try { this.master.disconnect(); } catch (err) { /* gone */ } }
+        this.master = null;
+        if (this.isActive && KC.bgm && KC.bgm.duck) KC.bgm.duck(false);
+        this.isActive = false;
+        if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
+        this.state = "IDLE";
+    },
+
+    exitToHub: function() {
+        this.stop();
+        if (KC.mission) KC.mission.activeHandler = null;
+        if (KC.audio && KC.audio.stopIntro)       KC.audio.stopIntro();          // S6 step 1
+        if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();    // S6 step 2
+        if (KC.input && KC.input.flush)           KC.input.flush();              // S6 step 3
+        if (KC.hub && KC.hub.enterHub)            KC.hub.enterHub();             // S6 step 4
+    },
+
+    endMission: function() {
+        this.exitToHub();
+    },
+
+    replayFromResults: function() {
+        this.stop();
+        if (KC.mission) KC.mission.activeHandler = null;
+        if (KC.audio && KC.audio.stopIntro)       KC.audio.stopIntro();
+        if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
+        if (KC.input && KC.input.flush)           KC.input.flush();
+        if (KC.hub && KC.hub.enterEngineSetup)    KC.hub.enterEngineSetup(true);
+    },
+
+    /* ====================================================================
+     *  Patterns
+     * ==================================================================== */
+
+    // A pattern: { beats, notes: [{ t (beats), k }], rests: [t], word, key }.
+    _makePattern: function(depth) {
+        depth = depth || 0;
+        const L = this.level;
+        const pool = this.pool;
+        const rnd = (a) => a[Math.floor(Math.random() * a.length)];
+
+        if (this.cfg.mode === "warmup") {
+            const k = pool[this.round % pool.length];
+            const notes = [];
+            for (let i = 0; i < 8; i++) notes.push({ t: i, k: k });
+            return { beats: 8, notes: notes, rests: [], key: k, call: false };
+        }
+
+        if (this.cfg.mode === "words") {
+            const list = L.n <= 2 ? GAME_DATA.engine_words.short : (L.n === 3 ? GAME_DATA.engine_words.medium : GAME_DATA.engine_words.long);
+            let choices = list.filter(w => this.usedWords.indexOf(w) === -1);
+            if (!choices.length) { this.usedWords = []; choices = list.slice(); }
+            const w = rnd(choices);
+            this.usedWords.push(w);
+            const notes = w.split("").map((ch, i) => ({ t: i, k: ch }));
+            const beats = w.length <= 4 ? 4 : 8;
+            const rests = [];
+            for (let i = w.length; i < beats; i++) rests.push(i);
+            return { beats: beats, notes: notes, rests: rests, word: w, call: true };
+        }
+
+        // Call and Response.
+        const beats = L.beats;
+        let slots = [];
+        for (let i = 0; i < beats; i++) slots.push(i);
+        // Rests never on the first beat.
+        const rests = [];
+        let tries = 0;
+        while (rests.length < L.rests && tries < 50) {
+            tries += 1;
+            const r = 1 + Math.floor(Math.random() * (beats - 1));
+            if (rests.indexOf(r) === -1) rests.push(r);
+        }
+        slots = slots.filter(s => rests.indexOf(s) === -1);
+        let times = slots.slice();
+        // Half-beat pairs: an extra press half a beat after a played beat.
+        if (L.pairs > 0) {
+            const cands = slots.filter(s => s < beats - 1 && rests.indexOf(s + 1) === -1).sort(() => Math.random() - 0.5);
+            cands.slice(0, L.pairs).forEach(s => times.push(s + 0.5));
+            times.sort((a, b) => a - b);
+        }
+        let notes;
+        if (L.n === 1) {
+            // Two keys: AABB, ABAB, ABBA, AAAB...
+            const a = pool[0], b = pool[1] || pool[0];
+            const shapes = [[a, a, b, b], [a, b, a, b], [a, b, b, a], [b, b, a, a], [b, a, b, a], [a, a, a, b], [b, b, b, a]];
+            const shape = rnd(shapes);
+            notes = times.map((t, i) => ({ t: t, k: shape[i % 4] }));
+        } else {
+            // 2 or 3 different keys per pattern, so it can be remembered.
+            const distinct = Math.min(pool.length, L.n === 2 ? 2 + Math.floor(Math.random() * 2) : 3);
+            const pick = pool.slice().sort(() => Math.random() - 0.5).slice(0, distinct);
+            let prev = null, run = 0;
+            notes = times.map((t) => {
+                let k = rnd(pick);
+                if (k === prev && run >= 2) k = pick.find(x => x !== prev) || k;
+                run = (k === prev) ? run + 1 : 1;
+                prev = k;
+                return { t: t, k: k };
+            });
+        }
+        const sig = notes.map(n => n.t + n.k).join("|");
+        if (this.lastPattern && sig === this.lastPattern.sig && depth < 5) return this._makePattern(depth + 1);
+        return { beats: beats, notes: notes, rests: rests.sort((a, b) => a - b), call: true, sig: sig };
+    },
+
+    /* ====================================================================
+     *  Rounds
+     * ==================================================================== */
+
+    _startRound: function() {
+        if (!this.isActive) return;
+        const tok = this._newToken();
+        this.state = "ANNOUNCE";
+        this._clearTyped();
+        const p = this._makePattern();
+        this.pattern = p;
+        this.lastPattern = p;
+        this.shownRound = this.round;
+        const n = this.round + 1;
+        const head = (this.round === 0) ? `Warm-up round, 1 of ${this.totalRounds}.` : `Round ${n} of ${this.totalRounds}.`;
+        let text;
+        if (this.cfg.mode === "warmup") text = `${head} Cylinder ${this._keyName(p.key)}.`;
+        else if (this.cfg.mode === "words") text = `${head} ${p.word}.`;
+        else text = `${head} Listen.`;
+        this._say(text);
+        this._render();
+        // Hear the key or word too, once the screen reader has had a moment.
+        let wait = 900 + text.length * 45;
+        if (this.cfg.mode === "warmup") {
+            this._timeout(wait, tok, () => this._playLetterNow(p.key));
+            wait += 900;
+        } else if (this.cfg.mode === "words" && this._hasClip("word_ju_" + p.word)) {
+            this._timeout(wait - 300, tok, () => KC.audio.playSFX("word_ju_" + p.word));
+            wait += 700;
+        }
+        this._timeout(wait, tok, () => this._scheduleRound(tok));
+    },
+
+    _scheduleRound: function(tok) {
+        const ctx = this._ctx();
+        if (!ctx || this.dictationId !== tok) return;        // S2
+        const p = this.pattern;
+        const spb = 60 / this.bpm;
+        const T0 = ctx.currentTime + 0.15;
+        const callBeats = p.call ? p.beats : 0;
+        const breath = (p.call && this.level.breath) ? 2 : 0;
+        const respStartBeat = 4 + callBeats + breath;
+        const endBeat = respStartBeat + p.beats;
+        const at = (b) => T0 + b * spb;
+
+        this._newBus();
+        // Groove: piston thump on every beat, steam hiss between beats.
+        for (let b = 0; b < endBeat; b++) {
+            this._thump(at(b), b < 4 ? 0.18 : 0.26);
+            this._hiss(at(b + 0.5));
+            const bright = b >= 4 + callBeats;
+            this._click(at(b), bright, b === 0 || b === 4 || b === 4 + callBeats + breath);
+        }
+        // Count-in: Snippy's one, two, three, four.
+        for (let i = 0; i < 4; i++) this._playBuffer("num_sn_" + (i + 1), at(i), 0, 0.9);
+        // The call.
+        if (p.call) {
+            p.notes.forEach(nt => {
+                this._cylinder(nt.k, at(4 + nt.t), "clean");
+                if (this.cfg.voice === "letters") this._playBuffer("char_" + nt.k, at(4 + nt.t), this._pan(nt.k) * 0.5, 0.95);
+            });
+        }
+        if (breath) this._timeout(Math.max(0, (at(4 + callBeats) - ctx.currentTime) * 1000), tok, () => this._sayLine("your_turn"));
+
+        // What you must play.
+        this.events = p.notes.map(nt => ({ time: at(respStartBeat + nt.t), k: nt.k, judged: false, grade: null, pressed: null, off: 0 }));
+        this.restSlots = p.rests.map(r => ({ time: at(respStartBeat + r), hit: false }));
+        // Windows shrink at fast tempos so they never overlap the next beat.
+        const times = this.events.map(e => e.time).concat(this.restSlots.map(r => r.time)).sort((a, b) => a - b);
+        let minGap = spb;
+        for (let i = 1; i < times.length; i++) minGap = Math.min(minGap, times[i] - times[i - 1]);
+        const scale = Math.min(1, (0.45 * minGap) / this.win.ok);
+        this.rw = { perfect: this.win.perfect * scale, good: this.win.good * scale, ok: this.win.ok * scale };
+        this.respStart = at(respStartBeat);
+        this.respEnd = at(endBeat - 1);
+        this.roundEnd = at(endBeat);
+        this.roundStats = { perfect: 0, good: 0, ok: 0, missed: 0, wrong: [], extra: 0, rest: 0, offsets: [] };
+
+        this.state = "ROUND";
+        this._render();
+        if (this.pollTimer) clearInterval(this.pollTimer);
+        this.pollTimer = setInterval(() => this._poll(tok), this.POLL_MS);
+    },
+
+    // Heard time: the audio clock minus the player's calibration offset.
+    _heardNow: function() {
+        const ctx = this._ctx();
+        return ctx ? ctx.currentTime - this._offset() : 0;
+    },
+
+    _poll: function(tok) {
+        if (this.dictationId !== tok || this.state !== "ROUND") return;   // S2
+        if (!KC.state || KC.state.status !== "ACTIVE_TYPING") { this._halt(); return; }
+        const now = this._heardNow();
+        this.events.forEach(ev => {
+            if (!ev.judged && now > ev.time + this.rw.ok) {
+                ev.judged = true;
+                ev.grade = "miss";
+                this.roundStats.missed += 1;
+                this._cough();
+                this._addTune(-2);
+            }
+        });
+        if (now > this.respEnd + this.rw.ok + 0.05) this._endRound();
+    },
+
+    // Focus lost mid-round: drop the round quietly; it restarts when the
+    // player is back (the hub's focus handling sets PAUSED).
+    _halt: function() {
+        if (this.pollTimer) clearInterval(this.pollTimer);
+        this.pollTimer = null;
+        this._cancelBus();
+        this.state = "WAITING";
+    },
+
+    _key: function(e) {
+        const ctx = this._ctx();
+        if (!ctx) return;
+        let k = (typeof e.key === "string") ? e.key.toLowerCase() : "";
+        if (this.keyset && this.keyset.numpad && !(e.code || "").startsWith("Numpad")) k = "!row";   // number row, not the numpad
+        const lag = Math.max(0, (performance.now() - (e.timeStamp || performance.now())) / 1000);
+        const t = ctx.currentTime - lag - this._offset();
+        if (t < this.respStart - this.rw.ok || t > this.respEnd + this.rw.ok) return;   // during the call: ignored
+
+        // Nearest open beat (or rest) within the OK window.
+        let best = null, bestD = Infinity, bestRest = false;
+        this.events.forEach(ev => {
+            if (ev.judged) return;
+            const d = Math.abs(t - ev.time);
+            if (d < bestD) { bestD = d; best = ev; bestRest = false; }
+        });
+        this.restSlots.forEach(r => {
+            const d = Math.abs(t - r.time);
+            if (d < bestD) { bestD = d; best = r; bestRest = true; }
+        });
+        if (!best || bestD > this.rw.ok) {
+            this.roundStats.extra += 1;
+            this._cough();
+            this._addTune(-2);
+            return;
+        }
+        if (bestRest) {
+            this.roundStats.rest += 1;
+            this._clank(true);
+            this._addTune(-2);
+            return;
+        }
+        const ev = best;
+        ev.judged = true;
+        ev.pressed = k;
+        ev.off = t - ev.time;
+        if (k !== ev.k) {
+            ev.grade = "wrong";
+            this.roundStats.wrong.push({ need: ev.k, got: k });
+            this._clank(false);
+            this._addTune(-2);
+            return;
+        }
+        let grade = "ok";
+        if (bestD <= this.rw.perfect) grade = "perfect";
+        else if (bestD <= this.rw.good) grade = "good";
+        ev.grade = grade;
+        this.roundStats[grade] += 1;
+        this.roundStats.offsets.push(ev.off);
+        const now = ctx.currentTime;
+        this._cylinder(k, now, grade === "ok" ? "rattle" : "clean");
+        if (grade === "perfect") this._sparkle(now + 0.02);
+        this._addTune(grade === "perfect" ? 4 : (grade === "good" ? 3 : 1));
+    },
+
+    _addTune: function(x) {
+        if (this.round === 0) return;                         // warm-up doesn't count
+        this.tune = Math.max(0, Math.min(100, this.tune + x));
+        if (this.tune > this.maxTune) this.maxTune = this.tune;
+        this._updateHum();
+        this._render();
+    },
+
+    _endRound: function() {
+        if (this.pollTimer) clearInterval(this.pollTimer);
+        this.pollTimer = null;
+        const tok = this._newToken();
+        this.state = "SUMMARY";
+        this._clearTyped();
+        const s = this.roundStats;
+        const notes = this.events.length;
+        const hits = s.perfect + s.good + s.ok;
+        const scored = this.round > 0;
+        if (scored) {
+            const T = this.totals;
+            T.notes += notes; T.perfect += s.perfect; T.good += s.good; T.ok += s.ok;
+            T.missed += s.missed; T.wrong += s.wrong.length; T.extra += s.extra + s.rest;
+            T.offsets = T.offsets.concat(s.offsets);
+        }
+        const avg = s.offsets.length ? s.offsets.reduce((a, b) => a + b, 0) / s.offsets.length : 0;
+
+        let text;
+        if (!scored) text = `Warm-up done: ${hits} out of ${notes}. Now it counts.`;
+        else {
+            text = `${hits} out of ${notes}.`;
+            if (hits === notes && s.ok === 0 && Math.abs(avg) < 0.04) text += " Right on the beat.";
+        }
+        if (s.wrong.length) text += ` That was ${this._keyName(s.wrong[0].got)}. You needed ${this._keyName(s.wrong[0].need)}.`;
+        if (s.rest > 0) text += " Careful, some beats are rests.";
+        const lines = [];
+        if (s.offsets.length >= 2 && avg < -0.06) lines.push("rush");
+        else if (s.offsets.length >= 2 && avg > 0.06) lines.push("drag");
+
+        // Milestones, said between rounds only.
+        [25, 50, 75, 100].forEach(m => {
+            if (this.tune >= m && !this.milestones[m]) {
+                this.milestones[m] = true;
+                lines.push("m" + m);
+                if (m === 50 || m === 100) lines.push("m" + m + "_vger");
+            }
+        });
+
+        // Engine Stall (a Challenge choice): once tuned past 25, falling to 0
+        // stalls the engine and the same round plays again.
+        const stallOn = this.cfg.challenge === "stall" || this.cfg.challenge === "both";
+        let stalled = false;
+        if (scored && stallOn && this.maxTune >= 25 && this.tune <= 0) {
+            stalled = true;
+            this.stalls += 1;
+            this.tune = 10;
+            this._updateHum();
+            lines.length = 0;
+            lines.push("stall");
+            this._cough();
+        }
+        const speedOn = this.cfg.challenge === "speed" || this.cfg.challenge === "both";
+        if (scored && speedOn && !stalled) this.bpm = Math.min(160, this.bpm + 3);
+
+        if (!stalled) this.round += 1;
+        const last = this.round >= this.totalRounds;
+        if (last) lines.push("finish");
+        this._render();
+
+        this._say(text);
+        this._timeout(700 + text.length * 45, tok, () => {
+            this._playLines(lines, tok, () => {
+                if (last) { this._finish(); return; }
+                if (this.cfg.between === "auto") {
+                    this._timeout(900, tok, () => this._startRound());
+                } else {
+                    this.state = "WAITING";
+                    this._render();
+                    this._say(`Press Enter for round ${this.round + 1}. Space hears the last pattern again.`);
+                }
+            });
+        });
+    },
+
+    _nextRound: function() {
+        if (this.state !== "WAITING") return;
+        this._startRound();
+    },
+
+    // Space between rounds: hear the last pattern again, then the engine.
+    _replay: function() {
+        const ctx = this._ctx();
+        const p = this.pattern;
+        if (!ctx || !p) { this._say(`Engine ${Math.round(this.tune)} percent tuned.`); return; }
+        const tok = this._newToken();
+        this.state = "REPLAY";
+        if (p.call === false) {
+            this._playLetterNow(p.key);
+            this._timeout(900, tok, () => this._endReplay(tok));
+            return;
+        }
+        const spb = 60 / this.bpm;
+        const T0 = ctx.currentTime + 0.1;
+        this._newBus();
+        for (let b = 0; b < p.beats; b++) this._click(T0 + b * spb, false, b === 0);
+        p.notes.forEach(nt => {
+            this._cylinder(nt.k, T0 + nt.t * spb, "clean");
+            if (this.cfg.voice === "letters") this._playBuffer("char_" + nt.k, T0 + nt.t * spb, this._pan(nt.k) * 0.5, 0.95);
+        });
+        this._timeout((p.beats * spb + 0.4) * 1000, tok, () => this._endReplay(tok));
+    },
+
+    _endReplay: function(tok) {
+        if (this.dictationId !== tok) return;                 // S2
+        this.state = "WAITING";
+        const p = this.pattern;
+        const spell = p.call ? `The keys were ${p.notes.map(n => this._keyName(n.k)).join(", ")}.` : `Cylinder ${this._keyName(p.key)}.`;
+        this._say(`${spell} Engine ${Math.round(this.tune)} percent tuned. Press Enter for round ${this.round + 1}.`);
+    },
+
+    /* ====================================================================
+     *  Results
+     * ==================================================================== */
+
+    _finish: function() {
+        this._newToken();
+        if (this.pollTimer) clearInterval(this.pollTimer);
+        this.pollTimer = null;
+        this._clearTyped();
+        this.state = "COMPLETE";
+        if (KC.bgm && KC.bgm.duck) KC.bgm.duck(false);
+        this._fadeHum();
+
+        const T = this.totals;
+        const hits = T.perfect + T.good + T.ok;
+        const acc = T.notes ? Math.round(100 * hits / T.notes) : 0;
+        const score = T.perfect * 3 + T.good * 2 + T.ok;
+        const tune = Math.round(this.tune);
+
+        // Rewards: 1 per Perfect or Good, finish bonus 5 x level, and 10 the
+        // first time this mode and level reach 100 percent.
+        const rec = this._getRecord();
+        rec.tuned = rec.tuned || {};
+        const tunedKey = this.cfg.mode + "|" + this.level.n;
+        const firstTuned = this.maxTune >= 100 && rec.tuned[tunedKey] !== true;
+        const blocks = T.perfect + T.good + 5 * this.level.n + (firstTuned ? 10 : 0);
+        const p = KC.state && KC.state.profile;
+        if (p && p.wallet) p.wallet.data_blocks = (p.wallet.data_blocks || 0) + blocks;
+
+        const bestKey = this.cfg.mode + "|" + this.level.n + "|" + this.cfg.keys;
+        rec.best = rec.best || {};
+        const prev = rec.best[bestKey];
+        const isBest = !prev || score > (prev.score || 0);
+        if (isBest) rec.best[bestKey] = { score: score, accuracy: acc, tune: tune };
+        if (firstTuned) rec.tuned[tunedKey] = true;
+        rec.plays = (rec.plays || 0) + 1;
+        if (p) {
+            p.mission_records = p.mission_records || {};
+            p.mission_records[this.id] = rec;
+            if (KC.core && KC.core.saveProgress) KC.core.saveProgress();
+        }
+
+        const avg = T.offsets.length ? T.offsets.reduce((a, b) => a + b, 0) / T.offsets.length : 0;
+        const ms = Math.round(Math.abs(avg) * 1000);
+        let habit = "right on the beat on average";
+        if (avg < -0.03) habit = `slightly early on average, about ${ms} milliseconds`;
+        if (avg > 0.03) habit = `slightly late on average, about ${ms} milliseconds`;
+        if (!T.offsets.length) habit = "no hits to measure";
+        const best = rec.best[bestKey];
+        this.resultLines = [
+            `Engine Tuning: ${GAME_DATA.engine_modes[this.cfg.mode]}, level ${this.level.n} ${this.level.name}, ${this.keyset.name}`,
+            `Accuracy: ${acc}% (${hits} of ${T.notes} beats)`,
+            `Perfect ${T.perfect}, Good ${T.good}, OK ${T.ok}, Missed ${T.missed}, Wrong key ${T.wrong}, Extra presses ${T.extra}`,
+            `Timing: ${habit}`,
+            `Engine tuned: ${tune}%` + (this.maxTune > tune ? ` (peak ${Math.round(this.maxTune)}%)` : ""),
+            `Score: ${score}` + (isBest ? " (new best)" : `, best ${best.score}`),
+            this.stalls ? `Stalls: ${this.stalls}` : `Tempo: ${Math.round(this.bpm)} beats a minute`,
+            `Earned ${blocks} Data Blocks` + (firstTuned ? " (includes 10 for your first full tune at this level)" : "")
+        ];
+        this.resultIndex = 0;
+        this._renderResults();
+        this._say(`Engine Tuning complete. Accuracy ${acc} percent. Engine ${tune} percent tuned. You earned ${blocks} Data Blocks. Press Enter to play again, Escape to return to the Hub, or Down Arrow to review the report.`);
+    },
+
+    _renderResults: function() {
+        if (!KC.els || !KC.els.displayText || !this.resultLines) return;
+        const body = this.resultLines.map((l, i) => (i === this.resultIndex ? "> " : "  ") + l.toUpperCase()).join("\n");
+        KC.els.displayText.textContent = `${body}\n\n[Up/Down: Review Report | Enter: Play Again | Escape: Return to Hub]`;
+    },
+
+    _reviewResults: function(dir) {
+        if (!this.resultLines) return;
+        const n = this.resultLines.length;
+        this.resultIndex = Math.max(0, Math.min(n - 1, this.resultIndex + dir));
+        this._renderResults();
+        this._say(`${this.resultLines[this.resultIndex]}, ${this.resultIndex + 1} of ${n}`);
+    },
+
+    // mission_records["D02-ENGINE"] = { plays, best: {"mode|level|keys": {score, accuracy, tune}}, tuned: {"mode|level": true} }
+    _getRecord: function() {
+        const p = KC.state && KC.state.profile;
+        const recs = (p && p.mission_records) ? p.mission_records : {};
+        return Object.assign({}, recs[this.id] || {});
+    },
+
+    /* ====================================================================
+     *  Timing calibration: tap Space with 10 clicks; the first 2 are lead-in.
+     * ==================================================================== */
+
+    CAL_CLICKS: 10,
+    CAL_GAP: 0.75,
+
+    startCalibration: function() {
+        this.stop();
+        this.isActive = true;
+        this.cfg = this.cfg || {};
+        const ctx = this._ctx();
+        if (!ctx) { this._say("Sound is not available."); return; }
+        if (KC.bgm && KC.bgm.duck) KC.bgm.duck(true);
+        const tok = this._newToken();
+        this.state = "CALIBRATE";
+        this.calTaps = [];
+        this.calTimes = [];
+        if (KC.els && KC.els.displayText) KC.els.displayText.textContent = "ENGINE TUNING — TIMING CHECK\n\nTap SPACE with each click.\n\n[Esc: leave]";
+        this._say("Timing check. Tap Space with each click. Ten clicks, starting in a moment.");
+        this._timeout(3800, tok, () => {
+            const c = this._ctx();
+            const T0 = c.currentTime + 0.2;
+            this._newBus();
+            for (let i = 0; i < this.CAL_CLICKS; i++) {
+                const t = T0 + i * this.CAL_GAP;
+                this.calTimes.push(t);
+                this._click(t, false, i === 0);
+                this._thump(t, 0.2);
+            }
+            const end = T0 + (this.CAL_CLICKS - 1) * this.CAL_GAP + 0.6;
+            this._timeout((end - c.currentTime) * 1000, tok, () => this._calDone(tok));
+        });
+    },
+
+    _calTap: function(e) {
+        const ctx = this._ctx();
+        if (!ctx || !this.calTimes || !this.calTimes.length) return;
+        const lag = Math.max(0, (performance.now() - (e.timeStamp || performance.now())) / 1000);
+        const t = ctx.currentTime - lag;
+        let bi = -1, bd = Infinity;
+        this.calTimes.forEach((ct, i) => { const d = t - ct; if (Math.abs(d) < Math.abs(bd)) { bd = d; bi = i; } });
+        if (bi >= 2 && Math.abs(bd) < this.CAL_GAP * 0.45) this.calTaps.push(bd);
+    },
+
+    _calDone: function(tok) {
+        if (this.dictationId !== tok) return;                 // S2
+        this._cancelBus();
+        const taps = this.calTaps.slice().sort((a, b) => a - b);
+        let text;
+        if (taps.length < 4) {
+            text = "I didn't hear enough taps. Nothing was changed. Try again from the setup menu.";
+        } else {
+            const med = taps[Math.floor(taps.length / 2)];
+            const s = KC.mission.engine._settings();
+            s.offset = Math.max(-0.2, Math.min(0.45, med));
+            if (KC.core && KC.core.saveProgress) KC.core.saveProgress();
+            const ms = Math.round(Math.abs(s.offset) * 1000);
+            if (s.offset > 0.02) text = `Your sound arrives about ${ms} milliseconds late. I'll allow for that.`;
+            else if (s.offset < -0.02) text = `You tap about ${ms} milliseconds early. I'll allow for that.`;
+            else text = "Your timing is right on. No adjustment needed.";
+        }
+        this.state = "SUMMARY";
+        this._say(text);
+        this._timeout(1200 + text.length * 50, tok, () => {
+            this.stop();
+            if (KC.mission) KC.mission.activeHandler = null;
+            if (KC.input && KC.input.flush) KC.input.flush();
+            if (KC.hub && KC.hub.enterEngineSetup) KC.hub.enterEngineSetup(true, true);
+        });
+    },
+
+    /* ====================================================================
+     *  Settings
+     * ==================================================================== */
+
+    _settings: function() {
+        const p = KC.state && KC.state.profile;
+        if (!p) return {};
+        p.settings = p.settings || {};
+        p.settings.engine = p.settings.engine || {};
+        return p.settings.engine;
+    },
+
+    // Seconds to take off every press. Before calibrating: the browser's own
+    // output latency estimate.
+    _offset: function() {
+        const s = this._settings();
+        if (typeof s.offset === "number") return s.offset;
+        const ctx = this._ctx();
+        return ctx ? (ctx.outputLatency || ctx.baseLatency || 0) : 0;
+    },
+
+    /* ====================================================================
+     *  Sound (Web Audio)
+     * ==================================================================== */
+
+    _ctx: function() {
+        const ctx = KC.audio && KC.audio.ctx;
+        if (ctx && ctx.state === "suspended") ctx.resume();
+        return ctx || null;
+    },
+
+    _out: function() {
+        const ctx = this._ctx();
+        if (!ctx) return null;
+        if (!this.master) {
+            this.master = ctx.createGain();
+            this.master.gain.value = 0.9;
+            this.master.connect(ctx.destination);
+        }
+        return this.master;
+    },
+
+    _newBus: function() {
+        this._cancelBus();
+        const ctx = this._ctx();
+        const out = this._out();
+        if (!ctx || !out) return;
+        this.bus = ctx.createGain();
+        this.bus.gain.value = 1;
+        this.bus.connect(out);
+    },
+
+    _cancelBus: function() {
+        if (this.bus) { try { this.bus.disconnect(); } catch (err) { /* gone */ } }
+        this.bus = null;
+    },
+
+    // Immediate feedback sounds go straight to the master, not the round bus.
+    _dest: function(scheduled) {
+        if (scheduled && this.bus) return this.bus;
+        return this._out();
+    },
+
+    _noise: function() {
+        const ctx = this._ctx();
+        if (this.noiseBuf || !ctx) return this.noiseBuf;
+        const len = ctx.sampleRate;
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+        this.noiseBuf = buf;
+        return buf;
+    },
+
+    _env: function(g, when, peak, dur) {
+        g.gain.setValueAtTime(0.0001, when);
+        g.gain.exponentialRampToValueAtTime(peak, when + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+    },
+
+    _click: function(when, bright, accent) {
+        const ctx = this._ctx(), dest = this._dest(true);
+        if (!ctx || !dest) return;
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = bright ? "triangle" : "sine";
+        o.frequency.value = bright ? (accent ? 2400 : 2000) : (accent ? 1500 : 1000);
+        this._env(g, when, bright ? 0.16 : 0.12, 0.05);
+        o.connect(g); g.connect(dest);
+        o.start(when); o.stop(when + 0.06);
+    },
+
+    _thump: function(when, vol) {
+        const ctx = this._ctx(), dest = this._dest(true);
+        if (!ctx || !dest) return;
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "sine";
+        o.frequency.setValueAtTime(130, when);
+        o.frequency.exponentialRampToValueAtTime(45, when + 0.12);
+        this._env(g, when, vol, 0.16);
+        o.connect(g); g.connect(dest);
+        o.start(when); o.stop(when + 0.18);
+    },
+
+    _hiss: function(when) {
+        const ctx = this._ctx(), dest = this._dest(true), buf = this._noise();
+        if (!ctx || !dest || !buf) return;
+        const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+        s.buffer = buf;
+        f.type = "highpass"; f.frequency.value = 5000;
+        this._env(g, when, 0.035, 0.07);
+        s.connect(f); f.connect(g); g.connect(dest);
+        s.start(when, Math.random() * 0.5); s.stop(when + 0.08);
+    },
+
+    // Column 0 (Q A Z 1) to 9 (P ; / 0): pitch rises and the sound moves
+    // from left to right across the keyboard.
+    _keyPos: function(k) {
+        const rows = { num: "1234567890", top: "qwertyuiop", home: "asdfghjkl;", bottom: "zxcvbnm,./" };
+        const base = { num: 392, top: 330, home: 262, bottom: 196 };
+        for (const r in rows) {
+            const c = rows[r].indexOf(k);
+            if (c !== -1) return { col: c, base: base[r] };
+        }
+        return { col: 4, base: 262 };
+    },
+
+    _pan: function(k) {
+        return -0.8 + 1.6 * this._keyPos(k).col / 9;
+    },
+
+    _freq: function(k) {
+        const pos = this._keyPos(k);
+        const penta = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21];
+        return pos.base * Math.pow(2, penta[pos.col] / 12);
+    },
+
+    // A cylinder firing: a piston thump plus the key's own tone, panned.
+    // "rattle" (an OK hit) adds a short buzz.
+    _cylinder: function(k, when, kind) {
+        const ctx = this._ctx();
+        const scheduled = when > ctx.currentTime + 0.02;
+        const dest = this._dest(scheduled);
+        if (!ctx || !dest) return;
+        const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+        if (pan) { pan.pan.value = this._pan(k); pan.connect(dest); }
+        const out = pan || dest;
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "triangle";
+        o.frequency.value = this._freq(k);
+        this._env(g, when, 0.2, 0.22);
+        o.connect(g); g.connect(out);
+        o.start(when); o.stop(when + 0.24);
+        const t = ctx.createOscillator(), tg = ctx.createGain();
+        t.type = "sine";
+        t.frequency.setValueAtTime(160, when);
+        t.frequency.exponentialRampToValueAtTime(55, when + 0.1);
+        this._env(tg, when, 0.3, 0.13);
+        t.connect(tg); tg.connect(out);
+        t.start(when); t.stop(when + 0.15);
+        if (kind === "rattle") {
+            const buf = this._noise();
+            const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), ng = ctx.createGain();
+            s.buffer = buf;
+            f.type = "bandpass"; f.frequency.value = 1800; f.Q.value = 3;
+            this._env(ng, when + 0.02, 0.12, 0.12);
+            s.connect(f); f.connect(ng); ng.connect(out);
+            s.start(when + 0.02, Math.random() * 0.5); s.stop(when + 0.16);
+        }
+    },
+
+    _sparkle: function(when) {
+        const ctx = this._ctx(), dest = this._dest(false);
+        if (!ctx || !dest) return;
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "sine";
+        o.frequency.setValueAtTime(2600, when);
+        o.frequency.exponentialRampToValueAtTime(3400, when + 0.08);
+        this._env(g, when, 0.05, 0.1);
+        o.connect(g); g.connect(dest);
+        o.start(when); o.stop(when + 0.11);
+    },
+
+    // The engine coughs: a missed beat, or a press too far off the beat.
+    _cough: function() {
+        const ctx = this._ctx(), dest = this._dest(false), buf = this._noise();
+        if (!ctx || !dest || !buf) return;
+        const when = ctx.currentTime + 0.005;
+        const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+        s.buffer = buf;
+        f.type = "lowpass";
+        f.frequency.setValueAtTime(900, when);
+        f.frequency.exponentialRampToValueAtTime(150, when + 0.22);
+        this._env(g, when, 0.35, 0.25);
+        s.connect(f); f.connect(g); g.connect(dest);
+        s.start(when, Math.random() * 0.5); s.stop(when + 0.27);
+        const o = ctx.createOscillator(), og = ctx.createGain();
+        o.type = "sawtooth";
+        o.frequency.setValueAtTime(90, when);
+        o.frequency.exponentialRampToValueAtTime(45, when + 0.2);
+        this._env(og, when, 0.08, 0.22);
+        o.connect(og); og.connect(dest);
+        o.start(when); o.stop(when + 0.24);
+    },
+
+    // Wrong key: a metal clank (the Incinerator's, when present). soft = a
+    // press on a rest beat.
+    _clank: function(soft) {
+        if (!soft) {
+            const key = "inc_sfx_clank_" + (Math.floor(Math.random() * 3) + 1);
+            if (this._hasClip(key)) { KC.audio.playSFX(key); return; }
+        }
+        const ctx = this._ctx(), dest = this._dest(false);
+        if (!ctx || !dest) return;
+        const when = ctx.currentTime + 0.005;
+        [523, 1307, 2113].forEach((f, i) => {
+            const o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = "square";
+            o.frequency.value = f;
+            this._env(g, when, (soft ? 0.03 : 0.07) / (i + 1), soft ? 0.1 : 0.25);
+            o.connect(g); g.connect(dest);
+            o.start(when); o.stop(when + 0.27);
+        });
+    },
+
+    // The tuning hum: two sawtooth tones that wobble against each other.
+    // The wobble slows as the tune rises; at 100 a soft fifth joins in.
+    BASE_HZ: 82.41,
+
+    _startHum: function() {
+        this._stopHum();
+        const ctx = this._ctx(), out = this._out();
+        if (!ctx || !out) return;
+        try {
+            const g = ctx.createGain();
+            g.gain.value = 0;
+            const lp = ctx.createBiquadFilter();
+            lp.type = "lowpass"; lp.frequency.value = 420;
+            const a = ctx.createOscillator(), b = ctx.createOscillator(), c = ctx.createOscillator();
+            a.type = "sawtooth"; b.type = "sawtooth"; c.type = "triangle";
+            a.frequency.value = this.BASE_HZ;
+            b.frequency.value = this.BASE_HZ + 6;
+            c.frequency.value = this.BASE_HZ * 3;     // a fifth, an octave up
+            const cg = ctx.createGain();
+            cg.gain.value = 0;
+            a.connect(lp); b.connect(lp); c.connect(cg); cg.connect(g);
+            lp.connect(g); g.connect(out);
+            a.start(); b.start(); c.start();
+            g.gain.setTargetAtTime(0.05, ctx.currentTime, 0.6);
+            this.hum = { g, lp, a, b, c, cg };
+            this._updateHum();
+        } catch (err) {
+            console.warn("Engine hum failed:", err);
+            this.hum = null;
+        }
+    },
+
+    _updateHum: function() {
+        const h = this.hum, ctx = this._ctx();
+        if (!h || !ctx) return;
+        const t = this.tune / 100;
+        const now = ctx.currentTime;
+        h.b.frequency.setTargetAtTime(this.BASE_HZ + 0.15 + 5.5 * (1 - t), now, 0.4);
+        h.lp.frequency.setTargetAtTime(380 + 260 * t, now, 0.4);
+        h.cg.gain.setTargetAtTime(t >= 1 ? 0.05 : 0, now, 0.8);
+    },
+
+    _fadeHum: function() {
+        const h = this.hum, ctx = this._ctx();
+        if (!h || !ctx) return;
+        h.g.gain.setTargetAtTime(0, ctx.currentTime, 0.5);
+        const hum = h;
+        setTimeout(() => {
+            try { hum.a.stop(); hum.b.stop(); hum.c.stop(); hum.g.disconnect(); } catch (err) { /* gone */ }
+            if (this.hum === hum) this.hum = null;
+        }, 2500);
+    },
+
+    _stopHum: function() {
+        const h = this.hum;
+        this.hum = null;
+        if (!h) return;
+        try { h.a.stop(); h.b.stop(); h.c.stop(); h.g.disconnect(); } catch (err) { /* gone */ }
+    },
+
+    /* ---- Decoded clips: count-in and letters, trimmed to their onset ---- */
+
+    _loadBuffers: function() {
+        const ctx = this._ctx();
+        if (!ctx) return Promise.resolve();
+        const keys = ["num_sn_1", "num_sn_2", "num_sn_3", "num_sn_4"];
+        const set = GAME_DATA.engine_keysets[this.cfg.keys] || GAME_DATA.engine_keysets.bottom;
+        set.order.forEach(k => keys.push("char_" + k));
+        const jobs = keys.filter(k => !this.buffers[k] && GAME_DATA.audio_bank && GAME_DATA.audio_bank[k]).map(k =>
+            fetch(GAME_DATA.audio_bank[k]).then(r => r.arrayBuffer()).then(b => ctx.decodeAudioData(b)).then(buf => {
+                const d = buf.getChannelData(0);
+                let i = 0;
+                while (i < d.length && Math.abs(d[i]) < 0.03) i++;
+                this.buffers[k] = { buf: buf, offset: Math.max(0, i / buf.sampleRate - 0.01) };
+            }).catch(err => console.warn("Engine clip failed:", k, err))
+        );
+        // Never hold the game up for more than 4 seconds.
+        return Promise.race([Promise.all(jobs), new Promise(res => setTimeout(res, 4000))]);
+    },
+
+    _playBuffer: function(key, when, pan, vol) {
+        const b = this.buffers[key];
+        const ctx = this._ctx();
+        const scheduled = ctx && when > ctx.currentTime + 0.02;
+        const dest = this._dest(scheduled);
+        if (!b || !ctx || !dest) return;
+        const s = ctx.createBufferSource(), g = ctx.createGain();
+        s.buffer = b.buf;
+        g.gain.value = vol;
+        let out = dest;
+        if (pan && ctx.createStereoPanner) {
+            const p = ctx.createStereoPanner();
+            p.pan.value = pan;
+            p.connect(dest);
+            out = p;
+        }
+        s.connect(g); g.connect(out);
+        s.start(Math.max(when, ctx.currentTime), b.offset);
+    },
+
+    _playLetterNow: function(k) {
+        const ctx = this._ctx();
+        if (this.buffers["char_" + k] && ctx) this._playBuffer("char_" + k, ctx.currentTime + 0.02, 0, 0.95);
+        else if (this._hasClip("char_" + k)) KC.audio.playSFX("char_" + k);
+    },
+
+    /* ====================================================================
+     *  Helpers
+     * ==================================================================== */
+
+    _keyName: function(k) {
+        const names = { ",": "comma", ".": "period", ";": "semicolon", "/": "slash", "!row": "a number row key, use the numpad" };
+        if (!k) return "nothing";
+        return names[k] || k.toUpperCase();
+    },
+
+    _hasClip: function(key) {
+        return !!(GAME_DATA.audio_bank && GAME_DATA.audio_bank[key] && KC.audio && KC.audio.playSFX);
+    },
+
+    _clearTyped: function() {
+        if (KC.input && KC.input.flush) KC.input.flush();
+        setTimeout(() => { if (KC.input && KC.input.flush) KC.input.flush(); }, 0);
+    },
+
+    // Visual only. Low-vision players see the tune bar and the phase.
+    _render: function() {
+        if (!KC.els || !KC.els.displayText || !this.cfg || this.state === "COMPLETE" || this.state === "CALIBRATE") return;
+        const t = Math.round(this.tune);
+        const filled = Math.round(t / 5);
+        const bar = "#".repeat(filled) + "-".repeat(20 - filled);
+        const p = this.pattern;
+        let body = "";
+        if (this.state === "ROUND" && p) {
+            const pat = [];
+            for (let b = 0; b < p.beats; b++) {
+                const here = p.notes.filter(n => Math.floor(n.t) === b).map(n => this._keyName(n.k));
+                pat.push(here.length ? here.join("+") : "rest");
+            }
+            body = `PATTERN: ${pat.join("  ")}`;
+        } else if (this.state === "WAITING") {
+            body = "[Enter: next round | Space: hear the pattern again]";
+        } else if (this.state === "BRIEFING") {
+            body = "[Enter: skip briefing]";
+        }
+        const r = (typeof this.shownRound === "number") ? this.shownRound : this.round;
+        const head = r === 0 ? "WARM-UP ROUND" : `ROUND ${r + 1} OF ${this.totalRounds}`;
+        KC.els.displayText.textContent =
+            `ENGINE TUNING — ${GAME_DATA.engine_modes[this.cfg.mode].toUpperCase()}, LEVEL ${this.level.n}\n\n` +
+            `${head}   TEMPO ${Math.round(this.bpm)}\nENGINE [${bar}] ${t}%\n\n${body}\n\n` +
+            `[${this.keyset ? this.keyset.name : ""} keys. Esc: leave]`;
+    },
+
+    _brief: function(ids, then) {
+        const tok = this._newToken();
+        this.state = "BRIEFING";
+        let done = false;
+        const finish = () => {
+            if (done) return;
+            done = true;
+            this.briefSkip = null;
+            then();
+        };
+        this.briefSkip = () => {
+            this._newToken();
+            if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
+            finish();
+        };
+        this._playLines(ids, tok, finish);
+    },
+
+    _skipBriefing: function() {
+        if (this.state === "BRIEFING" && typeof this.briefSkip === "function") this.briefSkip();
+    },
+
+    _playLines: function(ids, tok, done) {
+        let i = 0;
+        const next = () => {
+            if (this.dictationId !== tok) return;            // S2
+            if (i >= ids.length) { done(); return; }
+            const id = ids[i];
+            i += 1;
+            this._playLine(id, tok, next);
+        };
+        next();
+    },
+
+    _lineText: function(id) {
+        const l = GAME_DATA.engine_lines[id];
+        return l ? `${l[0]}: ${l[1]}` : "";
+    },
+
+    _playLine: function(id, tok, done) {
+        const cb = (typeof done === "function") ? done : function () {};
+        const key = "eng_" + id;
+        const text = this._lineText(id);
+        if (GAME_DATA.audio_bank && GAME_DATA.audio_bank[key] && KC.audio && KC.audio.playAudio) {
+            KC.audio.playAudio(key, text, () => {
+                if (this.dictationId !== tok) return;        // S2
+                cb();
+            });
+            return;
+        }
+        this._say(text);
+        this._timeout(900 + text.length * 50, tok, cb);
+    },
+
+    _sayLine: function(id) {
+        const key = "eng_" + id;
+        if (this._hasClip(key)) KC.audio.playSFX(key);
+        else this._say(GAME_DATA.engine_lines[id] ? GAME_DATA.engine_lines[id][1] : "");
+    },
+
+    _timeout: function(ms, tok, fn) {
+        const t = setTimeout(() => {
+            if (this.dictationId !== tok) return;            // S2
+            fn();
+        }, Math.max(0, ms));
+        this.timeouts.push(t);
+    },
+
+    _say: function(text) {
+        const lr = KC.els && KC.els.liveRegion;
+        if (!KC.core || !KC.core.announce) return;
+        if (lr && lr.innerText === text) {
+            lr.innerText = "";
+            setTimeout(() => KC.core.announce(text), 80);
+            return;
+        }
+        KC.core.announce(text);
+    },
+
+    _newToken: function() {
+        const tok = (Date.now() << 0) ^ Math.floor(Math.random() * 0xffff);
+        this.dictationId = tok;
+        return tok;
+    }
+};

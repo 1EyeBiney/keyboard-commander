@@ -127,6 +127,44 @@ KC.bgm = {
         }, stepMs);
     },
 
+    // v3.66.0: fade the music out and pause it (on = true), or bring it
+    // back (on = false). Engine Tuning makes its own beat, and a song that
+    // is not locked to it would throw the player off.
+    ducked: false,
+    duckTimer: null,
+    duck: function(on) {
+        if (!this.isInitialized || !this.activeAudio) return;
+        if (on === this.ducked) return;
+        this.ducked = on;
+        if (this.duckTimer) { clearInterval(this.duckTimer); this.duckTimer = null; }
+        if (this.crossfadeTimer) { clearInterval(this.crossfadeTimer); this.crossfadeTimer = null; }
+        const a = this.activeAudio;
+        const other = (a === this.audioA) ? this.audioB : this.audioA;
+        const target = this.volumeStages[this.currentVolumeIndex];
+        const steps = 15;
+        let step = 0;
+        if (on) {
+            other.pause();
+            const from = a.volume;
+            this.duckTimer = setInterval(() => {
+                step += 1;
+                a.volume = Math.max(0, from * (1 - step / steps));
+                if (step >= steps) { clearInterval(this.duckTimer); this.duckTimer = null; a.pause(); }
+            }, 100);
+        } else {
+            a.removeEventListener('ended', this._onTrackEnded);
+            a.addEventListener('ended', this._onTrackEnded);
+            a.volume = 0;
+            const p = a.play();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+            this.duckTimer = setInterval(() => {
+                step += 1;
+                a.volume = Math.min(target, target * step / steps);
+                if (step >= steps) { clearInterval(this.duckTimer); this.duckTimer = null; }
+            }, 100);
+        }
+    },
+
     applyProfileSettings: function(profile) {
         if (!profile || !profile.settings) return;
         

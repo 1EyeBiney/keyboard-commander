@@ -1432,7 +1432,9 @@ const GAME_DATA = {
             // v3.63.0: Crew Quarters Deck talking task and Deiter boss, in the arcade for testing.
             { name: "Crew Comms", type: "comms_mission", target_id: "D01-COMMS", reward_est: "up to 140", desc: "The crew have no hands, so you type their side of the talk. Learn what Lieutenant Deiter respects from Junie and Jerry, then win the Security Badge.", obj: "Listen, type the word for your reply, and press Enter. Space repeats the question." },
             // v3.65.0: Garbage Deck boss and its Snippy talk, in the arcade for testing.
-            { name: "The Incinerator", type: "incinerator_mission", target_id: "D00-INCINERATOR", reward_est: "up to 120", desc: "The garbage chute jammed and the incinerator is overheating. Talk to Snippy, then vent the heat through three stages of home row typing to win the Access Card for the Service Elevator.", obj: "Type the home row keys Snippy calls. Right keys vent heat; a meltdown restarts only that stage." }
+            { name: "The Incinerator", type: "incinerator_mission", target_id: "D00-INCINERATOR", reward_est: "up to 120", desc: "The garbage chute jammed and the incinerator is overheating. Talk to Snippy, then vent the heat through three stages of home row typing to win the Access Card for the Service Elevator.", obj: "Type the home row keys Snippy calls. Right keys vent heat; a meltdown restarts only that stage." },
+            // v3.66.0: Engineering Deck rhythm mission, in the arcade for testing.
+            { name: "Engine Tuning", type: "engine_mission", target_id: "D02-ENGINE", reward_est: "up to 75", desc: "The virus knocked the engine's timing out. Each key fires one cylinder. Hear Snippy's firing pattern, then play it back on the beat until the engine hums in tune.", obj: "Press each key on its beat. The smoother the hum, the better your timing." }
         ]
     }
   ],
