@@ -52,7 +52,7 @@ GAME_DATA.engine_keyset_order = ["bottom", "homebottom", "number", "numpad", "le
 
 // bpm = default tempo; keys = how many of the key set's keys; beats = bar
 // length; rests = silent beats in your bar; pairs = half-beat double presses;
-// breath = two "your turn" beats between the call and your bar.
+// breath: unused since v3.66.1; every level now has the two "Ready... Go!" beats.
 GAME_DATA.engine_levels = [
     { n: 1, name: "Idle",          bpm: 60,  keys: 2,  beats: 4, rests: 0, pairs: 0, breath: true  },
     { n: 2, name: "Warm",          bpm: 70,  keys: 4,  beats: 4, rests: 0, pairs: 0, breath: true  },
@@ -84,9 +84,9 @@ GAME_DATA.engine_words = {
 
 // Voice lines: [speaker, text]. Clip key = "eng_" + id.
 GAME_DATA.engine_lines = {
-    brief_cr:    ["Snippy", "Engine Tuning. Every key fires one cylinder. I count to four, then play a firing pattern. You play it back, one key on each beat. The first round is a warm-up."],
-    brief_warmup:["Snippy", "Warm Up. I name one cylinder and count to four. Then press it on every beat, eight times. The first round is a warm-up."],
-    brief_words: ["Snippy", "Firing Order. I say a word, count to four, then spell it on the beat. You type it back, one letter on each beat. No Enter needed. The first round is a warm-up."],
+    brief_cr:    ["Snippy", "Engine Tuning. Every key fires one cylinder. I count to four, then play a firing pattern. Then I say Ready, Go. Now it's your turn: a woodblock knocks on each of your beats, and you play the pattern back, one key on each knock. Two falling chimes end your turn. The first round is a warm-up."],
+    brief_warmup:["Snippy", "Warm Up. I name one cylinder and count to four, then say Ready, Go. Press it on every woodblock knock, eight times. Two falling chimes mean you're done. The first round is a warm-up."],
+    brief_words: ["Snippy", "Firing Order. I say a word, count to four, then spell it on the beat. After Ready, Go, type it back, one letter on each woodblock knock. No Enter needed. The first round is a warm-up."],
     brief_vger:  ["V-Ger", "I will monitor the harmonics. Fluffernaut is wearing ear protection."],
     your_turn:   ["Snippy", "Your turn."],
     rush:        ["Snippy", "You're rushing a little. Wait for the click."],
@@ -112,6 +112,14 @@ KC.handlers.engine = {
 
         const m = KC.mission.engine;
 
+        // v3.66.1: Tab would move focus out of the game and drop the screen
+        // reader out of focus mode, so it never leaves the page here.
+        if (e.key === "Tab") {
+            e.preventDefault();
+            if (m.state === "CALIBRATE") m._calTap(e);
+            return;
+        }
+
         // Esc is handled by the engine's ACTIVE_TYPING killswitch.
         if (e.key === "Escape") return;
 
@@ -125,7 +133,8 @@ KC.handlers.engine = {
 
         if (m.state === "CALIBRATE") {
             e.preventDefault();
-            if (e.key === " ") m._calTap(e);
+            // Any key counts as a tap (Brian used Tab).
+            if (e.key === " " || e.key === "Enter" || (typeof e.key === "string" && e.key.length === 1)) m._calTap(e);
             return;
         }
 
@@ -409,18 +418,24 @@ KC.mission.engine = {
         const spb = 60 / this.bpm;
         const T0 = ctx.currentTime + 0.15;
         const callBeats = p.call ? p.beats : 0;
-        const breath = (p.call && this.level.breath) ? 2 : 0;
-        const respStartBeat = 4 + callBeats + breath;
+        // v3.66.1 (Brian's test): the listen part and your part sound
+        // different. Count-in = clicks + Snippy's 1 2 3 4. Snippy's pattern
+        // = no clicks, only the cylinders. Then always two "Ready... Go!"
+        // beats with a rising chime. Your bar = a woodblock tock on every
+        // beat. A falling two-note chime ends your bar.
+        const breath = 2;
+        const goBeat = 4 + callBeats;
+        const respStartBeat = goBeat + breath;
         const endBeat = respStartBeat + p.beats;
         const at = (b) => T0 + b * spb;
 
         this._newBus();
-        // Groove: piston thump on every beat, steam hiss between beats.
         for (let b = 0; b < endBeat; b++) {
-            this._thump(at(b), b < 4 ? 0.18 : 0.26);
-            this._hiss(at(b + 0.5));
-            const bright = b >= 4 + callBeats;
-            this._click(at(b), bright, b === 0 || b === 4 || b === 4 + callBeats + breath);
+            const mine = b >= respStartBeat;
+            this._thump(at(b), b < 4 ? 0.14 : (mine ? 0.22 : 0.16));
+            if (b >= goBeat) this._hiss(at(b + 0.5));
+            if (b < 4) this._click(at(b), false, b === 0);
+            else if (mine) this._tock(at(b), b === respStartBeat, p.rests.indexOf(b - respStartBeat) !== -1);
         }
         // Count-in: Snippy's one, two, three, four.
         for (let i = 0; i < 4; i++) this._playBuffer("num_sn_" + (i + 1), at(i), 0, 0.9);
@@ -431,7 +446,18 @@ KC.mission.engine = {
                 if (this.cfg.voice === "letters") this._playBuffer("char_" + nt.k, at(4 + nt.t), this._pan(nt.k) * 0.5, 0.95);
             });
         }
-        if (breath) this._timeout(Math.max(0, (at(4 + callBeats) - ctx.currentTime) * 1000), tok, () => this._sayLine("your_turn"));
+        // Ready... Go!
+        this._chime(at(goBeat), 523);
+        this._chime(at(goBeat + 1), 784);
+        if (this.buffers.eng_ready && this.buffers.eng_go) {
+            this._playBuffer("eng_ready", at(goBeat), 0, 0.95);
+            this._playBuffer("eng_go", at(goBeat + 1), 0, 0.95);
+        } else {
+            this._timeout(Math.max(0, (at(goBeat) - ctx.currentTime) * 1000), tok, () => this._sayLine("your_turn"));
+        }
+        // End of your bar.
+        this._chime(at(endBeat), 784, 0.06);
+        this._chime(at(endBeat + 0.25), 523, 0.06);
 
         // What you must play.
         this.events = p.notes.map(nt => ({ time: at(respStartBeat + nt.t), k: nt.k, judged: false, grade: null, pressed: null, off: 0 }));
@@ -642,7 +668,7 @@ KC.mission.engine = {
         const spb = 60 / this.bpm;
         const T0 = ctx.currentTime + 0.1;
         this._newBus();
-        for (let b = 0; b < p.beats; b++) this._click(T0 + b * spb, false, b === 0);
+        for (let b = 0; b < p.beats; b++) this._thump(T0 + b * spb, 0.16);
         p.notes.forEach(nt => {
             this._cylinder(nt.k, T0 + nt.t * spb, "clean");
             if (this.cfg.voice === "letters") this._playBuffer("char_" + nt.k, T0 + nt.t * spb, this._pan(nt.k) * 0.5, 0.95);
@@ -761,8 +787,8 @@ KC.mission.engine = {
         this.state = "CALIBRATE";
         this.calTaps = [];
         this.calTimes = [];
-        if (KC.els && KC.els.displayText) KC.els.displayText.textContent = "ENGINE TUNING — TIMING CHECK\n\nTap SPACE with each click.\n\n[Esc: leave]";
-        this._say("Timing check. Tap Space with each click. Ten clicks, starting in a moment.");
+        if (KC.els && KC.els.displayText) KC.els.displayText.textContent = "ENGINE TUNING — TIMING CHECK\n\nTap SPACE (or any key) with each click.\n\n[Esc: leave]";
+        this._say("Timing check. Tap Space, or any key, with each click. Ten clicks, starting in a moment.");
         this._timeout(3800, tok, () => {
             const c = this._ctx();
             const T0 = c.currentTime + 0.2;
@@ -904,6 +930,40 @@ KC.mission.engine = {
         this._env(g, when, bright ? 0.16 : 0.12, 0.05);
         o.connect(g); g.connect(dest);
         o.start(when); o.stop(when + 0.06);
+    },
+
+    // Your bar's beat: a woodblock tock, clearly unlike the count-in click.
+    // A rest beat gets a soft, low tock.
+    _tock: function(when, accent, rest) {
+        const ctx = this._ctx(), dest = this._dest(true), buf = this._noise();
+        if (!ctx || !dest || !buf) return;
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "sine";
+        o.frequency.setValueAtTime(rest ? 520 : 880, when);
+        o.frequency.exponentialRampToValueAtTime(rest ? 400 : 700, when + 0.05);
+        this._env(g, when, rest ? 0.05 : (accent ? 0.3 : 0.22), 0.07);
+        o.connect(g); g.connect(dest);
+        o.start(when); o.stop(when + 0.08);
+        const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), ng = ctx.createGain();
+        s.buffer = buf;
+        f.type = "bandpass"; f.frequency.value = rest ? 900 : 1800; f.Q.value = 4;
+        this._env(ng, when, rest ? 0.03 : 0.14, 0.03);
+        s.connect(f); f.connect(ng); ng.connect(dest);
+        s.start(when, Math.random() * 0.5); s.stop(when + 0.04);
+    },
+
+    // A bell-like chime: rising pair = your turn, falling pair = bar over.
+    _chime: function(when, freq, vol) {
+        const ctx = this._ctx(), dest = this._dest(true);
+        if (!ctx || !dest) return;
+        [1, 2.01].forEach((m, i) => {
+            const o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = "sine";
+            o.frequency.value = freq * m;
+            this._env(g, when, (vol || 0.1) / (i + 1), 0.45);
+            o.connect(g); g.connect(dest);
+            o.start(when); o.stop(when + 0.5);
+        });
     },
 
     _thump: function(when, vol) {
@@ -1107,8 +1167,11 @@ KC.mission.engine = {
         const keys = ["num_sn_1", "num_sn_2", "num_sn_3", "num_sn_4"];
         const set = GAME_DATA.engine_keysets[this.cfg.keys] || GAME_DATA.engine_keysets.bottom;
         set.order.forEach(k => keys.push("char_" + k));
-        const jobs = keys.filter(k => !this.buffers[k] && GAME_DATA.audio_bank && GAME_DATA.audio_bank[k]).map(k =>
-            fetch(GAME_DATA.audio_bank[k]).then(r => r.arrayBuffer()).then(b => ctx.decodeAudioData(b)).then(buf => {
+        const extra = { eng_ready: "audio/words/ready_sn.mp3", eng_go: "audio/words/go_sn.mp3" };
+        Object.keys(extra).forEach(k => keys.push(k));
+        const path = (k) => (GAME_DATA.audio_bank && GAME_DATA.audio_bank[k]) || extra[k];
+        const jobs = keys.filter(k => !this.buffers[k] && path(k)).map(k =>
+            fetch(path(k)).then(r => r.arrayBuffer()).then(b => ctx.decodeAudioData(b)).then(buf => {
                 const d = buf.getChannelData(0);
                 let i = 0;
                 while (i < d.length && Math.abs(d[i]) < 0.03) i++;
