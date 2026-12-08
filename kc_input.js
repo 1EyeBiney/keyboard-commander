@@ -515,6 +515,12 @@ KC.input = {
         if (KC.state.status === "ENGINE_SETUP") {
             if (e.repeat) return;                                // S4
             e.preventDefault();
+            if (KC.hub.engineHowtoIndex >= 0) {                  // v3.66.2: How to play
+                if (e.key === "ArrowDown")    { KC.audio.playSound('click'); KC.hub.stepEngineHowto(1); }
+                else if (e.key === "ArrowUp") { KC.audio.playSound('click'); KC.hub.stepEngineHowto(-1); }
+                else if (e.key === "Enter" || e.key === "Escape") { KC.audio.playSound('click'); KC.hub.closeEngineHowto(); }
+                return;
+            }
             if (e.key === "ArrowDown")       { KC.audio.playSound('click'); KC.hub.moveEngineSetup(1); }
             else if (e.key === "ArrowUp")    { KC.audio.playSound('click'); KC.hub.moveEngineSetup(-1); }
             else if (e.key === "ArrowRight") { KC.audio.playSound('click'); KC.hub.changeEngineSetup(1); }

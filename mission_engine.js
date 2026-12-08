@@ -84,11 +84,12 @@ GAME_DATA.engine_words = {
 
 // Voice lines: [speaker, text]. Clip key = "eng_" + id.
 GAME_DATA.engine_lines = {
-    brief_cr:    ["Snippy", "Engine Tuning. Every key fires one cylinder. I count to four, then play a firing pattern. Then I say Ready, Go. Now it's your turn: a woodblock knocks on each of your beats, and you play the pattern back, one key on each knock. Two falling chimes end your turn. The first round is a warm-up."],
-    brief_warmup:["Snippy", "Warm Up. I name one cylinder and count to four, then say Ready, Go. Press it on every woodblock knock, eight times. Two falling chimes mean you're done. The first round is a warm-up."],
-    brief_words: ["Snippy", "Firing Order. I say a word, count to four, then spell it on the beat. After Ready, Go, type it back, one letter on each woodblock knock. No Enter needed. The first round is a warm-up."],
+    brief_cr:    ["Snippy", "Call and Response. Listen to my count of four, then to my firing pattern. When I say Ready, Go, it's your turn. Play the same keys in the same order, one on each woodblock knock. Two falling chimes end your turn. The first round is a warm-up."],
+    brief_warmup:["Snippy", "Warm Up. I'll name one cylinder. After my count and Ready, Go, press that key on every woodblock knock, eight times. Nothing to remember, just timing."],
+    brief_words: ["Snippy", "Firing Order. I'll say a word, count to four, and spell it on the beat. After Ready, Go, type the word back, one letter on each knock. No Enter needed."],
     brief_vger:  ["V-Ger", "I will monitor the harmonics. Fluffernaut is wearing ear protection."],
     your_turn:   ["Snippy", "Your turn."],
+    guide_turn:  ["Snippy", "Now it's yours. Press on the knocks."],
     rush:        ["Snippy", "You're rushing a little. Wait for the click."],
     drag:        ["Snippy", "You're dragging a little. Press right on the click."],
     m25:         ["Snippy", "Twenty five percent. The engine has stopped coughing. Mostly."],
@@ -250,6 +251,8 @@ KC.mission.engine = {
         const ctx = this._ctx();
         if (!ctx) { this._say("Sound is not available, so Engine Tuning cannot run."); return; }
         if (KC.bgm && KC.bgm.duck) KC.bgm.duck(true);
+        // v3.66.2: the very first play talks the player through the warm-up.
+        this.guided = this._getRecord().guided_done !== true;
         this._startHum();
         const tok = this._newToken();
         let loaded = false, briefed = false;
@@ -397,6 +400,11 @@ KC.mission.engine = {
         if (this.cfg.mode === "warmup") text = `${head} Cylinder ${this._keyName(p.key)}.`;
         else if (this.cfg.mode === "words") text = `${head} ${p.word}.`;
         else text = `${head} Listen.`;
+        if (this._guidedNow()) {
+            text += (this.cfg.mode === "warmup")
+                ? " I'll walk you through this one. First my count of four. Don't press anything yet."
+                : " I'll walk you through this one. This is my part, just listen: my count of four, then the pattern. Don't press anything yet.";
+        }
         this._say(text);
         this._render();
         // Hear the key or word too, once the screen reader has had a moment.
@@ -423,8 +431,11 @@ KC.mission.engine = {
         // = no clicks, only the cylinders. Then always two "Ready... Go!"
         // beats with a rising chime. Your bar = a woodblock tock on every
         // beat. A falling two-note chime ends your bar.
-        const breath = 2;
-        const goBeat = 4 + callBeats;
+        // The guided first round adds two beats for "Now it's yours".
+        const guided = this._guidedNow();
+        const breath = guided ? 4 : 2;
+        const turnBeat = 4 + callBeats;
+        const goBeat = turnBeat + (guided ? 2 : 0);
         const respStartBeat = goBeat + breath;
         const endBeat = respStartBeat + p.beats;
         const at = (b) => T0 + b * spb;
@@ -433,7 +444,7 @@ KC.mission.engine = {
         for (let b = 0; b < endBeat; b++) {
             const mine = b >= respStartBeat;
             this._thump(at(b), b < 4 ? 0.14 : (mine ? 0.22 : 0.16));
-            if (b >= goBeat) this._hiss(at(b + 0.5));
+            if (b >= turnBeat) this._hiss(at(b + 0.5));
             if (b < 4) this._click(at(b), false, b === 0);
             else if (mine) this._tock(at(b), b === respStartBeat, p.rests.indexOf(b - respStartBeat) !== -1);
         }
@@ -446,6 +457,7 @@ KC.mission.engine = {
                 if (this.cfg.voice === "letters") this._playBuffer("char_" + nt.k, at(4 + nt.t), this._pan(nt.k) * 0.5, 0.95);
             });
         }
+        if (guided) this._timeout(Math.max(0, (at(turnBeat) - ctx.currentTime) * 1000), tok, () => this._sayLine("guide_turn"));
         // Ready... Go!
         this._chime(at(goBeat), 523);
         this._chime(at(goBeat + 1), 784);
@@ -592,7 +604,10 @@ KC.mission.engine = {
         const avg = s.offsets.length ? s.offsets.reduce((a, b) => a + b, 0) / s.offsets.length : 0;
 
         let text;
-        if (!scored) text = `Warm-up done: ${hits} out of ${notes}. Now it counts.`;
+        if (!scored && this._guidedNow()) {
+            text = `Warm-up done: ${hits} out of ${notes}. That's how it works. From here on, I'll stay quiet. Now it counts.`;
+            this._markGuided();
+        } else if (!scored) text = `Warm-up done: ${hits} out of ${notes}. Now it counts.`;
         else {
             text = `${hits} out of ${notes}.`;
             if (hits === notes && s.ok === 0 && Math.abs(avg) < 0.04) text += " Right on the beat.";
@@ -760,6 +775,21 @@ KC.mission.engine = {
         this.resultIndex = Math.max(0, Math.min(n - 1, this.resultIndex + dir));
         this._renderResults();
         this._say(`${this.resultLines[this.resultIndex]}, ${this.resultIndex + 1} of ${n}`);
+    },
+
+    _guidedNow: function() {
+        return this.guided === true && this.round === 0;
+    },
+
+    _markGuided: function() {
+        this.guided = false;
+        const p = KC.state && KC.state.profile;
+        if (!p) return;
+        p.mission_records = p.mission_records || {};
+        const rec = this._getRecord();
+        rec.guided_done = true;
+        p.mission_records[this.id] = rec;
+        if (KC.core && KC.core.saveProgress) KC.core.saveProgress();
     },
 
     // mission_records["D02-ENGINE"] = { plays, best: {"mode|level|keys": {score, accuracy, tune}}, tuned: {"mode|level": true} }

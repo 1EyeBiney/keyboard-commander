@@ -797,10 +797,23 @@ KC.hub = {
     // the timing check on its row), X toggles the intro, Escape returns.
     // Choices are saved in profile.settings.engine.
     engineIndex: 0,
-    engineRows: ["mode", "level", "keys", "tempo", "voice", "timing", "between", "challenge", "calibrate", "start"],
+    engineRows: ["howto", "mode", "level", "keys", "tempo", "voice", "timing", "between", "challenge", "calibrate", "start"],
     engineIntroId: "D02-ENGINE",
     engineIntroSrc: null,                                   // Amelia's intro is not recorded yet
-    engineIntroText: "Engine Tuning, on the Engineering Deck. The virus knocked the engine's timing out. Every key fires one cylinder, and the crew have no hands, so you fire them on the beat. Snippy counts to four and plays a pattern, then you play it back. Listen to the engine's hum: the more you play in time, the smoother it gets.",
+    engineIntroText: "Engine Tuning, on the Engineering Deck. The virus knocked the engine's timing out. The cylinders fire whenever they like, and the whole ship hiccups. Each key on your keyboard fires one cylinder. The crew are AIs with no hands, so you fire them yourself, in time with the beat. Snippy plays the timing first, and you copy her. Listen to the engine's hum as you go. Rough and wobbly means you're off the beat. Smooth and steady means you're getting it. New here? Choose How to play, the first row, for a step-by-step guide.",
+    // v3.66.2: How to play, read one step at a time (Brian approved the wording).
+    engineHowtoIndex: -1,                                   // -1 = not reading
+    engineHowto: [
+        "Count-in. You hear clicks, and Snippy counts one, two, three, four. That sets the speed. Just listen.",
+        "Snippy's turn. She fires a pattern of cylinders and names each key, for example V, V, M, M. There are no clicks while she plays. Listen, and remember the keys and their order. A silent beat is a rest.",
+        "Ready, Go. Snippy says Ready, Go, over two rising chimes. Put your fingers on the keys.",
+        "Your turn. A woodblock knocks once on every beat. Press the keys in Snippy's order, one key on each knock, at the same moment as the knock. A softer knock is a rest, so press nothing.",
+        "End of your turn. Two falling chimes. Snippy tells you how many you got, and whether you're rushing or dragging.",
+        "What each press sounds like. A clean cylinder firing means you were on the beat, and a sparkle means perfect. A rattle means close, but a little off. A cough means too early, too late, or a missed beat. A clang means the wrong key.",
+        "The engine hum. It starts rough and wobbly. Every press on the beat smooths it out, and misses roughen it again. At 100 percent it becomes one clean tone.",
+        "Between rounds. Enter starts the next round. Space plays the last pattern again. Escape leaves at any time, with no penalty.",
+        "Tips. The first round is a warm-up and doesn't count. If every hit sounds late, run Calibrate timing, row 10."
+    ],
     engineTempos: ["auto", 50, 60, 70, 80, 90, 100, 110, 120, 130, 140],
     engineChoices: {
         voice:     [["letters", "Letters and tones"], ["tones", "Tones only"]],
@@ -819,6 +832,7 @@ KC.hub = {
     enterEngineSetup: function(replay = false, afterCalibration = false) {
         KC.state.status = "ENGINE_SETUP";
         if (KC.input && KC.input.flush) KC.input.flush();
+        this.engineHowtoIndex = -1;
         if (!replay) this.engineIndex = 0;
         if (afterCalibration) this.engineIndex = this.engineRows.indexOf("start");
         this.engineSkipIntro = (replay === true);
@@ -855,6 +869,7 @@ KC.hub = {
                 return `Calibrate timing: allowing ${Math.abs(ms)} milliseconds ${ms < 0 ? "early" : "late"}, press Enter to redo`;
             }
             case "start": return "Start Engine Tuning";
+            case "howto": return "How to play, press Enter for a step-by-step guide";
         }
         return "";
     },
@@ -862,6 +877,32 @@ KC.hub = {
     isEngineIntroDisabled: function() {
         const d = (KC.state.profile && KC.state.profile.disabled_intros) ? KC.state.profile.disabled_intros : {};
         return d[this.engineIntroId] === true;
+    },
+
+    // How to play: Enter on its row starts; Up/Down step; Enter or Escape
+    // returns to the menu.
+    stepEngineHowto: function(dir) {
+        const steps = this.engineHowto;
+        const n = steps.length;
+        if (this.engineHowtoIndex < 0) this.engineHowtoIndex = 0;
+        else this.engineHowtoIndex = Math.max(0, Math.min(n - 1, this.engineHowtoIndex + dir));
+        const i = this.engineHowtoIndex;
+        KC.els.displayText.textContent = `ENGINE TUNING — HOW TO PLAY
+
+STEP ${i + 1} OF ${n}
+
+${steps[i]}
+
+[Down: next step | Up: previous | Enter or Escape: back to the menu]`;
+        let tail = "";
+        if (i === 0 && dir === 0) tail = " Down Arrow for the next step. Enter or Escape goes back to the menu.";
+        else if (i === n - 1) tail = " That's the last step. Enter or Escape goes back to the menu.";
+        KC.mission.engine._say(`Step ${i + 1} of ${n}. ${steps[i]}${tail}`);
+    },
+
+    closeEngineHowto: function() {
+        this.engineHowtoIndex = -1;
+        this.renderEngineSetup(false);
     },
 
     renderEngineSetup: function(isEntering = false) {
@@ -944,6 +985,7 @@ KC.hub = {
     selectEngineSetup: function() {
         const row = this.engineRows[this.engineIndex];
         if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro();
+        if (row === "howto") { this.stepEngineHowto(0); return; }
         KC.state.status = "ACTIVE_TYPING";
         KC.mission.activeHandler = KC.handlers.engine;
         if (KC.input && KC.input.flush) KC.input.flush();
