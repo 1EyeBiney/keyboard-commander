@@ -255,9 +255,10 @@ KC.mission = {
         // Cursor bounds
         // rows 0..3 always, row 4 = Tactical Voice, row 5 if special, row 6 = Launch Mode (Launch only)
         const settingRowCount = isLaunch ? 7 : (hasSpecialRow ? 6 : 5);
-        const startRow = settingRowCount;      // START MISSION row index
-        const exitRow  = settingRowCount + 1;  // EXIT TO DECK row index
-        const maxCursor = exitRow;
+        // v3.68.0: Start mission is the last row (standard for every setup menu).
+        const exitRow  = settingRowCount;      // EXIT TO DECK HUB row index
+        const startRow = settingRowCount + 1;  // START MISSION row index
+        const maxCursor = startRow;
 
         if (this.setupCursor > maxCursor) this.setupCursor = 0;
         if (this.setupCursor < 0)         this.setupCursor = maxCursor;
@@ -283,8 +284,8 @@ KC.mission = {
             launchModeLabel = (params.launchMode === "recall") ? "Recall" : (params.launchMode === "sequence") ? "Sequence" : "Shadow";
             content += R(6, `Mode:        ${launchModeLabel}`) + '\n';
         }
+        content += R(exitRow,  `[ EXIT TO DECK HUB ]`) + '\n';
         content += R(startRow, `[ START MISSION ]`) + '\n';
-        content += R(exitRow,  `[ EXIT TO DECK  ]`) + '\n';
         // v3.27.1: Build row labels/values
         const rowLabels = ["Quadrant", "Hand Mode", "Difficulty", "Length", "Tactical Voice"];
         const rowValues = [region ? region.name : "N/A", handLabel, diffName, lenLabel, voiceLabel];
@@ -297,8 +298,8 @@ KC.mission = {
             rowLabels.push("Mode");
             rowValues.push(launchModeLabel);
         }
-        rowLabels.push("Start Mission"); rowValues.push("");
-        rowLabels.push("Exit to Deck");  rowValues.push("");
+        rowLabels.push("Exit to Deck Hub"); rowValues.push("");
+        rowLabels.push("Start mission");    rowValues.push("");
 
         const introMap = {
             "D00-MISSION-REFLEX": "audio/intros/systems.mp3",
@@ -313,7 +314,7 @@ KC.mission = {
         // v3.27.2: Restore visual footer instructions
         let displayHTML = content.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
         displayHTML = displayHTML.replace('\u0001', '<span id="setup-cursor">').replace('\u0002', '</span>');
-        displayHTML += "<br><br>[Up/Down: Navigate | Left/Right: Adjust | Enter: Start | Esc: Cancel | X: Toggle Intro]";
+        displayHTML += "<br><br>[Up/Down: Navigate | Left/Right: Adjust | Enter: Start | Esc: Deck Hub | X: Toggle Intro]";
         KC.els.displayText.innerHTML = displayHTML;
         // v3.49.1: Keep the selected row visible when the setup screen is taller than the viewport
         const cursorRow = document.getElementById('setup-cursor');
@@ -340,6 +341,7 @@ KC.mission = {
         // v3.61: Announce the row's position, e.g. "Mode: Sequence, 7 of 9".
         const rowVal = rowValues[this.setupCursor];
         let announceText = `${rowLabels[this.setupCursor]}${rowVal ? ": " + rowVal : ""}, ${this.setupCursor + 1} of ${rowLabels.length}`;
+        if (this.setupCursor === startRow) announceText += `. ${KC.hub.startRowHint.replace(/\.$/, "")}`;   // v3.68.0
 
         if (!silent && !navOnly) {
             let instructions = "Use Arrow keys to adjust. Press Enter to start, or Escape to cancel.";
@@ -522,14 +524,15 @@ KC.mission = {
         return this._getHasSpecialRow() ? 7 : 6;
     },
 
+    // v3.68.0: Start mission is the last row; Exit to Deck Hub sits just above it.
     _getStartRow: function() {
-        if (this._isLaunchMission()) return 7;
-        return this._getHasSpecialRow() ? 6 : 5;
+        if (this._isLaunchMission()) return 8;
+        return this._getHasSpecialRow() ? 7 : 6;
     },
 
     _getExitRow: function() {
-        if (this._isLaunchMission()) return 8;
-        return this._getHasSpecialRow() ? 7 : 6;
+        if (this._isLaunchMission()) return 7;
+        return this._getHasSpecialRow() ? 6 : 5;
     },
 
     adjustCurrentRow: function(dir) {

@@ -32,6 +32,7 @@
 * **S7: No Modals:** `alert`, `confirm`, `prompt` are strictly forbidden. ARIA live-regions only.
 * **S8: Anti-Truncation:** Code updates must be full, functional blocks. No placeholder comments.
 * **UX/UI Routing:** Keyboard navigation only. No mouse paths. Up/Down (select), Left/Right (adjust/tab), Enter (confirm), Esc (exit).
+* **Mission Setup Start Row (v3.68.0):** The last row of every mission setup menu (existing and future) is "Start mission" (optionally "Start mission: <what starts>"). Its announcement includes the row position and "Press Enter to start the mission, or Escape to return to the deck hub." Say "deck hub", not just "hub". Enter on it starts the mission; row counts include it. Use `KC.hub.startRowLabel` / `startRowSpeech` / `startRowHint` in kc_hub.js.
 
 ## 5. Decisions (Tier 2: Require Explicit Override)
 * **Economy Backburnered:** The 5-Tier resource system (`data_blocks`, `logic_shards`, `glitch`, etc.) is temporarily paused.
