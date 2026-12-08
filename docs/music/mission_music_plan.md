@@ -1,6 +1,6 @@
 # Keyboard Commander: Mission Music Plan
 
-Written 2026-12-08 for game version 3.65.6. This is a planning document only. The game does not read it, and no music is wired in yet.
+Written 2026-12-08 for game version 3.65.6. Updated 2026-12-08: Earth Archive now African safari, The Incinerator less industrial. This is a planning document only. The game does not read it, and no music is wired in yet.
 
 ## How music works in the game today
 
@@ -39,17 +39,18 @@ Listed in the order I would make them.
 
 - Story: the garbage chute jammed and the incinerator is overheating. Three stages, heat rising. Snippy talks first, then the Incinerator itself growls in a robot voice.
 - Watch out: the heat meter is a sound. The game plays a low drone that rises in pitch with the heat, plus a fire loop and a crackle band. The music must leave room for it, so no sub bass rumble, no fire or crackle textures, and no alarm sounds.
-- Mood: industrial, mechanical, urgent but not panicked. Clanking machinery rhythm.
+- Changed 2026-12-08: Brian's first two Suno tracks from the heavy industrial prompt were too harsh for students. The new direction is a friendly action-adventure feel, not industrial.
+- Mood: upbeat, energetic and a bit playful, like a cartoon adventure race against the clock. Exciting, but never harsh or dark.
 - Tempo: about 110 BPM.
-- Instruments: metal percussion, tight hand drums, a muted bass guitar pulse in the low mids, short staccato synth stabs. Nothing sustained down low.
-- Option: three versions, one per stage, at 100, 115 and 130 BPM, so the music climbs with the stages. One set of 4 tracks is also fine.
+- Instruments: bouncy plucked synths, a funky bass guitar in the low mids, light electronic drums, pizzicato strings, maybe a little soft marimba or glockenspiel. Keep metal clanks, distortion, grinding sounds and heavy hits out, and nothing sustained down low.
+- Option: three versions, one per stage, at 100, 115 and 125 BPM, so the music climbs with the stages. One set of 4 tracks is also fine.
 - Suno style prompt (one set):
 
-  `instrumental industrial percussion, clanking metal pipes and junkyard drums, tight muted bass pulse, short staccato synth stabs, mechanical groove, urgent but steady, 110 bpm, no sub bass, no vocals, no alarms, no fire sounds`
+  `instrumental upbeat cartoon adventure, bouncy plucked synths, funky bass guitar, light electronic drums, playful pizzicato strings, energetic and fun, friendly sci fi action, 110 bpm, bright and clean, no distortion, no heavy drums, no sub bass, no vocals, no alarms`
 
-- Stage 3 version (faster):
+- Stage 3 version (faster, more excitement, still friendly):
 
-  `instrumental driving industrial rhythm, hammered metal percussion, fast muted bass ostinato, tense staccato strings, relentless steady energy, 130 bpm, no sub bass, no vocals, no sirens`
+  `instrumental fast fun adventure chase, driving funky bass, quick plucked synth arpeggios, crisp light drums, excited pizzicato strings, heroic and playful, 125 bpm, bright, no distortion, no industrial sounds, no sub bass, no vocals, no sirens`
 
 ### 2. Deiter's Deductions (Crew Comms boss)
 
@@ -75,12 +76,18 @@ Listed in the order I would make them.
 
 - Story: Belle, the Earth Archivist, teaches where the keys are with animal sounds and finger guides. Pressure free, no score, no rewards.
 - Watch out: the animal sounds are the game. No birdsong, nature sounds or animal noises in the music. Belle speaks after every letter, so the music should be the softest in the game.
-- Mood: calm, warm, curious, a little Southern to match Belle. A library with the windows open.
-- Tempo: 70 BPM or slower, or no beat at all.
-- Instruments: gentle fingerpicked acoustic guitar, soft felt piano, warm string pad. No drums, or only a very soft brush.
+- Changed 2026-12-08 at Brian's request: an African, safari feel, to go with the animals.
+- Mood: warm, sunny, curious and gentle. A slow morning drive across the savanna, wide open and unhurried.
+- Tempo: about 75 BPM, relaxed.
+- Instruments: kalimba (thumb piano), soft marimba or balafon, a gentle fingerpicked kora or acoustic guitar, soft hand drums and a light shaker kept low in the mix, warm low pad. No talking drum solos and no loud djembe, so the beat stays in the background.
+- Watch out: keep it free of animal calls, birds, insects, wind or any other safari nature sounds, even though the style invites them. The game's animal sounds must be the only animals the player hears. Also no chanting or choir, which African styles often include.
 - Suno style prompt:
 
-  `instrumental gentle acoustic americana, soft fingerpicked guitar, felt piano, warm string pad, calm and curious, cozy library, slow 70 bpm, sparse, no drums, no vocals, no nature sounds`
+  `instrumental gentle african safari, soft kalimba melody, warm marimba, fingerpicked kora, light hand drums and shaker low in the mix, sunny savanna morning, calm and curious, 75 bpm, sparse, no vocals, no chanting, no animal sounds, no nature sounds`
+
+- Softer version (if the first one is too busy under Belle):
+
+  `instrumental calm african ambient, slow kalimba and soft marimba, warm low pad, no drums, peaceful savanna sunrise, gentle and spacious, 70 bpm, no vocals, no chanting, no animal or nature sounds`
 
 ### 5. Launch Codes, Sequence mode only
 
