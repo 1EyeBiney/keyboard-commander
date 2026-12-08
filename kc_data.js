@@ -698,6 +698,10 @@ const GAME_DATA = {
       "word_probes": "audio/words/probes_sn.mp3",
       "word_payload": "audio/words/payload_sn.mp3",
 
+      // Commander Keyboard race results (v3.65.6)
+      "ck_taunt": "audio/mg_ck/taunt_ck_1.mp3",
+      "ck_begrudge": "audio/mg_ck/begrudge_ck_1.mp3",
+
       // Commander Keyboard Hesitations (v3.22.0)
       "ck_mut_ack1": "audio/char/ack1_ck.mp3",
       "ck_mut_ack2": "audio/char/ack2_ck.mp3",

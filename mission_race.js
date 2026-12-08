@@ -323,8 +323,11 @@ KC.handlers.race = {
         
         KC.core.saveProgress();
 
-        KC.audio.playAudio(audioCue, `${result}. Final Score: You ${this.playerScore}, Commander ${this.ckScore}.`, () => {
-             KC.mission.showReportCard(acc, wpm, KC.state.missionMaxStreak, grade, timeStr, "MISSION COMPLETE", rewardLog);
+        // v3.65.6: ck_taunt / ck_begrudge are now real clips, so the result and score
+        // go on the report card instead of relying on the spoken fallback.
+        const resultText = `${result}. Final Score: You ${this.playerScore}, Commander ${this.ckScore}.`;
+        KC.audio.playAudio(audioCue, resultText, () => {
+             KC.mission.showReportCard(acc, wpm, KC.state.missionMaxStreak, grade, timeStr, `MISSION COMPLETE. ${resultText}`, rewardLog);
         });
     },
 
