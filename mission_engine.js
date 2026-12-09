@@ -270,7 +270,7 @@ KC.mission.engine = {
         const tok = this._newToken();
         let loaded = false, briefed = false;
         const go = () => { if (loaded && briefed && this.dictationId !== null) this._startRound(); };
-        this._loadBuffers().then(() => { loaded = true; go(); });
+        this._loadBuffers().then(() => { loaded = true; this._startRoom(); go(); });
         const ids = ["brief_" + this.cfg.mode];
         if (this.cfg.mode === "cr") ids.push("brief_vger");
         this._brief(ids, () => { briefed = true; this.state = "ANNOUNCE"; go(); });
@@ -679,8 +679,13 @@ KC.mission.engine = {
         [25, 50, 75, 100].forEach(m => {
             if (this.tune >= m && !this.milestones[m]) {
                 this.milestones[m] = true;
+                // v3.72.0: the engine roars at 100; Fluffernaut chatters
+                // before V-Ger's 50 line and giggles after the 100 line.
+                if (m === 100) lines.push("sfx_tuned");
                 lines.push("m" + m);
+                if (m === 50) lines.push("fluff_chatter");
                 if (m === 50 || m === 100) lines.push("m" + m + "_vger");
+                if (m === 100) lines.push("fluff_giggle");
             }
         });
 
@@ -694,8 +699,9 @@ KC.mission.engine = {
             this.tune = 10;
             this._updateHum();
             lines.length = 0;
-            lines.push("stall");
-            this._cough();
+            lines.push("fluff_growl", "stall");
+            if (this.buffers.eng_sfx_stall) this._playBuffer("eng_sfx_stall", 0, 0, 1);
+            else this._cough();
         }
         const speedOn = this.cfg.challenge === "speed" || this.cfg.challenge === "both";
         if (scored && speedOn && !stalled) this.bpm = Math.min(160, this.bpm + 3);
@@ -1169,6 +1175,11 @@ KC.mission.engine = {
 
     // The engine coughs: a missed beat, or a press too far off the beat.
     _cough: function() {
+        // v3.72.0: a recorded sputter when loaded, at a slightly random speed.
+        if (this.buffers && this.buffers.eng_sfx_sputter) {
+            this._playBuffer("eng_sfx_sputter", 0, 0, this.SPUTTER_VOL, 0.9 + Math.random() * 0.2);
+            return;
+        }
         const ctx = this._ctx(), dest = this._dest(false), buf = this._noise();
         if (!ctx || !dest || !buf) return;
         const when = ctx.currentTime + 0.005;
@@ -1250,9 +1261,11 @@ KC.mission.engine = {
         h.b.frequency.setTargetAtTime(this.BASE_HZ + 0.15 + 5.5 * (1 - t), now, 0.4);
         h.lp.frequency.setTargetAtTime(380 + 260 * t, now, 0.4);
         h.cg.gain.setTargetAtTime(t >= 1 ? 0.05 : 0, now, 0.8);
+        this._updateRoom();
     },
 
     _fadeHum: function() {
+        this._stopRoom(true);
         const h = this.hum, ctx = this._ctx();
         if (!h || !ctx) return;
         h.g.gain.setTargetAtTime(0, ctx.currentTime, 0.5);
@@ -1263,7 +1276,47 @@ KC.mission.engine = {
         }, 2500);
     },
 
+    // v3.72.0: the engine room (a recorded loop) under the hum. It is
+    // rough and a little fast while out of tune and settles as you tune.
+    ROOM_GAIN: 0.4,
+    SPUTTER_VOL: 1.6,
+
+    _startRoom: function() {
+        this._stopRoom();
+        const ctx = this._ctx(), out = this._out(), b = this.buffers && this.buffers.eng_sfx_room;
+        if (!ctx || !out || !b || !this.isActive) return;
+        const src = ctx.createBufferSource(), g = ctx.createGain();
+        src.buffer = b.buf;
+        src.loop = true;
+        g.gain.value = 0;
+        src.connect(g); g.connect(out);
+        src.start();
+        this.room = { src, g };
+        this._updateRoom(true);
+    },
+
+    _updateRoom: function(first) {
+        const r = this.room, ctx = this._ctx();
+        if (!r || !ctx) return;
+        const t = this.tune / 100;
+        r.g.gain.setTargetAtTime(this.ROOM_GAIN * (1 - 0.45 * t), ctx.currentTime, first ? 1 : 0.6);
+        r.src.playbackRate.setTargetAtTime(1.06 - 0.1 * t, ctx.currentTime, 0.6);
+    },
+
+    _stopRoom: function(fade) {
+        const r = this.room, ctx = this._ctx();
+        this.room = null;
+        if (!r) return;
+        if (fade && ctx) {
+            r.g.gain.setTargetAtTime(0, ctx.currentTime, 0.5);
+            setTimeout(() => { try { r.src.stop(); r.g.disconnect(); } catch (err) { /* gone */ } }, 2500);
+            return;
+        }
+        try { r.src.stop(); r.g.disconnect(); } catch (err) { /* gone */ }
+    },
+
     _stopHum: function() {
+        this._stopRoom();
         const h = this.hum;
         this.hum = null;
         if (!h) return;
@@ -1278,6 +1331,7 @@ KC.mission.engine = {
         const keys = ["num_sn_1", "num_sn_2", "num_sn_3", "num_sn_4"];
         const set = GAME_DATA.engine_keysets[this.cfg.keys] || GAME_DATA.engine_keysets.bottom;
         set.order.forEach(k => keys.push("char_" + k));
+        keys.push("eng_sfx_sputter", "eng_sfx_stall", "eng_sfx_room");
         const extra = {};
         Object.keys(extra).forEach(k => keys.push(k));
         const path = (k) => (GAME_DATA.audio_bank && GAME_DATA.audio_bank[k]) || extra[k];
@@ -1293,7 +1347,7 @@ KC.mission.engine = {
         return Promise.race([Promise.all(jobs), new Promise(res => setTimeout(res, 4000))]);
     },
 
-    _playBuffer: function(key, when, pan, vol) {
+    _playBuffer: function(key, when, pan, vol, rate) {
         const b = this.buffers[key];
         const ctx = this._ctx();
         const scheduled = ctx && when > ctx.currentTime + 0.02;
@@ -1301,6 +1355,7 @@ KC.mission.engine = {
         if (!b || !ctx || !dest) return;
         const s = ctx.createBufferSource(), g = ctx.createGain();
         s.buffer = b.buf;
+        if (rate) s.playbackRate.value = rate;
         g.gain.value = vol;
         let out = dest;
         if (pan && ctx.createStereoPanner) {
@@ -1410,6 +1465,16 @@ KC.mission.engine = {
     _playLine: function(id, tok, done) {
         const cb = (typeof done === "function") ? done : function () {};
         const key = "eng_" + id;
+        // v3.72.0: sound effects in a line list (sfx_*, fluff_*) play as
+        // clips and are skipped when missing; they never carry meaning.
+        if (/^(sfx|fluff)_/.test(id)) {
+            if (!this._hasClip(key) || !KC.audio.playAudio) { cb(); return; }
+            KC.audio.playAudio(key, "", () => {
+                if (this.dictationId !== tok) return;        // S2
+                cb();
+            });
+            return;
+        }
         const text = this._lineText(id);
         if (GAME_DATA.audio_bank && GAME_DATA.audio_bank[key] && KC.audio && KC.audio.playAudio) {
             KC.audio.playAudio(key, text, () => {

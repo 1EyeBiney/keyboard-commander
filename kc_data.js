@@ -1354,6 +1354,14 @@ const GAME_DATA = {
       "eng_rush": "audio/mg_engine/eng_rush.mp3",
       "eng_stall": "audio/mg_engine/eng_stall.mp3",
       "eng_your_turn": "audio/mg_engine/eng_your_turn.mp3",
+      // v3.72.0: Engine Tuning sound effects (ElevenLabs) and Fluffernaut (Chatbot Chronicles).
+      "eng_sfx_room": "audio/mg_engine/eng_sfx_room.mp3",
+      "eng_sfx_sputter": "audio/mg_engine/eng_sfx_sputter.mp3",
+      "eng_sfx_stall": "audio/mg_engine/eng_sfx_stall.mp3",
+      "eng_sfx_tuned": "audio/mg_engine/eng_sfx_tuned.mp3",
+      "eng_fluff_chatter": "audio/mg_engine/eng_fluff_chatter.mp3",
+      "eng_fluff_giggle": "audio/mg_engine/eng_fluff_giggle.mp3",
+      "eng_fluff_growl": "audio/mg_engine/eng_fluff_growl.mp3",
       // v3.64.0: Crew Comms voice lines (Juniper, Jerry, Deiter).
       "cc_deiter_deduction_1": "audio/mg_comms/cc_deiter_deduction_1.mp3",
       "cc_deiter_deduction_right_1": "audio/mg_comms/cc_deiter_deduction_right_1.mp3",
