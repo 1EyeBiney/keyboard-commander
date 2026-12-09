@@ -1228,6 +1228,7 @@ Object.assign(KC.hub, {
     ttIndex: 0,
     ttRows: ["howto", "length", "level", "speed", "accuracy", "history", "start"],
     ttIntroId: "D00-TYPETEST",
+    ttIntroSrc: "audio/intros/typetest_ck.mp3",   // v3.79.0: Commander Keyboard's recorded intro
     ttPage: null,             // null | "howto" | "history"
     ttPageIndex: 0,
 
@@ -1324,6 +1325,15 @@ Object.assign(KC.hub, {
         const lead = isEntering ? "Typing Certification setup. Up and Down choose a row, Left and Right change it, Enter starts. Press X to hear the mission instructions. " : "";
         const announceText = `${lead}${row}`;
         if (isEntering && !this.ttSkipIntro && !this.isTypetestIntroDisabled()) {
+            if (this.ttIntroSrc && KC.audio && KC.audio.playIntro) {
+                // The target can change, so the screen reader says it after his recording.
+                const st = this.ttSettings();
+                const after = `The target is ${st.speed} words per minute at ${st.accuracy} percent accuracy. ${announceText}`;
+                KC.audio.playIntro(this.ttIntroSrc, (prefix) => {
+                    KC.core.announce(prefix ? `${prefix} ${after}` : after);
+                });
+                return;
+            }
             KC.mission.typetest._say(`${this.ttIntroText()} ${announceText}`);
             return;
         }

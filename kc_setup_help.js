@@ -41,7 +41,7 @@ KC.setupHelp = {
         COMMS_SETUP:    function() { return { id: KC.hub.commsIntroId,    src: KC.hub.commsIntroSrc,    text: null, howto: true }; },
         INCIN_SETUP:    function() { return { id: KC.hub.incinIntroId,    src: KC.hub.incinIntroSrc,    text: null, howto: true }; },
         TYPETEST_SETUP: function() {
-            return { id: KC.hub.ttIntroId, src: null, text: KC.hub.ttIntroText(), paused: KC.hub.ttPage !== null, howto: true };
+            return { id: KC.hub.ttIntroId, src: KC.hub.ttIntroSrc || null, text: KC.hub.ttIntroSrc ? null : KC.hub.ttIntroText(), paused: KC.hub.ttPage !== null, howto: true };
         },
         ENGINE_SETUP:   function() {
             return {
