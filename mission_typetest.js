@@ -1,0 +1,1099 @@
+/* mission_typetest.js - v0.1.0 (game v3.73.0)
+ *
+ * "Typing Certification" — a typing speed and accuracy test for the Screen
+ * Reader Fundamentals entry baseline (for now 25 net words per minute at
+ * 85 percent accuracy). Sits in the Arcade for testing.
+ *
+ * Story  : the crew are AIs with no hands, and Commander Keyboard has been
+ *          the ship's typist ever since. The player is training to take his
+ *          job, so he dictates the test himself.
+ * Play   : a line is spoken. The clock starts on the player's first key of
+ *          the line and stops on Enter, so only typing time counts. Lines
+ *          keep coming until typing time reaches the chosen length (the line
+ *          in progress is finished). Tab repeats the line. Backspace is
+ *          allowed. No right/wrong sounds while typing: it should feel like
+ *          typing a document. Escape leaves; nothing is saved.
+ * Input  : letters, Space, Backspace and punctuation are NOT prevented, so
+ *          they reach #input-trap and the screen reader echoes them as
+ *          typed. The line typed is the trap's value when Enter is pressed.
+ * Marking: each line is aligned to the expected text by edit distance, so
+ *          one missed letter is one mistake, not every letter after it.
+ *          Net WPM = (characters typed + 1 for each Enter) / 5 per minute,
+ *          minus mistakes left in per minute. Accuracy = matching characters
+ *          / aligned characters. Capitals count; a trailing space is ignored.
+ * Speech : sentence levels say punctuation by name ("comma") and say
+ *          "capital" before every capital letter except the line's first.
+ *          The spoken text never contains the marks themselves, so the
+ *          screen reader's punctuation setting cannot double them.
+ *          "Recorded words" plays Junie's recorded word clips one after
+ *          another for word levels (sentences cannot be made from them).
+ *
+ * Setup screen (TYPETEST_SETUP) lives at the end of this file on KC.hub.
+ *
+ * Sentinel Compliance:
+ *   S1 — strict === checks on state and keys.
+ *   S2 — every async step captures `dictationId` and aborts on token drift.
+ *   S3 — stop() clears timeouts, intervals, token and audio.
+ *   S4 — `if (e.repeat) return;` is the first gate in handleInput (Tab is
+ *        also prevented there so a held Tab cannot leave the page).
+ *   S6 — exit path: stop() -> stopIntro -> stopActiveAudio -> flush -> enterHub.
+ *   S7 — feedback uses KC.core.announce; no native modals.
+ */
+
+window.KC = window.KC || {};
+KC.handlers = KC.handlers || {};
+KC.mission  = KC.mission  || {};
+window.GAME_DATA = window.GAME_DATA || {};
+
+/* =========================================================================
+ *  1. GAME DATA — word lists and lines
+ *  Word levels leave out words that sound like other words (to/too/two,
+ *  there/their, right/write ...), because a word heard alone has no context.
+ * ========================================================================= */
+GAME_DATA.typetest = {
+    levels: [
+        { id: "words",    name: "Common words",     detail: "lowercase, no punctuation",       kind: "words",     size: 6 },
+        { id: "sent",     name: "Sentences",        detail: "capitals and punctuation count",  kind: "sentences" },
+        { id: "hardwords",name: "Harder words",     detail: "longer words, lowercase",         kind: "words",     size: 5 },
+        { id: "hardsent", name: "Harder sentences", detail: "longer, with colons and semicolons", kind: "sentences" }
+    ],
+    lengths: [
+        { min: 1, name: "1 minute, quick check" },
+        { min: 3, name: "3 minutes, standard test" },
+        { min: 5, name: "5 minutes, full test" }
+    ],
+    speeds: [10, 15, 20, 25, 30, 35, 40, 45, 50, 60],
+    accuracies: [70, 75, 80, 85, 90, 95],
+
+    common: [
+        "the", "and", "is", "you", "that", "it", "he", "was", "on", "are", "as", "with",
+        "his", "they", "at", "this", "have", "from", "had", "word", "but", "not",
+        "what", "all", "were", "when", "your", "can", "said", "use", "an", "each",
+        "she", "how", "if", "will", "up", "other", "about", "out", "many", "then",
+        "them", "these", "her", "make", "like", "into", "has",
+        "look", "more", "go", "number", "could", "people", "my", "than", "first",
+        "water", "call", "who", "oil", "now", "long", "down", "day",
+        "did", "get", "come", "may", "part", "over", "sound", "take", "only",
+        "little", "work", "place", "year", "live", "me", "back", "give", "most",
+        "very", "after", "thing", "just", "name", "good", "man", "think", "say",
+        "help", "line", "turn", "cause", "much", "mean", "move", "same", "tell",
+        "boy", "follow", "came", "want", "show", "also", "around", "form", "three",
+        "small", "set", "put", "end", "does", "another", "well", "large", "must", "big",
+        "even", "such", "because", "ask", "went", "men", "land",
+        "different", "home", "us", "kind", "hand", "picture", "again", "change", "off",
+        "play", "spell", "away", "animal", "house", "point", "page", "letter",
+        "mother", "answer", "found", "study", "still", "learn", "should", "world",
+        "ship", "crew", "deck", "star", "door", "light", "fast", "slow", "food", "open",
+        "close", "left", "keep", "stop", "start", "type", "list", "map", "lift"
+    ],
+    hard: [
+        "navigation", "asteroid", "cafeteria", "oxygen", "telescope", "satellite",
+        "gravity", "laboratory", "engineer", "captain", "emergency", "frequency",
+        "magnetic", "mechanical", "electric", "temperature", "atmosphere", "keyboard",
+        "computer", "calendar", "adventure", "discover", "important", "remember",
+        "different", "beautiful", "question", "together", "problem", "minute",
+        "message", "machine", "language", "operation", "station", "signal", "distance",
+        "direction", "journey", "orbit", "planet", "galaxy", "rocket", "pressure",
+        "balance", "control", "system", "program", "network", "battery", "circuit",
+        "monitor", "sensor", "reactor", "shuttle", "hatchway", "corridor", "elevator",
+        "security", "lieutenant", "commander", "officer", "science", "medical",
+        "practice", "accurate", "certain", "complete", "careful", "comfortable",
+        "dangerous", "delicate", "enormous", "familiar", "gentle", "humble",
+        "invisible", "mysterious", "nervous", "ordinary", "popular",
+        "quiet", "serious", "special", "strange", "terrible", "valuable", "wonderful",
+        "breakfast", "chocolate", "pudding", "sandwich", "blanket", "pillow",
+        "umbrella", "envelope", "notebook", "scissors", "triangle", "rectangle",
+        "hundred", "thousand", "yesterday", "tomorrow", "afternoon", "evening",
+        "kitchen", "library", "hospital", "factory", "garden", "village", "mountain",
+        "island", "volcano", "thunder", "lightning", "rainbow", "shadow", "silence",
+        "laminate", "efficiency", "precision", "dictation", "certificate"
+    ],
+
+    // 5 to 9 words. Capitals: first word implied, names called out.
+    sentences: [
+        "Snippy says the coffee machine is broken again.",
+        "Junie laminated the star map, then the menu.",
+        "Jerry did jazz hands for the whole crew.",
+        "Lieutenant Deiter found dust on the console.",
+        "Is the engine supposed to make that noise?",
+        "Close the hatch before the cargo floats away!",
+        "The lift is stuck between two decks again.",
+        "Amelia wants the report on her desk by noon.",
+        "We need a hand, and we mean that literally.",
+        "The garbage chute is jammed with old socks.",
+        "Who left a pudding cup on the bridge?",
+        "Please keep your hands on the home row.",
+        "The ship hums softly when the engine is tuned.",
+        "Snippy would like a word with you, now.",
+        "Junie made a triple shot latte for the captain.",
+        "Jerry thinks every meeting needs a song.",
+        "Deiter sorted the sugar packets by size.",
+        "Do not press that red button, please.",
+        "The stars look very bright from the top deck.",
+        "Amelia asked if you have been practising.",
+        "The greenhouse smells like tomatoes and soil.",
+        "Is it lunch time yet, or is it later?",
+        "Every key you type helps the crew.",
+        "The virus hid in the comms system for weeks.",
+        "Snippy is the ship, so be nice to her.",
+        "Junie keeps a spare map in every drawer.",
+        "Jerry wrote a vibe report about the vending machine.",
+        "Deiter says a messy desk is a messy mind.",
+        "The cargo bay is cold, so bring a coat.",
+        "We are almost out of synthetic pudding!",
+        "The lights flicker when someone opens the fridge.",
+        "Amelia laughed, then pretended she did not.",
+        "Your typing gets faster every single day.",
+        "Turn left at the elevator, then go straight.",
+        "Who taught the toaster to talk back?",
+        "The incinerator is hot, so stand back.",
+        "Snippy locked the door, then lost the key.",
+        "Junie and Jerry are planning a party.",
+        "The night shift is quiet and calm.",
+        "Deiter checks the logs twice every morning.",
+        "Can you hear the engine room from here?",
+        "Good typing is steady, not rushed.",
+        "Amelia gave you a gold star, sort of.",
+        "The comms panel blinks green when it works.",
+        "Jerry brought snacks, and nobody complained."
+    ],
+
+    // 8 to 14 words, harder vocabulary, colons and semicolons.
+    hardSentences: [
+        "The navigation console reported an unexpected anomaly near the asteroid field.",
+        "Deiter alphabetized the sugar packets; nobody asked him to, of course.",
+        "Attention, crew: the cafeteria is serving synthetic pudding again tonight.",
+        "Junie laminated the emergency procedures, then laminated the laminated copy.",
+        "Snippy calculated the trajectory, rounded it down, and blamed the weather.",
+        "The engineering crew replaced three circuits, two sensors, and a fuse.",
+        "Amelia expects precision; Deiter expects precision and a clean desk.",
+        "Warning: the elevator is temporarily unavailable due to excessive dust.",
+        "Jerry organized a surprise party, but announced it over the intercom.",
+        "The science officer measured the temperature, pressure, and humidity twice.",
+        "Captain, we have a problem: the coffee machine has become sentient.",
+        "Efficiency matters; however, accuracy matters more than raw speed.",
+        "The oxygen levels on the ship are stable, although the greenhouse disagrees.",
+        "Before the meeting, Deiter inspected every chair for crumbs and dust.",
+        "Snippy suggested a shortcut through the reactor, which was not helpful.",
+        "Three things matter on this ship: timing, teamwork, and pudding.",
+        "The communications array finally reconnected after several frustrating hours.",
+        "Junie insists that every important document deserves a second lamination.",
+        "Jerry practised his jazz hands in the corridor; the crew applauded politely.",
+        "Lieutenant Deiter believes that a disorganized drawer is a security risk.",
+        "The satellite signal was weak, so the message arrived in fragments.",
+        "Amelia reviewed your progress report and raised one eyebrow, approvingly.",
+        "Please remember: the incinerator is not a suitable place for leftovers.",
+        "The mysterious noise turned out to be a vending machine, again.",
+        "Commander Keyboard types quickly, but he never admits a mistake.",
+        "The cargo manifest lists blankets, batteries, chocolate, and one umbrella.",
+        "Calibrating the thrusters requires patience, steady hands, and quiet focus.",
+        "Snippy apologized for the alarm; it was apparently a scheduled test.",
+        "The library terminal contains every manual, including the confusing ones.",
+        "Your certificate will arrive tomorrow, unless Snippy misplaces it.",
+        "Engineers measure twice and cut once; Deiter measures four times.",
+        "The greenhouse tomatoes are enormous this season, almost suspiciously so.",
+        "Jerry wrote a dramatic poem about the broken elevator; it rhymed.",
+        "The hospital bay is fully stocked with bandages, blankets, and pillows.",
+        "Typing accurately is a skill; typing accurately and quickly is a career."
+    ]
+};
+
+/* =========================================================================
+ *  2. INPUT HANDLER — KC.handlers.typetest
+ * ========================================================================= */
+KC.handlers.typetest = {
+
+    handleInput: function(e) {
+        // ---- S4: Ghost-Key Filter (first gate). A held Tab is still kept
+        // from moving focus out of the game.
+        if (e.repeat) { if (e.key === "Tab") e.preventDefault(); return; }
+
+        const m = KC.mission.typetest;
+
+        // Tab never leaves the page; it repeats the line.
+        if (e.key === "Tab") {
+            e.preventDefault();
+            if (m.state === "LINE") m.repeatLine();
+            return;
+        }
+
+        // Esc is handled by the ACTIVE_TYPING killswitch.
+        if (e.key === "Escape") return;
+
+        if (m.state === "COMPLETE") {
+            e.preventDefault();
+            if (e.key === "Enter") m.replayFromResults();
+            else if (e.key === "ArrowDown") m._reviewResults(1);
+            else if (e.key === "ArrowUp") m._reviewResults(-1);
+            return;
+        }
+
+        if (m.state !== "LINE") {
+            // Opening or results line playing: keep the trap empty.
+            if (e.key === "Enter" || (typeof e.key === "string" && e.key.length === 1)) e.preventDefault();
+            return;
+        }
+
+        if (e.key === "Enter") {
+            e.preventDefault();
+            m.submitLine();
+            return;
+        }
+
+        // Typing: let the key through to #input-trap (screen reader echo).
+        if (e.key === "Backspace" || (typeof e.key === "string" && e.key.length === 1)) {
+            m.onTypingKey(e.key);
+        }
+    },
+
+    endMission: function() {
+        KC.mission.typetest.exitToHub();
+    }
+};
+
+/* =========================================================================
+ *  3. MISSION CORE — KC.mission.typetest
+ * ========================================================================= */
+KC.mission.typetest = {
+    id: "D00-TYPETEST",
+
+    /* -------- runtime fields -------- */
+    isActive:    false,
+    state:       "IDLE",     // IDLE | OPENING | LINE | FINISHING | COMPLETE | EXITING
+    dictationId: null,
+    timeouts:    [],
+    clockTimer:  null,
+    idleTimer:   null,
+    wordAudios:  [],
+
+    cfg:         null,
+    level:       null,
+    lengthMs:    180000,
+    line:        "",
+    lineNo:      0,
+    lineStart:   0,          // performance.now() of the line's first key, 0 = not started
+    typingMs:    0,
+    backspaces:  0,
+    results:     [],         // per line: { expected, typed, ms, ops }
+    deck:        [],         // sentences still to use this test
+    minuteSaid:  0,
+    resultLines: null,
+    resultIndex: 0,
+
+    IDLE_MS:     15000,
+    RECENT_MAX:  50,
+
+    /* ====================================================================
+     *  Lifecycle
+     * ==================================================================== */
+
+    init: function(cfg) {
+        this.stop();                                         // S3
+        this.isActive = true;
+        this.cfg = Object.assign({ length: 3, level: "words", voice: "reader", speed: 25, accuracy: 85 }, cfg || {});
+        const levels = GAME_DATA.typetest.levels;
+        this.level = levels.find(l => l.id === this.cfg.level) || levels[0];
+        this.lengthMs = Math.max(1, this.cfg.length | 0) * 60000;
+        this.line = "";
+        this.lineNo = 0;
+        this.lineStart = 0;
+        this.typingMs = 0;
+        this.backspaces = 0;
+        this.results = [];
+        this.deck = [];
+        this.minuteSaid = this.lengthMs / 60000;
+        this.resultLines = null;
+        this.resultIndex = 0;
+        this.state = "IDLE";
+        if (KC.els && KC.els.statusBar) KC.els.statusBar.textContent = "Typing Certification";
+    },
+
+    start: function() {
+        if (!this.isActive) return;
+        if (KC.bgm && KC.bgm.duck) KC.bgm.duck(true);
+        if (KC.input && KC.input.flush) KC.input.flush();
+        // Text can also arrive without a key press (dictation, paste,
+        // an on-screen keyboard): it starts the clock too.
+        if (KC.els && KC.els.inputTrap) {
+            this._onInput = () => {
+                if (this.state !== "LINE") return;
+                if (this.lineStart === 0) { this._clearIdle(); this.lineStart = performance.now(); }
+                this._render();
+            };
+            KC.els.inputTrap.addEventListener("input", this._onInput);
+        }
+        const tok = this._newToken();
+        this.state = "OPENING";
+        this.line = this._nextLine();
+        this.lineNo = 1;
+        this._render();
+        const rec = this._getRecord();
+        const recorded = this._usesRecorded();
+        let open;
+        if (rec.history.length === 0) {
+            open = "Commander Keyboard: So, you want my job. Let's see those hands, then. I read a line, you type it, then press Enter. Your clock only runs while you type. Tab hears a line again.";
+        } else {
+            open = "Commander Keyboard: Back again? Fine. Same rules. I read, you type, Enter sends.";
+        }
+        if (this.cfg.voice === "recorded" && !recorded) open += " Recorded words can't make sentences yet, so your screen reader reads the lines.";
+        open += " First line.";
+        // His voice first (a short "hmm"), then the screen reader.
+        this._ckMutter(["ck_mut_hmm1", "ck_mut_hmm2", "ck_mut_umm1"], tok, () => {
+            if (this.dictationId !== tok) return;            // S2
+            this._speakLine(tok, open);
+        });
+        return tok;
+    },
+
+    stop: function() {
+        this.state = "EXITING";
+        this.dictationId = null;
+        if (Array.isArray(this.timeouts)) this.timeouts.forEach(clearTimeout);
+        this.timeouts = [];
+        if (this.clockTimer) clearInterval(this.clockTimer);
+        this.clockTimer = null;
+        this._clearIdle();
+        this._stopWords();
+        if (this._onInput && KC.els && KC.els.inputTrap) KC.els.inputTrap.removeEventListener("input", this._onInput);
+        this._onInput = null;
+        if (this.isActive && KC.bgm && KC.bgm.duck) KC.bgm.duck(false);
+        this.isActive = false;
+        if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
+        this.state = "IDLE";
+    },
+
+    exitToHub: function() {
+        this.stop();
+        if (KC.mission) KC.mission.activeHandler = null;
+        if (KC.audio && KC.audio.stopIntro)       KC.audio.stopIntro();          // S6 step 1
+        if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();    // S6 step 2
+        if (KC.input && KC.input.flush)           KC.input.flush();              // S6 step 3
+        if (KC.hub && KC.hub.enterHub)            KC.hub.enterHub();             // S6 step 4
+    },
+
+    endMission: function() {
+        this.exitToHub();
+    },
+
+    replayFromResults: function() {
+        this.stop();
+        if (KC.mission) KC.mission.activeHandler = null;
+        if (KC.audio && KC.audio.stopIntro)       KC.audio.stopIntro();
+        if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
+        if (KC.input && KC.input.flush)           KC.input.flush();
+        if (KC.hub && KC.hub.enterTypetestSetup)  KC.hub.enterTypetestSetup(true);
+    },
+
+    /* ====================================================================
+     *  Lines
+     * ==================================================================== */
+
+    _usesRecorded: function() {
+        return this.cfg.voice === "recorded" && this.level.kind === "words" && this._recPool().length >= 12;
+    },
+
+    _shuffle: function(a) {
+        for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+    },
+
+    _nextLine: function() {
+        const d = GAME_DATA.typetest;
+        if (this.level.kind === "sentences") {
+            if (this.deck.length === 0) {
+                const src = (this.level.id === "hardsent") ? d.hardSentences : d.sentences;
+                this.deck = this._shuffle(src.slice());
+                // Do not open a refilled deck with the line just typed.
+                if (this.deck.length > 1 && this.deck[this.deck.length - 1] === this.line) this.deck.unshift(this.deck.pop());
+            }
+            return this.deck.pop();
+        }
+        const pool = this._usesRecorded() ? this._recPool() : ((this.level.id === "hardwords") ? d.hard : d.common);
+        const words = [];
+        while (words.length < this.level.size) {
+            const w = pool[Math.floor(Math.random() * pool.length)];
+            if (words.indexOf(w) === -1) words.push(w);
+        }
+        return words.join(" ");
+    },
+
+    // The words Junie recorded for the race (audio_bank word_* with _ju).
+    // Common level: short everyday words; harder level: longer ones.
+    // Sound-alike words (inn, holy, yolk, muscle...) are not listed.
+    REC_COMMON: ["back", "bad", "bag", "bank", "base", "bed", "beg", "black", "blue", "bone", "book",
+        "brave", "cab", "cage", "call", "can", "case", "cave", "change", "cold", "come", "coin",
+        "cloud", "dad", "dance", "dart", "dash", "data", "date", "done", "drag", "draw", "each",
+        "face", "fact", "fade", "fall", "fast", "feed", "field", "film", "five", "flag", "flash",
+        "fuel", "game", "gas", "gate", "gear", "give", "glad", "glass", "gone", "half", "hand",
+        "have", "heat", "hill", "home", "hook", "hop", "hull", "hum", "jump", "kind", "kit",
+        "land", "laser", "launch", "link", "lion", "lip", "lock", "long", "look", "loop", "love",
+        "milk", "mind", "miss", "moon", "oil", "once", "onion", "pill", "pilot", "pool", "pop",
+        "port", "pull", "pulse", "puppy", "radar", "raft", "rate", "safe", "salad", "save",
+        "scan", "seat", "ship", "small", "soon", "sound", "star", "the", "them", "then", "voice",
+        "warp", "zone"],
+    REC_HARD: ["abundance", "access", "asteroid", "available", "balance", "balloon", "banana",
+        "beacon", "believe", "business", "canvas", "cargo", "cinema", "climax", "cocoon", "common",
+        "cousin", "damage", "decimal", "deploy", "digital", "domain", "double", "encryption",
+        "evidence", "excess", "fighter", "finish", "global", "hostile", "ignition", "immune",
+        "island", "jettison", "junction", "jungle", "kilowatt", "kinetic", "legend", "lesson",
+        "lollipop", "mainframe", "manage", "middle", "million", "mission", "navigation", "network",
+        "neutrino", "nibble", "opinion", "orbit", "outpost", "override", "oxygen", "patrol",
+        "payload", "phaser", "plasma", "portal", "propulsion", "quantum", "quarantine", "quasar",
+        "reactor", "repair", "savage", "second", "sensors", "signal", "stellar", "sudden", "surge",
+        "target", "telemetry", "thruster", "upgrade", "uplink", "utilities", "vacuum", "vector",
+        "velocity", "visual", "waveform", "waypoint", "weapons", "zenith"],
+
+    _recMap: function() {
+        if (this._recMapCache) return this._recMapCache;
+        const map = {};
+        const bank = GAME_DATA.audio_bank || {};
+        Object.keys(bank).forEach(k => {
+            if (k.indexOf("word_") !== 0) return;
+            const path = String(bank[k]);
+            if (path.indexOf("_ju") === -1) return;
+            const w = k.replace("word_ju_", "").replace("word_", "").replace("_ju", "");
+            if (!map[w]) map[w] = path;
+        });
+        this._recMapCache = map;
+        return map;
+    },
+
+    _recPool: function() {
+        const map = this._recMap();
+        const list = (this.level && this.level.id === "hardwords") ? this.REC_HARD : this.REC_COMMON;
+        return list.filter(w => typeof map[w] === "string");
+    },
+
+    // What the speaker says for a line: punctuation by name, "capital" before
+    // every capital letter except the line's first. No marks in the result.
+    speechFor: function(line) {
+        const names = { ",": "comma", ".": "period", "?": "question mark", "!": "exclamation point", ":": "colon", ";": "semicolon", "'": "apostrophe", "-": "dash" };
+        const out = [];
+        const re = /[A-Za-z]+|[,.?!:;'\-]/g;
+        let m;
+        while ((m = re.exec(line)) !== null) {
+            const tok = m[0];
+            if (Object.prototype.hasOwnProperty.call(names, tok)) { out.push(names[tok]); continue; }
+            if (m.index > 0 && /[A-Z]/.test(tok[0])) out.push("capital");
+            out.push(tok);
+        }
+        return out.join(" ");
+    },
+
+    // Speaks the current line (optionally after a lead-in), then waits.
+    _speakLine: function(tok, lead) {
+        this.state = "LINE";
+        if (KC.input && KC.input.flush) KC.input.flush();
+        this._render();
+        this._startClockDisplay();
+        const speech = this.speechFor(this.line);
+        const prefix = lead ? `${lead} ` : "";
+        if (this._usesRecorded()) {
+            if (lead) {
+                this._say(lead);
+                // Give the screen reader time to finish the lead-in first.
+                const t = setTimeout(() => {
+                    if (this.dictationId !== tok) return;    // S2
+                    this._playWords(this.line.split(" "), tok);
+                }, Math.min(9000, 900 + lead.length * 55));
+                this.timeouts.push(t);
+            } else {
+                this._playWords(this.line.split(" "), tok);
+            }
+        } else {
+            this._say(`${prefix}${speech}`);
+        }
+        this._armIdle(tok);
+    },
+
+    repeatLine: function() {
+        if (this.state !== "LINE") return;
+        this._clearIdle();
+        if (this._usesRecorded()) {
+            this._playWords(this.line.split(" "), this.dictationId);
+            return;
+        }
+        this._say(this.speechFor(this.line));
+    },
+
+    /* ====================================================================
+     *  Typing
+     * ==================================================================== */
+
+    onTypingKey: function(key) {
+        this._clearIdle();
+        if (this.lineStart === 0) this.lineStart = performance.now();
+        if (key === "Backspace") this.backspaces += 1;
+        // The key reaches the input after this handler; draw it then.
+        const t = setTimeout(() => this._render(), 0);
+        this.timeouts.push(t);
+    },
+
+    _typed: function() {
+        const v = (KC.els && KC.els.inputTrap) ? String(KC.els.inputTrap.value || "") : "";
+        return v.replace(/\s+$/, "");                           // a trailing space is not a mistake
+    },
+
+    submitLine: function() {
+        const typed = this._typed();
+        if (this.lineStart === 0 || typed === "") {
+            this._say("Type the line first, then press Enter. Tab hears it again.");
+            return;
+        }
+        const ms = Math.max(1, performance.now() - this.lineStart);
+        this.typingMs += ms;
+        this.results.push({ expected: this.line, typed: typed, ms: ms, ops: this.align(this.line, typed) });
+        this.lineStart = 0;
+        this._stopWords();
+        this._clearIdle();
+        if (KC.input && KC.input.flush) KC.input.flush();
+
+        if (this.typingMs >= this.lengthMs) { this._finish(); return; }
+
+        const tok = this._newToken();
+        this.line = this._nextLine();
+        this.lineNo += 1;
+        // Whole minutes left, said once each, in 3 and 5 minute tests.
+        let lead = "";
+        const left = Math.ceil((this.lengthMs - this.typingMs) / 60000);
+        if (this.lengthMs >= 180000 && left < this.minuteSaid) {
+            this.minuteSaid = left;
+            lead = (left === 1) ? "About 1 minute of typing left." : `About ${left} minutes of typing left.`;
+        }
+        const t = setTimeout(() => {
+            if (this.dictationId !== tok) return;            // S2
+            this._speakLine(tok, lead);
+        }, 250);
+        this.timeouts.push(t);
+        this.state = "OPENING";
+        this._render();
+    },
+
+    /* ====================================================================
+     *  Marking — edit distance alignment
+     *  Returns ops: [{ t: "ok"|"sub"|"del"|"ins"|"swap", e, c }] where e is
+     *  the expected character and c the typed one (two of each for a swap).
+     * ==================================================================== */
+
+    align: function(expected, typed) {
+        const a = expected, b = typed;
+        const n = a.length, m = b.length;
+        const d = [];
+        for (let i = 0; i <= n; i++) { d.push(new Array(m + 1).fill(0)); d[i][0] = i; }
+        for (let j = 0; j <= m; j++) d[0][j] = j;
+        for (let i = 1; i <= n; i++) {
+            for (let j = 1; j <= m; j++) {
+                const cost = (a[i - 1] === b[j - 1]) ? 0 : 1;
+                d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+                // Two letters swapped (teh for the) is one mistake.
+                if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1] && a[i - 1] !== a[i - 2]) {
+                    d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+                }
+            }
+        }
+        const ops = [];
+        let i = n, j = m;
+        while (i > 0 || j > 0) {
+            if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1] && a[i - 1] !== a[i - 2] && d[i][j] === d[i - 2][j - 2] + 1) {
+                ops.push({ t: "swap", e: a[i - 2] + a[i - 1], c: b[j - 2] + b[j - 1] }); i -= 2; j -= 2;
+            } else if (i > 0 && j > 0 && a[i - 1] === b[j - 1] && d[i][j] === d[i - 1][j - 1]) {
+                ops.push({ t: "ok", e: a[i - 1], c: b[j - 1] }); i--; j--;
+            } else if (i > 0 && j > 0 && d[i][j] === d[i - 1][j - 1] + 1) {
+                ops.push({ t: "sub", e: a[i - 1], c: b[j - 1] }); i--; j--;
+            } else if (i > 0 && d[i][j] === d[i - 1][j] + 1) {
+                ops.push({ t: "del", e: a[i - 1], c: "" }); i--;
+            } else {
+                ops.push({ t: "ins", e: "", c: b[j - 1] }); j--;
+            }
+        }
+        return ops.reverse();
+    },
+
+    keyLabel: function(ch) {
+        const names = { " ": "Space", ",": "comma", ".": "period", "?": "question mark", "!": "exclamation point", ":": "colon", ";": "semicolon", "'": "apostrophe", "-": "dash" };
+        if (Object.prototype.hasOwnProperty.call(names, ch)) return names[ch];
+        if (/[a-z]/i.test(ch)) return ch.toUpperCase();
+        return ch;
+    },
+
+    stats: function() {
+        let typedChars = 0, errors = 0, matches = 0, aligned = 0;
+        const missed = {};
+        const bump = (k) => { missed[k] = (missed[k] || 0) + 1; };
+        this.results.forEach(r => {
+            typedChars += r.typed.length + 1;                // + Enter
+            r.errors = 0;
+            r.ops.forEach(o => {
+                aligned += 1;
+                if (o.t === "ok") { matches += 1; return; }
+                if (o.t === "swap") { aligned += 1; matches += 1; errors += 1; r.errors += 1; bump("swapped letters"); return; }
+                errors += 1; r.errors += 1;
+                if (o.t === "ins") { bump("extra keys"); return; }
+                if (o.t === "sub" && o.c.toLowerCase() === o.e.toLowerCase()) { bump("capital letters"); return; }
+                bump(this.keyLabel(o.e));
+            });
+        });
+        const minutes = Math.max(this.typingMs, 1) / 60000;
+        const gross = (typedChars / 5) / minutes;
+        const net = Math.max(0, gross - errors / minutes);
+        const acc = aligned > 0 ? (matches / aligned) * 100 : 0;
+        const top = Object.keys(missed).map(k => [k, missed[k]]).sort((x, y) => y[1] - x[1]);
+        return { typedChars, errors, matches, aligned, minutes, gross, net, acc, top };
+    },
+
+    practiceFor: function(label) {
+        if (!label) return "No mistakes left in. Try a harder level or a longer test.";
+        const rows = { top: "qwertyuiop", home: "asdfghjkl", bottom: "zxcvbnm" };
+        if (/^[A-Z]$/.test(label)) {
+            const l = label.toLowerCase();
+            const row = rows.top.indexOf(l) !== -1 ? "top" : (rows.home.indexOf(l) !== -1 ? "home" : "bottom");
+            return `Practise ${label} with the ${row} row in System Override, or find it in the Earth Archive.`;
+        }
+        if (label === "Space") return "Practise whole words with a space after each in the Keyboard Commander race.";
+        if (label === "capital letters") return "For capitals, hold Shift with the other hand: left Shift for right-hand letters, right Shift for left-hand letters. No mission drills capitals yet.";
+        if (label === "swapped letters") return "Letters were swapped, like t e h for the. Slow down a little: accuracy first, then speed.";
+        if (label === "extra keys") return "Extra keys were typed. Slow down a little and finish each word before the next.";
+        return `Find the ${label} key in the Echo Chamber, where nothing is scored.`;
+    },
+
+    _fmtTime: function(ms) {
+        const s = Math.round(ms / 1000);
+        const m = Math.floor(s / 60), r = s % 60;
+        if (m === 0) return `${r} seconds`;
+        return `${m} ${m === 1 ? "minute" : "minutes"}${r ? ` ${r} ${r === 1 ? "second" : "seconds"}` : ""}`;
+    },
+
+    /* ====================================================================
+     *  Results
+     * ==================================================================== */
+
+    _finish: function() {
+        const tok = this._newToken();
+        this._clearIdle();
+        if (this.clockTimer) clearInterval(this.clockTimer);
+        this.clockTimer = null;
+        this.state = "FINISHING";
+        const s = this.stats();
+        const net = Math.floor(s.net);                       // shown as whole numbers, never rounded up into a pass
+        const acc = Math.floor(s.acc);
+        const met = (s.net >= this.cfg.speed) && (s.acc >= this.cfg.accuracy);
+        const rec = this._getRecord();
+        const prev = rec.history.length ? rec.history[rec.history.length - 1] : null;
+        const firstMet = met && rec.met_once !== true;
+        const blocks = this._payReward(met, firstMet);
+        const entry = {
+            date: new Date().toISOString(), length: this.cfg.length, level: this.level.id,
+            net: net, acc: acc, gross: Math.round(s.gross), errors: s.errors,
+            lines: this.results.length, ms: Math.round(this.typingMs),
+            speed: this.cfg.speed, accuracy: this.cfg.accuracy, met: met
+        };
+        this._record(entry, met);
+
+        const top3 = s.top.slice(0, 3);
+        const missedText = top3.length ? top3.map(([k, n]) => `${k} ${n} ${n === 1 ? "time" : "times"}`).join(", ") : "none";
+        const why = [];
+        if (s.net < this.cfg.speed) { const k = Math.max(1, this.cfg.speed - net); why.push(`speed is ${k} ${k === 1 ? "word" : "words"} per minute short`); }
+        if (s.acc < this.cfg.accuracy) why.push(`accuracy is ${Math.max(1, this.cfg.accuracy - acc)} percent short`);
+        const verdict = met ? "Meets the target" : `Not yet: ${why.join(", and ")}`;
+
+        let compare;
+        if (!prev) compare = "First test saved. Open History on the setup screen to hear your tests.";
+        else {
+            const dn = net - prev.net, da = acc - prev.acc;
+            const word = (v, unit) => v === 0 ? `same ${unit}` : `${v > 0 ? "up" : "down"} ${Math.abs(v)} ${unit}`;
+            compare = `Since your last test: speed ${word(dn, dn === 1 || dn === -1 ? "word per minute" : "words per minute")}, accuracy ${word(da, "percent")}.`;
+        }
+
+        this.resultLines = [
+            `Result: ${verdict}`,
+            `Net speed: ${net} words per minute, target ${this.cfg.speed}`,
+            `Accuracy: ${acc} percent, target ${this.cfg.accuracy}`,
+            `Raw speed: ${Math.round(s.gross)} words per minute, before mistakes are taken off`,
+            `Mistakes left in: ${s.errors}, in ${s.typedChars - this.results.length} characters typed`,
+            `Backspace presses: ${this.backspaces}`,
+            `Typing time: ${this._fmtTime(this.typingMs)}, ${this.results.length} ${this.results.length === 1 ? "line" : "lines"}, ${GAME_DATA.typetest.levels.find(l => l.id === this.level.id).name}`,
+            `Most missed: ${missedText}`,
+            `Practice: ${this.practiceFor(top3.length ? top3[0][0] : null)}`,
+            compare,
+            blocks > 0 ? `Earned ${blocks} Data Blocks${firstMet ? ", including 40 for meeting the target the first time" : ""}` : "No Data Blocks this time"
+        ];
+        // Every line with a mistake, so the player (or teacher) can compare.
+        let bad = 0;
+        this.results.forEach((r, i) => {
+            if (!r.errors) return;
+            bad += 1;
+            this.resultLines.push(`Line ${i + 1}, ${r.errors} ${r.errors === 1 ? "mistake" : "mistakes"}. Expected: ${r.expected} You typed: ${r.typed}`);
+        });
+        if (bad === 0) this.resultLines.push("Every line was typed exactly right.");
+        this.resultIndex = 0;
+
+        const summary = `Test complete. ${verdict}. Net speed ${net} words per minute, target ${this.cfg.speed}. Accuracy ${acc} percent, target ${this.cfg.accuracy}. Most missed: ${missedText}.`;
+        const clip = met ? ["ck_mut_woah1", "ck_mut_woah2"] : ["ck_mut_hmm1", "ck_mut_hmm2"];
+        this._ckMutter(clip, tok, () => {
+            if (this.dictationId !== tok) return;            // S2
+            this.state = "COMPLETE";
+            this._renderResults();
+            this._say(`${summary} Press Enter to play again, Escape to return to the Hub, or Down Arrow to review the report.`);
+        });
+        this._renderResults();
+    },
+
+    _renderResults: function() {
+        if (!KC.els || !KC.els.displayText || !this.resultLines) return;
+        const body = this.resultLines.map((l, i) => (i === this.resultIndex ? "> " : "  ") + l).join("\n");
+        KC.els.displayText.textContent = `TYPING CERTIFICATION — RESULTS\n\n${body}\n\n[Up/Down: Review Report | Enter: Play Again | Escape: Return to Hub]`;
+    },
+
+    _reviewResults: function(dir) {
+        if (!this.resultLines) return;
+        const n = this.resultLines.length;
+        this.resultIndex = Math.max(0, Math.min(n - 1, this.resultIndex + dir));
+        this._renderResults();
+        // Report lines say punctuation by name too, for the line review.
+        let text = this.resultLines[this.resultIndex];
+        const mm = /^(Line \d+, \d+ mistakes?\.) Expected: (.*) You typed: (.*)$/.exec(text);
+        if (mm) text = `${mm[1]} Expected: ${this.speechFor(mm[2])}. You typed: ${this.speechFor(mm[3]) || "nothing"}.`;
+        this._say(`${text}, ${this.resultIndex + 1} of ${n}`);
+    },
+
+    // Data Blocks (economy on hold): 10 per finished test, plus 40 the first
+    // time the target is met.
+    REWARD_TEST: 10,
+    REWARD_FIRST_MET: 40,
+
+    _payReward: function(met, firstMet) {
+        const blocks = this.REWARD_TEST + (firstMet ? this.REWARD_FIRST_MET : 0);
+        const p = KC.state && KC.state.profile;
+        if (p && p.wallet) p.wallet.data_blocks = (p.wallet.data_blocks || 0) + blocks;
+        return blocks;
+    },
+
+    _getRecord: function() {
+        const p = KC.state && KC.state.profile;
+        const recs = (p && p.mission_records) ? p.mission_records : {};
+        const rec = recs[this.id] || {};
+        return { history: Array.isArray(rec.history) ? rec.history : [], met_once: rec.met_once === true };
+    },
+
+    // mission_records["D00-TYPETEST"] = { history: [...last 50], met_once }.
+    _record: function(entry, met) {
+        const p = KC.state && KC.state.profile;
+        if (!p) return;
+        p.mission_records = p.mission_records || {};
+        const rec = this._getRecord();
+        const history = rec.history.concat([entry]).slice(-this.RECENT_MAX);
+        p.mission_records[this.id] = { history: history, met_once: rec.met_once || met };
+        if (KC.core && KC.core.saveProgress) KC.core.saveProgress();
+    },
+
+    /* ====================================================================
+     *  Helpers
+     * ==================================================================== */
+
+    // Visual only. Sighted and low-vision players see the line and their text.
+    _render: function() {
+        if (!KC.els || !KC.els.displayText) return;
+        if (this.state === "COMPLETE" || this.state === "FINISHING") return;
+        const typed = (KC.els.inputTrap && (this.state === "LINE")) ? KC.els.inputTrap.value : "";
+        const total = this.lengthMs / 60000;
+        KC.els.displayText.textContent = `TYPING CERTIFICATION — ${this.level.name.toUpperCase()}\n\nLINE ${this.lineNo}\n\n${this.line}\n\n> ${typed}_\n\n[Type the line, Enter: next line | Tab: hear it again | Escape: leave, nothing saved]\n\nTyping time ${this._clock(this.typingMs + (this.lineStart ? performance.now() - this.lineStart : 0))} of ${total}:00`;
+    },
+
+    _clock: function(ms) {
+        const s = Math.floor(ms / 1000);
+        return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    },
+
+    _startClockDisplay: function() {
+        if (this.clockTimer) return;
+        this.clockTimer = setInterval(() => {
+            if (this.state === "LINE" && this.lineStart) this._render();
+        }, 1000);
+    },
+
+    _say: function(text) {
+        const lr = KC.els && KC.els.liveRegion;
+        if (!KC.core || !KC.core.announce) return;
+        if (lr && lr.innerText === text) {
+            lr.innerText = "";
+            setTimeout(() => KC.core.announce(text), 80);
+            return;
+        }
+        KC.core.announce(text);
+    },
+
+    _newToken: function() {
+        const tok = (Date.now() << 0) ^ Math.floor(Math.random() * 0xffff);
+        this.dictationId = tok;
+        return tok;
+    },
+
+    _clearIdle: function() {
+        if (this.idleTimer) clearTimeout(this.idleTimer);
+        this.idleTimer = null;
+    },
+
+    // A player who has not started a line after 15 seconds hears how to
+    // carry on, once per line. The clock is not running then.
+    _armIdle: function(tok) {
+        this._clearIdle();
+        this.idleTimer = setTimeout(() => {
+            this.idleTimer = null;
+            if (this.dictationId !== tok || this.state !== "LINE" || this.lineStart !== 0) return;   // S2
+            this._say("Start typing when you're ready. Tab hears the line again.");
+        }, this.IDLE_MS);
+        this.timeouts.push(this.idleTimer);
+    },
+
+    // One of Commander Keyboard's short sounds, then done (or straight to
+    // done when the clip is missing).
+    _ckMutter: function(keys, tok, done) {
+        const list = keys.filter(k => GAME_DATA.audio_bank && GAME_DATA.audio_bank[k]);
+        if (!list.length || !KC.audio || !KC.audio.playAudio) { done(); return; }
+        const k = list[Math.floor(Math.random() * list.length)];
+        let called = false;
+        const once = () => { if (called) return; called = true; done(); };
+        KC.audio.playAudio(k, "", once);
+        const t = setTimeout(() => { if (this.dictationId === tok) once(); }, 2500);   // never hang on a clip
+        this.timeouts.push(t);
+    },
+
+    // Recorded words one after another (Junie's race clips). Typing may
+    // start while they play; Tab starts them again.
+    _playWords: function(words, tok) {
+        this._stopWords();
+        const map = this._recMap();
+        const auds = words.map(w => {
+            const src = map[w];
+            if (!src) return null;
+            const a = new Audio(src);
+            a.preload = "auto";
+            return a;
+        });
+        this.wordAudios = auds.filter(Boolean);
+        let i = 0;
+        const next = () => {
+            if (this.dictationId !== tok) return;            // S2
+            while (i < auds.length && !auds[i]) i++;
+            if (i >= auds.length) return;
+            const a = auds[i++];
+            a.onended = () => {
+                const t = setTimeout(next, this.WORD_GAP_MS);
+                this.timeouts.push(t);
+            };
+            a.play().catch(() => next());
+        };
+        next();
+    },
+
+    WORD_GAP_MS: 120,
+
+    _stopWords: function() {
+        (this.wordAudios || []).forEach(a => { try { a.onended = null; a.pause(); } catch (err) { /* gone */ } });
+        this.wordAudios = [];
+    }
+};
+
+/* =========================================================================
+ *  4. SETUP SCREEN — KC.hub (status TYPETEST_SETUP)
+ *  Rows: How to play, Length, Level, Line voice, Target speed, Target
+ *  accuracy, History, Start mission. Choices saved in
+ *  profile.settings.typetest.
+ * ========================================================================= */
+Object.assign(KC.hub, {
+    ttIndex: 0,
+    ttRows: ["howto", "length", "level", "voice", "speed", "accuracy", "history", "start"],
+    ttIntroId: "D00-TYPETEST",
+    ttPage: null,             // null | "howto" | "history"
+    ttPageIndex: 0,
+
+    ttIntroText: function() {
+        const s = this.ttSettings();
+        return `Typing Certification. The crew are AIs with no hands, and Commander Keyboard has been the ship's typist ever since. He is not giving up the job easily. To earn it, pass his test. He reads a line, you type it exactly and press Enter. Only your typing time counts. The target is ${s.speed} words per minute at ${s.accuracy} percent accuracy. New here? Choose How to play, the first row.`;
+    },
+
+    ttHowto: [
+        "Commander Keyboard reads one line at a time. Type it exactly as you hear it, then press Enter for the next line.",
+        "Your clock starts on your first key of each line and stops when you press Enter. Listening time is never counted, so you can hear the whole line before you start.",
+        "Tab says the line again. Press it before or while you type. If your clock is already running, it keeps running.",
+        "Backspace fixes mistakes, as in a document. Fixing takes time, and mistakes you leave in count against you. There are no right or wrong sounds while you type.",
+        "Punctuation. The sentence levels say punctuation by name: comma, period, question mark, exclamation point, colon and semicolon. Those are marks to type, not words to spell. When you hear comma, press the comma key.",
+        "Capitals. Every line starts with a capital letter, so the first word is never called out. Every other capital is called out with the word capital before it. Capital Junie means type Junie with a capital J.",
+        "The word levels have no capitals and no punctuation: just lowercase words with one space between them. Words that sound like other words, such as to, too and two, are left out.",
+        "The test ends when your typing time reaches the length you chose, after the line you are on. Escape leaves at any time, and nothing is saved.",
+        "Your results. Net speed in words per minute, where every 5 characters count as one word and mistakes left in are taken off. Then accuracy, whether you meet the target, the keys you missed most with a mission to practise, and every line with a mistake. Each test is saved in History, row 7."
+    ],
+
+    ttChoices: {
+        voice: [["reader", "Screen reader"], ["recorded", "Recorded words, word levels only"]]
+    },
+
+    ttSettings: function() {
+        const p = KC.state && KC.state.profile;
+        if (!p) return { length: 3, level: "words", voice: "reader", speed: 25, accuracy: 85 };
+        p.settings = p.settings || {};
+        p.settings.typetest = p.settings.typetest || {};
+        const s = p.settings.typetest;
+        const d = { length: 3, level: "words", voice: "reader", speed: 25, accuracy: 85 };
+        Object.keys(d).forEach(k => { if (s[k] === undefined) s[k] = d[k]; });
+        return s;
+    },
+
+    enterTypetestSetup: function(replay = false) {
+        KC.state.status = "TYPETEST_SETUP";
+        if (KC.input && KC.input.flush) KC.input.flush();
+        this.ttPage = null;
+        if (!replay) this.ttIndex = 0;
+        this.ttSkipIntro = (replay === true);
+        this.renderTypetestSetup(true);
+        this.ttSkipIntro = false;
+    },
+
+    ttPos: function(list, v) {
+        const i = list.indexOf(v);
+        return `${(i === -1 ? 0 : i) + 1} of ${list.length}`;
+    },
+
+    ttRowText: function(row, spoken) {
+        const s = this.ttSettings();
+        const d = GAME_DATA.typetest;
+        const pos = (txt) => spoken ? `, ${txt}` : "";
+        switch (row) {
+            case "howto": return "How to play, press Enter for a step-by-step guide";
+            case "length": {
+                const L = d.lengths.find(x => x.min === s.length) || d.lengths[1];
+                return `Length: ${L.name}${pos(this.ttPos(d.lengths.map(x => x.min), L.min))}`;
+            }
+            case "level": {
+                const L = d.levels.find(x => x.id === s.level) || d.levels[0];
+                return `Level: ${L.name}, ${L.detail}${pos(this.ttPos(d.levels.map(x => x.id), L.id))}`;
+            }
+            case "voice": {
+                const c = this.ttChoices.voice.find(x => x[0] === s.voice) || this.ttChoices.voice[0];
+                return `Line voice: ${c[1]}${pos(this.ttPos(this.ttChoices.voice.map(x => x[0]), c[0]))}`;
+            }
+            case "speed": return `Target speed: ${s.speed} words per minute${pos(this.ttPos(d.speeds, s.speed))}`;
+            case "accuracy": return `Target accuracy: ${s.accuracy} percent${pos(this.ttPos(d.accuracies, s.accuracy))}`;
+            case "history": {
+                const n = KC.mission.typetest._getRecord().history.length;
+                return n ? `History: ${n} ${n === 1 ? "test" : "tests"} saved, press Enter to review` : "History: no tests saved yet";
+            }
+            case "start": return this.startRowLabel("Typing Certification");
+        }
+        return "";
+    },
+
+    isTypetestIntroDisabled: function() {
+        const d = (KC.state.profile && KC.state.profile.disabled_intros) ? KC.state.profile.disabled_intros : {};
+        return d[this.ttIntroId] === true;
+    },
+
+    renderTypetestSetup: function(isEntering = false) {
+        const rows = this.ttRows;
+        const n = rows.length;
+        this.ttIndex = ((this.ttIndex % n) + n) % n;
+        let content = "TYPING CERTIFICATION — COMMANDER KEYBOARD'S TEST\n\n";
+        content += "He reads a line. You type it and press Enter.\n\n";
+        rows.forEach((row, i) => {
+            content += `${i === this.ttIndex ? "> " : "  "}${this.ttRowText(row, false)}\n`;
+        });
+        content += "\n[Up/Down: row | Left/Right: change | Enter: start | Escape: return to the deck hub]";
+        KC.els.displayText.textContent = content;
+
+        const row = (rows[this.ttIndex] === "start")
+            ? this.startRowSpeech("Typing Certification", this.ttIndex + 1, n)
+            : `${this.ttRowText(rows[this.ttIndex], true)}, row ${this.ttIndex + 1} of ${n}.`;
+        const lead = isEntering ? "Typing Certification setup. Up and Down choose a row, Left and Right change it, Enter starts. Press X to hear the mission instructions. " : "";
+        const announceText = `${lead}${row}`;
+        if (isEntering && !this.ttSkipIntro && !this.isTypetestIntroDisabled()) {
+            KC.mission.typetest._say(`${this.ttIntroText()} ${announceText}`);
+            return;
+        }
+        if (KC.audio && KC.audio.clearIntroCallback) KC.audio.clearIntroCallback();
+        KC.mission.typetest._say(announceText);
+    },
+
+    moveTypetestSetup: function(dir) {
+        this.ttIndex += dir;
+        this.renderTypetestSetup(false);
+    },
+
+    changeTypetestSetup: function(dir) {
+        const row = this.ttRows[this.ttIndex];
+        const s = this.ttSettings();
+        const d = GAME_DATA.typetest;
+        // Lists stop at their ends (no wrap), so a value is never a surprise.
+        const step = (list, v) => {
+            const i = list.indexOf(v);
+            return list[Math.max(0, Math.min(list.length - 1, (i === -1 ? 0 : i) + dir))];
+        };
+        if (row === "length") s.length = step(d.lengths.map(x => x.min), s.length);
+        else if (row === "level") s.level = step(d.levels.map(x => x.id), s.level);
+        else if (row === "voice") s.voice = step(this.ttChoices.voice.map(x => x[0]), s.voice);
+        else if (row === "speed") s.speed = step(d.speeds, s.speed);
+        else if (row === "accuracy") s.accuracy = step(d.accuracies, s.accuracy);
+        else { this.renderTypetestSetup(false); return; }
+        if (KC.core && KC.core.saveProgress) KC.core.saveProgress();
+        this.renderTypetestSetup(false);
+    },
+
+    // How to play and History pages: Up/Down step, Enter or Escape back.
+    ttPageLines: function() {
+        if (this.ttPage === "howto") return this.ttHowto;
+        const hist = KC.mission.typetest._getRecord().history.slice().reverse();
+        const levels = GAME_DATA.typetest.levels;
+        return hist.map(h => {
+            const dt = new Date(h.date);
+            const when = isNaN(dt.getTime()) ? "" : dt.toLocaleDateString(undefined, { month: "long", day: "numeric" }) + ", ";
+            const lv = (levels.find(l => l.id === h.level) || levels[0]).name;
+            return `${when}${h.length} minute ${lv} test: ${h.net} words per minute, ${h.acc} percent accuracy, ${h.met ? "met" : "did not meet"} the target of ${h.speed} and ${h.accuracy}.`;
+        });
+    },
+
+    openTypetestPage: function(page) {
+        if (page === "history" && KC.mission.typetest._getRecord().history.length === 0) {
+            KC.mission.typetest._say("No tests saved yet. Finish a test and it appears here.");
+            return;
+        }
+        this.ttPage = page;
+        this.ttPageIndex = 0;
+        this.stepTypetestPage(0);
+    },
+
+    stepTypetestPage: function(dir) {
+        const lines = this.ttPageLines();
+        const n = lines.length;
+        this.ttPageIndex = Math.max(0, Math.min(n - 1, this.ttPageIndex + dir));
+        const i = this.ttPageIndex;
+        const title = (this.ttPage === "howto") ? "HOW TO PLAY" : "HISTORY, NEWEST FIRST";
+        const label = (this.ttPage === "howto") ? "Step" : "Test";
+        KC.els.displayText.textContent = `TYPING CERTIFICATION — ${title}\n\n${label.toUpperCase()} ${i + 1} OF ${n}\n\n${lines[i]}\n\n[Down: next | Up: previous | Enter or Escape: back to the menu]`;
+        let tail = "";
+        if (i === 0 && dir === 0) tail = " Down Arrow for the next one. Enter or Escape goes back to the menu.";
+        else if (i === n - 1 && dir !== 0) tail = " That's the last one. Enter or Escape goes back to the menu.";
+        const head = (this.ttPage === "history" && i === 0 && dir === 0) ? "History, newest first. " : "";
+        KC.mission.typetest._say(`${head}${label} ${i + 1} of ${n}. ${lines[i]}${tail}`);
+    },
+
+    closeTypetestPage: function() {
+        this.ttPage = null;
+        this.renderTypetestSetup(false);
+    },
+
+    selectTypetestSetup: function() {
+        const row = this.ttRows[this.ttIndex];
+        if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro();
+        if (KC.setupHelp) KC.setupHelp.textHoldUntil = 0;
+        if (row === "howto") { this.openTypetestPage("howto"); return; }
+        if (row === "history") { this.openTypetestPage("history"); return; }
+        const s = this.ttSettings();
+        KC.state.status = "ACTIVE_TYPING";
+        KC.mission.activeHandler = KC.handlers.typetest;
+        if (KC.input && KC.input.flush) KC.input.flush();
+        KC.mission.typetest.init({ length: s.length, level: s.level, voice: s.voice, speed: s.speed, accuracy: s.accuracy });
+        KC.mission.typetest.start();
+    }
+});

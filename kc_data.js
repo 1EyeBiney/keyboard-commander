@@ -1464,7 +1464,9 @@ const GAME_DATA = {
             // v3.65.0: Garbage Deck boss and its Snippy talk, in the arcade for testing.
             { name: "The Incinerator", type: "incinerator_mission", target_id: "D00-INCINERATOR", reward_est: "up to 120", desc: "The garbage chute jammed and the incinerator is overheating. Talk to Snippy, then vent the heat through three stages of home row typing to win the Access Card for the Service Elevator.", obj: "Type the home row keys Snippy calls. Right keys vent heat; a meltdown restarts only that stage." },
             // v3.66.0: Engineering Deck rhythm mission, in the arcade for testing.
-            { name: "Engine Tuning", type: "engine_mission", target_id: "D02-ENGINE", reward_est: "up to 75", desc: "The virus knocked the engine's timing out. Each key fires one cylinder. Hear Snippy's firing pattern, then play it back on the beat until the engine hums in tune.", obj: "Press each key on its beat. The smoother the hum, the better your timing." }
+            { name: "Engine Tuning", type: "engine_mission", target_id: "D02-ENGINE", reward_est: "up to 75", desc: "The virus knocked the engine's timing out. Each key fires one cylinder. Hear Snippy's firing pattern, then play it back on the beat until the engine hums in tune.", obj: "Press each key on its beat. The smoother the hum, the better your timing." },
+            // v3.73.0: typing speed and accuracy test (SRF entry baseline), in the arcade for testing.
+            { name: "Typing Certification", type: "typetest_mission", target_id: "D00-TYPETEST", reward_est: "10 to 50", desc: "The crew are AIs with no hands, so Commander Keyboard is the ship's typist, and he wants proof before he gives up the job. He reads a line; you type it.", obj: "Type each line exactly and press Enter. Only typing time counts. Target: 25 words per minute at 85 percent accuracy." }
         ]
     }
   ],

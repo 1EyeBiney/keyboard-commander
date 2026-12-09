@@ -33,6 +33,9 @@ KC.setupHelp = {
         ACOUSTIC_SETUP: function() { return { id: KC.hub.acousticIntroId, src: KC.hub.acousticIntroSrc, text: null }; },
         COMMS_SETUP:    function() { return { id: KC.hub.commsIntroId,    src: KC.hub.commsIntroSrc,    text: null }; },
         INCIN_SETUP:    function() { return { id: KC.hub.incinIntroId,    src: KC.hub.incinIntroSrc,    text: null }; },
+        TYPETEST_SETUP: function() {
+            return { id: KC.hub.ttIntroId, src: null, text: KC.hub.ttIntroText(), paused: KC.hub.ttPage !== null };
+        },
         ENGINE_SETUP:   function() {
             return {
                 id: KC.hub.engineIntroId,
@@ -127,7 +130,7 @@ KC.setupHelp = {
         this.textHoldUntil = 0;
         // Engine Tuning speaks its instructions through the screen reader on
         // entry; hold the idle clock while that is likely still being read.
-        if (status === "ENGINE_SETUP" && info && !info.src && info.text && !this.isDisabled(info.id)) {
+        if (info && !info.src && info.text && !this.isDisabled(info.id)) {
             this.textHoldUntil = Date.now() + this.speechMs(info.text);
         }
         this.showHint(this.MSG_DEFAULT);

@@ -18,6 +18,14 @@ KC.input = {
         // v3.70.0: any key restarts the mission setup idle prompt clock.
         if (KC.setupHelp) KC.setupHelp.activity();
 
+        // v3.73.0: Tab never moves focus out of the game (it dropped screen
+        // readers out of focus mode). Screens that use Tab still receive it.
+        if (e.key === "Tab" && KC.els.gameTerminal && KC.els.gameTerminal.hidden === false) e.preventDefault();
+
+        // v3.73.0: the typing test needs every printable key, including
+        // capital V and M (Shift+V / Shift+M are music shortcuts elsewhere).
+        const typingTest = (KC.state.status === "ACTIVE_TYPING" && KC.mission && KC.handlers && KC.mission.activeHandler === KC.handlers.typetest);
+
         // --- DEV CONSOLE INTERCEPT ---
         if (e.ctrlKey && e.shiftKey && e.key === 'F2') {
             e.preventDefault();
@@ -53,12 +61,12 @@ KC.input = {
         }
 
         // --- GLOBAL AUDIO CONTROLS ---
-        if (e.shiftKey && e.key.toLowerCase() === "v") {
+        if (e.shiftKey && e.key.toLowerCase() === "v" && !typingTest) {
             e.preventDefault();
             if (KC.bgm) KC.bgm.cycleVolume();
             return;
         }
-        if (e.shiftKey && e.key.toLowerCase() === "m") {
+        if (e.shiftKey && e.key.toLowerCase() === "m" && !typingTest) {
             e.preventDefault();
             if (KC.bgm) KC.bgm.cycleStyle();
             return;
@@ -501,6 +509,32 @@ KC.input = {
             else if (e.key === "ArrowLeft")  { KC.audio.playSound('click'); KC.hub.changeEngineSetup(-1); }
             else if (e.key === "Enter")      { this.flush(); KC.hub.selectEngineSetup(); }
             else if (e.key === "x" || e.key === "X") { KC.hub.toggleEngineIntro(); }
+            else if (e.key === "Escape") {
+                if (KC.audio && KC.audio.stopIntro)        KC.audio.stopIntro();         // S6 step 1
+                if (KC.audio && KC.audio.stopActiveAudio)  KC.audio.stopActiveAudio();   // S6 step 2
+                this.flush();                                                            // S6 step 3
+                KC.hub.enterHub();                                                       // S6 step 4
+            }
+            return;
+        }
+
+        // --- TYPETEST_SETUP (v3.73.0) --- Up/Down rows, Left/Right values,
+        // Enter starts (or opens How to play / History).
+        if (KC.state.status === "TYPETEST_SETUP") {
+            if (e.repeat) return;                                // S4
+            e.preventDefault();
+            if (KC.hub.ttPage !== null) {                        // How to play or History pages
+                if (e.key === "ArrowDown")    { KC.audio.playSound('click'); KC.hub.stepTypetestPage(1); }
+                else if (e.key === "ArrowUp") { KC.audio.playSound('click'); KC.hub.stepTypetestPage(-1); }
+                else if (e.key === "Enter" || e.key === "Escape") { KC.audio.playSound('click'); KC.hub.closeTypetestPage(); }
+                return;
+            }
+            if (e.key === "ArrowDown")       { KC.audio.playSound('click'); KC.hub.moveTypetestSetup(1); }
+            else if (e.key === "ArrowUp")    { KC.audio.playSound('click'); KC.hub.moveTypetestSetup(-1); }
+            else if (e.key === "ArrowRight") { KC.audio.playSound('click'); KC.hub.changeTypetestSetup(1); }
+            else if (e.key === "ArrowLeft")  { KC.audio.playSound('click'); KC.hub.changeTypetestSetup(-1); }
+            else if (e.key === "Enter")      { this.flush(); KC.hub.selectTypetestSetup(); }
+            else if (e.key === "x" || e.key === "X") { if (KC.setupHelp) KC.setupHelp.pressX(); }
             else if (e.key === "Escape") {
                 if (KC.audio && KC.audio.stopIntro)        KC.audio.stopIntro();         // S6 step 1
                 if (KC.audio && KC.audio.stopActiveAudio)  KC.audio.stopActiveAudio();   // S6 step 2
