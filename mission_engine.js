@@ -99,7 +99,13 @@ GAME_DATA.engine_lines = {
     m100:        ["Snippy", "Engine tuned! Listen to that."],
     m100_vger:   ["V-Ger", "Perfect harmonic lock. Fluffernaut approves."],
     stall:       ["Snippy", "The engine stalled. Same round again."],
-    finish:      ["Snippy", "That was the last round. The engine is running."]
+    finish:      ["Snippy", "That was the last round. The engine is running."],
+    // v3.71.0: recorded too (screen reader keeps the versions with numbers).
+    guide_intro_cr:     ["Snippy", "I'll walk you through this one. This is my part, just listen: my count of four, then the pattern. Don't press anything until I say it's your turn."],
+    guide_intro_warmup: ["Snippy", "I'll walk you through this one. First my count of four. Don't press anything until I say it's your turn."],
+    guide_done:  ["Snippy", "That's how it works. From here on, I'll stay quiet. Now it counts."],
+    next_round:  ["Snippy", "Press Enter when you're ready for the next round, or Space to hear that pattern again."],
+    cal_start:   ["Snippy", "Timing check. Tap Space, or any key, with each click. Ten clicks, starting in a moment."]
 };
 
 /* =========================================================================
@@ -407,15 +413,24 @@ KC.mission.engine = {
         if (this.cfg.mode === "warmup") text = `${head} Cylinder ${this._keyName(p.key)}.`;
         else if (this.cfg.mode === "words") text = `${head} ${p.word}.`;
         else text = `${head} Listen.`;
-        if (this._guidedNow()) {
-            text += (this.cfg.mode === "warmup")
-                ? " I'll walk you through this one. First my count of four. Don't press anything until I say it's your turn."
-                : " I'll walk you through this one. This is my part, just listen: my count of four, then the pattern. Don't press anything until I say it's your turn.";
-        }
+        // Guided first round: Snippy's recorded walk-through after the round
+        // name (screen reader text when there is no clip).
+        const guideId = this._guidedNow() ? (this.cfg.mode === "warmup" ? "guide_intro_warmup" : "guide_intro_cr") : null;
+        const guideClip = guideId && this._hasClip("eng_" + guideId);
+        if (guideId && !guideClip) text += " " + GAME_DATA.engine_lines[guideId][1];
         this._say(text);
         this._render();
-        // Hear the key or word too, once the screen reader has had a moment.
-        let wait = 900 + text.length * 45;
+        if (guideClip) {
+            this._timeout(700 + text.length * 45, tok, () => this._playLine(guideId, tok, () => this._preview(tok, 300)));
+            return;
+        }
+        this._preview(tok, 900 + text.length * 45);
+    },
+
+    // Hear the key or word too, once the screen reader has had a moment,
+    // then Snippy's count-in and pattern.
+    _preview: function(tok, wait) {
+        const p = this.pattern;
         if (this.cfg.mode === "warmup") {
             this._timeout(wait, tok, () => this._playLetterNow(p.key));
             wait += 900;
@@ -639,8 +654,12 @@ KC.mission.engine = {
         const avg = s.offsets.length ? s.offsets.reduce((a, b) => a + b, 0) / s.offsets.length : 0;
 
         let text;
+        let guideDoneClip = false;
         if (!scored && this._guidedNow()) {
-            text = `Warm-up done: ${hits} out of ${notes}. That's how it works. From here on, I'll stay quiet. Now it counts.`;
+            guideDoneClip = this._hasClip("eng_guide_done");
+            text = guideDoneClip
+                ? `Warm-up done: ${hits} out of ${notes}.`
+                : `Warm-up done: ${hits} out of ${notes}. That's how it works. From here on, I'll stay quiet. Now it counts.`;
             this._markGuided();
         } else if (!scored) text = `Warm-up done: ${hits} out of ${notes}. Now it counts.`;
         else {
@@ -650,6 +669,7 @@ KC.mission.engine = {
         if (s.wrong.length) text += ` That was ${this._keyName(s.wrong[0].got)}. You needed ${this._keyName(s.wrong[0].need)}.`;
         if (s.rest > 0) text += " Careful, some beats are rests.";
         const lines = [];
+        if (guideDoneClip) lines.push("guide_done");
         if (s.offsets.length >= 2 && avg < -0.06) lines.push("rush");
         else if (s.offsets.length >= 2 && avg > 0.06) lines.push("drag");
 
@@ -692,7 +712,8 @@ KC.mission.engine = {
                 } else {
                     this.state = "WAITING";
                     this._render();
-                    this._say(`Press Enter when you're ready for round ${this.round + 1}, or Space to hear that pattern again.`);
+                    if (this._hasClip("eng_next_round")) this._sayLine("next_round");
+                    else this._say(`Press Enter when you're ready for round ${this.round + 1}, or Space to hear that pattern again.`);
                 }
             });
         });
@@ -862,8 +883,9 @@ KC.mission.engine = {
         this.calTaps = [];
         this.calTimes = [];
         if (KC.els && KC.els.displayText) KC.els.displayText.textContent = "ENGINE TUNING — TIMING CHECK\n\nTap SPACE (or any key) with each click.\n\n[Esc: leave]";
-        this._say("Timing check. Tap Space, or any key, with each click. Ten clicks, starting in a moment.");
-        this._timeout(3800, tok, () => {
+        const calClip = this._hasClip("eng_cal_start");
+        this._sayLine("cal_start");
+        this._timeout(calClip ? 7600 : 3800, tok, () => {
             const c = this._ctx();
             const T0 = c.currentTime + 0.2;
             this._newBus();
@@ -1241,7 +1263,7 @@ KC.mission.engine = {
         const keys = ["num_sn_1", "num_sn_2", "num_sn_3", "num_sn_4"];
         const set = GAME_DATA.engine_keysets[this.cfg.keys] || GAME_DATA.engine_keysets.bottom;
         set.order.forEach(k => keys.push("char_" + k));
-        const extra = { eng_ready: "audio/words/ready_sn.mp3", eng_go: "audio/words/go_sn.mp3" };
+        const extra = {};
         Object.keys(extra).forEach(k => keys.push(k));
         const path = (k) => (GAME_DATA.audio_bank && GAME_DATA.audio_bank[k]) || extra[k];
         const jobs = keys.filter(k => !this.buffers[k] && path(k)).map(k =>

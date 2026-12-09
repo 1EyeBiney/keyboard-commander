@@ -798,7 +798,7 @@ KC.hub = {
     engineIndex: 0,
     engineRows: ["howto", "mode", "level", "keys", "tempo", "voice", "timing", "between", "challenge", "calibrate", "start"],
     engineIntroId: "D02-ENGINE",
-    engineIntroSrc: null,                                   // Amelia's intro is not recorded yet
+    engineIntroSrc: "audio/intros/engine.mp3",              // v3.71.0: Amelia's recorded intro
     engineIntroText: "Engine Tuning, on the Engineering Deck. The virus knocked the engine's timing out. The cylinders fire whenever they like, and the whole ship hiccups. Each key on your keyboard fires one cylinder. The crew are AIs with no hands, so you fire them yourself, in time with the beat. Snippy plays the timing first, and you copy her. Listen to the engine's hum as you go. Rough and wobbly means you're off the beat. Smooth and steady means you're getting it. New here? Choose How to play, the first row, for a step-by-step guide.",
     // v3.66.2: How to play, read one step at a time (Brian approved the wording).
     engineHowtoIndex: -1,                                   // -1 = not reading
