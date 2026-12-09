@@ -23,3 +23,6 @@
 * **Rule:** Every mission's results screen (existing and future) supports: `Enter` = back to that mission's setup screen (play again), `Escape` = Hub, `Up`/`Down` = review the report one line at a time, each line read with its position (`Accuracy: 95%, 5 of 10`).
 * **Rule:** The spoken results summary ends with: `Press Enter to play again, Escape to return to the Hub, or Down Arrow to review the report.` Tutorials say `Press Enter to continue, or Down Arrow to review the report.`
 * **Rule:** The visual footer reads `[Up/Down: Review Report | Enter: Play Again | Escape: Return to Hub]`.
+
+## Selected Row and Screen Fit (v3.69.0, sighted keyboard players)
+* **Rule:** Menus mark the selected row with `> ` at the very start of its line (`>>` titles are not rows). `KC.core.decorateDisplay` (kc_core.js) highlights that line, shrinks the text only as far as needed so the screen fits the window, and scrolls the selected row into view. Screens that set `textContent` get this for free; do not add focusable elements or mouse listeners for it.

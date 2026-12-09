@@ -619,6 +619,17 @@ KC.input = {
     },
 
     handleFocusLoss: function() {
+        // v3.69.0: a stray mouse click on the page (header, footer, margins)
+        // drops focus to the body. Take it straight back so the keyboard keeps
+        // working, and do not pause. Focus moved on purpose to another element
+        // (the PageUp diagnostic textarea) or to another window is left alone.
+        setTimeout(() => {
+            const a = document.activeElement;
+            if ((a === null || a === document.body) && document.hasFocus() && KC.els.inputTrap && KC.els.gameTerminal && KC.els.gameTerminal.hidden === false) {
+                KC.els.inputTrap.focus();
+            }
+        }, 0);
+        if (document.hasFocus() && document.activeElement === document.body) return;
         if (KC.state.status === "ACTIVE_TYPING") {
             KC.audio.stopActiveAudio();
             KC.state.status = "PAUSED";

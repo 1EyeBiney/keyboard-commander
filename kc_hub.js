@@ -28,7 +28,7 @@ KC.hub = {
         KC.core.updateStatusBar();
         document.body.classList.add('theme-login');
 
-        let content = "TERMINAL LOGIN\nSelect Profile or Create New:\n\n";
+        let content = "TERMINAL LOGIN\nKeyboard only. No mouse needed.\nSelect Profile or Create New:\n\n";
         const options = ["Create New Cadet", ...KC.state.roster, "Exit"];
 
         options.forEach((opt, index) => {
@@ -47,7 +47,7 @@ KC.hub = {
                 KC.bgm.start("default", 10);
             }
             setTimeout(() => {
-                KC.core.announce(`Welcome to Keyboard Commander. Select your profile. Use up and down arrows to navigate and Enter to select. ${currentOpt}.`);
+                KC.core.announce(`Welcome to Keyboard Commander. This game is played with the keyboard only; you never need the mouse. Select your profile. Use up and down arrows to navigate and Enter to select. ${currentOpt}.`);
             }, 600);
         } else {
             KC.core.announce(currentOpt);
@@ -636,7 +636,8 @@ KC.hub = {
         if (chosen && this.commsLocked(chosen)) startDetail += ", locked";
 
         let content = "CREW COMMS — CREW QUARTERS DECK\n\n";
-        content += "The crew have no hands. You type their side of the talk.\n\n";
+        content += "The crew have no hands. You type their side of the talk.\n";
+        content += "Remember the words you type for Junie and Jerry. Deiter asks for every one.\n\n";
         order.forEach((id, i) => {
             const mark = (i === this.commsCursor) ? "> " : (onStart && i === this.commsIndex ? "* " : "  ");
             content += `${mark}${this.commsRowText(id)}\n`;
@@ -648,7 +649,9 @@ KC.hub = {
         const row = onStart
             ? this.startRowSpeech(startDetail, total, total)
             : `${this.commsRowText(order[this.commsIndex])}, ${this.commsCursor + 1} of ${total}.`;
-        const lead = isEntering ? "Crew Comms setup. Use the arrow keys to choose who to talk to, Enter to begin. Press X to toggle intro message. " : "";
+        // v3.69.0 (Brian): tell players the Junie and Jerry answers come back with Deiter.
+        const remember = this.commsRecord().badge ? "" : "Remember the words you type for Junie and Jerry. Lieutenant Deiter will ask you for every one of them. ";
+        const lead = isEntering ? "Crew Comms setup. " + remember + "Use the arrow keys to choose who to talk to, Enter to begin. Press X to toggle intro message. " : "";
         const announceText = `${lead}${row}`;
 
         // v3.64.0: Amelia's recorded intro, like the other missions' setup

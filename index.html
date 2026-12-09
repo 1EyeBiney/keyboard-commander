@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Keyboard Commander v3.68.1</title>
-    <link rel="stylesheet" href="style.css?v=3.68.1">
+    <title>Keyboard Commander v3.69.0</title>
+    <link rel="stylesheet" href="style.css?v=3.69.0">
 </head>
 <body>
     <header id="game-header" role="banner" hidden>
@@ -15,9 +15,14 @@
     <div id="live-region" class="sr-only" aria-live="polite"></div>
 
     <div id="boot-screen">
-        <button id="btn-init" type="button" aria-label="Initialize System. Press Enter to begin.">
+        <button id="btn-init" type="button" autofocus aria-describedby="boot-notice" aria-label="Initialize System. Press Enter to begin.">
             INITIALIZE SYSTEM
         </button>
+        <p class="boot-press" aria-hidden="true">Press Enter to begin</p>
+        <div id="boot-notice" class="boot-notice">
+            <strong>Keyboard only. No mouse needed.</strong>
+            Keyboard Commander is played entirely with the keyboard. Arrow keys move, Enter selects, Escape goes back. Turn your sound on: the game talks and plays music.
+        </div>
     </div>
 
     <main id="game-terminal" role="application" hidden>
@@ -29,33 +34,33 @@
     </main>
 
     <footer id="game-footer" role="contentinfo" hidden>
-        <p>System Online | Security Level: CLEARED</p>
+        <p>Keyboard only: Arrows move | Enter selects | Escape goes back | No mouse needed</p>
         <div id="visual-aids" aria-hidden="true">
             </div>
     </footer>
 
-    <script src="kc_core.js?v=3.68.1"></script>
-    <script src="kc_bgm.js?v=3.68.1"></script>
-    <script src="kc_audio.js?v=3.68.1"></script>
-    <script src="kc_data.js?v=3.68.1"></script>
-    <script src="kc_hub.js?v=3.68.1"></script>
+    <script src="kc_core.js?v=3.69.0"></script>
+    <script src="kc_bgm.js?v=3.69.0"></script>
+    <script src="kc_audio.js?v=3.69.0"></script>
+    <script src="kc_data.js?v=3.69.0"></script>
+    <script src="kc_hub.js?v=3.69.0"></script>
     
-    <script src="kc_mission_core.js?v=3.68.1"></script>
+    <script src="kc_mission_core.js?v=3.69.0"></script>
     
-    <script src="mission_reflex.js?v=3.68.1"></script>
-    <script src="mission_succession.js?v=3.68.1"></script>
-    <script src="mission_race.js?v=3.68.1"></script>
-    <script src="mission_launch.js?v=3.68.1"></script>
-    <script src="mission_echoc.js?v=3.68.1"></script>
-    <script src="mission_stream.js?v=3.68.1"></script>
-    <script src="mission_archive.js?v=3.68.1"></script>
-    <script src="mission_acoustic.js?v=3.68.1"></script>
-    <script src="mission_comms.js?v=3.68.1"></script>
-    <script src="mission_incinerator.js?v=3.68.1"></script>
-    <script src="mission_engine.js?v=3.68.1"></script>
+    <script src="mission_reflex.js?v=3.69.0"></script>
+    <script src="mission_succession.js?v=3.69.0"></script>
+    <script src="mission_race.js?v=3.69.0"></script>
+    <script src="mission_launch.js?v=3.69.0"></script>
+    <script src="mission_echoc.js?v=3.69.0"></script>
+    <script src="mission_stream.js?v=3.69.0"></script>
+    <script src="mission_archive.js?v=3.69.0"></script>
+    <script src="mission_acoustic.js?v=3.69.0"></script>
+    <script src="mission_comms.js?v=3.69.0"></script>
+    <script src="mission_incinerator.js?v=3.69.0"></script>
+    <script src="mission_engine.js?v=3.69.0"></script>
     
-    <script src="kc_tutorial.js?v=3.68.1"></script>
+    <script src="kc_tutorial.js?v=3.69.0"></script>
     
-    <script src="kc_input.js?v=3.68.1"></script>
+    <script src="kc_input.js?v=3.69.0"></script>
 </body>
 </html>

@@ -55,7 +55,84 @@ KC.core = {
 
         KC.audio.init();
         KC.input.init();
+        this.initDisplay();
         this.loadProgress();
+    },
+
+    // v3.69.0: sighted keyboard players. Every screen writes plain text into
+    // #display-text with "> " marking the selected row. Without touching any
+    // screen's code, this watches the display and (1) wraps the selected row in
+    // a highlighted span (the text itself is unchanged, so textContent and the
+    // screen reader routing stay the same), (2) shrinks the font only as far as
+    // needed so the whole screen fits the window, and (3) scrolls the selected
+    // row into view if it still does not fit. No mouse is ever needed.
+    FIT_MIN: 0.3,
+
+    initDisplay: function() {
+        const el = KC.els.displayText;
+        if (!el || typeof MutationObserver !== 'function') return;
+        this._fitKey = null;
+        this._fit = 1;
+        this._displayObserver = new MutationObserver(() => this.decorateDisplay());
+        this._observeDisplay();
+        window.addEventListener('resize', () => {
+            this._fitKey = null;                 // re-fit from full size
+            this.decorateDisplay();
+        });
+    },
+
+    _observeDisplay: function() {
+        this._displayObserver.observe(KC.els.displayText, { childList: true, characterData: true, subtree: true });
+    },
+
+    decorateDisplay: function() {
+        const el = KC.els.displayText;
+        if (!el || !this._displayObserver) return;
+        this._displayObserver.disconnect();
+        try {
+            if (el.childNodes.length === 1 && el.firstChild.nodeType === 3) {
+                const lines = el.firstChild.nodeValue.split("\n");
+                const idx = lines.findIndex(l => l.startsWith("> "));
+                if (idx !== -1) {
+                    const before = idx > 0 ? lines.slice(0, idx).join("\n") + "\n" : "";
+                    const after = idx < lines.length - 1 ? "\n" + lines.slice(idx + 1).join("\n") : "";
+                    el.textContent = "";
+                    if (before) el.appendChild(document.createTextNode(before));
+                    const span = document.createElement('span');
+                    span.className = 'kc-sel';
+                    span.textContent = lines[idx];
+                    el.appendChild(span);
+                    if (after) el.appendChild(document.createTextNode(after));
+                }
+            }
+            this.fitDisplay();
+            const sel = el.querySelector('.kc-sel');
+            if (sel && typeof sel.scrollIntoView === 'function') sel.scrollIntoView({ block: 'nearest' });
+        } finally {
+            this._observeDisplay();
+        }
+    },
+
+    fitDisplay: function() {
+        const el = KC.els.displayText;
+        const area = el ? el.parentElement : null;
+        if (!area) return;
+        // Within one screen the size only shrinks, so arrowing between rows
+        // with longer or shorter descriptions does not make the text jump.
+        if (KC.state.status !== this._fitKey) { this._fitKey = KC.state.status; this._fit = 1; }
+        const set = (f) => el.style.setProperty('--fit', String(f));
+        const fits = () => area.scrollHeight <= area.clientHeight + 1;
+        set(this._fit);
+        if (fits() || this._fit <= this.FIT_MIN) return;
+        // Largest size that fits, by halving the range (only runs on overflow).
+        let lo = this.FIT_MIN, hi = this._fit;
+        for (let i = 0; i < 7; i++) {
+            const mid = (lo + hi) / 2;
+            set(mid);
+            if (fits()) lo = mid; else hi = mid;
+        }
+        this._fit = lo;
+        set(lo);
     },
 
     bootSystem: function() {

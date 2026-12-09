@@ -91,12 +91,33 @@ h1 { font-size: 1.5rem; letter-spacing: 2px; margin: 0; }
 }
 
 #display-text {
-    font-size: calc(4rem * var(--font-scale, 1)); /* v3.49.2: scaled by the Font Size setting */
+    font-size: calc(4rem * var(--font-scale, 1) * var(--fit, 1)); /* v3.49.2: Font Size setting; v3.69.0: --fit shrinks long screens to fit the window */
     text-align: center;
     white-space: pre-wrap; 
     max-width: 800px;
     line-height: 1.2;
 }
+
+
+#display-text .kc-sel {
+    background: color-mix(in srgb, currentColor 22%, transparent);
+    outline: 0.06em solid currentColor;
+    outline-offset: 0.04em;
+    font-weight: bold;
+}
+
+/* v3.69.0: first screen tells new players the game is keyboard only */
+.boot-notice {
+    margin-top: 2rem;
+    max-width: 40rem;
+    text-align: center;
+    font-size: 1.4rem;
+    line-height: 1.5;
+}
+.boot-notice strong { font-size: 1.8rem; display: block; margin-bottom: 0.5rem; }
+.boot-press { margin-top: 1.5rem; font-size: 1.6rem; animation: kc-blink 1.2s steps(2, start) infinite; }
+@keyframes kc-blink { to { visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .boot-press { animation: none; } }
 
 /* v3.49.2: Font Size setting (Settings menu) - classes applied to <body> by KC.hub.applyFontSize() */
 body.font-100 { --font-scale: 1; }
@@ -126,4 +147,10 @@ body:has(#input-trap:focus) {
 .theme-login .input-text, .theme-login input {
     color: var(--term-amber);
     border-color: var(--term-amber);
+}
+/* v3.69.0: short laptop screens give the menus more room */
+@media (max-height: 760px) {
+    body { padding: 1rem 2rem; }
+    header { margin-bottom: 1rem; padding-bottom: 0.5rem; }
+    footer { padding-top: 0.5rem; }
 }
