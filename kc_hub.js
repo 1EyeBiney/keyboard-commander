@@ -348,10 +348,10 @@ KC.hub = {
             const cursor = (i === this.archiveSetupIndex) ? "> " : "  ";
             content += `${cursor}${this.archiveRowText(row)}\n`;
         });
-        content += "\n[Up/Down to select, Left/Right to change, Enter to begin, Escape to return to the deck hub, X to toggle intro]";
+        content += "\n[Up/Down to select, Left/Right to change, Enter to begin, Escape to return to the deck hub]";
         KC.els.displayText.textContent = content;
 
-        const lead = isEntering ? "Earth Archive setup. Use Left and Right to change a setting, Enter to begin. Press X to toggle intro message. " : "";
+        const lead = isEntering ? "Earth Archive setup. Use Left and Right to change a setting, Enter to begin. Press X to hear the mission instructions. " : "";
         // v3.62.0: row position, e.g. "Finger Guide: Every letter, 2 of 3".
         const curRow = rows[this.archiveSetupIndex];
         const announceText = (curRow === "start")
@@ -382,23 +382,8 @@ KC.hub = {
 
     // v3.58.0: X on the Earth Archive setup screen, matching the missions.
     toggleArchiveIntro: function() {
-        if (!KC.state.profile) return;
-        KC.state.profile.disabled_intros = KC.state.profile.disabled_intros || {};
-        if (this.isArchiveIntroDisabled()) {
-            KC.state.profile.disabled_intros[this.archiveIntroId] = false;
-            if (KC.audio && KC.audio.playIntro) {
-                KC.audio.playIntro(this.archiveIntroSrc, () => {
-                    KC.core.announce("Intro Audio Enabled. Press X to toggle intro message.");
-                });
-            } else {
-                KC.core.announce("Intro Audio Enabled.");
-            }
-        } else {
-            KC.state.profile.disabled_intros[this.archiveIntroId] = true;
-            if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro(false);
-            KC.core.announce("Intro Audio Disabled.");
-        }
-        if (KC.core && KC.core.saveProgress) KC.core.saveProgress();
+        // v3.70.0: shared X rule (kc_setup_help.js).
+        if (KC.setupHelp) KC.setupHelp.pressX();
     },
 
     navigateArchiveSetup: function(dir) {
@@ -505,11 +490,11 @@ KC.hub = {
             content += `${mark}${lv.label}\n`;
         });
         content += `${onStart ? "> " : "  "}${this.startRowLabel(startDetail)}\n`;
-        content += "\n[Up/Down or Left/Right to choose a level, Enter to begin, Escape to return to the deck hub, X to toggle intro]";
+        content += "\n[Up/Down or Left/Right to choose a level, Enter to begin, Escape to return to the deck hub]";
         KC.els.displayText.textContent = content;
 
         // v3.59.1: position in the list, so every arrow press says something new.
-        const lead = isEntering ? "Acoustic Analysis setup. Use the arrow keys to choose a level, Enter to begin. Press X to toggle intro message. " : "";
+        const lead = isEntering ? "Acoustic Analysis setup. Use the arrow keys to choose a level, Enter to begin. Press X to hear the mission instructions. " : "";
         const announceText = onStart
             ? `${lead}${this.startRowSpeech(startDetail, total, total)}`
             : `${lead}${label}. ${this.acousticCursor + 1} of ${total}.`;
@@ -530,23 +515,8 @@ KC.hub = {
     },
 
     toggleAcousticIntro: function() {
-        if (!KC.state.profile) return;
-        KC.state.profile.disabled_intros = KC.state.profile.disabled_intros || {};
-        if (this.isAcousticIntroDisabled()) {
-            KC.state.profile.disabled_intros[this.acousticIntroId] = false;
-            if (KC.audio && KC.audio.playIntro) {
-                KC.audio.playIntro(this.acousticIntroSrc, () => {
-                    KC.core.announce("Intro Audio Enabled. Press X to toggle intro message.");
-                });
-            } else {
-                KC.core.announce("Intro Audio Enabled.");
-            }
-        } else {
-            KC.state.profile.disabled_intros[this.acousticIntroId] = true;
-            if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro(false);
-            KC.core.announce("Intro Audio Disabled.");
-        }
-        if (KC.core && KC.core.saveProgress) KC.core.saveProgress();
+        // v3.70.0: shared X rule (kc_setup_help.js).
+        if (KC.setupHelp) KC.setupHelp.pressX();
     },
 
     adjustAcousticSetup: function(dir) {
@@ -643,7 +613,7 @@ KC.hub = {
             content += `${mark}${this.commsRowText(id)}\n`;
         });
         content += `${onStart ? "> " : "  "}${this.startRowLabel(startDetail)}\n`;
-        content += "\n[Up/Down or Left/Right to choose, Enter to talk, Escape to return to the deck hub, X to toggle intro]";
+        content += "\n[Up/Down or Left/Right to choose, Enter to talk, Escape to return to the deck hub]";
         KC.els.displayText.textContent = content;
 
         const row = onStart
@@ -654,7 +624,7 @@ KC.hub = {
         // used when her intro is not playing.
         const introWillPlay = isEntering && !this.commsSkipIntro && !this.isCommsIntroDisabled();
         const remember = (this.commsRecord().badge || introWillPlay) ? "" : "Remember the words you type for Junie and Jerry. Lieutenant Deiter will ask you for every one of them. ";
-        const lead = isEntering ? "Crew Comms setup. " + remember + "Use the arrow keys to choose who to talk to, Enter to begin. Press X to toggle intro message. " : "";
+        const lead = isEntering ? "Crew Comms setup. " + remember + "Use the arrow keys to choose who to talk to, Enter to begin. Press X to hear the mission instructions. " : "";
         const announceText = `${lead}${row}`;
 
         // v3.64.0: Amelia's recorded intro, like the other missions' setup
@@ -670,23 +640,8 @@ KC.hub = {
     },
 
     toggleCommsIntro: function() {
-        if (!KC.state.profile) return;
-        KC.state.profile.disabled_intros = KC.state.profile.disabled_intros || {};
-        if (this.isCommsIntroDisabled()) {
-            KC.state.profile.disabled_intros[this.commsIntroId] = false;
-            if (KC.audio && KC.audio.playIntro) {
-                KC.audio.playIntro(this.commsIntroSrc, () => {
-                    KC.core.announce("Intro Audio Enabled. Press X to toggle intro message.");
-                });
-            } else {
-                KC.core.announce("Intro Audio Enabled.");
-            }
-        } else {
-            KC.state.profile.disabled_intros[this.commsIntroId] = true;
-            if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro(false);
-            KC.core.announce("Intro Audio Disabled.");
-        }
-        if (KC.core && KC.core.saveProgress) KC.core.saveProgress();
+        // v3.70.0: shared X rule (kc_setup_help.js).
+        if (KC.setupHelp) KC.setupHelp.pressX();
     },
 
     adjustCommsSetup: function(dir) {
@@ -780,13 +735,13 @@ KC.hub = {
             content += `${mark}${this.incinRowText(row)}\n`;
         });
         content += `${onStart ? "> " : "  "}${this.startRowLabel(startDetail)}\n`;
-        content += "\n[Up/Down or Left/Right to choose, Enter to begin, Escape to return to the deck hub, X to toggle intro]";
+        content += "\n[Up/Down or Left/Right to choose, Enter to begin, Escape to return to the deck hub]";
         KC.els.displayText.textContent = content;
 
         const row = onStart
             ? this.startRowSpeech(startDetail, total, total)
             : `${this.incinRowText(rows[this.incinIndex])}, ${this.incinCursor + 1} of ${total}.`;
-        const lead = isEntering ? "Incinerator setup. Use the arrow keys to choose, Enter to begin. Press X to toggle intro message. " : "";
+        const lead = isEntering ? "Incinerator setup. Use the arrow keys to choose, Enter to begin. Press X to hear the mission instructions. " : "";
         const announceText = `${lead}${row}`;
         // v3.65.2: Amelia's recorded intro, like the other missions' setup
         // screens; the announcement waits for it, arrows cancel the wait.
@@ -801,23 +756,8 @@ KC.hub = {
     },
 
     toggleIncinIntro: function() {
-        if (!KC.state.profile) return;
-        KC.state.profile.disabled_intros = KC.state.profile.disabled_intros || {};
-        if (this.isIncinIntroDisabled()) {
-            KC.state.profile.disabled_intros[this.incinIntroId] = false;
-            if (KC.audio && KC.audio.playIntro) {
-                KC.audio.playIntro(this.incinIntroSrc, () => {
-                    KC.core.announce("Intro Audio Enabled. Press X to toggle intro message.");
-                });
-            } else {
-                KC.core.announce("Intro Audio Enabled.");
-            }
-        } else {
-            KC.state.profile.disabled_intros[this.incinIntroId] = true;
-            if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro(false);
-            KC.core.announce("Intro Audio Disabled.");
-        }
-        if (KC.core && KC.core.saveProgress) KC.core.saveProgress();
+        // v3.70.0: shared X rule (kc_setup_help.js).
+        if (KC.setupHelp) KC.setupHelp.pressX();
     },
 
     adjustIncinSetup: function(dir) {
@@ -974,7 +914,7 @@ ${steps[i]}
         rows.forEach((row, i) => {
             content += `${i === this.engineIndex ? "> " : "  "}${this.engineRowText(row)}\n`;
         });
-        content += "\n[Up/Down: row | Left/Right: change | Enter: start | Escape: return to the deck hub | X: toggle intro]";
+        content += "\n[Up/Down: row | Left/Right: change | Enter: start | Escape: return to the deck hub]";
         KC.els.displayText.textContent = content;
 
         const row = (rows[this.engineIndex] === "start")
@@ -982,7 +922,7 @@ ${steps[i]}
             : `${this.engineRowText(rows[this.engineIndex])}, ${this.engineIndex + 1} of ${n}.`;
         let lead = "";
         if (isEntering) {
-            lead = "Engine Tuning setup. Up and Down choose a row, Left and Right change it, Enter starts. Press X to toggle intro message. ";
+            lead = "Engine Tuning setup. Up and Down choose a row, Left and Right change it, Enter starts. Press X to hear the mission instructions. ";
             const s = this.engineSettings();
             if (typeof s.offset !== "number") lead += `Timing is not calibrated yet. The Calibrate timing row, ${rows.indexOf("calibrate") + 1} of ${n}, takes about ten seconds. `;
         }
@@ -1002,17 +942,8 @@ ${steps[i]}
     },
 
     toggleEngineIntro: function() {
-        if (!KC.state.profile) return;
-        KC.state.profile.disabled_intros = KC.state.profile.disabled_intros || {};
-        if (this.isEngineIntroDisabled()) {
-            KC.state.profile.disabled_intros[this.engineIntroId] = false;
-            KC.core.announce(`Intro Enabled. ${this.engineIntroText}`);
-        } else {
-            KC.state.profile.disabled_intros[this.engineIntroId] = true;
-            if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro(false);
-            KC.core.announce("Intro Disabled.");
-        }
-        if (KC.core && KC.core.saveProgress) KC.core.saveProgress();
+        // v3.70.0: shared X rule (kc_setup_help.js).
+        if (KC.setupHelp) KC.setupHelp.pressX();
     },
 
     moveEngineSetup: function(dir) {

@@ -99,6 +99,21 @@ h1 { font-size: 1.5rem; letter-spacing: 2px; margin: 0; }
 }
 
 
+/* v3.70.0: mission setup help line (visual only; #display-area is aria-hidden) */
+#setup-hint {
+    font-size: calc(1.8rem * var(--font-scale, 1));
+    text-align: center;
+    max-width: 800px;
+    margin: 0.8em auto 0;
+    padding: 0.2em 0.5em;
+    line-height: 1.3;
+}
+#setup-hint.setup-hint-alert {
+    outline: 0.08em solid currentColor;
+    background: color-mix(in srgb, currentColor 22%, transparent);
+    font-weight: bold;
+}
+
 #display-text .kc-sel {
     background: color-mix(in srgb, currentColor 22%, transparent);
     outline: 0.06em solid currentColor;

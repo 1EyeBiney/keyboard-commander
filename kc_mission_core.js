@@ -314,7 +314,7 @@ KC.mission = {
         // v3.27.2: Restore visual footer instructions
         let displayHTML = content.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
         displayHTML = displayHTML.replace('\u0001', '<span id="setup-cursor">').replace('\u0002', '</span>');
-        displayHTML += "<br><br>[Up/Down: Navigate | Left/Right: Adjust | Enter: Start | Esc: Deck Hub | X: Toggle Intro]";
+        displayHTML += "<br><br>[Up/Down: Navigate | Left/Right: Adjust | Enter: Start | Esc: Deck Hub]";
         KC.els.displayText.innerHTML = displayHTML;
         // v3.49.1: Keep the selected row visible when the setup screen is taller than the viewport
         const cursorRow = document.getElementById('setup-cursor');
@@ -345,7 +345,7 @@ KC.mission = {
 
         if (!silent && !navOnly) {
             let instructions = "Use Arrow keys to adjust. Press Enter to start, or Escape to cancel.";
-            announceText = `${lesson.name} Setup. ${instructions} ${announceText}. Press X to toggle intro message.`;
+            announceText = `${lesson.name} Setup. ${instructions} ${announceText}. Press X to hear the mission instructions.`;
 
             if (!KC.state.profile.disabled_intros[lesson.id] && lesson.audio_briefing) {
                 if (KC.audio && KC.audio.playIntro) {

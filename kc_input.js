@@ -15,6 +15,9 @@ KC.input = {
     },
 
     handleGlobalKeys: function(e) {
+        // v3.70.0: any key restarts the mission setup idle prompt clock.
+        if (KC.setupHelp) KC.setupHelp.activity();
+
         // --- DEV CONSOLE INTERCEPT ---
         if (e.ctrlKey && e.shiftKey && e.key === 'F2') {
             e.preventDefault();
@@ -206,37 +209,8 @@ KC.input = {
             e.preventDefault();
 
             if (e.key.toLowerCase() === 'x') {
-                e.preventDefault();
-                const lesson = KC.state.activeLesson;
-                const mID = lesson.id;
-                KC.state.profile.disabled_intros = KC.state.profile.disabled_intros || {};
-
-                const introMap = {
-                    "D00-MISSION-REFLEX": "audio/intros/systems.mp3",
-                    "D00-MISSION-RACE": "audio/intros/keyboard.mp3",
-                    "ARC-STREAM-01": "audio/intros/data.mp3",
-                    "D00-MISSION-LAUNCH": "audio/intros/launch.mp3"
-                };
-                if (!lesson.audio_briefing && introMap[mID]) lesson.audio_briefing = introMap[mID];
-
-                if (KC.state.profile.disabled_intros[mID]) {
-                    KC.state.profile.disabled_intros[mID] = false;
-                    if (lesson.audio_briefing && KC.audio.playIntro) {
-                        KC.audio.playIntro(lesson.audio_briefing, () => {
-                            KC.core.announce("Intro Audio Enabled. Press X to toggle intro message.");
-                        });
-                    } else {
-                        KC.core.announce("Intro Audio Enabled.");
-                    }
-                } else {
-                    KC.state.profile.disabled_intros[mID] = true;
-                    if (KC.audio.stopIntro) {
-                        KC.audio.stopIntro(true, "Intro Audio Disabled.");
-                    } else {
-                        KC.core.announce("Intro Audio Disabled.");
-                    }
-                }
-                KC.core.saveProgress();
+                // v3.70.0: shared X rule (kc_setup_help.js).
+                if (KC.setupHelp) KC.setupHelp.pressX();
                 return;
             }
 
