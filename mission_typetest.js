@@ -234,9 +234,11 @@ KC.handlers.typetest = {
             return;
         }
 
+        m._logKey(e.key);
+
         if (e.key === "Enter") {
             e.preventDefault();
-            m.submitLine();
+            m.requestSubmit();
             return;
         }
 
@@ -300,6 +302,9 @@ KC.mission.typetest = {
         this.typingMs = 0;
         this.backspaces = 0;
         this.results = [];
+        this.keyLog = [];
+        this.lineEnd = 0;
+        this.submitTimer = null;
         this.deck = [];
         this.minuteSaid = this.lengthMs / 60000;
         this.resultLines = null;
@@ -352,6 +357,7 @@ KC.mission.typetest = {
         this.timeouts = [];
         if (this.clockTimer) clearInterval(this.clockTimer);
         this.clockTimer = null;
+        this.submitTimer = null;
         this._clearIdle();
         this._stopWords();
         if (this._onInput && KC.els && KC.els.inputTrap) KC.els.inputTrap.removeEventListener("input", this._onInput);
@@ -532,6 +538,29 @@ KC.mission.typetest = {
         this.timeouts.push(t);
     },
 
+    // v3.73.1: Enter waits a moment before the line is read, so a key
+    // pressed just before Enter (often the final period, for a fast typist
+    // with a screen reader in between) still lands in this line.
+    SUBMIT_GRACE_MS: 120,
+
+    requestSubmit: function() {
+        if (this.submitTimer) return;
+        const tok = this.dictationId;
+        this.lineEnd = performance.now();                       // the clock stops at Enter itself
+        this.submitTimer = setTimeout(() => {
+            this.submitTimer = null;
+            if (this.dictationId !== tok || this.state !== "LINE") return;   // S2
+            this.submitLine();
+        }, this.SUBMIT_GRACE_MS);
+        this.timeouts.push(this.submitTimer);
+    },
+
+    // Diagnostics: the keys of each line, saved with the latest test only.
+    _logKey: function(key) {
+        if (!Array.isArray(this.keyLog)) this.keyLog = [];
+        if (this.keyLog.length < 600) this.keyLog.push(key === " " ? "Space" : key);
+    },
+
     _typed: function() {
         const v = (KC.els && KC.els.inputTrap) ? String(KC.els.inputTrap.value || "") : "";
         return v.replace(/\s+$/, "");                           // a trailing space is not a mistake
@@ -539,13 +568,16 @@ KC.mission.typetest = {
 
     submitLine: function() {
         const typed = this._typed();
+        const end = this.lineEnd || performance.now();
+        this.lineEnd = 0;
         if (this.lineStart === 0 || typed === "") {
             this._say("Type the line first, then press Enter. Tab hears it again.");
             return;
         }
-        const ms = Math.max(1, performance.now() - this.lineStart);
+        const ms = Math.max(1, end - this.lineStart);
         this.typingMs += ms;
-        this.results.push({ expected: this.line, typed: typed, ms: ms, ops: this.align(this.line, typed) });
+        this.results.push({ expected: this.line, typed: typed, ms: ms, ops: this.align(this.line, typed), keys: (this.keyLog || []).join(" ") });
+        this.keyLog = [];
         this.lineStart = 0;
         this._stopWords();
         this._clearIdle();
@@ -610,6 +642,41 @@ KC.mission.typetest = {
             }
         }
         return ops.reverse();
+    },
+
+    // Plain words for each mistake in a line, e.g. "period missing after
+    // console", "R instead of T in cargo", "extra space after the".
+    describeMistakes: function(expected, ops) {
+        const wordAt = (idx) => {
+            const words = [];
+            const re = /[A-Za-z]+/g;
+            let m;
+            while ((m = re.exec(expected)) !== null) words.push({ w: m[0], s: m.index, e: m.index + m[0].length });
+            let inside = words.find(x => idx >= x.s && idx < x.e);
+            if (inside) return { w: inside.w, inside: true };
+            let before = null;
+            words.forEach(x => { if (x.e <= idx) before = x; });
+            if (before) return { w: before.w, inside: false };
+            return { w: words.length ? words[0].w : "", inside: false };
+        };
+        const parts = [];
+        let ei = 0;
+        ops.forEach(o => {
+            if (o.t === "ok") { ei += 1; return; }
+            if (o.t === "swap") { parts.push(`swapped letters in ${wordAt(ei).w}`); ei += 2; return; }
+            if (o.t === "ins") {
+                const at = wordAt(Math.max(0, ei - 1));
+                parts.push(`extra ${this.keyLabel(o.c)} ${(at.inside && /[A-Za-z]/.test(o.c)) ? "in" : "after"} ${at.w}`);
+                return;
+            }
+            const at = wordAt(ei);
+            const where = `${at.inside ? "in" : "after"} ${at.w}`;
+            if (o.t === "del") parts.push(`${this.keyLabel(o.e)} missing ${where}`);
+            else if (o.c.toLowerCase() === o.e.toLowerCase()) parts.push(`${o.e === o.e.toUpperCase() ? "capital" : "lowercase"} ${o.e.toUpperCase()} needed ${where}`);
+            else parts.push(`${this.keyLabel(o.c)} instead of ${this.keyLabel(o.e)} ${where}`);
+            ei += 1;
+        });
+        return parts.join(", ");
     },
 
     keyLabel: function(ch) {
@@ -725,7 +792,7 @@ KC.mission.typetest = {
         this.results.forEach((r, i) => {
             if (!r.errors) return;
             bad += 1;
-            this.resultLines.push(`Line ${i + 1}, ${r.errors} ${r.errors === 1 ? "mistake" : "mistakes"}. Expected: ${r.expected} You typed: ${r.typed}`);
+            this.resultLines.push(`Line ${i + 1}, ${r.errors} ${r.errors === 1 ? "mistake" : "mistakes"}: ${this.describeMistakes(r.expected, r.ops)}. Expected: ${r.expected} You typed: ${r.typed}`);
         });
         if (bad === 0) this.resultLines.push("Every line was typed exactly right.");
         this.resultIndex = 0;
@@ -754,8 +821,14 @@ KC.mission.typetest = {
         this._renderResults();
         // Report lines say punctuation by name too, for the line review.
         let text = this.resultLines[this.resultIndex];
-        const mm = /^(Line \d+, \d+ mistakes?\.) Expected: (.*) You typed: (.*)$/.exec(text);
-        if (mm) text = `${mm[1]} Expected: ${this.speechFor(mm[2])}. You typed: ${this.speechFor(mm[3]) || "nothing"}.`;
+        const mm = /^(Line \d+, \d+ mistakes?: .*?\.) Expected: (.*) You typed: (.*)$/.exec(text);
+        // v3.73.1: no punctuation mark right after a spoken line: a screen
+        // reader set to read all punctuation said "period" there, so a line
+        // missing its period sounded as if it had one.
+        if (mm) {
+            this._say(`${mm[1]} Expected: ${this.speechFor(mm[2])} end of line. You typed: ${this.speechFor(mm[3]) || "nothing"} end of line. ${this.resultIndex + 1} of ${n}.`);
+            return;
+        }
         this._say(`${text}, ${this.resultIndex + 1} of ${n}`);
     },
 
@@ -784,7 +857,11 @@ KC.mission.typetest = {
         if (!p) return;
         p.mission_records = p.mission_records || {};
         const rec = this._getRecord();
-        const history = rec.history.concat([entry]).slice(-this.RECENT_MAX);
+        // Line details (expected, typed, keys pressed) are kept for the latest
+        // test only, to look into marking questions without filling storage.
+        const old = rec.history.map(h => { const c = Object.assign({}, h); delete c.detail; return c; });
+        entry.detail = this.results.map(r => ({ e: r.expected, t: r.typed, k: r.keys || "" }));
+        const history = old.concat([entry]).slice(-this.RECENT_MAX);
         p.mission_records[this.id] = { history: history, met_once: rec.met_once || met };
         if (KC.core && KC.core.saveProgress) KC.core.saveProgress();
     },
