@@ -702,6 +702,22 @@ const GAME_DATA = {
       "ck_taunt": "audio/mg_ck/taunt_ck_1.mp3",
       "ck_begrudge": "audio/mg_ck/begrudge_ck_1.mp3",
 
+      // Commander Keyboard, Typing Certification (v3.78.0, voice Grandpa Georg)
+      "tt_first_ck": "audio/mg_typetest/tt_first_ck.mp3",
+      "tt_again1_ck": "audio/mg_typetest/tt_again1_ck.mp3",
+      "tt_again2_ck": "audio/mg_typetest/tt_again2_ck.mp3",
+      "tt_again3_ck": "audio/mg_typetest/tt_again3_ck.mp3",
+      "tt_passfirst_ck": "audio/mg_typetest/tt_passfirst_ck.mp3",
+      "tt_pass1_ck": "audio/mg_typetest/tt_pass1_ck.mp3",
+      "tt_pass2_ck": "audio/mg_typetest/tt_pass2_ck.mp3",
+      "tt_notyet1_ck": "audio/mg_typetest/tt_notyet1_ck.mp3",
+      "tt_notyet2_ck": "audio/mg_typetest/tt_notyet2_ck.mp3",
+      "tt_idle_ck": "audio/mg_typetest/tt_idle_ck.mp3",
+      "tt_min4_ck": "audio/mg_typetest/tt_min4_ck.mp3",
+      "tt_min3_ck": "audio/mg_typetest/tt_min3_ck.mp3",
+      "tt_min2_ck": "audio/mg_typetest/tt_min2_ck.mp3",
+      "tt_min1_ck": "audio/mg_typetest/tt_min1_ck.mp3",
+
       // Commander Keyboard Hesitations (v3.22.0)
       "ck_mut_ack1": "audio/char/ack1_ck.mp3",
       "ck_mut_ack2": "audio/char/ack2_ck.mp3",

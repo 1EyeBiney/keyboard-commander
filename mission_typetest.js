@@ -317,6 +317,7 @@ KC.handlers.typetest = {
         if (m.state !== "LINE") {
             // Opening or results line playing: keep the trap empty.
             if (e.key === "Enter" || (typeof e.key === "string" && e.key.length === 1)) e.preventDefault();
+            if (e.key === "Enter" && m.state === "OPENING") m._stopCk();   // v3.78.0: skip his greeting
             return;
         }
 
@@ -412,7 +413,7 @@ KC.mission.typetest = {
         if (KC.els && KC.els.inputTrap) {
             this._onInput = () => {
                 if (this.state !== "LINE") return;
-                if (this.lineStart === 0) { this._clearIdle(); this.lineStart = performance.now(); this.pausedMs = 0; }
+                if (this.lineStart === 0) { this._clearIdle(); this._stopCk(true); this.lineStart = performance.now(); this.pausedMs = 0; }
                 else this._closePause(performance.now());
                 this._render();
             };
@@ -424,15 +425,18 @@ KC.mission.typetest = {
         this.lineNo = 1;
         this._render();
         const rec = this._getRecord();
-        let open;
+        // v3.78.0: Commander Keyboard's recorded greeting first (Enter skips
+        // it), then the screen reader. Keys stay with the screen reader so
+        // the recording never needs changing when controls change.
+        let open, clips;
         if (rec.history.length === 0) {
-            open = "Commander Keyboard: So, you want my job. Let's see those hands, then. I read a line, you type it, then press Enter. Your clock only runs while you type. Tab hears the rest of a line, Shift Tab the whole line, and Slash, the question mark key without Shift, spells the word you're on. The clock stops while you listen.";
+            clips = ["tt_first_ck"];
+            open = "Tab hears the rest of a line, Shift Tab the whole line, and Slash, the question mark key without Shift, spells the word you're on. The clock stops while you listen. First line.";
         } else {
-            open = "Commander Keyboard: Back again? Fine. Same rules. I read, you type, Enter sends.";
+            clips = ["tt_again1_ck", "tt_again2_ck", "tt_again3_ck"];
+            open = "First line.";
         }
-        open += " First line.";
-        // His voice first (a short "hmm"), then the screen reader.
-        this._ckMutter(["ck_mut_hmm1", "ck_mut_hmm2", "ck_mut_umm1"], tok, () => {
+        this._ckMutter(clips, tok, () => {
             if (this.dictationId !== tok) return;            // S2
             this._speakLine(tok, open);
         });
@@ -608,6 +612,7 @@ KC.mission.typetest = {
     },
 
     repeatLine: function() {
+        this._stopCk(true);                                  // v3.78.0: cut off his idle nudge
         if (this.state !== "LINE") return;
         this._clearIdle();
         const words = this.line.split(" ");
@@ -653,6 +658,7 @@ KC.mission.typetest = {
 
     // Tab: only the part of the line not typed yet, from the word you are on.
     repeatRest: function() {
+        this._stopCk(true);                                  // v3.78.0: cut off his idle nudge
         if (this.state !== "LINE") return;
         this._clearIdle();
         const words = this.line.split(" ");
@@ -679,6 +685,7 @@ KC.mission.typetest = {
     // Slash: spell the word you are on, saying capital where needed and
     // punctuation by name.
     spellWord: function() {
+        this._stopCk(true);                                  // v3.78.0: cut off his idle nudge
         if (this.state !== "LINE") return;
         this._clearIdle();
         const words = this.line.split(" ");
@@ -744,6 +751,7 @@ KC.mission.typetest = {
 
     onTypingKey: function(key) {
         this._clearIdle();
+        this._stopCk(true);
         this._closePause(performance.now());
         if (this.lineStart === 0) { this.lineStart = performance.now(); this.pausedMs = 0; }
         if (key === "Backspace") this.backspaces += 1;
@@ -804,15 +812,20 @@ KC.mission.typetest = {
         this.line = this._nextLine();
         this.lineNo += 1;
         // Whole minutes left, said once each, in 3 and 5 minute tests.
-        let lead = "";
+        // v3.78.0: Commander Keyboard says them (recorded), then the line.
+        let minClip = null;
         const left = Math.ceil((this.lengthMs - this.typingMs) / 60000);
-        if (this.lengthMs >= 180000 && left < this.minuteSaid) {
+        if (this.lengthMs >= 180000 && left < this.minuteSaid && left >= 1 && left <= 4) {
             this.minuteSaid = left;
-            lead = (left === 1) ? "About 1 minute of typing left." : `About ${left} minutes of typing left.`;
+            minClip = `tt_min${left}_ck`;
         }
         const t = setTimeout(() => {
             if (this.dictationId !== tok) return;            // S2
-            this._speakLine(tok, lead);
+            if (!minClip) { this._speakLine(tok, ""); return; }
+            this._ckMutter([minClip], tok, () => {
+                if (this.dictationId !== tok) return;        // S2
+                this._speakLine(tok, "");
+            });
         }, 250);
         this.timeouts.push(t);
         this.state = "OPENING";
@@ -1013,7 +1026,7 @@ KC.mission.typetest = {
         this.resultIndex = 0;
 
         const summary = `Test complete. ${verdict}. Net speed ${net} words per minute, target ${this.cfg.speed}. Accuracy ${acc} percent, target ${this.cfg.accuracy}. Most missed: ${missedText}.`;
-        const clip = met ? ["ck_mut_woah1", "ck_mut_woah2"] : ["ck_mut_hmm1", "ck_mut_hmm2"];
+        const clip = firstMet ? ["tt_passfirst_ck"] : (met ? ["tt_pass1_ck", "tt_pass2_ck"] : ["tt_notyet1_ck", "tt_notyet2_ck"]);
         this._ckMutter(clip, tok, () => {
             if (this.dictationId !== tok) return;            // S2
             this.state = "COMPLETE";
@@ -1135,7 +1148,12 @@ KC.mission.typetest = {
         this.idleTimer = setTimeout(() => {
             this.idleTimer = null;
             if (this.dictationId !== tok || this.state !== "LINE" || this.lineStart !== 0) return;   // S2
-            this._say("Start typing when you're ready. Shift Tab hears the line again.");
+            // v3.78.0: his recorded nudge, then the key reminder. Typing
+            // during the clip cuts it off (see _stopCk).
+            this._ckMutter(["tt_idle_ck"], tok, () => {
+                if (this.dictationId !== tok || this.state !== "LINE" || this.lineStart !== 0) return;   // S2
+                this._say("Shift Tab hears the line again.");
+            });
         }, this.IDLE_MS);
         this.timeouts.push(this.idleTimer);
     },
@@ -1147,10 +1165,21 @@ KC.mission.typetest = {
         if (!list.length || !KC.audio || !KC.audio.playAudio) { done(); return; }
         const k = list[Math.floor(Math.random() * list.length)];
         let called = false;
-        const once = () => { if (called) return; called = true; done(); };
+        const once = () => { if (called) return; called = true; this._ckSkip = null; done(); };
+        // silent: stop him without running what comes after (the player is typing).
+        this._ckSkip = (silent) => {
+            if (KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
+            if (silent) { called = true; this._ckSkip = null; } else once();
+        };
         KC.audio.playAudio(k, "", once);
-        const t = setTimeout(() => { if (this.dictationId === tok) once(); }, 2500);   // never hang on a clip
+        const t = setTimeout(() => { if (this.dictationId === tok) once(); }, 14000);  // never hang on a clip
         this.timeouts.push(t);
+    },
+
+    // v3.78.0: a key cuts off Commander Keyboard (Enter during the opening,
+    // or typing during his idle nudge). The follow-up still runs.
+    _stopCk: function(silent) {
+        if (this._ckSkip) this._ckSkip(silent === true);
     },
 
     // Recorded words one after another (Junie's race clips). Typing may
@@ -1208,7 +1237,7 @@ Object.assign(KC.hub, {
     },
 
     ttHowto: [
-        "Commander Keyboard reads one line at a time. Type it exactly as you hear it, then press Enter for the next line.",
+        "Commander Keyboard reads one line at a time. Type it exactly as you hear it, then press Enter for the next line. When he talks before a line, Enter skips what he is saying.",
         "Your clock starts on your first key of each line and stops when you press Enter. Listening time is never counted, so you can hear the whole line before you start.",
         "Hearing it again. Tab says the rest of the line, from the word you are on. Shift Tab says the whole line. Slash spells the word you are on, letter by letter, and says capital where one is needed. Slash is the question mark key, pressed without Shift; with Shift it still types a question mark. Once you have typed all the letters of a word, Tab and Slash move on to the next word, even before you press Space. Your clock stops while these are spoken, and starts again with your next key.",
         "Backspace fixes mistakes, as in a document. Fixing takes time, and mistakes you leave in count against you. There are no right or wrong sounds while you type.",
