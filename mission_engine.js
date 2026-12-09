@@ -52,7 +52,7 @@ GAME_DATA.engine_keyset_order = ["bottom", "homebottom", "number", "numpad", "le
 
 // bpm = default tempo; keys = how many of the key set's keys; beats = bar
 // length; rests = silent beats in your bar; pairs = half-beat double presses;
-// breath: unused since v3.66.1; every level now has the two "Ready... Go!" beats.
+// breath: unused since v3.66.1; the player's first key press starts their turn.
 GAME_DATA.engine_levels = [
     { n: 1, name: "Idle",          bpm: 60,  keys: 2,  beats: 4, rests: 0, pairs: 0, breath: true  },
     { n: 2, name: "Warm",          bpm: 70,  keys: 4,  beats: 4, rests: 0, pairs: 0, breath: true  },
@@ -84,14 +84,14 @@ GAME_DATA.engine_words = {
 
 // Voice lines: [speaker, text]. Clip key = "eng_" + id.
 GAME_DATA.engine_lines = {
-    brief_cr:    ["Snippy", "Call and Response. Listen to my count of four, then to my firing pattern. When I say Ready, Go, it's your turn. Play the same keys in the same order, one on each woodblock knock. Two falling chimes end your turn. The first round is a warm-up."],
-    brief_warmup:["Snippy", "Warm Up. I'll name one cylinder. After my count and Ready, Go, press that key on every woodblock knock, eight times. Nothing to remember, just timing."],
-    brief_words: ["Snippy", "Firing Order. I'll say a word, count to four, and spell it on the beat. After Ready, Go, type the word back, one letter on each knock. No Enter needed."],
+    brief_cr:    ["Snippy", "Call and Response. Listen to my count of four, then to my firing pattern. Then it's your turn, and I wait for you. Your first key starts your turn. Keep going in time: a woodblock knocks on each of the following beats, and you press the next key with each knock. Two falling chimes end your turn. The first round is a warm-up."],
+    brief_warmup:["Snippy", "Warm Up. I'll name one cylinder and count to four. Then I wait for you. Press that key to start, and keep pressing it on every woodblock knock, eight times in all. Nothing to remember, just timing."],
+    brief_words: ["Snippy", "Firing Order. I'll say a word, count to four, and spell it on the beat. Then I wait for you. Your first letter starts your turn; type the rest one letter on each knock. No Enter needed."],
     brief_vger:  ["V-Ger", "I will monitor the harmonics. Fluffernaut is wearing ear protection."],
-    your_turn:   ["Snippy", "Your turn."],
-    guide_turn:  ["Snippy", "Now it's yours. Press on the knocks."],
-    rush:        ["Snippy", "You're rushing a little. Wait for the click."],
-    drag:        ["Snippy", "You're dragging a little. Press right on the click."],
+    your_turn:   ["Snippy", "Your turn. Start when you're ready."],
+    guide_turn:  ["Snippy", "Now it's your turn. Take your time. Your first key starts your turn, then press the next key with each knock."],
+    rush:        ["Snippy", "You're pressing a little early. Wait for the knock."],
+    drag:        ["Snippy", "You're pressing a little late. Press at the same moment as the knock."],
     m25:         ["Snippy", "Twenty five percent. The engine has stopped coughing. Mostly."],
     m50:         ["Snippy", "Halfway tuned."],
     m50_vger:    ["V-Ger", "Resonance at fifty percent. Fluffernaut has stopped shrieking."],
@@ -152,6 +152,13 @@ KC.handlers.engine = {
             return;
         }
 
+        if (m.state === "YOURTURN") {
+            e.preventDefault();
+            if (e.key === " ") m._replay(true);
+            else if (typeof e.key === "string" && e.key.length === 1) m._firstKey(e);
+            return;
+        }
+
         if (m.state === "ROUND") {
             if (typeof e.key === "string" && e.key.length === 1) {
                 e.preventDefault();                          // keep #input-trap empty
@@ -177,7 +184,7 @@ KC.mission.engine = {
 
     /* -------- runtime fields -------- */
     isActive:    false,
-    state:       "IDLE",   // IDLE | BRIEFING | ANNOUNCE | ROUND | SUMMARY | WAITING | REPLAY | COMPLETE | CALIBRATE | EXITING
+    state:       "IDLE",   // IDLE | BRIEFING | ANNOUNCE | CALL | YOURTURN | ROUND | SUMMARY | WAITING | REPLAY | COMPLETE | CALIBRATE | EXITING
     dictationId: null,
     timeouts:    [],
     pollTimer:   null,
@@ -402,8 +409,8 @@ KC.mission.engine = {
         else text = `${head} Listen.`;
         if (this._guidedNow()) {
             text += (this.cfg.mode === "warmup")
-                ? " I'll walk you through this one. First my count of four. Don't press anything yet."
-                : " I'll walk you through this one. This is my part, just listen: my count of four, then the pattern. Don't press anything yet.";
+                ? " I'll walk you through this one. First my count of four. Don't press anything until I say it's your turn."
+                : " I'll walk you through this one. This is my part, just listen: my count of four, then the pattern. Don't press anything until I say it's your turn.";
         }
         this._say(text);
         this._render();
@@ -426,27 +433,18 @@ KC.mission.engine = {
         const spb = 60 / this.bpm;
         const T0 = ctx.currentTime + 0.15;
         const callBeats = p.call ? p.beats : 0;
-        // v3.66.1 (Brian's test): the listen part and your part sound
-        // different. Count-in = clicks + Snippy's 1 2 3 4. Snippy's pattern
-        // = no clicks, only the cylinders. Then always two "Ready... Go!"
-        // beats with a rising chime. Your bar = a woodblock tock on every
-        // beat. A falling two-note chime ends your bar.
-        // The guided first round adds two beats for "Now it's yours".
-        const guided = this._guidedNow();
-        const breath = guided ? 4 : 2;
+        // v3.66.1: count-in = clicks + Snippy's 1 2 3 4; Snippy's pattern =
+        // no clicks, only the cylinders. v3.68.x (Brian chose Option A): then
+        // the game WAITS. The player's first key press starts their turn, and
+        // the woodblock knocks carry on from that press at the same tempo, so
+        // nothing depends on catching a cue or on screen reader speech timing.
         const turnBeat = 4 + callBeats;
-        const goBeat = turnBeat + (guided ? 2 : 0);
-        const respStartBeat = goBeat + breath;
-        const endBeat = respStartBeat + p.beats;
         const at = (b) => T0 + b * spb;
 
         this._newBus();
-        for (let b = 0; b < endBeat; b++) {
-            const mine = b >= respStartBeat;
-            this._thump(at(b), b < 4 ? 0.14 : (mine ? 0.22 : 0.16));
-            if (b >= turnBeat) this._hiss(at(b + 0.5));
+        for (let b = 0; b < turnBeat; b++) {
+            this._thump(at(b), b < 4 ? 0.14 : 0.16);
             if (b < 4) this._click(at(b), false, b === 0);
-            else if (mine) this._tock(at(b), b === respStartBeat, p.rests.indexOf(b - respStartBeat) !== -1);
         }
         // Count-in: Snippy's one, two, three, four.
         for (let i = 0; i < 4; i++) this._playBuffer("num_sn_" + (i + 1), at(i), 0, 0.9);
@@ -457,36 +455,73 @@ KC.mission.engine = {
                 if (this.cfg.voice === "letters") this._playBuffer("char_" + nt.k, at(4 + nt.t), this._pan(nt.k) * 0.5, 0.95);
             });
         }
-        if (guided) this._timeout(Math.max(0, (at(turnBeat) - ctx.currentTime) * 1000), tok, () => this._sayLine("guide_turn"));
-        // Ready... Go!
-        this._chime(at(goBeat), 523);
-        this._chime(at(goBeat + 1), 784);
-        if (this.buffers.eng_ready && this.buffers.eng_go) {
-            this._playBuffer("eng_ready", at(goBeat), 0, 0.95);
-            this._playBuffer("eng_go", at(goBeat + 1), 0, 0.95);
-        } else {
-            this._timeout(Math.max(0, (at(goBeat) - ctx.currentTime) * 1000), tok, () => this._sayLine("your_turn"));
-        }
-        // End of your bar.
-        this._chime(at(endBeat), 784, 0.06);
-        this._chime(at(endBeat + 0.25), 523, 0.06);
+        // Snippy's part is over: a rising chime (extra, never the only cue).
+        this._chime(at(turnBeat), 523);
+        this._chime(at(turnBeat + 0.25), 784);
+        this.state = "CALL";
+        this._render();
+        this._timeout(Math.max(0, (at(turnBeat) - ctx.currentTime) * 1000), tok, () => this._awaitFirst(tok));
+    },
 
-        // What you must play.
-        this.events = p.notes.map(nt => ({ time: at(respStartBeat + nt.t), k: nt.k, judged: false, grade: null, pressed: null, off: 0 }));
-        this.restSlots = p.rests.map(r => ({ time: at(respStartBeat + r), hit: false }));
+    // Your turn: nothing happens until the first key press.
+    _awaitFirst: function(tok) {
+        if (this.dictationId !== tok) return;                 // S2
+        this.state = "YOURTURN";
+        this._clearTyped();
+        this._render();
+        if (this._guidedNow()) this._sayLine("guide_turn");
+        else this._sayLine("your_turn");
+        this._remindFirst(tok, 9000);
+    },
+
+    // Idle reminder that names the first key, then every 12 seconds.
+    _remindFirst: function(tok, ms) {
+        this._timeout(ms, tok, () => {
+            if (this.state !== "YOURTURN") return;
+            const k = this.pattern && this.pattern.notes[0] ? this.pattern.notes[0].k : "";
+            this._say(`Start with ${this._keyName(k)} when you're ready. Space hears the pattern again.`);
+            this._remindFirst(tok, 12000);
+        });
+    },
+
+    _firstKey: function(e) {
+        const ctx = this._ctx();
+        if (!ctx || this.state !== "YOURTURN") return;
+        const tok = this._newToken();
+        const p = this.pattern;
+        const spb = 60 / this.bpm;
+        const lag = Math.max(0, (performance.now() - (e.timeStamp || performance.now())) / 1000);
+        // Beat 0 of your bar is the moment of this press (heard time).
+        const t0 = ctx.currentTime - lag - this._offset();
+        const at = (b) => t0 + b * spb;
+
+        this._newBus();
+        for (let b = 1; b < p.beats; b++) {
+            this._thump(at(b), 0.22);
+            this._hiss(at(b - 0.5));
+            this._tock(at(b), false, p.rests.indexOf(b) !== -1);
+        }
+        this._hiss(at(p.beats - 0.5));
+        // End of your bar.
+        this._chime(at(p.beats), 784, 0.06);
+        this._chime(at(p.beats + 0.25), 523, 0.06);
+
+        this.events = p.notes.map(nt => ({ time: at(nt.t), k: nt.k, judged: false, grade: null, pressed: null, off: 0 }));
+        this.restSlots = p.rests.map(r => ({ time: at(r), hit: false }));
         // Windows shrink at fast tempos so they never overlap the next beat.
-        const times = this.events.map(e => e.time).concat(this.restSlots.map(r => r.time)).sort((a, b) => a - b);
+        const times = this.events.map(ev => ev.time).concat(this.restSlots.map(r => r.time)).sort((a, b) => a - b);
         let minGap = spb;
         for (let i = 1; i < times.length; i++) minGap = Math.min(minGap, times[i] - times[i - 1]);
         const scale = Math.min(1, (0.45 * minGap) / this.win.ok);
         this.rw = { perfect: this.win.perfect * scale, good: this.win.good * scale, ok: this.win.ok * scale };
-        this.respStart = at(respStartBeat);
-        this.respEnd = at(endBeat - 1);
-        this.roundEnd = at(endBeat);
+        this.respStart = at(0);
+        this.respEnd = at(p.beats - 1);
+        this.roundEnd = at(p.beats);
         this.roundStats = { perfect: 0, good: 0, ok: 0, missed: 0, wrong: [], extra: 0, rest: 0, offsets: [] };
 
         this.state = "ROUND";
         this._render();
+        this._key(e);                                         // judges the first press (on time by definition)
         if (this.pollTimer) clearInterval(this.pollTimer);
         this.pollTimer = setInterval(() => this._poll(tok), this.POLL_MS);
     },
@@ -657,7 +692,7 @@ KC.mission.engine = {
                 } else {
                     this.state = "WAITING";
                     this._render();
-                    this._say(`Press Enter for round ${this.round + 1}. Space hears the last pattern again.`);
+                    this._say(`Press Enter when you're ready for round ${this.round + 1}, or Space to hear that pattern again.`);
                 }
             });
         });
@@ -668,8 +703,10 @@ KC.mission.engine = {
         this._startRound();
     },
 
-    // Space between rounds: hear the last pattern again, then the engine.
-    _replay: function() {
+    // Space between rounds (or while waiting for your first key): hear the
+    // pattern again. fromTurn = go back to waiting for your first key.
+    _replay: function(fromTurn) {
+        this.replayFromTurn = (fromTurn === true);
         const ctx = this._ctx();
         const p = this.pattern;
         if (!ctx || !p) { this._say(`Engine ${Math.round(this.tune)} percent tuned.`); return; }
@@ -693,10 +730,17 @@ KC.mission.engine = {
 
     _endReplay: function(tok) {
         if (this.dictationId !== tok) return;                 // S2
-        this.state = "WAITING";
         const p = this.pattern;
         const spell = p.call ? `The keys were ${p.notes.map(n => this._keyName(n.k)).join(", ")}.` : `Cylinder ${this._keyName(p.key)}.`;
-        this._say(`${spell} Engine ${Math.round(this.tune)} percent tuned. Press Enter for round ${this.round + 1}.`);
+        if (this.replayFromTurn) {
+            this.state = "YOURTURN";
+            this._render();
+            this._say(`${spell} Your turn. Start when you're ready.`);
+            this._remindFirst(tok, 12000);
+            return;
+        }
+        this.state = "WAITING";
+        this._say(`${spell} Engine ${Math.round(this.tune)} percent tuned. Press Enter when you're ready for round ${this.round + 1}.`);
     },
 
     /* ====================================================================
@@ -1272,6 +1316,8 @@ KC.mission.engine = {
                 pat.push(here.length ? here.join("+") : "rest");
             }
             body = `PATTERN: ${pat.join("  ")}`;
+        } else if (this.state === "YOURTURN") {
+            body = "YOUR TURN: press the first key when you're ready. [Space: hear the pattern again]";
         } else if (this.state === "WAITING") {
             body = "[Enter: next round | Space: hear the pattern again]";
         } else if (this.state === "BRIEFING") {

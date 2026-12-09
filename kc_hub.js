@@ -859,8 +859,8 @@ KC.hub = {
     engineHowto: [
         "Count-in. You hear clicks, and Snippy counts one, two, three, four. That sets the speed. Just listen.",
         "Snippy's turn. She fires a pattern of cylinders and names each key, for example V, V, M, M. There are no clicks while she plays. Listen, and remember the keys and their order. A silent beat is a rest.",
-        "Ready, Go. Snippy says Ready, Go, over two rising chimes. Put your fingers on the keys.",
-        "Your turn. A woodblock knocks once on every beat. Press the keys in Snippy's order, one key on each knock, at the same moment as the knock. A softer knock is a rest, so press nothing.",
+        "Your turn starts when you're ready. When Snippy finishes, she says Your turn, and then she waits for you. There's no hurry and nothing to catch.",
+        "Your first key starts your turn. Press the first key of the pattern whenever you like. From that moment, a woodblock knocks once on every following beat, at the same speed Snippy played. Press the next key with each knock, at the same moment as the knock. A softer knock is a rest, so press nothing.",
         "End of your turn. Two falling chimes. Snippy tells you how many you got, and whether you're rushing or dragging.",
         "What each press sounds like. A clean cylinder firing means you were on the beat, and a sparkle means perfect. A rattle means close, but a little off. A cough means too early, too late, or a missed beat. A clang means the wrong key.",
         "The engine hum. It starts rough and wobbly. Every press on the beat smooths it out, and misses roughen it again. At 100 percent it becomes one clean tone.",
