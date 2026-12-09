@@ -52,10 +52,12 @@ window.GAME_DATA = window.GAME_DATA || {};
  * ========================================================================= */
 GAME_DATA.typetest = {
     levels: [
-        { id: "words",    name: "Common words",     detail: "lowercase, no punctuation",       kind: "words",     size: 6 },
-        { id: "sent",     name: "Sentences",        detail: "capitals and punctuation count",  kind: "sentences" },
-        { id: "hardwords",name: "Harder words",     detail: "longer words, lowercase",         kind: "words",     size: 5 },
-        { id: "hardsent", name: "Harder sentences", detail: "longer, with colons and semicolons", kind: "sentences" }
+        // v3.74.0: Level 1 is short natural phrases (random words were hard
+        // to remember). The id stays "words" so saved settings still match.
+        { id: "words",    n: 1, name: "Common phrases",   detail: "lower case, no punctuation",         kind: "phrases" },
+        { id: "sent",     n: 2, name: "Sentences",        detail: "capitals and punctuation",           kind: "sentences" },
+        { id: "hardwords",n: 3, name: "Harder words",     detail: "longer words, lower case, no punctuation", kind: "words", size: 5 },
+        { id: "hardsent", n: 4, name: "Harder sentences", detail: "longer, with colons and semicolons", kind: "sentences" }
     ],
     lengths: [
         { min: 1, name: "1 minute, quick check" },
@@ -107,6 +109,71 @@ GAME_DATA.typetest = {
         "kitchen", "library", "hospital", "factory", "garden", "village", "mountain",
         "island", "volcano", "thunder", "lightning", "rainbow", "shadow", "silence",
         "laminate", "efficiency", "precision", "dictation", "certificate"
+    ],
+
+    // v3.74.0: Level 1, short natural phrases of common words, 4 to 7
+    // words, all lower case, no punctuation, no names.
+    phrases: [
+        "the dog ran all the way home",
+        "she left the door open again",
+        "we need more light in here",
+        "turn left at the next door",
+        "the crew is ready to go",
+        "keep your hands on the keys",
+        "the ship is very quiet tonight",
+        "put the map back on the desk",
+        "he found a cold drink",
+        "my coffee is still too hot",
+        "the lift is stuck again",
+        "we will start again after lunch",
+        "the stars look very bright",
+        "this box is full of old socks",
+        "the cat sat by the window",
+        "please close the hatch behind you",
+        "the engine makes a funny sound",
+        "we have to clean the deck",
+        "she likes to read at night",
+        "the food is ready on the table",
+        "the green light means go",
+        "you can sit next to me",
+        "the robot wants a hand",
+        "it is time to go home",
+        "they walked down the long hall",
+        "the water is cold and clear",
+        "he lost his keys again",
+        "the red button is not a toy",
+        "we fixed the broken door",
+        "the lights went out for a moment",
+        "she made a cake for the crew",
+        "the room smells like fresh bread",
+        "my hands are cold today",
+        "the bird flew over the house",
+        "we can play a game later",
+        "this is a very big ship",
+        "the boy ran to the shop",
+        "put the cup in the sink",
+        "the music is too loud",
+        "he wrote a long letter home",
+        "the plants need more water",
+        "we heard a strange noise",
+        "the floor is wet and slippery",
+        "she found her coat on the chair",
+        "the screen is very bright",
+        "they sang a song together",
+        "the bags are by the door",
+        "we watched the sun go down",
+        "the old clock is slow",
+        "pick up the box and carry it",
+        "the kitchen is open all day",
+        "the dog wants to go outside",
+        "he keeps his desk very tidy",
+        "the river runs past the town",
+        "we packed lunch for the trip",
+        "the small fish swam away",
+        "she smiled and waved at us",
+        "the bus was late this morning",
+        "you did a good job today",
+        "the snow fell all night long"
     ],
 
     // 5 to 9 words. Capitals: first word implied, names called out.
@@ -210,10 +277,19 @@ KC.handlers.typetest = {
 
         const m = KC.mission.typetest;
 
-        // Tab never leaves the page; it repeats the line.
+        // Tab never leaves the page. v3.74.0: Tab says the rest of the line,
+        // Shift+Tab the whole line.
         if (e.key === "Tab") {
             e.preventDefault();
-            if (m.state === "LINE") m.repeatLine();
+            if (m.state === "LINE") { if (e.shiftKey) m.repeatLine(); else m.repeatRest(); }
+            return;
+        }
+
+        // v3.74.0: Backslash spells the word you are on. It never appears in
+        // a line, so it is not typed.
+        if (e.key === "\\") {
+            e.preventDefault();
+            if (m.state === "LINE") m.spellWord();
             return;
         }
 
@@ -305,6 +381,9 @@ KC.mission.typetest = {
         this.keyLog = [];
         this.lineEnd = 0;
         this.submitTimer = null;
+        this.pauseFrom = 0;
+        this.pauseTo = 0;
+        this.pausedMs = 0;
         this.deck = [];
         this.minuteSaid = this.lengthMs / 60000;
         this.resultLines = null;
@@ -322,7 +401,8 @@ KC.mission.typetest = {
         if (KC.els && KC.els.inputTrap) {
             this._onInput = () => {
                 if (this.state !== "LINE") return;
-                if (this.lineStart === 0) { this._clearIdle(); this.lineStart = performance.now(); }
+                if (this.lineStart === 0) { this._clearIdle(); this.lineStart = performance.now(); this.pausedMs = 0; }
+                else this._closePause(performance.now());
                 this._render();
             };
             KC.els.inputTrap.addEventListener("input", this._onInput);
@@ -336,11 +416,11 @@ KC.mission.typetest = {
         const recorded = this._usesRecorded();
         let open;
         if (rec.history.length === 0) {
-            open = "Commander Keyboard: So, you want my job. Let's see those hands, then. I read a line, you type it, then press Enter. Your clock only runs while you type. Tab hears a line again.";
+            open = "Commander Keyboard: So, you want my job. Let's see those hands, then. I read a line, you type it, then press Enter. Your clock only runs while you type. Tab hears the rest of a line, Shift Tab the whole line, and Backslash spells the word you're on. The clock stops while you listen.";
         } else {
             open = "Commander Keyboard: Back again? Fine. Same rules. I read, you type, Enter sends.";
         }
-        if (this.cfg.voice === "recorded" && !recorded) open += " Recorded words can't make sentences yet, so your screen reader reads the lines.";
+        if (this.cfg.voice === "recorded" && !recorded) open += " Recorded words only work on Level 3 for now, so your screen reader reads the lines.";
         open += " First line.";
         // His voice first (a short "hmm"), then the screen reader.
         this._ckMutter(["ck_mut_hmm1", "ck_mut_hmm2", "ck_mut_umm1"], tok, () => {
@@ -408,9 +488,9 @@ KC.mission.typetest = {
 
     _nextLine: function() {
         const d = GAME_DATA.typetest;
-        if (this.level.kind === "sentences") {
+        if (this.level.kind === "sentences" || this.level.kind === "phrases") {
             if (this.deck.length === 0) {
-                const src = (this.level.id === "hardsent") ? d.hardSentences : d.sentences;
+                const src = (this.level.kind === "phrases") ? d.phrases : ((this.level.id === "hardsent") ? d.hardSentences : d.sentences);
                 this.deck = this._shuffle(src.slice());
                 // Do not open a refilled deck with the line just typed.
                 if (this.deck.length > 1 && this.deck[this.deck.length - 1] === this.line) this.deck.unshift(this.deck.pop());
@@ -475,7 +555,8 @@ KC.mission.typetest = {
 
     // What the speaker says for a line: punctuation by name, "capital" before
     // every capital letter except the line's first. No marks in the result.
-    speechFor: function(line) {
+    speechFor: function(line, startsLine) {
+        const lineStart = (startsLine !== false);
         const names = { ",": "comma", ".": "period", "?": "question mark", "!": "exclamation point", ":": "colon", ";": "semicolon", "'": "apostrophe", "-": "dash" };
         const out = [];
         const re = /[A-Za-z]+|[,.?!:;'\-]/g;
@@ -483,7 +564,7 @@ KC.mission.typetest = {
         while ((m = re.exec(line)) !== null) {
             const tok = m[0];
             if (Object.prototype.hasOwnProperty.call(names, tok)) { out.push(names[tok]); continue; }
-            if (m.index > 0 && /[A-Z]/.test(tok[0])) out.push("capital");
+            if ((m.index > 0 || !lineStart) && /[A-Z]/.test(tok[0])) out.push("capital");
             out.push(tok);
         }
         return out.join(" ");
@@ -518,11 +599,99 @@ KC.mission.typetest = {
     repeatLine: function() {
         if (this.state !== "LINE") return;
         this._clearIdle();
+        const words = this.line.split(" ");
+        this._pauseFor(this._wordsMs(words.length));
         if (this._usesRecorded()) {
-            this._playWords(this.line.split(" "), this.dictationId);
+            this._playWords(words, this.dictationId);
             return;
         }
         this._say(this.speechFor(this.line));
+    },
+
+    // Index of the expected word the player is on: count the words typed
+    // (runs of spaces count once), so an earlier mistake does not move it.
+    _wordIndex: function() {
+        const raw = (KC.els && KC.els.inputTrap) ? String(KC.els.inputTrap.value || "") : "";
+        const v = raw.replace(/^\s+/, "");
+        if (v === "") return 0;
+        const parts = v.split(/\s+/);
+        return parts.length - 1;                              // a trailing space leaves an empty last part
+    },
+
+    // Tab: only the part of the line not typed yet, from the word you are on.
+    repeatRest: function() {
+        if (this.state !== "LINE") return;
+        this._clearIdle();
+        const words = this.line.split(" ");
+        const k = this._wordIndex();
+        if (k === 0) { this.repeatLine(); return; }
+        if (k >= words.length) {
+            this._say("That was the last word. Press Enter to send the line. Shift Tab hears the whole line.");
+            return;
+        }
+        const rest = words.slice(k);
+        this._pauseFor(this._wordsMs(rest.length));
+        if (this._usesRecorded()) {
+            this._playWords(rest, this.dictationId);
+            return;
+        }
+        this._say(this.speechFor(rest.join(" "), false));
+    },
+
+    // Backslash: spell the word you are on, saying capital where needed and
+    // punctuation by name.
+    spellWord: function() {
+        if (this.state !== "LINE") return;
+        this._clearIdle();
+        const words = this.line.split(" ");
+        const k = Math.min(this._wordIndex(), words.length - 1);
+        const w = words[k];
+        const names = { ",": "comma", ".": "period", "?": "question mark", "!": "exclamation point", ":": "colon", ";": "semicolon", "'": "apostrophe", "-": "dash" };
+        const letters = [];
+        w.split("").forEach(ch => {
+            if (Object.prototype.hasOwnProperty.call(names, ch)) letters.push(`then ${names[ch]}`);
+            else if (/[A-Z]/.test(ch)) letters.push(`capital ${ch}`);
+            else letters.push(ch.toUpperCase());
+        });
+        const plain = w.replace(/[^A-Za-z]/g, "");
+        this._pauseFor(this.SPELL_BASE_MS + letters.length * this.SPELL_LETTER_MS);
+        this._say(`${plain} spelled ${letters.join(" ")}`);
+    },
+
+    /* ====================================================================
+     *  Clock pauses (v3.74.0)
+     *  While a repeat or a spelling is spoken the clock stops. The game
+     *  cannot hear when speech ends, so the pause lasts an estimate from the
+     *  number of words or letters; any key ends it at once.
+     * ==================================================================== */
+    WORD_BASE_MS: 600,
+    WORD_MS: 450,
+    SPELL_BASE_MS: 900,
+    SPELL_LETTER_MS: 500,
+
+    _wordsMs: function(n) { return this.WORD_BASE_MS + n * this.WORD_MS; },
+
+    _pauseFor: function(ms) {
+        if (this.lineStart === 0) return;                    // clock not running yet
+        const now = performance.now();
+        this._closePause(now);
+        this.pauseFrom = now;
+        this.pauseTo = now + ms;
+    },
+
+    _closePause: function(at) {
+        if (!this.pauseFrom) return;
+        this.pausedMs += Math.max(0, Math.min(at, this.pauseTo) - this.pauseFrom);
+        this.pauseFrom = 0;
+        this.pauseTo = 0;
+    },
+
+    // Running time of the current line so far, without pauses.
+    _lineElapsed: function(at) {
+        if (this.lineStart === 0) return 0;
+        let paused = this.pausedMs;
+        if (this.pauseFrom) paused += Math.max(0, Math.min(at, this.pauseTo) - this.pauseFrom);
+        return Math.max(0, at - this.lineStart - paused);
     },
 
     /* ====================================================================
@@ -531,7 +700,8 @@ KC.mission.typetest = {
 
     onTypingKey: function(key) {
         this._clearIdle();
-        if (this.lineStart === 0) this.lineStart = performance.now();
+        this._closePause(performance.now());
+        if (this.lineStart === 0) { this.lineStart = performance.now(); this.pausedMs = 0; }
         if (key === "Backspace") this.backspaces += 1;
         // The key reaches the input after this handler; draw it then.
         const t = setTimeout(() => this._render(), 0);
@@ -571,10 +741,11 @@ KC.mission.typetest = {
         const end = this.lineEnd || performance.now();
         this.lineEnd = 0;
         if (this.lineStart === 0 || typed === "") {
-            this._say("Type the line first, then press Enter. Tab hears it again.");
+            this._say("Type the line first, then press Enter. Shift Tab hears it again.");
             return;
         }
-        const ms = Math.max(1, end - this.lineStart);
+        const ms = Math.max(1, this._lineElapsed(end));
+        this.pauseFrom = 0; this.pauseTo = 0; this.pausedMs = 0;
         this.typingMs += ms;
         this.results.push({ expected: this.line, typed: typed, ms: ms, ops: this.align(this.line, typed), keys: (this.keyLog || []).join(" ") });
         this.keyLog = [];
@@ -876,7 +1047,7 @@ KC.mission.typetest = {
         if (this.state === "COMPLETE" || this.state === "FINISHING") return;
         const typed = (KC.els.inputTrap && (this.state === "LINE")) ? KC.els.inputTrap.value : "";
         const total = this.lengthMs / 60000;
-        KC.els.displayText.textContent = `TYPING CERTIFICATION — ${this.level.name.toUpperCase()}\n\nLINE ${this.lineNo}\n\n${this.line}\n\n> ${typed}_\n\n[Type the line, Enter: next line | Tab: hear it again | Escape: leave, nothing saved]\n\nTyping time ${this._clock(this.typingMs + (this.lineStart ? performance.now() - this.lineStart : 0))} of ${total}:00`;
+        KC.els.displayText.textContent = `TYPING CERTIFICATION — ${this.level.name.toUpperCase()}\n\nLINE ${this.lineNo}\n\n${this.line}\n\n> ${typed}_\n\n[Type the line, Enter: next line | Tab: rest of the line | Shift+Tab: whole line | \\: spell the word | Escape: leave, nothing saved]\n\nTyping time ${this._clock(this.typingMs + this._lineElapsed(performance.now()))} of ${total}:00${this.pauseFrom && performance.now() < this.pauseTo ? " (paused while listening)" : ""}`;
     },
 
     _clock: function(ms) {
@@ -920,7 +1091,7 @@ KC.mission.typetest = {
         this.idleTimer = setTimeout(() => {
             this.idleTimer = null;
             if (this.dictationId !== tok || this.state !== "LINE" || this.lineStart !== 0) return;   // S2
-            this._say("Start typing when you're ready. Tab hears the line again.");
+            this._say("Start typing when you're ready. Shift Tab hears the line again.");
         }, this.IDLE_MS);
         this.timeouts.push(this.idleTimer);
     },
@@ -995,17 +1166,17 @@ Object.assign(KC.hub, {
     ttHowto: [
         "Commander Keyboard reads one line at a time. Type it exactly as you hear it, then press Enter for the next line.",
         "Your clock starts on your first key of each line and stops when you press Enter. Listening time is never counted, so you can hear the whole line before you start.",
-        "Tab says the line again. Press it before or while you type. If your clock is already running, it keeps running.",
+        "Hearing it again. Tab says the rest of the line, from the word you are on. Shift Tab says the whole line. Backslash spells the word you are on, letter by letter, and says capital where one is needed. Your clock stops while these are spoken, and starts again with your next key.",
         "Backspace fixes mistakes, as in a document. Fixing takes time, and mistakes you leave in count against you. There are no right or wrong sounds while you type.",
         "Punctuation. The sentence levels say punctuation by name: comma, period, question mark, exclamation point, colon and semicolon. Those are marks to type, not words to spell. When you hear comma, press the comma key.",
         "Capitals. Every line starts with a capital letter, so the first word is never called out. Every other capital is called out with the word capital before it. Capital Junie means type Junie with a capital J.",
-        "The word levels have no capitals and no punctuation: just lowercase words with one space between them. Words that sound like other words, such as to, too and two, are left out.",
+        "Levels. Level 1 is short everyday phrases, all lower case with no punctuation. Level 2 is sentences with capitals and punctuation. Level 3 is longer single words, lower case, with sound-alike words such as to, too and two left out. Level 4 is longer sentences with colons and semicolons.",
         "The test ends when your typing time reaches the length you chose, after the line you are on. Escape leaves at any time, and nothing is saved.",
         "Your results. Net speed in words per minute, where every 5 characters count as one word and mistakes left in are taken off. Then accuracy, whether you meet the target, the keys you missed most with a mission to practise, and every line with a mistake. Each test is saved in History, row 7."
     ],
 
     ttChoices: {
-        voice: [["reader", "Screen reader"], ["recorded", "Recorded words, word levels only"]]
+        voice: [["reader", "Screen reader"], ["recorded", "Recorded words, Level 3 only"]]
     },
 
     ttSettings: function() {
@@ -1046,7 +1217,7 @@ Object.assign(KC.hub, {
             }
             case "level": {
                 const L = d.levels.find(x => x.id === s.level) || d.levels[0];
-                return `Level: ${L.name}, ${L.detail}${pos(this.ttPos(d.levels.map(x => x.id), L.id))}`;
+                return `Level ${L.n}: ${L.name}, ${L.detail}${pos(this.ttPos(d.levels.map(x => x.id), L.id))}`;
             }
             case "voice": {
                 const c = this.ttChoices.voice.find(x => x[0] === s.voice) || this.ttChoices.voice[0];
