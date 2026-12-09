@@ -1356,9 +1356,14 @@ Object.assign(KC.hub, {
         const i = this.ttPageIndex;
         const title = (this.ttPage === "howto") ? "HOW TO PLAY" : "HISTORY, NEWEST FIRST";
         const label = (this.ttPage === "howto") ? "Step" : "Test";
-        KC.els.displayText.textContent = `TYPING CERTIFICATION — ${title}\n\n${label.toUpperCase()} ${i + 1} OF ${n}\n\n${lines[i]}\n\n[Down: next | Up: previous | Enter or Escape: back to the menu]`;
+        KC.els.displayText.textContent = `TYPING CERTIFICATION — ${title}\n\n${label.toUpperCase()} ${i + 1} OF ${n}\n\n${lines[i]}${(this.ttPage === "howto" && i === n - 1) ? "\n\n" + KC.setupHelp.HOWTO_LAST : ""}\n\n${(this.ttPage === "howto") ? KC.setupHelp.HOWTO_FOOTER : "[Down: next | Up: previous | Enter or Escape: back to the menu]"}`;
         let tail = "";
-        if (i === 0 && dir === 0) tail = " Down Arrow for the next one. Enter or Escape goes back to the menu.";
+        // v3.77.0: How to play pages use the standard lines (kc_setup_help.js).
+        if (this.ttPage === "howto") {
+            if (i === n - 1) tail = ` ${KC.setupHelp.HOWTO_LAST}`;
+            else if (i === 0 && dir === 0) tail = ` ${KC.setupHelp.HOWTO_FIRST}`;
+        }
+        else if (i === 0 && dir === 0) tail = " Down Arrow for the next one. Enter or Escape goes back to the menu.";
         else if (i === n - 1 && dir !== 0) tail = " That's the last one. Enter or Escape goes back to the menu.";
         const head = (this.ttPage === "history" && i === 0 && dir === 0) ? "History, newest first. " : "";
         KC.mission.typetest._say(`${head}${label} ${i + 1} of ${n}. ${lines[i]}${tail}`);

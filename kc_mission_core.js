@@ -253,8 +253,11 @@ KC.mission = {
         }
 
         // Cursor bounds
-        // rows 0..3 always, row 4 = Tactical Voice, row 5 if special, row 6 = Launch Mode (Launch only)
-        const settingRowCount = isLaunch ? 7 : (hasSpecialRow ? 6 : 5);
+        // v3.76.0: row 0 = How to play (H = 1) for missions with a guide; the
+        // setting rows follow it.
+        // Settings: 0..3 always, 4 = Tactical Voice, 5 if special, 6 = Launch Mode (Launch only)
+        const H = this._howtoOffset();
+        const settingRowCount = (isLaunch ? 7 : (hasSpecialRow ? 6 : 5)) + H;
         // v3.68.0: Start mission is the last row (standard for every setup menu).
         const exitRow  = settingRowCount;      // EXIT TO DECK HUB row index
         const startRow = settingRowCount + 1;  // START MISSION row index
@@ -270,19 +273,20 @@ KC.mission = {
         let content = `MISSION BRIEFING: ${lesson.name.toUpperCase()}\n`;
         content += `${lesson.briefing || "No intel available."}\n\n`;
         content += `[ MISSION CONFIGURATION ]\n`;
-        content += R(0, `Quadrant:    ${region ? region.name : "N/A"}`) + '\n';
-        content += R(1, `Hand Mode:   ${handLabel}`)                      + '\n';
-        content += R(2, `Difficulty:  ${diffName}`)                       + '\n';
-        content += R(3, `Length:      ${lenLabel}`)                       + '\n';
-        content += R(4, `Tact. Voice: ${voiceLabel}`)                     + '\n';
+        if (H) content += R(0, KC.setupHelp.HOWTO_ROW) + '\n';
+        content += R(H + 0, `Quadrant:    ${region ? region.name : "N/A"}`) + '\n';
+        content += R(H + 1, `Hand Mode:   ${handLabel}`)                      + '\n';
+        content += R(H + 2, `Difficulty:  ${diffName}`)                       + '\n';
+        content += R(H + 3, `Length:      ${lenLabel}`)                       + '\n';
+        content += R(H + 4, `Tact. Voice: ${voiceLabel}`)                     + '\n';
         if (hasSpecialRow) {
-            content += R(5, specialLabel) + '\n';
+            content += R(H + 5, specialLabel) + '\n';
         }
         // v3.43: Launch Mode row (Shadow vs Recall)
         let launchModeLabel = "";
         if (isLaunch) {
             launchModeLabel = (params.launchMode === "recall") ? "Recall" : (params.launchMode === "sequence") ? "Sequence" : "Shadow";
-            content += R(6, `Mode:        ${launchModeLabel}`) + '\n';
+            content += R(H + 6, `Mode:        ${launchModeLabel}`) + '\n';
         }
         content += R(exitRow,  `[ EXIT TO DECK HUB ]`) + '\n';
         content += R(startRow, `[ START MISSION ]`) + '\n';
@@ -298,6 +302,7 @@ KC.mission = {
             rowLabels.push("Mode");
             rowValues.push(launchModeLabel);
         }
+        if (H) { rowLabels.unshift(KC.setupHelp.HOWTO_ROW); rowValues.unshift(""); }   // v3.76.0
         rowLabels.push("Exit to Deck Hub"); rowValues.push("");
         rowLabels.push("Start mission");    rowValues.push("");
 
@@ -345,7 +350,7 @@ KC.mission = {
 
         if (!silent && !navOnly) {
             let instructions = "Use Arrow keys to adjust. Press Enter to start, or Escape to cancel.";
-            announceText = `${lesson.name} Setup. ${instructions} ${announceText}. Press X to hear the mission instructions.`;
+            announceText = `${lesson.name} Setup. ${instructions} ${announceText}. Press X to hear the mission instructions.${H ? " " + KC.setupHelp.HOWTO_NEW : ""}`;
 
             if (!KC.state.profile.disabled_intros[lesson.id] && lesson.audio_briefing) {
                 if (KC.audio && KC.audio.playIntro) {
@@ -519,20 +524,34 @@ KC.mission = {
         return (lesson.generator === "launch") || (lesson.id === "D00-MISSION-LAUNCH");
     },
 
+    // v3.76.0: 1 when row 0 is How to play (missions with a guide), else 0.
+    _howtoOffset: function() {
+        return (KC.setupHelp && KC.setupHelp.lessonHowtoKey(KC.state.activeLesson)) ? 1 : 0;
+    },
+
     _getMaxCursor: function() {
-        if (this._isLaunchMission()) return 8;
-        return this._getHasSpecialRow() ? 7 : 6;
+        return this._getStartRow();
     },
 
     // v3.68.0: Start mission is the last row; Exit to Deck Hub sits just above it.
     _getStartRow: function() {
-        if (this._isLaunchMission()) return 8;
-        return this._getHasSpecialRow() ? 7 : 6;
+        return this._getExitRow() + 1;
     },
 
     _getExitRow: function() {
-        if (this._isLaunchMission()) return 7;
-        return this._getHasSpecialRow() ? 6 : 5;
+        const base = this._isLaunchMission() ? 7 : (this._getHasSpecialRow() ? 6 : 5);
+        return base + this._howtoOffset();
+    },
+
+    // v3.76.0: Enter on the How to play row opens the mission's guide.
+    openHowto: function() {
+        const lesson = KC.state.activeLesson;
+        const key = KC.setupHelp ? KC.setupHelp.lessonHowtoKey(lesson) : null;
+        if (!key) return;
+        const titles = { reflex: "SYSTEM OVERRIDE", race: "KEYBOARD COMMANDER RACE", stream: "DATA DUMP", launch: "LAUNCH CODES" };
+        KC.setupHelp.openGuide(titles[key], KC.setupHelp.howto[key], () => {
+            this.renderMissionStart(KC.state.activeLesson, false, true);
+        });
     },
 
     adjustCurrentRow: function(dir) {
@@ -540,7 +559,12 @@ KC.mission = {
         const startRow = this._getStartRow();
         const exitRow  = this._getExitRow();
         if (c === startRow || c === exitRow) return; // no adjustment on action rows
+        const H = this._howtoOffset();                // v3.76.0: row 0 is How to play
+        if (H && c === 0) return;
+        this._adjustSettingRow(c - H, dir);
+    },
 
+    _adjustSettingRow: function(c, dir) {
         if (c === 0) { this.changeMissionRegion(dir); }
         else if (c === 1) { this.changeMissionSetting(dir); }
         else if (c === 2) { this.changeDifficulty(dir); }

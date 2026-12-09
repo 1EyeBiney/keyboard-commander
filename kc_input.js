@@ -72,6 +72,13 @@ KC.input = {
             return;
         }
 
+        // --- HOW TO PLAY GUIDE (v3.76.0) --- open on any mission setup
+        // screen: Up/Down step, Enter or Escape back to the setup screen.
+        if (KC.setupHelp && KC.setupHelp.guideOpen()) {
+            KC.setupHelp.guideKey(e);
+            return;
+        }
+
         // --- LOGIN NAVIGATION ---
         if (KC.state.status === "LOGIN") {
             e.preventDefault();
@@ -249,6 +256,8 @@ KC.input = {
                 if(KC.audio.stopIntro) KC.audio.stopIntro();
                 if (KC.mission.setupCursor === exitRow) {
                     KC.hub.enterHub();
+                } else if (KC.mission.setupCursor === 0 && KC.mission._howtoOffset() === 1) {
+                    KC.mission.openHowto();                      // v3.76.0: How to play row
                 } else {
                     KC.mission.executeMission();
                 }
@@ -497,12 +506,6 @@ KC.input = {
         if (KC.state.status === "ENGINE_SETUP") {
             if (e.repeat) return;                                // S4
             e.preventDefault();
-            if (KC.hub.engineHowtoIndex >= 0) {                  // v3.66.2: How to play
-                if (e.key === "ArrowDown")    { KC.audio.playSound('click'); KC.hub.stepEngineHowto(1); }
-                else if (e.key === "ArrowUp") { KC.audio.playSound('click'); KC.hub.stepEngineHowto(-1); }
-                else if (e.key === "Enter" || e.key === "Escape") { KC.audio.playSound('click'); KC.hub.closeEngineHowto(); }
-                return;
-            }
             if (e.key === "ArrowDown")       { KC.audio.playSound('click'); KC.hub.moveEngineSetup(1); }
             else if (e.key === "ArrowUp")    { KC.audio.playSound('click'); KC.hub.moveEngineSetup(-1); }
             else if (e.key === "ArrowRight") { KC.audio.playSound('click'); KC.hub.changeEngineSetup(1); }

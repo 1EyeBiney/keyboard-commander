@@ -292,7 +292,7 @@ KC.hub = {
         return `${this.startRowLabel(detail)}, ${pos} of ${n}. ${this.startRowHint}`;
     },
 
-    archiveSetupRows: ["volume", "guide", "homeRow", "start"],
+    archiveSetupRows: ["howto", "volume", "guide", "homeRow", "start"],   // v3.76.0: How to play first
     archiveSetupIndex: 0,      // selected row
     archiveVolumeIndex: 0,     // selected volume option
 
@@ -323,6 +323,7 @@ KC.hub = {
     },
 
     archiveRowText: function(row) {
+        if (row === "howto") return KC.setupHelp.HOWTO_ROW;  // v3.76.0
         if (row === "volume") {
             return this.archiveSetupOptions[this.archiveVolumeIndex].label;
         }
@@ -352,7 +353,7 @@ KC.hub = {
         content += "\n[Up/Down to select, Left/Right to change, Enter to begin, Escape to return to the deck hub]";
         KC.els.displayText.textContent = content;
 
-        const lead = isEntering ? "Earth Archive setup. Use Left and Right to change a setting, Enter to begin. Press X to hear the mission instructions. " : "";
+        const lead = isEntering ? `Earth Archive setup. Use Left and Right to change a setting, Enter to begin. Press X to hear the mission instructions. ${KC.setupHelp.HOWTO_NEW} ` : "";
         // v3.62.0: row position, e.g. "Finger Guide: Every letter, 2 of 3".
         const curRow = rows[this.archiveSetupIndex];
         const announceText = (curRow === "start")
@@ -412,13 +413,17 @@ KC.hub = {
                 KC.state.profile.settings.archive_home_row = !this.getArchiveHomeRow();
                 KC.core.saveProgress();
             }
-        } else if (row !== "start") {
+        } else if (row !== "start" && row !== "howto") {
             return;                                           // S1: unknown row, do nothing
         }
         this.renderArchiveSetup(false);                       // v3.68.0: Start mission row repeats itself
     },
 
     selectArchiveSetup: function() {
+        if (this.archiveSetupRows[this.archiveSetupIndex] === "howto") {   // v3.76.0
+            KC.setupHelp.openGuide("THE EARTH ARCHIVE", KC.setupHelp.howto.archive, () => this.renderArchiveSetup(false));
+            return;
+        }
         const active = this.archiveSetupOptions[this.archiveVolumeIndex];
         if (!active) return;                                  // S1: no fallback coercion
         if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro();   // v3.58.0: Enter cuts Amelia's intro
@@ -458,7 +463,7 @@ KC.hub = {
         { id: "lvl4", label: "Level 4: Two Missing Words", level: 4 }
     ],
     acousticLevelIndex: 0,
-    acousticCursor: 0,         // v3.68.0: 0..levels-1 = a level row, levels = Start mission
+    acousticCursor: 0,         // v3.76.0: 0 = How to play, 1..levels = a level row, levels+1 = Start mission
     acousticIntroId:  "D01-MISSION-ACOUSTIC",
     acousticIntroSrc: "audio/intros/acoustic.mp3",
 
@@ -468,26 +473,28 @@ KC.hub = {
         KC.state.status = "ACOUSTIC_SETUP";
         if (KC.input && KC.input.flush) KC.input.flush();
         this.acousticSkipIntro = (replay === true);
-        this.acousticCursor = this.acousticLevelIndex;
+        this.acousticCursor = this.acousticLevelIndex + 1;
         this.renderAcousticSetup(true);
         this.acousticSkipIntro = false;
     },
 
     renderAcousticSetup: function(isEntering = false) {
         const n = this.acousticLevels.length;
-        const total = n + 1;                                  // v3.68.0: + Start mission row
+        const total = n + 2;                                  // v3.76.0: How to play + levels + Start mission
         this.acousticCursor = ((this.acousticCursor % total) + total) % total;
-        if (this.acousticCursor < n) this.acousticLevelIndex = this.acousticCursor;
+        const onHowto = (this.acousticCursor === 0);
+        if (this.acousticCursor >= 1 && this.acousticCursor <= n) this.acousticLevelIndex = this.acousticCursor - 1;
         this.acousticLevelIndex = ((this.acousticLevelIndex % n) + n) % n;
-        const onStart = (this.acousticCursor === n);
+        const onStart = (this.acousticCursor === n + 1);
         const label = this.acousticLevels[this.acousticLevelIndex].label;
         const startDetail = `Level ${this.acousticLevels[this.acousticLevelIndex].level}`;
 
         let content = "ACOUSTIC ANALYSIS — COMMS REPAIR SETUP\n\n";
         content += "The virus has chewed holes in the crew's voice messages.\n";
         content += "Type the word lost under the static so Snippy can deliver it.\n\n";
+        content += `${onHowto ? "> " : "  "}${KC.setupHelp.HOWTO_ROW}\n`;
         this.acousticLevels.forEach((lv, i) => {
-            const mark = (i === this.acousticCursor) ? "> " : (onStart && i === this.acousticLevelIndex ? "* " : "  ");
+            const mark = (i + 1 === this.acousticCursor) ? "> " : ((onStart || onHowto) && i === this.acousticLevelIndex ? "* " : "  ");
             content += `${mark}${lv.label}\n`;
         });
         content += `${onStart ? "> " : "  "}${this.startRowLabel(startDetail)}\n`;
@@ -495,10 +502,10 @@ KC.hub = {
         KC.els.displayText.textContent = content;
 
         // v3.59.1: position in the list, so every arrow press says something new.
-        const lead = isEntering ? "Acoustic Analysis setup. Use the arrow keys to choose a level, Enter to begin. Press X to hear the mission instructions. " : "";
+        const lead = isEntering ? `Acoustic Analysis setup. Use the arrow keys to choose a level, Enter to begin. Press X to hear the mission instructions. ${KC.setupHelp.HOWTO_NEW} ` : "";
         const announceText = onStart
             ? `${lead}${this.startRowSpeech(startDetail, total, total)}`
-            : `${lead}${label}. ${this.acousticCursor + 1} of ${total}.`;
+            : `${lead}${onHowto ? KC.setupHelp.HOWTO_ROW : label}. ${this.acousticCursor + 1} of ${total}.`;
 
         if (isEntering && !this.acousticSkipIntro && !this.isAcousticIntroDisabled() && KC.audio && KC.audio.playIntro) {
             KC.audio.playIntro(this.acousticIntroSrc, (prefix) => {
@@ -526,6 +533,10 @@ KC.hub = {
     },
 
     selectAcousticSetup: function() {
+        if (this.acousticCursor === 0) {                      // v3.76.0: How to play
+            KC.setupHelp.openGuide("ACOUSTIC ANALYSIS", KC.setupHelp.howto.acoustic, () => this.renderAcousticSetup(false));
+            return;
+        }
         const active = this.acousticLevels[this.acousticLevelIndex];
         if (!active) return;                                  // S1
         if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro();
@@ -547,7 +558,7 @@ KC.hub = {
     // talks, X toggles the intro, Escape returns. Deiter is locked until
     // Junie and Jerry have been talked to (the talking task).
     commsIndex:   0,
-    commsCursor:  0,           // v3.68.0: 0..n-1 = a character row, n = Start mission
+    commsCursor:  0,           // v3.76.0: 0 = How to play, 1..n = a character row, n+1 = Start mission
     commsIntroId: "D01-COMMS",
     commsIntroSrc: "audio/intros/comms.mp3?v=2",              // v3.69.1: v2 adds the remember-your-answers line
     commsIntroText: "Crew Comms. The virus knocked out ship comms, and the crew are AIs with no hands, so you type their side of the talk. Listen, type the word for your reply, and press Enter. Space repeats the question. Talk to Junie and Jerry to learn the words Lieutenant Deiter respects, then face Deiter's Deductions for the Security Badge.",
@@ -557,7 +568,7 @@ KC.hub = {
         if (KC.bgm && KC.bgm.switchToStyle) KC.bgm.switchToStyle("comms");     // v3.67.0
         if (KC.input && KC.input.flush) KC.input.flush();
         this.commsSkipIntro = (replay === true);
-        this.commsCursor = this.commsIndex;
+        this.commsCursor = this.commsIndex + 1;
         this.renderCommsSetup(true);
         this.commsSkipIntro = false;
     },
@@ -597,11 +608,12 @@ KC.hub = {
         const order = GAME_DATA.comms_order || [];
         const n = order.length;
         if (n === 0) { KC.core.announce("Crew Comms offline."); return; }
-        const total = n + 1;                                  // v3.68.0: + Start mission row
+        const total = n + 2;                                  // v3.76.0: How to play + characters + Start mission
         this.commsCursor = ((this.commsCursor % total) + total) % total;
-        if (this.commsCursor < n) this.commsIndex = this.commsCursor;
+        const onHowto = (this.commsCursor === 0);
+        if (this.commsCursor >= 1 && this.commsCursor <= n) this.commsIndex = this.commsCursor - 1;
         this.commsIndex = ((this.commsIndex % n) + n) % n;
-        const onStart = (this.commsCursor === n);
+        const onStart = (this.commsCursor === n + 1);
         const chosen = GAME_DATA.comms_conversations[order[this.commsIndex]];
         let startDetail = chosen ? `talk to ${chosen.name}` : "";
         if (chosen && this.commsLocked(chosen)) startDetail += ", locked";
@@ -609,8 +621,9 @@ KC.hub = {
         let content = "CREW COMMS — CREW QUARTERS DECK\n\n";
         content += "The crew have no hands. You type their side of the talk.\n";
         content += "Remember the words you type for Junie and Jerry. Deiter asks for every one.\n\n";
+        content += `${onHowto ? "> " : "  "}${KC.setupHelp.HOWTO_ROW}\n`;
         order.forEach((id, i) => {
-            const mark = (i === this.commsCursor) ? "> " : (onStart && i === this.commsIndex ? "* " : "  ");
+            const mark = (i + 1 === this.commsCursor) ? "> " : ((onStart || onHowto) && i === this.commsIndex ? "* " : "  ");
             content += `${mark}${this.commsRowText(id)}\n`;
         });
         content += `${onStart ? "> " : "  "}${this.startRowLabel(startDetail)}\n`;
@@ -619,13 +632,13 @@ KC.hub = {
 
         const row = onStart
             ? this.startRowSpeech(startDetail, total, total)
-            : `${this.commsRowText(order[this.commsIndex])}, ${this.commsCursor + 1} of ${total}.`;
+            : `${onHowto ? KC.setupHelp.HOWTO_ROW : this.commsRowText(order[this.commsIndex])}, ${this.commsCursor + 1} of ${total}.`;
         // v3.69.0 (Brian): tell players the Junie and Jerry answers come back with Deiter.
         // v3.69.1: Amelia's recorded intro now says it, so the spoken line is only
         // used when her intro is not playing.
         const introWillPlay = isEntering && !this.commsSkipIntro && !this.isCommsIntroDisabled();
         const remember = (this.commsRecord().badge || introWillPlay) ? "" : "Remember the words you type for Junie and Jerry. Lieutenant Deiter will ask you for every one of them. ";
-        const lead = isEntering ? "Crew Comms setup. " + remember + "Use the arrow keys to choose who to talk to, Enter to begin. Press X to hear the mission instructions. " : "";
+        const lead = isEntering ? "Crew Comms setup. " + remember + `Use the arrow keys to choose who to talk to, Enter to begin. Press X to hear the mission instructions. ${KC.setupHelp.HOWTO_NEW} ` : "";
         const announceText = `${lead}${row}`;
 
         // v3.64.0: Amelia's recorded intro, like the other missions' setup
@@ -651,6 +664,10 @@ KC.hub = {
     },
 
     selectCommsSetup: function() {
+        if (this.commsCursor === 0) {                         // v3.76.0: How to play
+            KC.setupHelp.openGuide("CREW COMMS", KC.setupHelp.howto.comms, () => this.renderCommsSetup(false));
+            return;
+        }
         const order = GAME_DATA.comms_order || [];
         const id = order[this.commsIndex];
         const conv = GAME_DATA.comms_conversations[id];
@@ -676,7 +693,7 @@ KC.hub = {
     // to. Up/Down or Left/Right choose, Enter begins, X toggles the intro,
     // Escape returns. The plan's 500 Data Blocks unlock is not enforced yet.
     incinIndex:  0,
-    incinCursor: 0,            // v3.68.0: 0..n-1 = a row, n = Start mission
+    incinCursor: 0,            // v3.76.0: 0 = How to play, 1..n = a row, n+1 = Start mission
     incinRows:   ["talk", "boss"],
     incinIntroId: "D00-INCINERATOR",
     incinIntroSrc: "audio/intros/incinerator.mp3",            // v3.65.2: Amelia's recorded intro
@@ -688,7 +705,7 @@ KC.hub = {
         if (KC.input && KC.input.flush) KC.input.flush();
         this.incinIndex = this.incinTalked() ? 1 : 0;      // the fight once Snippy is talked to
         this.incinSkipIntro = (replay === true);
-        this.incinCursor = this.incinIndex;
+        this.incinCursor = this.incinIndex + 1;
         this.renderIncinSetup(true);
         this.incinSkipIntro = false;
     },
@@ -721,18 +738,20 @@ KC.hub = {
     renderIncinSetup: function(isEntering = false) {
         const rows = this.incinRows;
         const n = rows.length;
-        const total = n + 1;                                  // v3.68.0: + Start mission row
+        const total = n + 2;                                  // v3.76.0: How to play + rows + Start mission
         this.incinCursor = ((this.incinCursor % total) + total) % total;
-        if (this.incinCursor < n) this.incinIndex = this.incinCursor;
+        const onHowto = (this.incinCursor === 0);
+        if (this.incinCursor >= 1 && this.incinCursor <= n) this.incinIndex = this.incinCursor - 1;
         this.incinIndex = ((this.incinIndex % n) + n) % n;
-        const onStart = (this.incinCursor === n);
+        const onStart = (this.incinCursor === n + 1);
         let startDetail = (rows[this.incinIndex] === "talk") ? "talk to Snippy" : "The Incinerator";
         if (rows[this.incinIndex] === "boss" && !this.incinTalked()) startDetail += ", locked";
 
         let content = "THE INCINERATOR — GARBAGE DECK BOSS\n\n";
         content += "The garbage chute jammed. Vent the heat before the chamber melts down.\n\n";
+        content += `${onHowto ? "> " : "  "}${KC.setupHelp.HOWTO_ROW}\n`;
         rows.forEach((row, i) => {
-            const mark = (i === this.incinCursor) ? "> " : (onStart && i === this.incinIndex ? "* " : "  ");
+            const mark = (i + 1 === this.incinCursor) ? "> " : ((onStart || onHowto) && i === this.incinIndex ? "* " : "  ");
             content += `${mark}${this.incinRowText(row)}\n`;
         });
         content += `${onStart ? "> " : "  "}${this.startRowLabel(startDetail)}\n`;
@@ -741,8 +760,8 @@ KC.hub = {
 
         const row = onStart
             ? this.startRowSpeech(startDetail, total, total)
-            : `${this.incinRowText(rows[this.incinIndex])}, ${this.incinCursor + 1} of ${total}.`;
-        const lead = isEntering ? "Incinerator setup. Use the arrow keys to choose, Enter to begin. Press X to hear the mission instructions. " : "";
+            : `${onHowto ? KC.setupHelp.HOWTO_ROW : this.incinRowText(rows[this.incinIndex])}, ${this.incinCursor + 1} of ${total}.`;
+        const lead = isEntering ? `Incinerator setup. Use the arrow keys to choose, Enter to begin. Press X to hear the mission instructions. ${KC.setupHelp.HOWTO_NEW} ` : "";
         const announceText = `${lead}${row}`;
         // v3.65.2: Amelia's recorded intro, like the other missions' setup
         // screens; the announcement waits for it, arrows cancel the wait.
@@ -767,6 +786,10 @@ KC.hub = {
     },
 
     selectIncinSetup: function() {
+        if (this.incinCursor === 0) {                         // v3.76.0: How to play
+            KC.setupHelp.openGuide("THE INCINERATOR", KC.setupHelp.howto.incinerator, () => this.renderIncinSetup(false));
+            return;
+        }
         const row = this.incinRows[this.incinIndex];
         if (row === "talk") {
             if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro();
@@ -802,7 +825,6 @@ KC.hub = {
     engineIntroSrc: "audio/intros/engine.mp3",              // v3.71.0: Amelia's recorded intro
     engineIntroText: "Engine Tuning, on the Engineering Deck. The virus knocked the engine's timing out. The cylinders fire whenever they like, and the whole ship hiccups. Each key on your keyboard fires one cylinder. The crew are AIs with no hands, so you fire them yourself, in time with the beat. Snippy plays the timing first, and you copy her. Listen to the engine's hum as you go. Rough and wobbly means you're off the beat. Smooth and steady means you're getting it. New here? Choose How to play, the first row, for a step-by-step guide.",
     // v3.66.2: How to play, read one step at a time (Brian approved the wording).
-    engineHowtoIndex: -1,                                   // -1 = not reading
     engineHowto: [
         "Count-in. You hear clicks, and Snippy counts one, two, three, four. That sets the speed. Just listen.",
         "Snippy's turn. She fires a pattern of cylinders and names each key, for example V, V, M, M. There are no clicks while she plays. Listen, and remember the keys and their order. A silent beat is a rest.",
@@ -832,7 +854,6 @@ KC.hub = {
     enterEngineSetup: function(replay = false, afterCalibration = false) {
         KC.state.status = "ENGINE_SETUP";
         if (KC.input && KC.input.flush) KC.input.flush();
-        this.engineHowtoIndex = -1;
         if (!replay) this.engineIndex = 0;
         if (afterCalibration) this.engineIndex = this.engineRows.indexOf("start");
         this.engineSkipIntro = (replay === true);
@@ -869,7 +890,7 @@ KC.hub = {
                 return `Calibrate timing: allowing ${Math.abs(ms)} milliseconds ${ms < 0 ? "early" : "late"}, press Enter to redo`;
             }
             case "start": return this.startRowLabel("Engine Tuning");   // v3.68.0
-            case "howto": return "How to play, press Enter for a step-by-step guide";
+            case "howto": return KC.setupHelp.HOWTO_ROW;
         }
         return "";
     },
@@ -879,30 +900,9 @@ KC.hub = {
         return d[this.engineIntroId] === true;
     },
 
-    // How to play: Enter on its row starts; Up/Down step; Enter or Escape
-    // returns to the menu.
-    stepEngineHowto: function(dir) {
-        const steps = this.engineHowto;
-        const n = steps.length;
-        if (this.engineHowtoIndex < 0) this.engineHowtoIndex = 0;
-        else this.engineHowtoIndex = Math.max(0, Math.min(n - 1, this.engineHowtoIndex + dir));
-        const i = this.engineHowtoIndex;
-        KC.els.displayText.textContent = `ENGINE TUNING — HOW TO PLAY
-
-STEP ${i + 1} OF ${n}
-
-${steps[i]}
-
-[Down: next step | Up: previous | Enter or Escape: back to the menu]`;
-        let tail = "";
-        if (i === 0 && dir === 0) tail = " Down Arrow for the next step. Enter or Escape goes back to the menu.";
-        else if (i === n - 1) tail = " That's the last step. Enter or Escape goes back to the menu.";
-        KC.mission.engine._say(`Step ${i + 1} of ${n}. ${steps[i]}${tail}`);
-    },
-
-    closeEngineHowto: function() {
-        this.engineHowtoIndex = -1;
-        this.renderEngineSetup(false);
+    // v3.76.0: How to play uses the shared guide reader (kc_setup_help.js).
+    openEngineHowto: function() {
+        KC.setupHelp.openGuide("ENGINE TUNING", this.engineHowto, () => this.renderEngineSetup(false));
     },
 
     renderEngineSetup: function(isEntering = false) {
@@ -978,7 +978,7 @@ ${steps[i]}
     selectEngineSetup: function() {
         const row = this.engineRows[this.engineIndex];
         if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro();
-        if (row === "howto") { this.stepEngineHowto(0); return; }
+        if (row === "howto") { this.openEngineHowto(); return; }
         KC.state.status = "ACTIVE_TYPING";
         KC.mission.activeHandler = KC.handlers.engine;
         if (KC.input && KC.input.flush) KC.input.flush();

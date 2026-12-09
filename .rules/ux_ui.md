@@ -19,6 +19,14 @@
 * **Rule:** Every mission setup screen announces the selected row's position when moving Up/Down, e.g. `Mode: Sequence, 7 of 9`. A row whose value is chosen from a list also says the value's position, e.g. `Target Zone: Bottom Row, 3 of 7`.
 * **Rule:** A repeated announcement must still be read: if the text equals the live region's current text, clear it and re-send after ~80 ms (`_say` pattern).
 
+## How to Play Row (Brian, 2026-12-09, v3.77.0)
+* **Rule:** Row 1 of every mission setup screen (existing and future) is `How to play, press Enter for a step-by-step guide`. Start mission stays the last row; positions count the How to play row (`Quadrant: Home Row, 2 of 9`).
+* **Rule:** Enter on it opens a guide read one step at a time through the screen reader: `Step 2 of 7. ...`. Down = next step, Up = previous, Enter or Escape = back to the mission setup screen (never the deck hub).
+* **Rule:** The last step always ends with `That's the last step. Press Escape to return to the mission setup screen.`, spoken and shown on screen. The on-screen footer reads `[Down: next step | Up: previous | Escape: back to mission setup]`.
+* **Rule:** While a guide is open, X does nothing, the `X: hear mission instructions` line is hidden and the idle prompt waits.
+* **Rule:** The spoken setup greeting ends with `New here? Choose How to play, the first row.` (or the mission intro text says it), and the idle prompt adds `How to play, the first row, explains the mission.`
+* **How:** use the shared guide reader, `KC.setupHelp.openGuide(title, steps, onClose)` in kc_setup_help.js. Steps live in `KC.setupHelp.howto`, written from how the mission actually plays. X still plays the mission's recorded intro, unchanged.
+
 ## Mission Results Screens (Brian, 2026-12-07)
 * **Rule:** Every mission's results screen (existing and future) supports: `Enter` = back to that mission's setup screen (play again), `Escape` = Hub, `Up`/`Down` = review the report one line at a time, each line read with its position (`Accuracy: 95%, 5 of 10`).
 * **Rule:** The spoken results summary ends with: `Press Enter to play again, Escape to return to the Hub, or Down Arrow to review the report.` Tutorials say `Press Enter to continue, or Down Arrow to review the report.`

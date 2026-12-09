@@ -1,4 +1,4 @@
-/* kc_setup_help.js - v3.70.0
+/* kc_setup_help.js - v3.70.0 (How to play guides v3.76.0)
  *
  * Mission setup screen help, shared by every mission setup screen (Brian,
  * 2026-12-09, after a tester froze on a setup screen with the intro off).
@@ -12,9 +12,16 @@
  * 3. X: plays the instructions when they are not playing. X while they are
  *    playing stops them and flips the saved on/off setting, and says which.
  *
+ * 4. How to play guides (v3.76.0, Brian 2026-12-09). Row 1 of every setup
+ *    screen opens a guide read one step at a time: Down next, Up previous,
+ *    Enter or Escape back to the setup screen. The last step always ends
+ *    with "Press Escape to return to the mission setup screen." While a
+ *    guide is open the idle prompt waits and X does nothing.
+ *
  * Adding a mission: add its setup status to `screens` below with its intro
  * id and recorded clip (src) or spoken text, and call
- * KC.setupHelp.pressX() for its X key.
+ * KC.setupHelp.pressX() for its X key. Give it a How to play row 1 that
+ * calls KC.setupHelp.openGuide() with its steps (`howto` below).
  */
 
 KC.setupHelp = {
@@ -27,28 +34,179 @@ KC.setupHelp = {
     screens: {
         MISSION_START: function() {
             const l = KC.state.activeLesson;
-            return l ? { id: l.id, src: l.audio_briefing || null, text: null } : null;
+            return l ? { id: l.id, src: l.audio_briefing || null, text: null, howto: !!KC.setupHelp.lessonHowtoKey(l) } : null;
         },
-        ARCHIVE_SETUP:  function() { return { id: KC.hub.archiveIntroId,  src: KC.hub.archiveIntroSrc,  text: null }; },
-        ACOUSTIC_SETUP: function() { return { id: KC.hub.acousticIntroId, src: KC.hub.acousticIntroSrc, text: null }; },
-        COMMS_SETUP:    function() { return { id: KC.hub.commsIntroId,    src: KC.hub.commsIntroSrc,    text: null }; },
-        INCIN_SETUP:    function() { return { id: KC.hub.incinIntroId,    src: KC.hub.incinIntroSrc,    text: null }; },
+        ARCHIVE_SETUP:  function() { return { id: KC.hub.archiveIntroId,  src: KC.hub.archiveIntroSrc,  text: null, howto: true }; },
+        ACOUSTIC_SETUP: function() { return { id: KC.hub.acousticIntroId, src: KC.hub.acousticIntroSrc, text: null, howto: true }; },
+        COMMS_SETUP:    function() { return { id: KC.hub.commsIntroId,    src: KC.hub.commsIntroSrc,    text: null, howto: true }; },
+        INCIN_SETUP:    function() { return { id: KC.hub.incinIntroId,    src: KC.hub.incinIntroSrc,    text: null, howto: true }; },
         TYPETEST_SETUP: function() {
-            return { id: KC.hub.ttIntroId, src: null, text: KC.hub.ttIntroText(), paused: KC.hub.ttPage !== null };
+            return { id: KC.hub.ttIntroId, src: null, text: KC.hub.ttIntroText(), paused: KC.hub.ttPage !== null, howto: true };
         },
         ENGINE_SETUP:   function() {
             return {
                 id: KC.hub.engineIntroId,
                 src: KC.hub.engineIntroSrc || null,
                 text: KC.hub.engineIntroText || null,
-                paused: KC.hub.engineHowtoIndex >= 0          // How to play pages are open
+                howto: true
             };
+        }
+    },
+
+    // --- HOW TO PLAY GUIDES (v3.76.0) ---
+    // Steps for each mission, read one at a time. Engine Tuning keeps its
+    // steps in kc_hub.js (engineHowto); Typing Certification has its own
+    // pages in mission_typetest.js.
+    howto: {
+        reflex: [
+            "Starting. After you press Enter on Start mission, you hear three, two, one, go. Then the first ship system is called.",
+            "Each call. You hear a ship system, such as Boosters or Cargo. Press the key for its first letter: B for Boosters, C for Cargo. If you wait about two seconds, you hear the letter itself, for example Type B.",
+            "Right and wrong. A click means right, and the next system is called at once. A buzz means wrong, and you hear the letter to type.",
+            "Sparks. Every wrong key makes the sparking sound louder. Four wrong keys before you recover blow up the system and end the mission. Five right keys in a row calm the sparks by one step.",
+            "Settings. Quadrant chooses which keys are used. Hand Mode chooses left hand, right hand or both. Length is 12, 24 or 36 systems.",
+            "The end. After the last system, your report gives your speed and accuracy. Escape leaves at any time."
+        ],
+        race: [
+            "The race. You and Commander Keyboard race to type the same word. Whoever finishes it first wins the point.",
+            "Each word. Junie says the word, and then it is spelled letter by letter. Commander Keyboard starts typing straight away. You hear him say each letter with a key click, and sometimes he mutters while he thinks.",
+            "Your answer. Type the word and press Space or Enter. A success sound means the point is yours. Backspace fixes a typo before you press Space.",
+            "A wrong word. If what you typed does not match, you hear a buzz and your typing is cleared. Type the whole word again. Commander Keyboard keeps going while you do.",
+            "If he finishes first, you hear Point to Commander, and the next word starts.",
+            "Settings. Difficulty sets his speed, from Cadet at 2 seconds a letter to Commander at less than half a second. Length is 8, 14 or 20 words. Quadrant chooses which keys the words use.",
+            "Winning. Win more words than Commander Keyboard for a victory and a Logic Shard. Escape leaves at any time."
+        ],
+        stream: [
+            "The stream. Characters drop into a queue, one at a time, on a steady beat. You hear a drop sound each time. Clear the queue faster than it fills.",
+            "The front of the queue. You hear the character at the front. Type it, and the next one is said. A wrong key costs points, and the character is said again.",
+            "The load. The drop sound gets harsher as the queue grows. At 4 you hear Warning, at 5 Critical. At 6 the buffer overflows and the mission fails.",
+            "Space tells you how many are in the queue and what the target is. It never counts as a mistake.",
+            "Phases. There are three phases. Between them you hear Phase 2 or Phase 3, the queue is cleared, and you get a 4 second break.",
+            "Scoring. Faster answers score more: under half a second is 100 points, under a second is 50, slower is 20. A wrong key takes away 50.",
+            "Settings. Difficulty sets the drop beat, from 1.6 seconds down to 0.8 seconds. Length makes each phase 10, 20 or 30 seconds. Quadrant and Hand Mode choose the keys.",
+            "Winning. Last all three phases and clear the queue. Escape leaves at any time."
+        ],
+        launch: [
+            "The goal. The Core reads a launch code one character at a time. Type it back exactly. Press Space to begin, and Space again for each new code.",
+            "Modes. The Mode row picks Shadow, Recall or Sequence.",
+            "Shadow. Type along while the code is read. You do not have to wait.",
+            "Recall. Wait for the tone at the end of the code, then type it. Typing before the tone is an early launch: 10 seconds off the clock, and you type the code again after the tone.",
+            "Right and wrong in Shadow and Recall. A whole code right gives Code accepted. One wrong key rejects the code and tells you what was expected; press Space for the next code. Down Arrow repeats the code, but costs 10 seconds.",
+            "The clock. Shadow and Recall last 30, 60 or 120 seconds, set by Length. Beeps warn at 15 and 10 seconds and on each of the last 5. Each code scores 10 points a character.",
+            "Sequence. No clock. The Core reads a chain, and after the tone you type the whole chain. Each round adds one link, and the next chain plays by itself. One wrong key breaks the chain and ends the run. Down Arrow repeats the chain, once a run. Your best chain in each zone is saved.",
+            "Settings. Quadrant chooses the characters: numbers on the number pad or the number row, letters, symbols, or a mix. In the number pad zone only number pad keys count. Code Length is 4 to 12. In Sequence mode that row is Start Length, 2 to 6.",
+            "Escape leaves at any time."
+        ],
+        archive: [
+            "The goal. Snippy is restoring old Earth records about animals. You spell each animal's name, one letter at a time. There is no clock and no hurry.",
+            "Before the first animal. With Home Row Intro on, Belle helps you find the home row, using the bumps on F and J. Then she reminds you about Space. Enter skips either one.",
+            "Each animal. You hear the animal's sound, and Belle names it, for example: Listen! That's a dog! Let's spell dog.",
+            "Each letter. Belle says the letter to type. With Finger Guide on, she also says which finger to use and where the key is.",
+            "Right and wrong. A chime means right, and Belle gives the next letter. A knock means wrong. Belle says which key you pressed and how to reach the right one.",
+            "Space says the current letter again, with its finger guide unless the guide is off. Keys pressed while Belle is talking are ignored, and a soft tick tells you so.",
+            "Each play has 5 animals. Level 1 is three-letter words, Level 2 four letters, Level 3 five letters, Level 4 long words. Escape leaves at any time."
+        ],
+        acoustic: [
+            "The goal. The virus has chewed holes in the crew's voice messages. Each message plays with one word lost under static. Type the missing word and press Enter, so Snippy can deliver it.",
+            "Listening. Space plays the message again at any time. Backspace fixes typos.",
+            "Right. The repaired message plays clean, and the next message begins.",
+            "Wrong. You hear a knock, your screen reader says what you typed, and the message plays again. After 2 misses, Snippy plays just the missing word. After 3, the word is told and spelled, and you type it to move on.",
+            "If you go quiet, the message plays again after 10 seconds, then every 15 seconds.",
+            "Levels. Levels 1 and 2 use home row and top row keys, with short words and then longer ones. Level 3 uses any letters, in longer messages. Level 4 has two missing words, filled one at a time.",
+            "Escape leaves at any time, with no penalty."
+        ],
+        comms: [
+            "The idea. The crew are AIs with no hands, so you type their side of the talk. On this menu, choose who to talk to: Junie, Jerry, then Lieutenant Deiter.",
+            "Each turn. A crew member speaks. Then they either offer choices, and you type the word of the one you want, or they ask for one word, and you type it. Press Enter to answer. Backspace fixes typos.",
+            "Space repeats the question and any choices.",
+            "Help with Junie and Jerry. Miss once and you hear the question again. Miss twice and you get the first letter. Miss three times and the word is spelled for you.",
+            "Remember your words. The words you type for Junie and Jerry are the ones Lieutenant Deiter respects, and he asks for every one.",
+            "Deiter's Deductions. It unlocks after you talk to Junie and Jerry. No timer and no hints. Three wrong answers and you are out. A one-letter slip gets Precision! and no strike. Beat him for the Security Badge.",
+            "Escape leaves any conversation, with no penalty."
+        ],
+        incinerator: [
+            "The goal. The garbage chute jammed and the incinerator is overheating. Talk to Snippy first. Then fight the Incinerator to win the Access Card to the Service Elevator.",
+            "Heat. Heat runs from 0 to 100 and rises on its own. Every right key vents heat. Misses and slow answers add heat. A crackling drone gets louder and higher as it heats up, and Snippy warns you at 75.",
+            "Meltdown. At 100 the chamber melts down, and only the stage you were on starts again.",
+            "Stage 1, Sort the Trash. Snippy calls a system, such as Fuel or Grid. Type its first letter before the call burns up.",
+            "Stage 2, Burn Queue. Letters drop into a queue, faster and faster. Type the one at the front. A long queue runs hotter.",
+            "Stage 3, Heavy Trash. Type home row words, letter by letter.",
+            "Keys. Home row only: A S D F G H J K L. Space repeats the current call, letter or word and tells you the heat. Enter skips Snippy's briefing. Escape leaves with no penalty."
+        ]
+    },
+
+    HOWTO_ROW: "How to play, press Enter for a step-by-step guide",
+    HOWTO_NEW: "New here? Choose How to play, the first row.",
+    HOWTO_LAST: "That's the last step. Press Escape to return to the mission setup screen.",
+    HOWTO_FIRST: "Down Arrow for the next step. Escape goes back to the mission setup screen.",
+    HOWTO_FOOTER: "[Down: next step | Up: previous | Escape: back to mission setup]",
+
+    guide: null,         // null, or { status, title, steps, index, onClose }
+
+    // The shared setup screen (kc_mission_core.js) serves four missions.
+    lessonHowtoKey: function(lesson) {
+        if (!lesson) return null;
+        const map = { "D00-MISSION-REFLEX": "reflex", "D00-MISSION-RACE": "race", "ARC-STREAM-01": "stream", "D00-MISSION-LAUNCH": "launch" };
+        return Object.prototype.hasOwnProperty.call(map, lesson.id) ? map[lesson.id] : null;
+    },
+
+    guideOpen: function() {
+        if (this.guide && this.guide.status !== KC.state.status) this.guide = null;   // left the screen
+        return this.guide !== null;
+    },
+
+    // title: shown on screen, e.g. "SYSTEM OVERRIDE". steps: array of text.
+    // onClose: re-renders the setup screen.
+    openGuide: function(title, steps, onClose) {
+        if (!Array.isArray(steps) || steps.length === 0) return;
+        if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro();
+        if (KC.audio && KC.audio.clearIntroCallback) KC.audio.clearIntroCallback();
+        this.textHoldUntil = 0;
+        this.guide = { status: KC.state.status, title: title, steps: steps, index: 0, onClose: onClose };
+        this.stepGuide(0);
+    },
+
+    stepGuide: function(dir) {
+        const g = this.guide;
+        if (!g) return;
+        const n = g.steps.length;
+        g.index = Math.max(0, Math.min(n - 1, g.index + dir));
+        const i = g.index;
+        const last = (i === n - 1);
+        let shown = `${g.title} — HOW TO PLAY\n\nSTEP ${i + 1} OF ${n}\n\n${g.steps[i]}`;
+        if (last) shown += `\n\n${this.HOWTO_LAST}`;
+        KC.els.displayText.textContent = `${shown}\n\n${this.HOWTO_FOOTER}`;
+        let tail = "";
+        if (last) tail = ` ${this.HOWTO_LAST}`;
+        else if (i === 0 && dir === 0) tail = ` ${this.HOWTO_FIRST}`;
+        this.say(`Step ${i + 1} of ${n}. ${g.steps[i]}${tail}`);
+    },
+
+    closeGuide: function() {
+        const g = this.guide;
+        this.guide = null;
+        this.idleSince = Date.now();
+        this.prompts = 0;
+        if (g && typeof g.onClose === "function") g.onClose();
+    },
+
+    // Keys while a guide is open (from KC.input, before the screen's own keys).
+    guideKey: function(e) {
+        if (e.repeat) return;
+        e.preventDefault();
+        const click = () => { if (KC.audio && KC.audio.playSound) KC.audio.playSound('click'); };
+        if (e.key === "ArrowDown")    { click(); this.stepGuide(1); }
+        else if (e.key === "ArrowUp") { click(); this.stepGuide(-1); }
+        else if (e.key === "Enter" || e.key === "Escape") {
+            click();
+            if (KC.input && KC.input.flush) KC.input.flush();
+            this.closeGuide();
         }
     },
 
     MSG_DEFAULT: "X: hear mission instructions",
     MSG_OFF_PROMPT: "The mission instructions are turned off. Press X to hear them.",
     MSG_NAV: "Use the Up and Down Arrows to choose, then press Enter on Start mission.",
+    MSG_NAV_HOWTO: "How to play, the first row, explains the mission.",   // v3.76.0
     MSG_ON_PROMPT_X: "Press X to hear the instructions again.",
     MSG_NOW_ON: "Mission instructions on. They will play each time you open this mission.",
     MSG_NOW_OFF: "Mission instructions off.",
@@ -70,7 +228,9 @@ KC.setupHelp = {
 
     info: function() {
         const fn = Object.prototype.hasOwnProperty.call(this.screens, KC.state.status) ? this.screens[KC.state.status] : null;
-        return fn ? fn() : null;
+        const info = fn ? fn() : null;
+        if (info && this.guideOpen()) info.paused = true;      // v3.76.0: a How to play guide is open
+        return info;
     },
 
     hasInstructions: function(info) {
@@ -171,9 +331,10 @@ KC.setupHelp = {
 
     prompt: function(info) {
         let text;
-        if (!this.hasInstructions(info))       text = this.MSG_NAV;
-        else if (this.isDisabled(info.id))     text = this.MSG_OFF_PROMPT;
-        else                                   text = `${this.MSG_NAV} ${this.MSG_ON_PROMPT_X}`;
+        const nav = info.howto ? `${this.MSG_NAV} ${this.MSG_NAV_HOWTO}` : this.MSG_NAV;
+        if (!this.hasInstructions(info))       text = nav;
+        else if (this.isDisabled(info.id))     text = info.howto ? `${this.MSG_OFF_PROMPT} ${this.MSG_NAV_HOWTO}` : this.MSG_OFF_PROMPT;
+        else                                   text = `${nav} ${this.MSG_ON_PROMPT_X}`;
         this.say(text);
         this.showHint(text, "prompt");
     },
