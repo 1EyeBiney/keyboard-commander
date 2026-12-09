@@ -56,9 +56,10 @@ GAME_DATA.typetest = {
         // v3.74.0: Level 1 is short natural phrases (random words were hard
         // to remember). The id stays "words" so saved settings still match.
         { id: "words",    n: 1, name: "Common phrases",   detail: "lower case, no punctuation",         kind: "phrases" },
-        { id: "sent",     n: 2, name: "Sentences",        detail: "capitals and punctuation",           kind: "sentences" },
-        { id: "hardwords",n: 3, name: "Harder words",     detail: "longer words, lower case, no punctuation", kind: "words", size: 5 },
-        { id: "hardsent", n: 4, name: "Harder sentences", detail: "longer, with colons and semicolons", kind: "sentences" }
+        { id: "sent",     n: 2, name: "Short sentences",  detail: "capitals and punctuation",           kind: "sentences" },
+        // v3.76.0: the random Harder words level is gone (random words are hard
+        // to remember); saved settings for it move to Harder sentences.
+        { id: "hardsent", n: 3, name: "Harder sentences", detail: "longer, with harder words, colons and semicolons", kind: "sentences" }
     ],
     lengths: [
         { min: 1, name: "1 minute, quick check" },
@@ -177,92 +178,98 @@ GAME_DATA.typetest = {
         "the snow fell all night long"
     ],
 
-    // 5 to 9 words. Capitals: first word implied, names called out.
+    // v3.76.0: Level 2, short sentences of 3 to 6 words so they fit in memory.
+    // Capitals: first word implied, names called out.
     sentences: [
-        "Snippy says the coffee machine is broken again.",
-        "Junie laminated the star map, then the menu.",
-        "Jerry did jazz hands for the whole crew.",
-        "Lieutenant Deiter found dust on the console.",
-        "Is the engine supposed to make that noise?",
-        "Close the hatch before the cargo floats away!",
-        "The lift is stuck between two decks again.",
-        "Amelia wants the report on her desk by noon.",
-        "We need a hand, and we mean that literally.",
-        "The garbage chute is jammed with old socks.",
-        "Who left a pudding cup on the bridge?",
-        "Please keep your hands on the home row.",
-        "The ship hums softly when the engine is tuned.",
-        "Snippy would like a word with you, now.",
-        "Junie made a triple shot latte for the captain.",
-        "Jerry thinks every meeting needs a song.",
-        "Deiter sorted the sugar packets by size.",
-        "Do not press that red button, please.",
-        "The stars look very bright from the top deck.",
-        "Amelia asked if you have been practising.",
-        "The greenhouse smells like tomatoes and soil.",
-        "Is it lunch time yet, or is it later?",
-        "Every key you type helps the crew.",
-        "The virus hid in the comms system for weeks.",
-        "Snippy is the ship, so be nice to her.",
-        "Junie keeps a spare map in every drawer.",
-        "Jerry wrote a vibe report about the vending machine.",
-        "Deiter says a messy desk is a messy mind.",
-        "The cargo bay is cold, so bring a coat.",
-        "We are almost out of synthetic pudding!",
-        "The lights flicker when someone opens the fridge.",
-        "Amelia laughed, then pretended she did not.",
-        "Your typing gets faster every single day.",
-        "Turn left at the elevator, then go straight.",
-        "Who taught the toaster to talk back?",
-        "The incinerator is hot, so stand back.",
-        "Snippy locked the door, then lost the key.",
-        "Junie and Jerry are planning a party.",
-        "The night shift is quiet and calm.",
-        "Deiter checks the logs twice every morning.",
-        "Can you hear the engine room from here?",
-        "Good typing is steady, not rushed.",
-        "Amelia gave you a gold star, sort of.",
-        "The comms panel blinks green when it works.",
-        "Jerry brought snacks, and nobody complained."
+        "Snippy broke the coffee machine.",
+        "Junie laminated the menu again.",
+        "Jerry loves jazz hands.",
+        "Deiter found dust everywhere!",
+        "Is the engine okay?",
+        "Close the hatch, please.",
+        "The lift is stuck.",
+        "Amelia wants your report.",
+        "We need a hand.",
+        "The chute is jammed again.",
+        "Who left pudding here?",
+        "Keep your hands on home row.",
+        "The ship hums softly.",
+        "Snippy wants a word.",
+        "Junie made a latte.",
+        "Jerry sang at the meeting.",
+        "Deiter sorted the sugar.",
+        "Do not press that button!",
+        "The stars look bright tonight.",
+        "Have you been practising?",
+        "The greenhouse smells nice.",
+        "Is it lunch time yet?",
+        "Every key helps the crew.",
+        "The virus hid in comms.",
+        "Be nice to Snippy.",
+        "Junie keeps a spare map.",
+        "Jerry wrote a vibe report.",
+        "Deiter hates messy desks.",
+        "The cargo bay is cold.",
+        "We are out of pudding!",
+        "The lights keep flickering.",
+        "Amelia almost laughed.",
+        "Your typing is improving.",
+        "Turn left, then go straight.",
+        "Who taught the toaster to talk?",
+        "Stand back, it is hot.",
+        "Snippy lost the key.",
+        "Junie and Jerry planned a party.",
+        "The night shift is quiet.",
+        "Deiter checks the logs twice.",
+        "Can you hear the engine?",
+        "Steady typing beats rushing.",
+        "Amelia gave you a star.",
+        "The panel blinks green.",
+        "Jerry brought snacks, thankfully.",
+        "Wait here, please.",
+        "Where did the cat go?",
+        "Good morning, crew!"
     ],
 
-    // 8 to 14 words, harder vocabulary, colons and semicolons.
+    // v3.76.0: Level 3, longer sentences (12 to 15 words) with harder words,
+    // colons and semicolons, to challenge good typists.
     hardSentences: [
-        "The navigation console reported an unexpected anomaly near the asteroid field.",
-        "Deiter alphabetized the sugar packets; nobody asked him to, of course.",
-        "Attention, crew: the cafeteria is serving synthetic pudding again tonight.",
-        "Junie laminated the emergency procedures, then laminated the laminated copy.",
-        "Snippy calculated the trajectory, rounded it down, and blamed the weather.",
-        "The engineering crew replaced three circuits, two sensors, and a fuse.",
-        "Amelia expects precision; Deiter expects precision and a clean desk.",
-        "Warning: the elevator is temporarily unavailable due to excessive dust.",
-        "Jerry organized a surprise party, but announced it over the intercom.",
-        "The science officer measured the temperature, pressure, and humidity twice.",
-        "Captain, we have a problem: the coffee machine has become sentient.",
-        "Efficiency matters; however, accuracy matters more than raw speed.",
-        "The oxygen levels on the ship are stable, although the greenhouse disagrees.",
-        "Before the meeting, Deiter inspected every chair for crumbs and dust.",
-        "Snippy suggested a shortcut through the reactor, which was not helpful.",
-        "Three things matter on this ship: timing, teamwork, and pudding.",
-        "The communications array finally reconnected after several frustrating hours.",
-        "Junie insists that every important document deserves a second lamination.",
-        "Jerry practised his jazz hands in the corridor; the crew applauded politely.",
-        "Lieutenant Deiter believes that a disorganized drawer is a security risk.",
-        "The satellite signal was weak, so the message arrived in fragments.",
-        "Amelia reviewed your progress report and raised one eyebrow, approvingly.",
-        "Please remember: the incinerator is not a suitable place for leftovers.",
-        "The mysterious noise turned out to be a vending machine, again.",
-        "Commander Keyboard types quickly, but he never admits a mistake.",
-        "The cargo manifest lists blankets, batteries, chocolate, and one umbrella.",
-        "Calibrating the thrusters requires patience, steady hands, and quiet focus.",
-        "Snippy apologized for the alarm; it was apparently a scheduled test.",
-        "The library terminal contains every manual, including the confusing ones.",
-        "Your certificate will arrive tomorrow, unless Snippy misplaces it.",
-        "Engineers measure twice and cut once; Deiter measures four times.",
-        "The greenhouse tomatoes are enormous this season, almost suspiciously so.",
-        "Jerry wrote a dramatic poem about the broken elevator; it rhymed.",
-        "The hospital bay is fully stocked with bandages, blankets, and pillows.",
-        "Typing accurately is a skill; typing accurately and quickly is a career."
+        "The navigation console reported an unexpected gravitational anomaly near the uncharted asteroid field.",
+        "Lieutenant Deiter alphabetized every sugar packet in the cafeteria; nobody asked him to, naturally.",
+        "Attention, crew: the cafeteria will be serving synthetic chocolate pudding again this evening.",
+        "Junie laminated the emergency evacuation procedures, then laminated the laminated copy for safekeeping.",
+        "Snippy calculated the trajectory with remarkable precision, rounded it down, and blamed atmospheric interference.",
+        "The engineering team replaced three corroded circuits, two faulty sensors, and a mysterious blown fuse.",
+        "Amelia expects precision and punctuality; Deiter expects precision, punctuality, and a spotless desk.",
+        "Warning: the passenger elevator is temporarily unavailable because of excessive dust in the machinery.",
+        "Jerry organized an elaborate surprise party, but accidentally announced it over the main intercom.",
+        "The science officer measured the temperature, atmospheric pressure, and humidity twice, then a third time.",
+        "Captain, we have a significant problem: the coffee machine appears to have become sentient.",
+        "Efficiency certainly matters aboard this vessel; however, accuracy matters considerably more than raw speed.",
+        "The oxygen levels on the ship remain stable, although the greenhouse tomatoes strongly disagree.",
+        "Before the quarterly meeting, Deiter inspected every chair, table, and windowsill for crumbs.",
+        "Snippy suggested a convenient shortcut through the reactor chamber, which was not particularly helpful.",
+        "Three things matter enormously on this ship: reliable timing, genuine teamwork, and plentiful pudding.",
+        "The communications array finally reconnected after several frustrating hours of meticulous troubleshooting.",
+        "Junie insists that every important document deserves a second, and preferably a third, lamination.",
+        "Jerry rehearsed his jazz hands in the corridor; the maintenance crew applauded politely, if reluctantly.",
+        "Lieutenant Deiter firmly believes that a disorganized drawer represents a genuine security vulnerability.",
+        "The satellite signal was unusually weak, so the encrypted message arrived in scrambled fragments.",
+        "Amelia reviewed your progress report carefully and raised one eyebrow, which counts as approval.",
+        "Please remember: the incinerator is absolutely not a suitable place for disposing of leftovers.",
+        "The mysterious rhythmic knocking turned out to be an elderly vending machine, once again.",
+        "Commander Keyboard types remarkably quickly, but he has never once admitted making a mistake.",
+        "The cargo manifest lists blankets, rechargeable batteries, imported chocolate, and exactly one umbrella.",
+        "Calibrating the thrusters properly requires patience, steady hands, quiet concentration, and strong coffee.",
+        "Snippy apologized for the deafening alarm; it was apparently an unannounced but scheduled test.",
+        "The library terminal contains every technical manual, including the deliberately confusing ones.",
+        "Your official certificate should arrive tomorrow morning, unless Snippy misplaces it somewhere again.",
+        "Experienced engineers measure twice and cut once; Lieutenant Deiter measures at least four times.",
+        "The greenhouse tomatoes are enormous this season, almost suspiciously so, according to Junie.",
+        "Jerry composed a dramatic poem about the broken elevator; surprisingly, every single line rhymed.",
+        "The medical bay is thoroughly stocked with bandages, antiseptic, blankets, and extra pillows.",
+        "Typing accurately is a valuable skill; typing accurately and quickly is a genuine career.",
+        "Although the corridor lights flickered ominously, the night shift remained calm and remarkably productive."
     ]
 };
 
@@ -373,6 +380,7 @@ KC.mission.typetest = {
         this.isActive = true;
         this.cfg = Object.assign({ length: 3, level: "words", voice: "reader", speed: 25, accuracy: 85 }, cfg || {});
         const levels = GAME_DATA.typetest.levels;
+        if (this.cfg.level === "hardwords") this.cfg.level = "hardsent";   // v3.76.0: level removed
         this.level = levels.find(l => l.id === this.cfg.level) || levels[0];
         this.lengthMs = Math.max(1, this.cfg.length | 0) * 60000;
         this.line = "";
@@ -960,7 +968,7 @@ KC.mission.typetest = {
         const blocks = this._payReward(met, firstMet);
         const entry = {
             date: new Date().toISOString(), length: this.cfg.length, level: this.level.id,
-            net: net, acc: acc, gross: Math.round(s.gross), errors: s.errors,
+            net: net, acc: acc, gross: Math.floor(s.gross), errors: s.errors,
             lines: this.results.length, ms: Math.round(this.typingMs),
             speed: this.cfg.speed, accuracy: this.cfg.accuracy, met: met
         };
@@ -985,7 +993,7 @@ KC.mission.typetest = {
             `Result: ${verdict}`,
             `Net speed: ${net} words per minute, target ${this.cfg.speed}`,
             `Accuracy: ${acc} percent, target ${this.cfg.accuracy}`,
-            `Raw speed: ${Math.round(s.gross)} words per minute, before mistakes are taken off`,
+            `Raw speed: ${Math.floor(s.gross)} words per minute, before mistakes are taken off`,
             `Mistakes left in: ${s.errors}, in ${s.typedChars - this.results.length} characters typed`,
             `Backspace presses: ${this.backspaces}`,
             `Typing time: ${this._fmtTime(this.typingMs)}, ${this.results.length} ${this.results.length === 1 ? "line" : "lines"}, ${GAME_DATA.typetest.levels.find(l => l.id === this.level.id).name}`,
@@ -1206,7 +1214,7 @@ Object.assign(KC.hub, {
         "Backspace fixes mistakes, as in a document. Fixing takes time, and mistakes you leave in count against you. There are no right or wrong sounds while you type.",
         "Punctuation. The sentence levels say punctuation by name: comma, period, question mark, exclamation point, colon and semicolon. Those are marks to type, not words to spell. When you hear comma, press the comma key.",
         "Capitals. Every line starts with a capital letter, so the first word is never called out. Every other capital is called out with the word capital before it. Capital Junie means type Junie with a capital J.",
-        "Levels. Level 1 is short everyday phrases, all lower case with no punctuation. Level 2 is sentences with capitals and punctuation. Level 3 is longer single words, lower case, with sound-alike words such as to, too and two left out. Level 4 is longer sentences with colons and semicolons.",
+        "Levels. Level 1 is short everyday phrases, all lower case with no punctuation. Level 2 is short sentences with capitals and punctuation. Level 3 is longer sentences with harder words, colons and semicolons, for strong typists.",
         "The test ends when your typing time reaches the length you chose, after the line you are on. Escape leaves at any time, and nothing is saved.",
         "Your results. Net speed in words per minute, where every 5 characters count as one word and mistakes left in are taken off. Then accuracy, whether you meet the target, the keys you missed most with a mission to practise, and every line with a mistake. Each test is saved in History, row 6."
     ],
@@ -1220,6 +1228,7 @@ Object.assign(KC.hub, {
         const s = p.settings.typetest;
         const d = { length: 3, level: "words", voice: "reader", speed: 25, accuracy: 85 };
         Object.keys(d).forEach(k => { if (s[k] === undefined) s[k] = d[k]; });
+        if (s.level === "hardwords") s.level = "hardsent";        // v3.76.0: level removed
         return s;
     },
 
@@ -1324,7 +1333,8 @@ Object.assign(KC.hub, {
         return hist.map(h => {
             const dt = new Date(h.date);
             const when = isNaN(dt.getTime()) ? "" : dt.toLocaleDateString(undefined, { month: "long", day: "numeric" }) + ", ";
-            const lv = (levels.find(l => l.id === h.level) || levels[0]).name;
+            const found = levels.find(l => l.id === h.level);
+            const lv = found ? found.name : (h.level === "hardwords" ? "Harder words (retired level)" : "Typing");
             return `${when}${h.length} minute ${lv} test: ${h.net} words per minute, ${h.acc} percent accuracy, ${h.met ? "met" : "did not meet"} the target of ${h.speed} and ${h.accuracy}.`;
         });
     },
