@@ -25,7 +25,8 @@
  *          "capital" before every capital letter except the line's first.
  *          The spoken text never contains the marks themselves, so the
  *          screen reader's punctuation setting cannot double them.
- *          "Recorded words" plays Junie's recorded word clips one after
+ *          (v3.75.0: screen reader only; the recorded-word player is unused.)
+ *          "Recorded words" played Junie's recorded word clips one after
  *          another for word levels (sentences cannot be made from them).
  *
  * Setup screen (TYPETEST_SETUP) lives at the end of this file on KC.hub.
@@ -285,13 +286,15 @@ KC.handlers.typetest = {
             return;
         }
 
-        // v3.74.0: Backslash spells the word you are on. It never appears in
-        // a line, so it is not typed.
-        if (e.key === "\\") {
+        // v3.75.0: Slash spells the word you are on (Shift+Slash still types
+        // a question mark). Slash never appears in a line, so it is not typed.
+        // Backslash, next to Enter, does nothing and is not typed.
+        if (e.key === "/") {
             e.preventDefault();
             if (m.state === "LINE") m.spellWord();
             return;
         }
+        if (e.key === "\\") { e.preventDefault(); return; }
 
         // Esc is handled by the ACTIVE_TYPING killswitch.
         if (e.key === "Escape") return;
@@ -413,14 +416,12 @@ KC.mission.typetest = {
         this.lineNo = 1;
         this._render();
         const rec = this._getRecord();
-        const recorded = this._usesRecorded();
         let open;
         if (rec.history.length === 0) {
-            open = "Commander Keyboard: So, you want my job. Let's see those hands, then. I read a line, you type it, then press Enter. Your clock only runs while you type. Tab hears the rest of a line, Shift Tab the whole line, and Backslash spells the word you're on. The clock stops while you listen.";
+            open = "Commander Keyboard: So, you want my job. Let's see those hands, then. I read a line, you type it, then press Enter. Your clock only runs while you type. Tab hears the rest of a line, Shift Tab the whole line, and Slash, the question mark key without Shift, spells the word you're on. The clock stops while you listen.";
         } else {
             open = "Commander Keyboard: Back again? Fine. Same rules. I read, you type, Enter sends.";
         }
-        if (this.cfg.voice === "recorded" && !recorded) open += " Recorded words only work on Level 3 for now, so your screen reader reads the lines.";
         open += " First line.";
         // His voice first (a short "hmm"), then the screen reader.
         this._ckMutter(["ck_mut_hmm1", "ck_mut_hmm2", "ck_mut_umm1"], tok, () => {
@@ -474,8 +475,10 @@ KC.mission.typetest = {
      *  Lines
      * ==================================================================== */
 
+    // v3.75.0 (Brian): the test uses screen reader speech and the screen
+    // only. The recorded-word player below is kept but never used.
     _usesRecorded: function() {
-        return this.cfg.voice === "recorded" && this.level.kind === "words" && this._recPool().length >= 12;
+        return false;
     },
 
     _shuffle: function(a) {
@@ -615,7 +618,29 @@ KC.mission.typetest = {
         const v = raw.replace(/^\s+/, "");
         if (v === "") return 0;
         const parts = v.split(/\s+/);
-        return parts.length - 1;                              // a trailing space leaves an empty last part
+        let k = parts.length - 1;                             // a trailing space leaves an empty last part
+        // v3.75.0: a word whose letters are all typed counts as finished even
+        // before Space, so Tab and Slash move on to the next word.
+        const words = this.line.split(" ");
+        const letters = (w) => String(w || "").replace(/[^A-Za-z]/g, "").length;
+        const cur = parts[k];
+        if (cur !== "" && k < words.length && letters(cur) >= letters(words[k])) k += 1;
+        return k;
+    },
+
+    // Names of the punctuation that ends word k-1 but is not typed yet,
+    // when its letters are all typed and Space has not been pressed.
+    _missingTail: function(k) {
+        const raw = (KC.els && KC.els.inputTrap) ? String(KC.els.inputTrap.value || "") : "";
+        if (k < 1 || raw === "" || /\s$/.test(raw)) return "";
+        const words = this.line.split(" ");
+        const want = (String(words[k - 1] || "").match(/[^A-Za-z]+$/) || [""])[0];
+        if (!want) return "";
+        const parts = raw.replace(/^\s+/, "").split(/\s+/);
+        const got = (String(parts[parts.length - 1] || "").match(/[^A-Za-z]+$/) || [""])[0];
+        if (got.length >= want.length) return "";
+        const names = { ",": "comma", ".": "period", "?": "question mark", "!": "exclamation point", ":": "colon", ";": "semicolon", "'": "apostrophe", "-": "dash" };
+        return want.slice(got.length).split("").map(ch => names[ch] || ch).join(" ");
     },
 
     // Tab: only the part of the line not typed yet, from the word you are on.
@@ -625,12 +650,17 @@ KC.mission.typetest = {
         const words = this.line.split(" ");
         const k = this._wordIndex();
         if (k === 0) { this.repeatLine(); return; }
+        // Letters of the last word typed but its punctuation not yet: say the
+        // missing marks first ("comma then the menu period").
+        const tail = this._missingTail(k);
         if (k >= words.length) {
+            if (tail) { this._pauseFor(this._wordsMs(1)); this._say(tail); return; }
             this._say("That was the last word. Press Enter to send the line. Shift Tab hears the whole line.");
             return;
         }
         const rest = words.slice(k);
-        this._pauseFor(this._wordsMs(rest.length));
+        this._pauseFor(this._wordsMs(rest.length + (tail ? 1 : 0)));
+        if (tail) { this._say(`${tail} ${this.speechFor(rest.join(" "), false)}`); return; }
         if (this._usesRecorded()) {
             this._playWords(rest, this.dictationId);
             return;
@@ -638,14 +668,20 @@ KC.mission.typetest = {
         this._say(this.speechFor(rest.join(" "), false));
     },
 
-    // Backslash: spell the word you are on, saying capital where needed and
+    // Slash: spell the word you are on, saying capital where needed and
     // punctuation by name.
     spellWord: function() {
         if (this.state !== "LINE") return;
         this._clearIdle();
         const words = this.line.split(" ");
-        const k = Math.min(this._wordIndex(), words.length - 1);
-        const w = words[k];
+        let idx = this._wordIndex();
+        // A word still missing its punctuation is not finished: spell it.
+        if (idx > 0 && this._missingTail(idx)) idx -= 1;
+        if (idx >= words.length) {
+            this._say("That was the last word. Press Enter to send the line. Shift Tab hears the whole line.");
+            return;
+        }
+        const w = words[idx];
         const names = { ",": "comma", ".": "period", "?": "question mark", "!": "exclamation point", ":": "colon", ";": "semicolon", "'": "apostrophe", "-": "dash" };
         const letters = [];
         w.split("").forEach(ch => {
@@ -1047,7 +1083,7 @@ KC.mission.typetest = {
         if (this.state === "COMPLETE" || this.state === "FINISHING") return;
         const typed = (KC.els.inputTrap && (this.state === "LINE")) ? KC.els.inputTrap.value : "";
         const total = this.lengthMs / 60000;
-        KC.els.displayText.textContent = `TYPING CERTIFICATION — ${this.level.name.toUpperCase()}\n\nLINE ${this.lineNo}\n\n${this.line}\n\n> ${typed}_\n\n[Type the line, Enter: next line | Tab: rest of the line | Shift+Tab: whole line | \\: spell the word | Escape: leave, nothing saved]\n\nTyping time ${this._clock(this.typingMs + this._lineElapsed(performance.now()))} of ${total}:00${this.pauseFrom && performance.now() < this.pauseTo ? " (paused while listening)" : ""}`;
+        KC.els.displayText.textContent = `TYPING CERTIFICATION — ${this.level.name.toUpperCase()}\n\nLINE ${this.lineNo}\n\n${this.line}\n\n> ${typed}_\n\n[Type the line, Enter: next line | Tab: rest of the line | Shift+Tab: whole line | /: spell the word | Escape: leave, nothing saved]\n\nTyping time ${this._clock(this.typingMs + this._lineElapsed(performance.now()))} of ${total}:00${this.pauseFrom && performance.now() < this.pauseTo ? " (paused while listening)" : ""}`;
     },
 
     _clock: function(ms) {
@@ -1147,13 +1183,13 @@ KC.mission.typetest = {
 
 /* =========================================================================
  *  4. SETUP SCREEN — KC.hub (status TYPETEST_SETUP)
- *  Rows: How to play, Length, Level, Line voice, Target speed, Target
+ *  Rows: How to play, Length, Level, Target speed, Target
  *  accuracy, History, Start mission. Choices saved in
  *  profile.settings.typetest.
  * ========================================================================= */
 Object.assign(KC.hub, {
     ttIndex: 0,
-    ttRows: ["howto", "length", "level", "voice", "speed", "accuracy", "history", "start"],
+    ttRows: ["howto", "length", "level", "speed", "accuracy", "history", "start"],
     ttIntroId: "D00-TYPETEST",
     ttPage: null,             // null | "howto" | "history"
     ttPageIndex: 0,
@@ -1166,18 +1202,15 @@ Object.assign(KC.hub, {
     ttHowto: [
         "Commander Keyboard reads one line at a time. Type it exactly as you hear it, then press Enter for the next line.",
         "Your clock starts on your first key of each line and stops when you press Enter. Listening time is never counted, so you can hear the whole line before you start.",
-        "Hearing it again. Tab says the rest of the line, from the word you are on. Shift Tab says the whole line. Backslash spells the word you are on, letter by letter, and says capital where one is needed. Your clock stops while these are spoken, and starts again with your next key.",
+        "Hearing it again. Tab says the rest of the line, from the word you are on. Shift Tab says the whole line. Slash spells the word you are on, letter by letter, and says capital where one is needed. Slash is the question mark key, pressed without Shift; with Shift it still types a question mark. Once you have typed all the letters of a word, Tab and Slash move on to the next word, even before you press Space. Your clock stops while these are spoken, and starts again with your next key.",
         "Backspace fixes mistakes, as in a document. Fixing takes time, and mistakes you leave in count against you. There are no right or wrong sounds while you type.",
         "Punctuation. The sentence levels say punctuation by name: comma, period, question mark, exclamation point, colon and semicolon. Those are marks to type, not words to spell. When you hear comma, press the comma key.",
         "Capitals. Every line starts with a capital letter, so the first word is never called out. Every other capital is called out with the word capital before it. Capital Junie means type Junie with a capital J.",
         "Levels. Level 1 is short everyday phrases, all lower case with no punctuation. Level 2 is sentences with capitals and punctuation. Level 3 is longer single words, lower case, with sound-alike words such as to, too and two left out. Level 4 is longer sentences with colons and semicolons.",
         "The test ends when your typing time reaches the length you chose, after the line you are on. Escape leaves at any time, and nothing is saved.",
-        "Your results. Net speed in words per minute, where every 5 characters count as one word and mistakes left in are taken off. Then accuracy, whether you meet the target, the keys you missed most with a mission to practise, and every line with a mistake. Each test is saved in History, row 7."
+        "Your results. Net speed in words per minute, where every 5 characters count as one word and mistakes left in are taken off. Then accuracy, whether you meet the target, the keys you missed most with a mission to practise, and every line with a mistake. Each test is saved in History, row 6."
     ],
 
-    ttChoices: {
-        voice: [["reader", "Screen reader"], ["recorded", "Recorded words, Level 3 only"]]
-    },
 
     ttSettings: function() {
         const p = KC.state && KC.state.profile;
@@ -1218,10 +1251,6 @@ Object.assign(KC.hub, {
             case "level": {
                 const L = d.levels.find(x => x.id === s.level) || d.levels[0];
                 return `Level ${L.n}: ${L.name}, ${L.detail}${pos(this.ttPos(d.levels.map(x => x.id), L.id))}`;
-            }
-            case "voice": {
-                const c = this.ttChoices.voice.find(x => x[0] === s.voice) || this.ttChoices.voice[0];
-                return `Line voice: ${c[1]}${pos(this.ttPos(this.ttChoices.voice.map(x => x[0]), c[0]))}`;
             }
             case "speed": return `Target speed: ${s.speed} words per minute${pos(this.ttPos(d.speeds, s.speed))}`;
             case "accuracy": return `Target accuracy: ${s.accuracy} percent${pos(this.ttPos(d.accuracies, s.accuracy))}`;
@@ -1280,7 +1309,6 @@ Object.assign(KC.hub, {
         };
         if (row === "length") s.length = step(d.lengths.map(x => x.min), s.length);
         else if (row === "level") s.level = step(d.levels.map(x => x.id), s.level);
-        else if (row === "voice") s.voice = step(this.ttChoices.voice.map(x => x[0]), s.voice);
         else if (row === "speed") s.speed = step(d.speeds, s.speed);
         else if (row === "accuracy") s.accuracy = step(d.accuracies, s.accuracy);
         else { this.renderTypetestSetup(false); return; }
@@ -1341,7 +1369,7 @@ Object.assign(KC.hub, {
         KC.state.status = "ACTIVE_TYPING";
         KC.mission.activeHandler = KC.handlers.typetest;
         if (KC.input && KC.input.flush) KC.input.flush();
-        KC.mission.typetest.init({ length: s.length, level: s.level, voice: s.voice, speed: s.speed, accuracy: s.accuracy });
+        KC.mission.typetest.init({ length: s.length, level: s.level, speed: s.speed, accuracy: s.accuracy });
         KC.mission.typetest.start();
     }
 });
