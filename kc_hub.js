@@ -578,7 +578,7 @@ KC.hub = {
     commsIndex:   0,
     commsCursor:  0,           // v3.68.0: 0..n-1 = a character row, n = Start mission
     commsIntroId: "D01-COMMS",
-    commsIntroSrc: "audio/intros/comms.mp3",
+    commsIntroSrc: "audio/intros/comms.mp3?v=2",              // v3.69.1: v2 adds the remember-your-answers line
     commsIntroText: "Crew Comms. The virus knocked out ship comms, and the crew are AIs with no hands, so you type their side of the talk. Listen, type the word for your reply, and press Enter. Space repeats the question. Talk to Junie and Jerry to learn the words Lieutenant Deiter respects, then face Deiter's Deductions for the Security Badge.",
 
     enterCommsSetup: function(replay = false) {
@@ -650,7 +650,10 @@ KC.hub = {
             ? this.startRowSpeech(startDetail, total, total)
             : `${this.commsRowText(order[this.commsIndex])}, ${this.commsCursor + 1} of ${total}.`;
         // v3.69.0 (Brian): tell players the Junie and Jerry answers come back with Deiter.
-        const remember = this.commsRecord().badge ? "" : "Remember the words you type for Junie and Jerry. Lieutenant Deiter will ask you for every one of them. ";
+        // v3.69.1: Amelia's recorded intro now says it, so the spoken line is only
+        // used when her intro is not playing.
+        const introWillPlay = isEntering && !this.commsSkipIntro && !this.isCommsIntroDisabled();
+        const remember = (this.commsRecord().badge || introWillPlay) ? "" : "Remember the words you type for Junie and Jerry. Lieutenant Deiter will ask you for every one of them. ";
         const lead = isEntering ? "Crew Comms setup. " + remember + "Use the arrow keys to choose who to talk to, Enter to begin. Press X to toggle intro message. " : "";
         const announceText = `${lead}${row}`;
 
