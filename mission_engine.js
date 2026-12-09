@@ -290,6 +290,8 @@ KC.mission.engine = {
         this._stopHum();
         if (this.master) { try { this.master.disconnect(); } catch (err) { /* gone */ } }
         this.master = null;
+        if (this.limiter) { try { this.limiter.disconnect(); } catch (err) { /* gone */ } }
+        this.limiter = null;
         if (this.isActive && KC.bgm && KC.bgm.duck) KC.bgm.duck(false);
         this.isActive = false;
         if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
@@ -518,8 +520,8 @@ KC.mission.engine = {
         }
         this._hiss(at(p.beats - 0.5));
         // End of your bar.
-        this._chime(at(p.beats), 784, 0.06);
-        this._chime(at(p.beats + 0.25), 523, 0.06);
+        this._chime(at(p.beats), 784, 0.1);   // v3.71.1: was 0.06
+        this._chime(at(p.beats + 0.25), 523, 0.1);
 
         this.events = p.notes.map(nt => ({ time: at(nt.t), k: nt.k, judged: false, grade: null, pressed: null, off: 0 }));
         this.restSlots = p.rests.map(r => ({ time: at(r), hit: false }));
@@ -973,8 +975,16 @@ KC.mission.engine = {
         if (!ctx) return null;
         if (!this.master) {
             this.master = ctx.createGain();
-            this.master.gain.value = 0.9;
-            this.master.connect(ctx.destination);
+            this.master.gain.value = 0.8;           // v3.71.1: was 0.9 (the limiter adds gain)
+            // v3.71.1: the game-made sounds were raised, so a fast limiter
+            // keeps loud moments (a chord of cylinders) from distorting.
+            if (ctx.createDynamicsCompressor) {
+                const lim = ctx.createDynamicsCompressor();
+                lim.threshold.value = -8; lim.knee.value = 2; lim.ratio.value = 20;
+                lim.attack.value = 0.002; lim.release.value = 0.12;
+                this.master.connect(lim); lim.connect(ctx.destination);
+                this.limiter = lim;
+            } else this.master.connect(ctx.destination);
         }
         return this.master;
     },
@@ -1011,9 +1021,13 @@ KC.mission.engine = {
         return buf;
     },
 
+    // v3.71.1 (Brian: too quiet next to the recorded voices): every
+    // game-made sound is raised by FX_GAIN (2.5 = about 8 dB louder).
+    FX_GAIN: 2.5,
+
     _env: function(g, when, peak, dur) {
         g.gain.setValueAtTime(0.0001, when);
-        g.gain.exponentialRampToValueAtTime(peak, when + 0.004);
+        g.gain.exponentialRampToValueAtTime(peak * this.FX_GAIN, when + 0.004);
         g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
     },
 
@@ -1023,7 +1037,7 @@ KC.mission.engine = {
         const o = ctx.createOscillator(), g = ctx.createGain();
         o.type = bright ? "triangle" : "sine";
         o.frequency.value = bright ? (accent ? 2400 : 2000) : (accent ? 1500 : 1000);
-        this._env(g, when, bright ? 0.16 : 0.12, 0.05);
+        this._env(g, when, bright ? 0.26 : 0.2, 0.05);     // v3.71.1: was 0.16 / 0.12
         o.connect(g); g.connect(dest);
         o.start(when); o.stop(when + 0.06);
     },
@@ -1056,7 +1070,7 @@ KC.mission.engine = {
             const o = ctx.createOscillator(), g = ctx.createGain();
             o.type = "sine";
             o.frequency.value = freq * m;
-            this._env(g, when, (vol || 0.1) / (i + 1), 0.45);
+            this._env(g, when, (vol || 0.16) / (i + 1), 0.45);   // v3.71.1: was 0.1
             o.connect(g); g.connect(dest);
             o.start(when); o.stop(when + 0.5);
         });
@@ -1148,7 +1162,7 @@ KC.mission.engine = {
         o.type = "sine";
         o.frequency.setValueAtTime(2600, when);
         o.frequency.exponentialRampToValueAtTime(3400, when + 0.08);
-        this._env(g, when, 0.05, 0.1);
+        this._env(g, when, 0.1, 0.1);            // v3.71.1: sparkle was 0.05
         o.connect(g); g.connect(dest);
         o.start(when); o.stop(when + 0.11);
     },
@@ -1198,6 +1212,7 @@ KC.mission.engine = {
     // The tuning hum: two sawtooth tones that wobble against each other.
     // The wobble slows as the tune rises; at 100 a soft fifth joins in.
     BASE_HZ: 82.41,
+    HUM_GAIN: 0.08,             // v3.71.1: was 0.05 (about 4 dB louder)
 
     _startHum: function() {
         this._stopHum();
@@ -1218,7 +1233,7 @@ KC.mission.engine = {
             a.connect(lp); b.connect(lp); c.connect(cg); cg.connect(g);
             lp.connect(g); g.connect(out);
             a.start(); b.start(); c.start();
-            g.gain.setTargetAtTime(0.05, ctx.currentTime, 0.6);
+            g.gain.setTargetAtTime(this.HUM_GAIN, ctx.currentTime, 0.6);
             this.hum = { g, lp, a, b, c, cg };
             this._updateHum();
         } catch (err) {
