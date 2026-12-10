@@ -13,6 +13,12 @@ Plan only: nothing built, recorded, committed or pushed.
 - Voice: an Eastern European sounding voice from Brian's ElevenLabs library.
 - Music: its own style (added to the music plan).
 
+## Changes after Brian's first test (v3.82.0, 2026-12-10)
+
+- Level 2 is one easy first name per patient, no ranks or titles.
+- Level 3 uses only short, easy words, names and places. Not a spelling test.
+- Tab spells the word you are on, then says the rest of the target. On the last word it just spells it.
+
 ## In short
 
 - Patients pile into the Medbay waiting room. Each patient is one target. Type their chart correctly and they go home.
