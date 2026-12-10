@@ -905,12 +905,16 @@ KC.mission.shift = {
     // 10 seconds with no key: the target again, with a hint for the next capital.
     _armIdle: function(tok) {
         this._clearIdle();
+        // v3.92.0: while a voice speaks, the 10 seconds wait for its end.
+        if (this._vBusy() || this._vPending) { this._idleAfterVoice = tok; return; }
         this.idleTimer = setTimeout(() => {
             this.idleTimer = null;
             if (this.dictationId !== tok || (this.state !== "LINE" && this.state !== "DONE_LINE")) return;   // S2
-            // v3.91.0: never talk over a voice that is still speaking (the
-            // Level 3 opening is longer than 10 seconds); count from its end.
-            if (this._vBusy()) { this._armIdle(tok); return; }
+            // v3.92.0 (Brian): no reminder before the first key of the shift,
+            // and never while a voice is speaking or waiting to speak. Then
+            // the full 10 seconds start again from the end of that voice.
+            if (!this.started) return;
+            if (this._vBusy() || this._vPending) { this._idleAfterVoice = tok; return; }
             const p = this.queue[0];
             if (!p) return;
             if (this.state === "DONE_LINE") { this._speak([this._D("sd_send_log", "Press Enter to send the log.")]); this._armIdle(tok); return; }
@@ -1206,7 +1210,10 @@ KC.mission.shift = {
             if (rest) this._say(rest);
             const next = this._vPending;
             this._vPending = null;
-            if (next && this.isActive && (this.state === "LINE" || this.state === "DONE_LINE")) this._speak(next);
+            if (next && this.isActive && (this.state === "LINE" || this.state === "DONE_LINE")) { this._speak(next); return; }
+            const wait = this._idleAfterVoice;
+            this._idleAfterVoice = null;
+            if (wait && wait === this.dictationId && this.isActive) this._armIdle(wait);
         };
     },
 
