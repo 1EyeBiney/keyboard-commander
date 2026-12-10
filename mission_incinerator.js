@@ -140,9 +140,19 @@ KC.handlers.incinerator = {
             return;
         }
 
-        if (e.key === " ") {
+        // v3.86.0 (Brian): the repeat keys from Typing Certification.
+        // Shift Tab or Up Arrow: same as Space. In Stage 3, Tab spells the
+        // rest of the word and Slash spells the whole word; in Stages 1 and 2
+        // the target is one letter, so Tab and Slash say it like Space.
+        if (e.key === " " || e.key === "ArrowUp" || (e.key === "Tab" && e.shiftKey)) {
             e.preventDefault();
             m._repeat();
+            return;
+        }
+        if (e.key === "Tab" || e.key === "/") {
+            e.preventDefault();
+            if (m.stage && m.stage.kind === "words" && m.word) m._spellWord(e.key === "Tab");
+            else m._repeat();
             return;
         }
 
@@ -672,6 +682,17 @@ KC.mission.incinerator = {
         }
     },
 
+    // v3.86.0: Stage 3. Tab (restOnly) spells the letters still to type;
+    // Slash spells the whole word.
+    _spellWord: function(restOnly) {
+        if (!this.word) return;
+        if (restOnly && this.pos > 0) {
+            this._say(`Rest of ${this.word}: ${this._spell(this.word.slice(this.pos))}.`);
+        } else {
+            this._say(`${this.word}: ${this._spell(this.word)}.`);
+        }
+    },
+
     /* ====================================================================
      *  Results
      * ==================================================================== */
@@ -890,7 +911,7 @@ KC.mission.incinerator = {
         KC.els.displayText.textContent =
             `THE INCINERATOR — STAGE ${s.id} OF 3: ${s.name.toUpperCase()}\n\n` +
             `HEAT [${bar}] ${h}%\nMELTDOWNS: ${this.meltdowns}\n\n${body}\n\n` +
-            `[Home row keys. Space: repeat and heat. Esc: leave]`;
+            `[Home row keys. Space or Up Arrow: repeat and heat. Tab or Slash: spell the word. Esc: leave]`;
     },
 
     _spell: function(word) {

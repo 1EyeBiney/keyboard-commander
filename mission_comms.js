@@ -364,9 +364,23 @@ KC.handlers.comms = {
             return;
         }
 
-        if (e.key === " ") {
+        // v3.86.0 (Brian): the repeat keys from Typing Certification.
+        // Shift Tab or Up Arrow repeat the question, like Space. Tab says
+        // just the choices; Slash spells them (or, when a word is asked for,
+        // spells what you have typed so far, so it never gives an answer away).
+        if (e.key === " " || e.key === "ArrowUp" || (e.key === "Tab" && e.shiftKey)) {
             e.preventDefault();
             m._repeatQuestion();
+            return;
+        }
+        if (e.key === "Tab") {
+            e.preventDefault();
+            m._sayChoices();
+            return;
+        }
+        if (e.key === "/") {
+            e.preventDefault();
+            m._spellHelp();
             return;
         }
 
@@ -553,6 +567,35 @@ KC.mission.comms = {
             if (this.dictationId !== tok) return;            // S2
             this._armIdle(this.IDLE_FIRST_MS);
         });
+    },
+
+    // v3.86.0: Tab. The choices alone; a node that asks for one word has
+    // none, so the question is repeated instead.
+    _sayChoices: function() {
+        if (this.state !== "LISTENING" || !this.node) return;   // S1
+        if (!Array.isArray(this.node.choices)) { this._repeatQuestion(); return; }
+        this._newToken();
+        this._clearIdle();
+        if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
+        this._say(this._cue());
+        this._armIdle(this.IDLE_FIRST_MS);
+    },
+
+    // v3.86.0: Slash. Spells the choices; on a one-word question it spells
+    // what you have typed so far.
+    _spellHelp: function() {
+        if (this.state !== "LISTENING" || !this.node) return;   // S1
+        this._newToken();
+        this._clearIdle();
+        if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
+        if (Array.isArray(this.node.choices)) {
+            this._say(this.node.choices.map(c => `${c.word}, ${this._spell(c.word)}`).join(". ") + ".");
+        } else if (this.buffer) {
+            this._say(`You have typed ${this._spell(this.buffer)}.`);
+        } else {
+            this._say("Nothing typed yet.");
+        }
+        this._armIdle(this.IDLE_FIRST_MS);
     },
 
     // "Type route, or deiter." — read by the screen reader after the lines.
@@ -947,7 +990,7 @@ KC.mission.comms = {
         else if (Array.isArray(this.node.choices)) foot = `CHOICES: ${this.node.choices.map(c => c.word.toUpperCase()).join(" / ")}`;
         else foot = "REPLY WITH ONE WORD";
         const strikes = (this.conv.kind === "boss") ? `   STRIKES ${this.strikes}/${this.conv.strikes}` : "";
-        const box = (this.node.end === true) ? "" : `\n\n${foot}${strikes}\n> ${this.buffer}_\n\n[Type a word, Enter to send, Space to repeat the question, Esc to leave]`;
+        const box = (this.node.end === true) ? "" : `\n\n${foot}${strikes}\n> ${this.buffer}_\n\n[Type a word, Enter to send, Space or Up Arrow to repeat the question, Tab for the choices, Slash to spell, Esc to leave]`;
         KC.els.displayText.textContent = `CREW COMMS — ${this.conv.name.toUpperCase()}\n\n${said}${box}`;
     },
 

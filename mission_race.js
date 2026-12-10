@@ -1,4 +1,4 @@
-/* mission_race.js - v3.42.3 */
+/* mission_race.js - v3.86.0 */
 
 KC.handlers.race = {
     // State
@@ -127,7 +127,9 @@ KC.handlers.race = {
             audioKey = this.audioMap[this.currentWord];
         }
 
+        this.roundLive = false;   // v3.86.0: repeat keys wait until the word has been said
         KC.audio.playAudio(audioKey, this.currentWord.toUpperCase(), () => {
+            this.roundLive = true;
             this.render();
             this.runCKBehavior(this.currentWord);
             this.spellWord(this.currentWord, this.currentIndex);
@@ -152,6 +154,51 @@ KC.handlers.race = {
             this.spellTimers.push(timer);
             delay += 400; // 400ms delay between letters
         }
+    },
+
+    // v3.86.0: how many letters you have typed correctly so far (Tab spells
+    // from there; after a typo it spells the whole word).
+    typedPrefixLength: function() {
+        const typed = this.inputBuffer.toLowerCase();
+        const word = (this.currentWord || "").toLowerCase();
+        if (typed.length >= word.length || word.indexOf(typed) !== 0) return 0;
+        return typed.length;
+    },
+
+    // v3.86.0: spell the current word from letter `start`, cutting off any
+    // spelling still in progress.
+    spellFrom: function(start) {
+        if (!this.isActive || !this.currentWord) return;
+        if (this.spellTimers) this.spellTimers.forEach(t => clearTimeout(t));
+        this.spellTimers = [];
+        const word = this.currentWord;
+        const roundIndex = this.currentIndex;
+        const isBelle = (KC.state.missionParams && KC.state.missionParams.voice === "Belle");
+        let delay = 0;
+        for (let i = start; i < word.length; i++) {
+            const timer = setTimeout(() => {
+                if (this.isActive && this.currentIndex === roundIndex && KC.state.status === "ACTIVE_TYPING") {
+                    let audioKey = "char_" + word[i].toLowerCase();
+                    if (isBelle) audioKey += "_snu";
+                    KC.audio.playSFX(audioKey);
+                }
+            }, delay);
+            this.spellTimers.push(timer);
+            delay += 400;
+        }
+    },
+
+    // v3.86.0: Junie says the word again, then it is spelled.
+    sayWordAgain: function() {
+        if (!this.isActive || !this.currentWord) return;
+        if (this.spellTimers) this.spellTimers.forEach(t => clearTimeout(t));
+        this.spellTimers = [];
+        const roundIndex = this.currentIndex;
+        let audioKey = "word_" + this.currentWord;
+        if (this.audioMap && this.audioMap[this.currentWord]) audioKey = this.audioMap[this.currentWord];
+        KC.audio.playAudio(audioKey, this.currentWord.toUpperCase(), () => {
+            if (this.isActive && this.currentIndex === roundIndex) this.spellFrom(0);
+        });
     },
 
     runCKBehavior: function(word) {
@@ -209,6 +256,24 @@ KC.handlers.race = {
         if (e.repeat) return;
 
         if (!this.isActive) return;
+
+        // v3.86.0 (Brian): the repeat keys from Typing Certification. Commander
+        // Keyboard keeps typing while you listen, so a repeat costs time.
+        // Tab spells the rest of the word from where you are; Shift Tab or Up
+        // Arrow says the word and spells it; Slash spells the whole word.
+        if (e.key === "Tab" || e.key === "ArrowUp") {
+            e.preventDefault();
+            if (!this.roundLive) { KC.audio.playSound('wait'); return; }
+            if (e.key === "ArrowUp" || e.shiftKey) this.sayWordAgain();
+            else this.spellFrom(this.typedPrefixLength());
+            return;
+        }
+        if (e.key === "/") {
+            e.preventDefault();
+            if (!this.roundLive) { KC.audio.playSound('wait'); return; }
+            this.spellFrom(0);
+            return;
+        }
 
         if (e.key === " " || e.key === "Enter") {
             const target = this.currentWord;

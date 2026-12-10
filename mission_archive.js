@@ -227,6 +227,16 @@ KC.handlers.archive = {
             return;
         }
 
+        // v3.86.0 (Brian): Up Arrow or Shift Tab says the animal word again
+        // and spells it, then the current letter. Space still says just the
+        // current letter. (No Slash here: new typists hit it by mistake.)
+        if (e.key === "ArrowUp" || (e.key === "Tab" && e.shiftKey)) {
+            e.preventDefault();
+            if (m.state === "LISTENING") m._sayWordAgain();
+            else if (KC.audio && KC.audio.playSound) KC.audio.playSound('wait');
+            return;
+        }
+
         // Single-character printable keys only. Reject Tab, arrows, F-keys, etc.
         if (typeof e.key !== "string" || e.key.length !== 1) return;
 
@@ -876,6 +886,27 @@ KC.mission.archive = {
         } else {
             this._playLetter(letter, armIdle, true);
         }
+    },
+
+    // v3.86.0: Up Arrow. Belle's intro for the animal ("Let's spell dog"),
+    // the word spelled with her letter clips, then the current letter (with
+    // its finger guide unless the guide is off). Input stays armed; the next
+    // key cuts it off.
+    _sayWordAgain: function() {
+        const word = this.currentWord;
+        if (!word || this.state !== "LISTENING") return;    // S1
+        this._clearIdle();
+        const tok = this._newToken();                        // S2: cuts any clip in flight
+        const bank = (typeof GAME_DATA !== "undefined" && GAME_DATA.audio_bank) || {};
+        const letters = word.word.split("").map(ch => `char_${ch.toLowerCase()}_snu`);
+        const clips = [word.audio.cue].concat(letters).filter(k => typeof k === "string" && bank[k]);
+        if (clips.length < letters.length + 1 && KC.core && KC.core.announce) {
+            KC.core.announce(`${word.word}, ${word.word.split("").join(" ")}`);
+        }
+        this._playChain(clips, tok, () => {
+            if (this.dictationId !== tok) return;            // S2 gate
+            this._replayCurrentLetter(this.guideMode !== "off");
+        });
     },
 
     // v3.53.0: Animal sound. Empty fallback (never read a key name aloud);

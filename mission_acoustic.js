@@ -172,9 +172,18 @@ KC.handlers.acoustic = {
             return;
         }
 
-        if (e.key === " ") {
+        // v3.86.0 (Brian): Shift Tab or Up Arrow replay the message, like
+        // Space. Slash spells what you have typed so far (once the word has
+        // been given on the 3rd miss, it spells that word). Plain Tab does
+        // nothing here: spelling the missing word would give it away.
+        if (e.key === " " || e.key === "ArrowUp" || (e.key === "Tab" && e.shiftKey)) {
             e.preventDefault();
             m._replayMessage();
+            return;
+        }
+        if (e.key === "/") {
+            e.preventDefault();
+            m._spellTyped();
             return;
         }
 
@@ -391,6 +400,22 @@ KC.mission.acoustic = {
     _replayMessage: function() {
         if (this.state !== "LISTENING") return;              // S1
         this._playGapMessage(this.IDLE_FIRST_MS);
+    },
+
+    // v3.86.0: Slash.
+    _spellTyped: function() {
+        if (this.state !== "LISTENING") return;              // S1
+        this._clearIdle();
+        const spell = (w) => w.toUpperCase().split("").join(" ");
+        let msg;
+        if (this.revealed) {
+            const word = this.current.answers[this.gapIndex][0];
+            msg = `The word is ${word}, spelled ${spell(word)}.` + (this.buffer ? ` You have typed ${spell(this.buffer)}.` : "");
+        } else {
+            msg = this.buffer ? `You have typed ${spell(this.buffer)}.` : "Nothing typed yet.";
+        }
+        this._say(msg);
+        this._armIdle(this.IDLE_FIRST_MS);
     },
 
     /* ====================================================================
@@ -639,7 +664,7 @@ KC.mission.acoustic = {
         });
         const n = this.current.answers.length;
         const head = `MESSAGE ${this.msgIndex + 1} OF ${this.queue.length}` + (n > 1 ? ` — GAP ${this.gapIndex + 1} OF ${n}` : "");
-        const foot = (repaired === true) ? "Message repaired." : "[Type the word, Enter to check, Space to replay, Esc to leave]";
+        const foot = (repaired === true) ? "Message repaired." : "[Type the word, Enter to check, Space or Up Arrow to replay, Slash to spell what you typed, Esc to leave]";
         KC.els.displayText.textContent = `${head}\n\n${shown}\n\n${foot}`;
     },
 

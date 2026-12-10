@@ -74,6 +74,7 @@ KC.setupHelp = {
             "Each word. Junie says the word, and then it is spelled letter by letter. Commander Keyboard starts typing straight away. You hear him say each letter with a key click, and sometimes he mutters while he thinks.",
             "Your answer. Type the word and press Space or Enter. A success sound means the point is yours. Backspace fixes a typo before you press Space.",
             "A wrong word. If what you typed does not match, you hear a buzz and your typing is cleared. Type the whole word again. Commander Keyboard keeps going while you do.",
+            "Hearing it again. Tab spells the rest of the word, from the letter you are on. Shift Tab or Up Arrow says the word again and spells it. Slash spells the whole word. Commander Keyboard keeps typing while you listen, so a repeat costs time.",
             "If he finishes first, you hear Point to Commander, and the next word starts.",
             "Settings. Difficulty sets his speed, from Cadet at 2 seconds a letter to Commander at less than half a second. Length is 8, 14 or 20 words. Quadrant chooses which keys the words use.",
             "Winning. Win more words than Commander Keyboard for a victory and a Logic Shard. Escape leaves at any time."
@@ -105,12 +106,12 @@ KC.setupHelp = {
             "Each animal. You hear the animal's sound, and Belle names it, for example: Listen! That's a dog! Let's spell dog.",
             "Each letter. Belle says the letter to type. With Finger Guide on, she also says which finger to use and where the key is.",
             "Right and wrong. A chime means right, and Belle gives the next letter. A knock means wrong. Belle says which key you pressed and how to reach the right one.",
-            "Space says the current letter again, with its finger guide unless the guide is off. Keys pressed while Belle is talking are ignored, and a soft tick tells you so.",
+            "Space says the current letter again, with its finger guide unless the guide is off. Up Arrow, or Shift Tab, says the animal's name again, spells it, and then says the current letter. Keys pressed while Belle is talking are ignored, and a soft tick tells you so.",
             "Each play has 5 animals. Level 1 is three-letter words, Level 2 four letters, Level 3 five letters, Level 4 long words. Escape leaves at any time."
         ],
         acoustic: [
             "The goal. The virus has chewed holes in the crew's voice messages. Each message plays with one word lost under static. Type the missing word and press Enter, so Snippy can deliver it.",
-            "Listening. Space plays the message again at any time. Backspace fixes typos.",
+            "Listening. Space, Up Arrow or Shift Tab plays the message again at any time. Slash spells what you have typed so far. Backspace fixes typos.",
             "Right. The repaired message plays clean, and the next message begins.",
             "Wrong. You hear a knock, your screen reader says what you typed, and the message plays again. After 2 misses, Snippy plays just the missing word. After 3, the word is told and spelled, and you type it to move on.",
             "If you go quiet, the message plays again after 10 seconds, then every 15 seconds.",
@@ -120,7 +121,7 @@ KC.setupHelp = {
         comms: [
             "The idea. The crew are AIs with no hands, so you type their side of the talk. On this menu, choose who to talk to: Junie, Jerry, then Lieutenant Deiter.",
             "Each turn. A crew member speaks. Then they either offer choices, and you type the word of the one you want, or they ask for one word, and you type it. Press Enter to answer. Backspace fixes typos.",
-            "Space repeats the question and any choices.",
+            "Hearing it again. Space, Up Arrow or Shift Tab repeats the question and any choices. Tab says just the choices, and Slash spells them. When you are asked for one word, Slash spells what you have typed so far.",
             "Help with Junie and Jerry. Miss once and you hear the question again. Miss twice and you get the first letter. Miss three times and the word is spelled for you.",
             "Remember your words. The words you type for Junie and Jerry are the ones Lieutenant Deiter respects, and he asks for every one.",
             "Deiter's Deductions. It unlocks after you talk to Junie and Jerry. No timer and no hints. Three wrong answers and you are out. A one-letter slip gets Precision! and no strike. Beat him for the Security Badge.",
@@ -132,8 +133,8 @@ KC.setupHelp = {
             "Meltdown. At 100 the chamber melts down, and only the stage you were on starts again.",
             "Stage 1, Sort the Trash. Snippy calls a system, such as Fuel or Grid. Type its first letter before the call burns up.",
             "Stage 2, Burn Queue. Letters drop into a queue, faster and faster. Type the one at the front. A long queue runs hotter.",
-            "Stage 3, Heavy Trash. Type home row words, letter by letter.",
-            "Keys. Home row only: A S D F G H J K L. Space repeats the current call, letter or word and tells you the heat. Enter skips Snippy's briefing. Escape leaves with no penalty."
+            "Stage 3, Heavy Trash. Type home row words, letter by letter. Tab spells the rest of the word, and Slash spells the whole word.",
+            "Keys. Home row only: A S D F G H J K L. Space, Up Arrow or Shift Tab repeats the current call, letter or word and tells you the heat. Enter skips Snippy's briefing. Escape leaves with no penalty."
         ]
     },
 
