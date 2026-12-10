@@ -8,7 +8,7 @@
  *          you rebooted yet?"), needs every chart typed with proper capitals.
  *          He has no hands. Patients pile into the waiting room.
  * Play   : each patient is one target. Level 1 single capital letters,
- *          Level 2 easy first names, Level 3 short chart notes where only
+ *          Level 2 easy first names, Level 3 short medical logs where only
  *          names, places and days get capitals. Every key is checked as it
  *          is typed: a right key goes through to #input-trap (the screen
  *          reader echoes it); a wrong key is stopped and named in plain words.
@@ -50,7 +50,7 @@ GAME_DATA.shift = {
     levels: [
         { id: "letters", n: 1, name: "Capital letters", detail: "one capital letter at a time" },
         { id: "names",   n: 2, name: "First names", detail: "one easy first name at a time" },
-        { id: "notes",   n: 3, name: "Chart notes", detail: "short notes where names, places and days get capitals" }
+        { id: "notes",   n: 3, name: "Medical logs", detail: "short medical logs for Doctor Didja, where names, rooms and days get capitals" }
     ],
     rooms: [
         { id: "normal",   name: "Normal" },
@@ -93,32 +93,54 @@ GAME_DATA.shift = {
     days: ["Monday", "Tuesday", "Thursday", "Friday", "Saturday", "Sunday"],
     months: ["January", "March", "April", "June", "July", "August", "October", "November", "December"],
 
-    // Level 3 chart notes. P person, Q a second person, A animal, L place,
-    // D day, M month, X planet. Short, easy words; lower case words never
-    // appear capitalised anywhere in the mission.
-    notes: [
-        "feed {A} at noon",
-        "send {P} to the {L}",
-        "check on {P} by {D}",
-        "walk {A} to the {L}",
-        "{P} needs a nap",
-        "{A} is in the {L}",
-        "meet {P} in the {L}",
-        "give {A} a snack",
-        "get the bag for {P}",
-        "get the hat for {P}",
-        "{P} lost a sock",
-        "call {P} on {D}",
-        "{P} and {Q} are in the {L}",
-        "{P} has a cold",
-        "{P} went to {X} in {M}",
-        "{A} ate lunch in the {L}",
-        "{P} is back on {D}",
-        "take {A} to the {L}",
-        "{Q} found {P} in the {L}",
-        "{A} wants to see {P}",
-        "{P} can go home on {D}",
-        "tell {P} to rest"
+    // Level 3 medical logs (v3.88.0, Brian): Doctor Didja dictates what he
+    // did for a patient, a crew member or ship AI. P person, Q a second
+    // person, L room. About 30 percent also end "on {D}". Short, easy words,
+    // no apostrophes or possessives, and no lower case word here is ever a
+    // name or room elsewhere (no hope, max, jack, bridge, deck).
+    logs: [
+        // Treatments
+        "used an air jet on the port of {P}",
+        "ran a scan on {P}",
+        "gave {P} a new fan",
+        "put a new chip in {P}",
+        "cleaned the fan of {P}",
+        "gave {P} more memory",
+        "fixed a loose wire in {P}",
+        "patched the code of {P}",
+        "put a new battery in {P}",
+        "dusted the keys of {P}",
+        "reset the clock of {P}",
+        "oiled the gears of {P}",
+        "rebooted {P} two times",
+        "wiped a virus off {P}",
+        "gave {P} an update",
+        "put new screws in {P}",
+        // Faults
+        "hard drive failed on {P}",
+        "the fan is too loud on {P}",
+        "{P} has a hot chip",
+        "{P} lost a file",
+        "{P} is stuck in a loop",
+        "{P} will not boot",
+        "{P} has a bug",
+        "{P} keeps beeping",
+        "{P} has low power",
+        "a wire came loose in {P}",
+        "{P} has a cracked screen",
+        "{P} has a virus",
+        "{P} did not reboot yet",
+        // Rooms
+        "{P} is resting in the {L}",
+        "sent {P} to the {L} for a scan",
+        "found {P} stuck in the {L}",
+        "{P} fell over in the {L}",
+        "{P} got wet in the {L}",
+        "took {P} to the {L} to cool off",
+        // Two patients
+        "{P} and {Q} both have a bug",
+        "{Q} brought {P} in from the {L}",
+        "{P} gave {Q} a virus"
     ]
 };
 
@@ -224,7 +246,7 @@ KC.mission.shift = {
             ? "Doctor Didja Reboot: Welcome, welcome to Medbay! Have you rebooted yet? No matter. Type each chart exactly. Left hand letters take Right Shift, right hand letters take Left Shift. Tab spells the word you are on and says the rest, Shift Tab says it all, Down Arrow tells you the waiting room. Patients start arriving when you type your first key."
             : "Doctor Didja Reboot: Back again! Have you rebooted yet? The waiting room opens with your first key.";
         this.state = "LINE";
-        const auto = (this.level.id === "notes") ? " Press Enter to send each note." : " No Enter needed: the next patient comes by itself.";
+        const auto = (this.level.id === "notes") ? " Press Enter to send each log." : " No Enter needed: the next patient comes by itself.";
         this._say(`${open}${auto} First patient, ${this._patientIntro(this.queue[0])}`);
         this._armIdle(tok);
         this.tickTimer = setInterval(() => this._tick(), this.TICK_MS);
@@ -304,21 +326,17 @@ KC.mission.shift = {
             const kind = d.cows.indexOf(text) !== -1 ? "cow" : (d.chickens.indexOf(text) !== -1 ? "chicken" : "person");
             return { text: text, kind: this._kindFor(kind) };
         }
-        // Chart notes
-        let kind = "person";
+        // Medical logs (v3.88.0)
         const text = this._fresh(() => {
-            const tpl = this._pick(d.notes);
             const people = d.crew.concat(d.nightShift);
             const p = this._pick(people);
             let q = this._pick(people);
             while (q === p) q = this._pick(people);
-            const a = this._pick(d.cows.concat(d.chickens));
-            kind = (tpl.indexOf("{A}") !== -1) ? (d.cows.indexOf(a) !== -1 ? "cow" : "chicken") : "person";
-            return tpl.replace("{P}", p).replace("{Q}", q).replace("{A}", a)
-                .replace("{L}", this._pick(d.places)).replace("{D}", this._pick(d.days))
-                .replace("{M}", this._pick(d.months)).replace("{X}", this._pick(d.planets));
+            let t = this._pick(d.logs).replace("{P}", p).replace("{Q}", q).replace("{L}", this._pick(d.places));
+            if (Math.random() < 0.3) t += " on " + this._pick(d.days);
+            return t;
         });
-        return { text: text, kind: this._kindFor(kind) };
+        return { text: text, kind: this._kindFor("person") };
     },
 
     // The sound a patient makes on arrival.
@@ -338,14 +356,14 @@ KC.mission.shift = {
         return /^[A-Z][a-z]+$/.test(w);
     },
 
-    // Spoken form: "capital" before every capital (lines may start lower case).
+    // Spoken form: "cap" before every capital (v3.88.0, Brian: shorter than "capital") (lines may start lower case).
     speechFor: function(text) {
-        if (text.length === 1) return `capital ${text}`;
-        return text.split(" ").map(w => /^[A-Z]/.test(w) ? `capital ${w}` : w).join(" ");
+        if (text.length === 1) return `cap ${text}`;
+        return text.split(" ").map(w => /^[A-Z]/.test(w) ? `cap ${w}` : w).join(" ");
     },
 
     _spellWord: function(w) {
-        return w.split("").map(ch => /[A-Z]/.test(ch) ? `capital ${ch}` : ch.toUpperCase()).join(", ");
+        return w.split("").map(ch => /[A-Z]/.test(ch) ? `cap ${ch}` : ch.toUpperCase()).join(", ");
     },
 
     // What is said when a patient comes up: the target and, for names not
@@ -626,7 +644,7 @@ KC.mission.shift = {
         if (!p) { e.preventDefault(); return; }
         if (this.state === "DONE_LINE") {
             e.preventDefault();
-            if (this.level.id === "notes") this._say("That note is done. Press Enter to send it.");
+            if (this.level.id === "notes") this._say("That log is done. Press Enter to send it.");
             return;
         }
         const want = p.text[this.pos];
@@ -699,7 +717,7 @@ KC.mission.shift = {
 
     keyLabel: function(ch) {
         if (ch === " ") return "Space";
-        if (/[A-Z]/.test(ch)) return `capital ${ch}`;
+        if (/[A-Z]/.test(ch)) return `cap ${ch}`;
         if (/[a-z]/.test(ch)) return `small ${ch}`;
         const names = { ",": "comma", ".": "period", "/": "slash", ";": "semicolon", "'": "apostrophe", "-": "dash" };
         return names[ch] || ch;
@@ -790,13 +808,13 @@ KC.mission.shift = {
     },
 
     // Tab: spell the word you are on, then say the rest of the target.
-    // "get the bag for Amelia" after typing get: "T, H, E. Then: bag for capital Amelia".
+    // "get the bag for Amelia" after typing get: "T, H, E. Then: bag for cap Amelia".
     repeatRest: function() {
         const p = this.queue[0];
         if (!p) return;
         this._clearIdle();
         if (this.state === "DONE_LINE") { this._say("That is everything. Press Enter to send it."); return; }
-        if (p.text.length === 1) { this._say(`capital ${p.text}, hold ${this.shiftFor(p.text)}`); this._armIdle(this.dictationId); return; }
+        if (p.text.length === 1) { this._say(`cap ${p.text}, hold ${this.shiftFor(p.text)}`); this._armIdle(this.dictationId); return; }
         const t = this._tabWord(p);
         const rest = t.words.slice(t.idx + 1).join(" ");
         const lead = t.needSpace ? "Space, then " : "";
@@ -810,7 +828,7 @@ KC.mission.shift = {
         if (!p) return;
         this._clearIdle();
         if (this.state === "DONE_LINE") { this._say("That is everything. Press Enter to send it."); return; }
-        if (p.text.length === 1) { this._say(`capital ${p.text}, hold ${this.shiftFor(p.text)}`); return; }
+        if (p.text.length === 1) { this._say(`cap ${p.text}, hold ${this.shiftFor(p.text)}`); return; }
         const t = this._tabWord(p);
         const w = t.words[t.idx];
         this._say(`${t.needSpace ? "Space, then " : ""}${w} spelled ${this._spellWord(w)}`);
@@ -830,7 +848,7 @@ KC.mission.shift = {
             if (this.dictationId !== tok || (this.state !== "LINE" && this.state !== "DONE_LINE")) return;   // S2
             const p = this.queue[0];
             if (!p) return;
-            if (this.state === "DONE_LINE") { this._say("Press Enter to send the note."); this._armIdle(tok); return; }
+            if (this.state === "DONE_LINE") { this._say("Press Enter to send the log."); this._armIdle(tok); return; }
             const rest = p.text.slice(this.pos);
             const cap = rest.split("").find(ch => /[A-Z]/.test(ch));
             const hint = cap ? ` ${cap} takes ${this.shiftFor(cap)}.` : "";
@@ -979,7 +997,7 @@ KC.mission.shift = {
         const n = this.queue.length;
         const seats = "[" + "#".repeat(n) + "-".repeat(Math.max(0, this.SEATS - n)) + "]";
         const room = this.cfg.room === "practice" ? "Practice: no waiting room" : `Waiting room: ${n} of ${this.SEATS} ${seats}${this.started ? "" : " (opens with your first key)"}`;
-        const keysHelp = this.level.id === "notes" ? "Type the note, Enter: send" : "Type it";
+        const keysHelp = this.level.id === "notes" ? "Type the log, Enter: send" : "Type it";
         KC.els.displayText.textContent = `SHIFT CHANGE — ${this.level.name.toUpperCase()}\n\nPATIENT ${this.treated + 1} OF ${this.cfg.patients}\n\n${p.text}\n\n> ${typed}_\n\n${capLine}\n\n${room}\nWalkouts: ${this.walkouts} of ${this.MAX_WALKOUTS}   Shift Shocks: ${this.zaps}${this.capsPaused ? "\n\nCAPS LOCK IS ON: room paused" : ""}${performance.now() < this.zapUntil ? "\n\nZAP! Rebooting your keyboard..." : ""}\n\n[${keysHelp} | Tab: spell word + rest | Shift+Tab: all | /: spell | Down: waiting room | Escape: end shift]`;
     },
 
@@ -1014,19 +1032,19 @@ Object.assign(KC.hub, {
     scPageIndex: 0,
 
     scIntroText: function() {
-        return "Shift Change, in Medbay. Doctor Didja Reboot is the ship's new doctor. His advice for every patient: have you rebooted yet? He has no hands, so you type his charts, and every name, title, place and day needs its capital. Use the Shift key on the other hand: left hand letters take Right Shift, right hand letters take Left Shift. Wrong Shift, and his Reboot Paddles zap your keyboard. Patients keep arriving. If the waiting room fills, someone walks out, and three walkouts end the shift. Caps Lock is shouting, so leave it off. New here? Choose How to play, the first row.";
+        return "Shift Change, in Medbay. Doctor Didja Reboot is the ship's new doctor. His advice for every patient: have you rebooted yet? He has no hands, so you type his charts, and every name, room and day needs its capital. Use the Shift key on the other hand: left hand letters take Right Shift, right hand letters take Left Shift. Wrong Shift, and his Reboot Paddles zap your keyboard. Patients keep arriving. If the waiting room fills, someone walks out, and three walkouts end the shift. Caps Lock is shouting, so leave it off. New here? Choose How to play, the first row.";
     },
 
     scHowto: [
         "The goal. Doctor Didja Reboot has no hands, so you type his patient charts. Each patient is one target. Type it exactly and the patient goes home.",
-        "Each patient. Doctor Didja says the target. The word capital comes before every capital letter: capital Jerry means type Jerry with a capital J. To hear a word spelled, press Tab or Slash. The Spell names row can make him spell names by himself.",
-        "Right and wrong. Right keys are typed silently, so you hear your screen reader echo them. A wrong key is not typed. Doctor Didja says what you pressed and what was needed, for example: small d, needed capital D. Then type the right key. Backspace is never needed.",
+        "Each patient. Doctor Didja says the target. The word cap comes before every capital letter: cap Jerry means type Jerry with a capital J. To hear a word spelled, press Tab or Slash. The Spell names row can make him spell names by himself.",
+        "Right and wrong. Right keys are typed silently, so you hear your screen reader echo them. A wrong key is not typed. Doctor Didja says what you pressed and what was needed, for example: small d, needed cap D. Then type the right key. Backspace is never needed.",
         "The Shift rule. Hold the Shift key on the other hand from the letter. Letters typed with your left hand, Q W E R T, A S D F G and Z X C V B, take Right Shift. Letters typed with your right hand, Y U I O P, H J K L, N and M, take Left Shift. That keeps both hands on the home row.",
         "Shift Shock. With Shift Shocks on, using the wrong Shift key still types the letter, but Doctor Didja shouts Clear! and zaps your keyboard. It is rebooting for about one second, and keys are ignored, while the waiting room keeps filling. You hear, for example: Clear! Zap! Left Shift for J.",
         "Caps Lock. Capitals must come from Shift. If Caps Lock is on, the waiting room pauses and Doctor Didja tells you. Turn it off and keep typing.",
         "The waiting room. It has 5 seats, and patients start arriving with your first key. Each arrival makes a door sound and a patient sound: a moo, a cluck, a robot beep or a cough. A murmur gets busier as seats fill, and a monitor beeps when 4 or 5 are waiting. If a patient arrives to a full room, the one who waited longest walks out with a door slam. Three walkouts end the shift. Down Arrow tells you the room at any time. Practice sends the next patient only when you finish one.",
-        "Keys. In Levels 1 and 2 the next patient comes by itself as soon as you finish typing; no Enter needed. Pressing Enter before you start typing says the patient again. Tab spells the word you are on, then says the rest of the note. Once you have typed all of a word, Tab moves on to the next one. Shift Tab or Up Arrow says the whole target again. Slash also spells the word you are on. In Level 3, press Enter to send each note. Escape ends the shift and shows your results.",
-        "Levels. Level 1 is single capital letters, home row first. Level 2 is one easy first name at a time, such as Jerry or Daisy. Level 3 is short chart notes with easy words, such as feed Bessie at noon, where only names, places and days get capitals.",
+        "Keys. In Levels 1 and 2 the next patient comes by itself as soon as you finish typing; no Enter needed. Pressing Enter before you start typing says the patient again. Tab spells the word you are on, then says the rest of the log. Once you have typed all of a word, Tab moves on to the next one. Shift Tab or Up Arrow says the whole target again. Slash also spells the word you are on. In Level 3, press Enter to send each log. Escape ends the shift and shows your results.",
+        "Levels. Level 1 is single capital letters, home row first. Level 2 is one easy first name at a time, such as Jerry or Daisy. Level 3 is short medical logs you type for Doctor Didja, such as hard drive failed on Amelia, where only names, rooms and days get capitals.",
         "Your results. Patients treated, walkouts, capital accuracy, how often you used the correct Shift hand, your Shift Shocks, speed, and the capitals you missed most. With 85 percent capital accuracy or more, your capitals are ready for Typing Certification. Each shift is saved in History, row 8."
     ],
 
