@@ -103,17 +103,15 @@ GAME_DATA.shift = {
     // person, L room. About 30 percent also end "on {D}". Short, easy words,
     // no apostrophes or possessives, and no lower case word here is ever a
     // name or room elsewhere (no hope, max, jack, bridge, deck).
+    // v3.90.0 (Brian): 5 typed words at most. Built only from pieces
+    // already recorded, so the room logs reuse "sent", "took" and "to the".
     logs: [
         // Treatments
-        "used an air jet on the port of {P}",
         "ran a scan on {P}",
         "gave {P} a new fan",
-        "put a new chip in {P}",
         "cleaned the fan of {P}",
         "gave {P} more memory",
-        "fixed a loose wire in {P}",
         "patched the code of {P}",
-        "put a new battery in {P}",
         "dusted the keys of {P}",
         "reset the clock of {P}",
         "oiled the gears of {P}",
@@ -123,30 +121,22 @@ GAME_DATA.shift = {
         "put new screws in {P}",
         // Faults
         "hard drive failed on {P}",
-        "the fan is too loud on {P}",
         "{P} has a hot chip",
         "{P} lost a file",
-        "{P} is stuck in a loop",
         "{P} will not boot",
         "{P} has a bug",
         "{P} keeps beeping",
         "{P} has low power",
-        "a wire came loose in {P}",
         "{P} has a cracked screen",
         "{P} has a virus",
         "{P} did not reboot yet",
-        // Rooms
-        "{P} is resting in the {L}",
-        "sent {P} to the {L} for a scan",
-        "found {P} stuck in the {L}",
-        "{P} fell over in the {L}",
-        "{P} got wet in the {L}",
-        "took {P} to the {L} to cool off",
+        // Rooms (one-word rooms only, to stay at 5 words)
+        "sent {P} to the {L}",
+        "took {P} to the {L}",
         // Two patients
-        "{P} and {Q} both have a bug",
-        "{Q} brought {P} in from the {L}",
         "{P} gave {Q} a virus"
-    ]
+    ],
+    maxLogWords: 5,
 };
 
 /* =========================================================================
@@ -353,13 +343,23 @@ KC.mission.shift = {
                 segs.push({ id: id, w0: words.length, w1: words.length + w.length });
                 w.forEach(x => words.push(x));
             };
-            this._pick(d.logs).split(/(\{[A-Z]\})/).map(x => x.trim()).filter(Boolean).forEach(x => {
+            const tpl = this._pick(d.logs);
+            // Words the pattern has after the room slot, counting each slot as one.
+            const tplWords = (() => { const i = tpl.indexOf("{L}"); return i === -1 ? 0 : tpl.slice(i).replace(/\{[A-Z]\}/g, "X").split(" ").length; })();
+            tpl.split(/(\{[A-Z]\})/).map(x => x.trim()).filter(Boolean).forEach(x => {
                 if (x === "{P}") add(p, `sb_n_${slug(p)}`);
                 else if (x === "{Q}") add(q, `sb_n_${slug(q)}`);
-                else if (x === "{L}") { const r = this._pick(d.places); add(r, `sb_r_${slug(r)}`); }
+                else if (x === "{L}") {
+                    // A room that keeps the log within maxLogWords.
+                    const room = words.length + (tplWords - 1);
+                    const fits = d.places.filter(r => room + r.split(" ").length <= d.maxLogWords);
+                    const r = this._pick(fits.length ? fits : d.places);
+                    add(r, `sb_r_${slug(r)}`);
+                }
                 else add(x, `sb_p_${slug(x)}`);
             });
-            if (Math.random() < 0.3) { const day = this._pick(d.days); add(`on ${day}`, `sb_d_${slug(day)}`); }
+            // A day ("on Friday", 2 words) only where the log has room for it.
+            if (words.length + 2 <= d.maxLogWords && Math.random() < 0.5) { const day = this._pick(d.days); add(`on ${day}`, `sb_d_${slug(day)}`); }
             return words.join(" ");
         });
         return { text: text, kind: this._kindFor("person"), segs: segs };
@@ -1277,7 +1277,7 @@ Object.assign(KC.hub, {
         "The waiting room. It has 5 seats, and patients start arriving with your first key. Each arrival makes a door sound and a patient sound: a moo, a cluck, a robot beep or a cough. A murmur gets busier as seats fill, and a monitor beeps when 4 or 5 are waiting. If a patient arrives to a full room, the one who waited longest walks out with a door slam. Three walkouts end the shift. Down Arrow tells you the room at any time. Practice sends the next patient only when you finish one.",
         "Keys. In Levels 1 and 2 the next patient comes by itself as soon as you finish typing; no Enter needed. Pressing Enter before you start typing says the patient again. Tab spells the word you are on, then says the rest of the log. Once you have typed all of a word, Tab moves on to the next one. Shift Tab or Up Arrow says the whole target again. Slash also spells the word you are on. In Level 3, press Enter to send each log. Escape ends the shift and shows your results.",
         "Voices. Belle, the Earth Archivist, says what to type: the targets and the spelling. Doctor Didja says everything else: greetings, corrections, zaps and results. In Level 3, Belle puts each log together from recorded pieces. Numbers, such as the waiting room count and your results, come from your screen reader. To hear it all from your screen reader instead, set Prompt voice to Screen reader and Doctor Didja voice to Off.",
-        "Levels. Level 1 is single capital letters, home row first. Level 2 is one easy first name at a time, such as Jerry or Daisy. Level 3 is short medical logs you type for Doctor Didja, such as hard drive failed on Amelia, where only names, rooms and days get capitals.",
+        "Levels. Level 1 is single capital letters, home row first. Level 2 is one easy first name at a time, such as Jerry or Daisy. Level 3 is short medical logs of 5 words or fewer, such as hard drive failed on Amelia, where only names, rooms and days get capitals.",
         "Your results. Patients treated, walkouts, capital accuracy, how often you used the correct Shift hand, your Shift Shocks, speed, and the capitals you missed most. With 85 percent capital accuracy or more, your capitals are ready for Typing Certification. Each shift is saved in History, row 10."
     ],
 
