@@ -151,12 +151,12 @@ KC.mission.shift = {
     idleTimer:   null,
 
     SEATS:       5,
-    // v3.85.0 (Brian): background sounds sit well under the screen reader.
+    // v3.85.0 and v3.87.0 (Brian): background sounds sit well under the screen reader.
     // The door (patient arriving) and the "next" chime stay as they were.
-    VOL_PATIENT: 0.25,       // moo, cluck, robot, cough (was 0.8)
-    VOL_MONITOR: 0.18,       // beeps at 4 and 5 waiting (was 0.55)
-    VOL_WALKOUT: 0.45,       // door slam (was 0.8)
-    VOL_ZAP:     0.45,       // Shift Shock (was 0.8)
+    VOL_PATIENT: 0.08,       // moo, cluck, robot, cough (0.8, then 0.25 in v3.85.0)
+    VOL_MONITOR: 0.06,       // beeps at 4 and 5 waiting (0.55, then 0.18)
+    VOL_WALKOUT: 0.25,       // door slam (0.8, then 0.45)
+    VOL_ZAP:     0.25,       // Shift Shock (0.8, then 0.45)
     MAX_WALKOUTS: 3,
     ZAP_MS:      1000,
     IDLE_MS:     10000,
@@ -511,8 +511,8 @@ KC.mission.shift = {
     // v3.85.0: about a third of the old level (Brian could not hear speech).
     _roomChanged: function() {
         const n = this.started ? this.queue.length : 0;
-        if (this.loopLow) this.loopLow.volume = n >= 1 ? Math.min(0.18, 0.06 + 0.03 * n) : 0;
-        if (this.loopBusy) this.loopBusy.volume = n >= 3 ? Math.min(0.21, (n - 2) * 0.07) : 0;
+        if (this.loopLow) this.loopLow.volume = n >= 1 ? Math.min(0.06, 0.02 + 0.01 * n) : 0;
+        if (this.loopBusy) this.loopBusy.volume = n >= 3 ? Math.min(0.07, (n - 2) * 0.023) : 0;
     },
 
     /* ====================================================================
