@@ -58,10 +58,11 @@ GAME_DATA.shift = {
         { id: "practice", name: "Practice, the next patient comes when you finish" }
     ],
     patientCounts: [10, 20, 30],
+    // v3.84.0 (Brian): off by default; Tab or Slash spells on request.
     spellModes: [
+        { id: "never",  name: "Off, Tab or Slash spells on request" },
         { id: "first",  name: "First time a name appears" },
-        { id: "always", name: "Always" },
-        { id: "never",  name: "Never" }
+        { id: "always", name: "Always" }
     ],
     roomSpeech: [
         { id: "warn",  name: "Warnings only" },
@@ -162,7 +163,7 @@ KC.mission.shift = {
     init: function(cfg) {
         this.stop();                                          // S3
         this.isActive = true;
-        this.cfg = Object.assign({ level: "letters", room: "normal", patients: 20, shocks: true, spell: "first", roomSpeech: "warn" }, cfg || {});
+        this.cfg = Object.assign({ level: "letters", room: "normal", patients: 20, shocks: true, spell: "never", roomSpeech: "warn" }, cfg || {});
         const d = GAME_DATA.shift;
         this.level = d.levels.find(l => l.id === this.cfg.level) || d.levels[0];
         this.queue = [];            // patients in the room; queue[0] is being treated
@@ -1011,7 +1012,7 @@ Object.assign(KC.hub, {
 
     scHowto: [
         "The goal. Doctor Didja Reboot has no hands, so you type his patient charts. Each patient is one target. Type it exactly and the patient goes home.",
-        "Each patient. Doctor Didja says the target. The word capital comes before every capital letter: capital Jerry means type Jerry with a capital J. The first time a name comes up, he spells it. Type it as you hear it.",
+        "Each patient. Doctor Didja says the target. The word capital comes before every capital letter: capital Jerry means type Jerry with a capital J. To hear a word spelled, press Tab or Slash. The Spell names row can make him spell names by himself.",
         "Right and wrong. Right keys are typed silently, so you hear your screen reader echo them. A wrong key is not typed. Doctor Didja says what you pressed and what was needed, for example: small d, needed capital D. Then type the right key. Backspace is never needed.",
         "The Shift rule. Hold the Shift key on the other hand from the letter. Letters typed with your left hand, Q W E R T, A S D F G and Z X C V B, take Right Shift. Letters typed with your right hand, Y U I O P, H J K L, N and M, take Left Shift. That keeps both hands on the home row.",
         "Shift Shock. With Shift Shocks on, using the wrong Shift key still types the letter, but Doctor Didja shouts Clear! and zaps your keyboard. It is rebooting for about one second, and keys are ignored, while the waiting room keeps filling. You hear, for example: Clear! Zap! Left Shift for J.",
@@ -1023,13 +1024,15 @@ Object.assign(KC.hub, {
     ],
 
     scSettings: function() {
-        const d = { level: "letters", room: "normal", patients: 20, shocks: true, spell: "first", roomSpeech: "warn" };
+        const d = { level: "letters", room: "normal", patients: 20, shocks: true, spell: "never", roomSpeech: "warn" };
         const p = KC.state && KC.state.profile;
         if (!p) return Object.assign({}, d);
         p.settings = p.settings || {};
         p.settings.shift = p.settings.shift || {};
         const s = p.settings.shift;
         Object.keys(d).forEach(k => { if (s[k] === undefined) s[k] = d[k]; });
+        // v3.84.0: the old default (spell the first time) becomes off, once.
+        if (s.spellV2 !== true) { s.spell = "never"; s.spellV2 = true; }
         return s;
     },
 
