@@ -44,7 +44,7 @@ KC.setupHelp = {
             return { id: KC.hub.ttIntroId, src: KC.hub.ttIntroSrc || null, text: KC.hub.ttIntroSrc ? null : KC.hub.ttIntroText(), paused: KC.hub.ttPage !== null, howto: true };
         },
         SHIFT_SETUP:    function() {                     // v3.80.0
-            return { id: KC.hub.scIntroId, src: null, text: KC.hub.scIntroText(), paused: KC.hub.scPage !== null, howto: true };
+            return { id: KC.hub.scIntroId, src: KC.hub.scIntroSrcNow() || null, text: KC.hub.scIntroSrcNow() ? null : KC.hub.scIntroText(), paused: KC.hub.scPage !== null, howto: true };
         },
         ENGINE_SETUP:   function() {
             return {

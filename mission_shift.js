@@ -64,6 +64,11 @@ GAME_DATA.shift = {
         { id: "first",  name: "First time a name appears" },
         { id: "always", name: "Always" }
     ],
+    // v3.89.0 (Brian): Belle says what to type; Doctor Didja says the rest.
+    voiceModes: [
+        { id: "belle",  name: "Belle" },
+        { id: "reader", name: "Screen reader" }
+    ],
     roomSpeech: [
         { id: "warn",  name: "Warnings only" },
         { id: "every", name: "Every patient" },
@@ -191,7 +196,7 @@ KC.mission.shift = {
     init: function(cfg) {
         this.stop();                                          // S3
         this.isActive = true;
-        this.cfg = Object.assign({ level: "letters", room: "normal", patients: 20, shocks: true, spell: "never", roomSpeech: "warn" }, cfg || {});
+        this.cfg = Object.assign({ level: "letters", room: "normal", patients: 20, shocks: true, spell: "never", roomSpeech: "warn", voice: "belle", didja: true }, cfg || {});
         const d = GAME_DATA.shift;
         this.level = d.levels.find(l => l.id === this.cfg.level) || d.levels[0];
         this.queue = [];            // patients in the room; queue[0] is being treated
@@ -246,8 +251,13 @@ KC.mission.shift = {
             ? "Doctor Didja Reboot: Welcome, welcome to Medbay! Have you rebooted yet? No matter. Type each chart exactly. Left hand letters take Right Shift, right hand letters take Left Shift. Tab spells the word you are on and says the rest, Shift Tab says it all, Down Arrow tells you the waiting room. Patients start arriving when you type your first key."
             : "Doctor Didja Reboot: Back again! Have you rebooted yet? The waiting room opens with your first key.";
         this.state = "LINE";
-        const auto = (this.level.id === "notes") ? " Press Enter to send each log." : " No Enter needed: the next patient comes by itself.";
-        this._say(`${open}${auto} First patient, ${this._patientIntro(this.queue[0])}`);
+        const notes = this.level.id === "notes";
+        this.preloadVoices();
+        this._speak([
+            this._D(first ? "sd_greet_first" : "sd_greet_back", open),
+            this._D(notes ? "sd_auto_send" : "sd_auto_none", notes ? "Press Enter to send each log." : "No Enter needed: the next patient comes by itself."),
+            this._D("sd_first", "First patient,")
+        ].concat(this._patientIntro(this.queue[0])));
         this._armIdle(tok);
         this.tickTimer = setInterval(() => this._tick(), this.TICK_MS);
         return tok;
@@ -263,6 +273,7 @@ KC.mission.shift = {
         this._clearIdle();
         this._listenShift(false);
         this._stopLoops();
+        this._vStop();
         this.isActive = false;
         if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
         this.state = "IDLE";
@@ -326,17 +337,32 @@ KC.mission.shift = {
             const kind = d.cows.indexOf(text) !== -1 ? "cow" : (d.chickens.indexOf(text) !== -1 ? "chicken" : "person");
             return { text: text, kind: this._kindFor(kind) };
         }
-        // Medical logs (v3.88.0)
+        // Medical logs (v3.88.0). v3.89.0: each log keeps its pieces (segs),
+        // so Belle can say it from recorded parts.
+        let segs = null;
+        const slug = (x) => this._vSlug(x);
         const text = this._fresh(() => {
             const people = d.crew.concat(d.nightShift);
             const p = this._pick(people);
             let q = this._pick(people);
             while (q === p) q = this._pick(people);
-            let t = this._pick(d.logs).replace("{P}", p).replace("{Q}", q).replace("{L}", this._pick(d.places));
-            if (Math.random() < 0.3) t += " on " + this._pick(d.days);
-            return t;
+            const words = [];
+            segs = [];
+            const add = (txt, id) => {
+                const w = txt.split(" ");
+                segs.push({ id: id, w0: words.length, w1: words.length + w.length });
+                w.forEach(x => words.push(x));
+            };
+            this._pick(d.logs).split(/(\{[A-Z]\})/).map(x => x.trim()).filter(Boolean).forEach(x => {
+                if (x === "{P}") add(p, `sb_n_${slug(p)}`);
+                else if (x === "{Q}") add(q, `sb_n_${slug(q)}`);
+                else if (x === "{L}") { const r = this._pick(d.places); add(r, `sb_r_${slug(r)}`); }
+                else add(x, `sb_p_${slug(x)}`);
+            });
+            if (Math.random() < 0.3) { const day = this._pick(d.days); add(`on ${day}`, `sb_d_${slug(day)}`); }
+            return words.join(" ");
         });
-        return { text: text, kind: this._kindFor("person") };
+        return { text: text, kind: this._kindFor("person"), segs: segs };
     },
 
     // The sound a patient makes on arrival.
@@ -358,7 +384,7 @@ KC.mission.shift = {
 
     // Spoken form: "cap" before every capital (v3.88.0, Brian: shorter than "capital") (lines may start lower case).
     speechFor: function(text) {
-        if (text.length === 1) return `cap ${text}`;
+        if (text.length === 1 && /[A-Z]/.test(text)) return `cap ${text}`;
         return text.split(" ").map(w => /^[A-Z]/.test(w) ? `cap ${w}` : w).join(" ");
     },
 
@@ -368,20 +394,20 @@ KC.mission.shift = {
 
     // What is said when a patient comes up: the target and, for names not
     // heard yet this shift (Spell names setting), their spelling.
+    // v3.89.0: a list of voice items (see _speak).
     _patientIntro: function(p) {
-        if (!p) return "";
-        let s = this.speechFor(p.text);
+        if (!p) return [];
+        const out = this._targetItems(p, 0);
         if (p.text.length > 1 && this.cfg.spell !== "never") {
-            const spell = [];
             p.text.split(" ").forEach(w => {
                 if (!this._isName(w)) return;
                 if (this.cfg.spell === "first" && this.spelled[w]) return;
                 this.spelled[w] = true;
-                spell.push(`${w} is spelled ${this._spellWord(w)}`);
+                out.push(this._B(`sb_n_${this._vSlug(w)}`, `. ${w}`), this._B("sb_spelled", "is spelled"));
+                this._spellItems(w).forEach(x => out.push(x));
             });
-            if (spell.length) s += `. ${spell.join(". ")}`;
         }
-        return s;
+        return out;
     },
 
     /* ====================================================================
@@ -433,7 +459,7 @@ KC.mission.shift = {
         if (left) {
             const t2 = setTimeout(() => this._sfx("sc_walkout", this.VOL_WALKOUT), 700);
             this.timeouts.push(t2);
-            if (this.cfg.roomSpeech !== "off") this._say(`Walkout! ${left.name} left without rebooting. ${this.walkouts} of ${this.MAX_WALKOUTS}.`);
+            if (this.cfg.roomSpeech !== "off") this._speak([this._D(`sd_walk${Math.min(3, this.walkouts)}`, `Walkout! ${left.name} left without rebooting. ${this.walkouts} of ${this.MAX_WALKOUTS}.`)]);
             if (this.walkouts >= this.MAX_WALKOUTS) {
                 const t3 = setTimeout(() => { if (this.state === "LINE" || this.state === "DONE_LINE") this._finish("Three walkouts. The shift is over."); }, 1500);
                 this.timeouts.push(t3);
@@ -442,9 +468,9 @@ KC.mission.shift = {
             return;
         }
         const n = this.queue.length;
-        if (this.cfg.roomSpeech === "every") this._say(`Patient arrived. ${n} waiting.`);
-        else if (this.cfg.roomSpeech === "warn" && n === this.SEATS - 1 && !this.warned4) { this.warned4 = true; this._say("Room almost full."); }
-        else if (this.cfg.roomSpeech === "warn" && n === this.SEATS) this._say("Room full.");
+        if (this.cfg.roomSpeech === "every") this._speak([this._T(`Patient arrived. ${n} waiting.`)]);
+        else if (this.cfg.roomSpeech === "warn" && n === this.SEATS - 1 && !this.warned4) { this.warned4 = true; this._speak([this._D("sd_almost_full", "Room almost full.")]); }
+        else if (this.cfg.roomSpeech === "warn" && n === this.SEATS) this._speak([this._D("sd_full", "Room full.")]);
         if (n < this.SEATS - 1) this.warned4 = false;
         this._render();
     },
@@ -596,7 +622,7 @@ KC.mission.shift = {
             return;
         }
 
-        if (k === "ArrowDown") { e.preventDefault(); this._say(this.roomStatus()); return; }
+        if (k === "ArrowDown") { e.preventDefault(); this._speak([this._T(this.roomStatus())]); return; }
         if (k === "ArrowUp") { e.preventDefault(); this.repeatAll(); return; }
         if (k === "/") { e.preventDefault(); this.spellCurrent(); return; }
         if (k === "Backspace") { e.preventDefault(); return; }    // only right keys are ever in the box
@@ -622,8 +648,8 @@ KC.mission.shift = {
             // Levels 1 and 2 move on by themselves, so an Enter pressed out
             // of habit after a name made the screen reader stop speaking just
             // as the next patient was announced (Brian's test).
-            if (this.pos === 0) { this._say(this.speechFor(p.text)); this._armIdle(this.dictationId); return; }
-            this._say(`Not finished. Next: ${this._nextHint()}`);
+            if (this.pos === 0) { this._speak(this._targetItems(p, 0)); this._armIdle(this.dictationId); return; }
+            this._speak([this._D("sd_notdone", "Not finished. Next:"), this._nextItem()]);
             return;
         }
 
@@ -644,7 +670,7 @@ KC.mission.shift = {
         if (!p) { e.preventDefault(); return; }
         if (this.state === "DONE_LINE") {
             e.preventDefault();
-            if (this.level.id === "notes") this._say("That log is done. Press Enter to send it.");
+            if (this.level.id === "notes") this._speak([this._D("sd_log_done", "That log is done. Press Enter to send it.")]);
             return;
         }
         const want = p.text[this.pos];
@@ -698,11 +724,11 @@ KC.mission.shift = {
     _setCaps: function(on) {
         if (on && !this.capsPaused) {
             this.capsPaused = true;
-            this._say("Caps Lock is on. Everyone is shouting! The waiting room is paused. Turn Caps Lock off, then keep typing.");
+            this._speak([this._D("sd_caps_on", "Caps Lock is on. Everyone is shouting! The waiting room is paused. Turn Caps Lock off, then keep typing.")]);
         } else if (!on && this.capsPaused) {
             this.capsPaused = false;
             this.lastTick = performance.now();
-            this._say("Caps Lock off. Thank you. Back to work.");
+            this._speak([this._D("sd_caps_off", "Caps Lock off. Thank you. Back to work.")]);
         }
         this._render();
     },
@@ -712,7 +738,8 @@ KC.mission.shift = {
         this.zapMiss[ch] = (this.zapMiss[ch] || 0) + 1;
         this.zapUntil = performance.now() + this.ZAP_MS;
         this._sfx(Math.random() < 0.5 ? "sc_zap1" : "sc_zap2", this.VOL_ZAP);
-        this._say(`Clear! Zap! ${this.shiftFor(ch)} for ${ch}.`);
+        const left = this.shiftFor(ch) === "Left Shift";
+        this._speak([this._D(left ? "sd_zap_left" : "sd_zap_right", `Clear! Zap! ${this.shiftFor(ch)} for`), this._D(`sd_cap_${ch.toLowerCase()}`, `${ch}.`)]);
     },
 
     keyLabel: function(ch) {
@@ -730,20 +757,47 @@ KC.mission.shift = {
         return { idx: idx, word: p.text.split(" ")[idx] || "" };
     },
 
+    // v3.89.0: Doctor Didja says the correction ("in Jerry" is screen reader
+    // only); Belle spells the rest of the word.
     _sayMistake: function(got, want, p) {
-        let msg = `${this.keyLabel(got)}, needed ${this.keyLabel(want)}`;
+        const items = [this._keyItem(got, ","), this._D("sd_needed", "needed")];
+        let wantText = this.keyLabel(want);
+        let spell = [];
         if (want !== " " && p.text.length > 1) {
             const w = this._wordAt(p);
-            msg += ` in ${w.word}`;
+            wantText += ` in ${w.word}`;
             // A second miss in the same word spells the rest of it.
             if (this.wordMisses >= 2) {
                 const start = p.text.lastIndexOf(" ", this.pos - 1) + 1;
                 const rest = p.text.slice(this.pos, start + w.word.length);
-                if (rest) msg += `. Rest of the word: ${this._spellWord(rest)}`;
+                if (rest) spell = [this._D("sd_rest", "Rest of the word:")].concat(this._spellItems(rest));
             }
         }
-        if (/[A-Z]/.test(want) && got.toLowerCase() === want.toLowerCase()) msg += `. Hold ${this.shiftFor(want)}`;
-        this._say(`${msg}.`);
+        const it = this._keyItem(want);
+        it.text = wantText + ".";
+        items.push(it);
+        spell.forEach(x => items.push(x));
+        if (/[A-Z]/.test(want) && got.toLowerCase() === want.toLowerCase()) {
+            const left = this.shiftFor(want) === "Left Shift";
+            items.push(this._D(left ? "sd_hold_left" : "sd_hold_right", `Hold ${this.shiftFor(want)}.`));
+        }
+        this._speak(items);
+    },
+
+    // Doctor Didja's name for a key: small d, cap D, Space.
+    _keyItem: function(ch, after) {
+        let id = null;
+        if (ch === " ") id = "sd_space";
+        else if (/[A-Z]/.test(ch)) id = `sd_cap_${ch.toLowerCase()}`;
+        else if (/[a-z]/.test(ch)) id = `sd_small_${ch}`;
+        return { id: id, text: this.keyLabel(ch) + (after || "") };
+    },
+
+    _nextItem: function() {
+        const p = this.queue[0];
+        const ch = p ? p.text[this.pos] : undefined;
+        if (ch === undefined) return this._T("press Enter");
+        return this._keyItem(ch);
     },
 
     _nextHint: function() {
@@ -782,8 +836,9 @@ KC.mission.shift = {
         const tok = this._newToken();
         this._roomChanged();
         this._render();
-        const lead = this._pick(["Next!", "Next patient.", "Next please!", "Excellent. Next!", "Rebooted. Next!"]);
-        this._say(`${lead} ${this._patientIntro(this.queue[0])}`);
+        const leads = ["Next!", "Next patient.", "Next please!", "Excellent. Next!", "Rebooted. Next!"];
+        const li = Math.floor(Math.random() * leads.length);
+        this._speak([this._D(`sd_next${li + 1}`, leads[li])].concat(this._patientIntro(this.queue[0])));
         this._armIdle(tok);
     },
 
@@ -791,7 +846,7 @@ KC.mission.shift = {
         const p = this.queue[0];
         if (!p) return;
         this._clearIdle();
-        this._say(this.speechFor(p.text));
+        this._speak(this._targetItems(p, 0));
         this._armIdle(this.dictationId);
     },
 
@@ -813,12 +868,16 @@ KC.mission.shift = {
         const p = this.queue[0];
         if (!p) return;
         this._clearIdle();
-        if (this.state === "DONE_LINE") { this._say("That is everything. Press Enter to send it."); return; }
-        if (p.text.length === 1) { this._say(`cap ${p.text}, hold ${this.shiftFor(p.text)}`); this._armIdle(this.dictationId); return; }
+        if (this.state === "DONE_LINE") { this._speak([this._D("sd_everything", "That is everything. Press Enter to send it.")]); return; }
+        if (p.text.length === 1) { this._speak(this._letterHold(p.text)); this._armIdle(this.dictationId); return; }
         const t = this._tabWord(p);
-        const rest = t.words.slice(t.idx + 1).join(" ");
-        const lead = t.needSpace ? "Space, then " : "";
-        this._say(`${lead}${this._spellWord(t.words[t.idx])}.${rest ? ` Then: ${this.speechFor(rest)}` : ""}`);
+        const items = t.needSpace ? [this._B("sb_space_then", "Space, then")] : [];
+        this._spellItems(t.words[t.idx]).forEach(x => items.push(x));
+        if (t.idx + 1 < t.words.length) {
+            items.push(this._B("sb_then", "Then:"));
+            this._targetItems(p, t.idx + 1).forEach(x => items.push(x));
+        }
+        this._speak(items);
         this._armIdle(this.dictationId);
     },
 
@@ -827,11 +886,13 @@ KC.mission.shift = {
         const p = this.queue[0];
         if (!p) return;
         this._clearIdle();
-        if (this.state === "DONE_LINE") { this._say("That is everything. Press Enter to send it."); return; }
-        if (p.text.length === 1) { this._say(`cap ${p.text}, hold ${this.shiftFor(p.text)}`); return; }
+        if (this.state === "DONE_LINE") { this._speak([this._D("sd_everything", "That is everything. Press Enter to send it.")]); return; }
+        if (p.text.length === 1) { this._speak(this._letterHold(p.text)); return; }
         const t = this._tabWord(p);
         const w = t.words[t.idx];
-        this._say(`${t.needSpace ? "Space, then " : ""}${w} spelled ${this._spellWord(w)}`);
+        const items = t.needSpace ? [this._B("sb_space_then", "Space, then")] : [];
+        this._spellItems(w, `${w} spelled `).forEach(x => items.push(x));
+        this._speak(items);
         this._armIdle(this.dictationId);
     },
 
@@ -848,11 +909,11 @@ KC.mission.shift = {
             if (this.dictationId !== tok || (this.state !== "LINE" && this.state !== "DONE_LINE")) return;   // S2
             const p = this.queue[0];
             if (!p) return;
-            if (this.state === "DONE_LINE") { this._say("Press Enter to send the log."); this._armIdle(tok); return; }
+            if (this.state === "DONE_LINE") { this._speak([this._D("sd_send_log", "Press Enter to send the log.")]); this._armIdle(tok); return; }
             const rest = p.text.slice(this.pos);
             const cap = rest.split("").find(ch => /[A-Z]/.test(ch));
-            const hint = cap ? ` ${cap} takes ${this.shiftFor(cap)}.` : "";
-            this._say(`Doctor Didja is waiting. ${this.speechFor(p.text)}.${hint} Next key: ${this._nextHint()}.`);
+            const hint = cap ? `${cap} takes ${this.shiftFor(cap)}. ` : "";
+            this._speak([this._D("sd_waiting", "Doctor Didja is waiting.")].concat(this._targetItems(p, 0), [this._T(`${hint}Next key: ${this._nextHint()}.`)]));
             this._armIdle(tok);
         }, this.IDLE_MS);
         this.timeouts.push(this.idleTimer);
@@ -921,13 +982,15 @@ KC.mission.shift = {
         this.resultLines.push(`Shifts finished: ${rec.shifts + 1}. Five shifts unlock The Virus, the Medbay boss, when the deck opens.`);
         this.resultIndex = 0;
 
-        const summary = `${why} ${this.treated} of ${this.cfg.patients} treated, ${this.walkouts} ${this.walkouts === 1 ? "walkout" : "walkouts"}. Capital accuracy ${capAcc} percent.${this.cfg.shocks ? ` Shift Shocks ${this.zaps}.` : ""} ${verdict}`;
+        const numbers = `${this.treated} of ${this.cfg.patients} treated, ${this.walkouts} ${this.walkouts === 1 ? "walkout" : "walkouts"}. Capital accuracy ${capAcc} percent.${this.cfg.shocks ? ` Shift Shocks ${this.zaps}.` : ""}`;
+        const whyId = { "Shift complete.": "sd_why_complete", "You ended the shift.": "sd_why_ended", "Three walkouts. The shift is over.": "sd_why_walkouts" }[why] || null;
+        const vId = ready ? "sd_v_ready" : (this.walkouts >= this.MAX_WALKOUTS ? "sd_v_walkouts" : (this.capTotal >= 5 ? "sd_v_notbad" : "sd_v_few"));
         this._sfx(ready ? "sc_treated" : "sc_walkout", 0.6);
         const t = setTimeout(() => {
             if (this.dictationId !== tok) return;            // S2
             this.state = "COMPLETE";
             this._renderResults();
-            this._say(`${summary} Press Enter to play again, Escape to return to the Hub, or Down Arrow to review the report.`);
+            this._speak([this._D(whyId, why), this._D(vId, verdict), this._T(`${numbers} Press Enter to play again, Escape to return to the Hub, or Down Arrow to review the report.`)]);
         }, 500);
         this.timeouts.push(t);
         this._renderResults();
@@ -944,7 +1007,7 @@ KC.mission.shift = {
         const n = this.resultLines.length;
         this.resultIndex = Math.max(0, Math.min(n - 1, this.resultIndex + dir));
         this._renderResults();
-        this._say(`${this.resultLines[this.resultIndex]} ${this.resultIndex + 1} of ${n}.`);
+        this._speak([this._T(`${this.resultLines[this.resultIndex]} ${this.resultIndex + 1} of ${n}.`)]);
     },
 
     REWARD_FIRST_CLEAR: 20,
@@ -1001,6 +1064,174 @@ KC.mission.shift = {
         KC.els.displayText.textContent = `SHIFT CHANGE — ${this.level.name.toUpperCase()}\n\nPATIENT ${this.treated + 1} OF ${this.cfg.patients}\n\n${p.text}\n\n> ${typed}_\n\n${capLine}\n\n${room}\nWalkouts: ${this.walkouts} of ${this.MAX_WALKOUTS}   Shift Shocks: ${this.zaps}${this.capsPaused ? "\n\nCAPS LOCK IS ON: room paused" : ""}${performance.now() < this.zapUntil ? "\n\nZAP! Rebooting your keyboard..." : ""}\n\n[${keysHelp} | Tab: spell word + rest | Shift+Tab: all | /: spell | Down: waiting room | Escape: end shift]`;
     },
 
+    /* ====================================================================
+     *  Voices (v3.89.0, Brian): Belle says what to type, Doctor Didja says
+     *  everything else. An utterance is a list of { id, text } items. The
+     *  clips play back to back; from the first item with no clip (voice
+     *  off, not loaded yet, or text only) the rest goes to the screen
+     *  reader once the clips end. Prompt voice: Screen reader and Doctor
+     *  Didja voice: Off make everything text, exactly as before.
+     * ==================================================================== */
+    VOICE_DIR: "audio/mg_shift/vo/",
+    VOL_VOICE: 1.0,
+    DIDJA_IDS: ["greet_first", "greet_back", "auto_send", "auto_none", "first",
+        "next1", "next2", "next3", "next4", "next5", "walk1", "walk2", "walk3",
+        "almost_full", "full", "caps_on", "caps_off", "zap_left", "zap_right",
+        "needed", "space", "hold_left", "hold_right", "rest", "notdone",
+        "log_done", "everything", "send_log", "waiting",
+        "why_complete", "why_ended", "why_walkouts",
+        "v_ready", "v_walkouts", "v_notbad", "v_few"],
+    _vbuf: {},
+    _vSrc: [],
+    _vTok: 0,
+
+    _B: function(id, text) { return { id: id, text: text }; },
+    _D: function(id, text) { return { id: id, text: text }; },
+    _T: function(text) { return { id: null, text: text }; },
+    _vSlug: function(x) { return String(x).toLowerCase().replace(/[^a-z ]/g, "").trim().replace(/ +/g, "_"); },
+    _vPath: function(id) { return id.indexOf("char_") === 0 ? `audio/alpha/${id}.mp3` : `${this.VOICE_DIR}${id}.mp3`; },
+
+    _vCtx: function() {
+        if (KC.audio && KC.audio.ctx) return KC.audio.ctx;
+        if (!this._ctx) {
+            const C = window.AudioContext || window.webkitAudioContext;
+            if (!C) return null;
+            this._ctx = new C();
+        }
+        return this._ctx;
+    },
+
+    _vAllIds: function() {
+        const d = GAME_DATA.shift;
+        const ids = [];
+        const abc = "abcdefghijklmnopqrstuvwxyz".split("");
+        abc.forEach(c => ids.push(`sb_cap_${c}`, `char_${c}_snu`, `sd_cap_${c}`, `sd_small_${c}`));
+        this.DIDJA_IDS.forEach(x => ids.push(`sd_${x}`));
+        ["then", "space_then", "spelled", "hold_left", "hold_right"].forEach(x => ids.push(`sb_${x}`));
+        d.crew.concat(d.nightShift, d.cows, d.chickens).forEach(n => ids.push(`sb_n_${this._vSlug(n)}`));
+        const pieces = {};
+        d.logs.forEach(t => t.split(/\{[A-Z]\}/).map(x => x.trim()).filter(Boolean).forEach(x => { pieces[x] = true; }));
+        Object.keys(pieces).forEach(x => ids.push(`sb_p_${this._vSlug(x)}`));
+        d.places.forEach(x => ids.push(`sb_r_${this._vSlug(x)}`));
+        d.days.forEach(x => ids.push(`sb_d_${this._vSlug(x)}`));
+        return ids;
+    },
+
+    // Fetch and decode every clip once (about 235 small files).
+    preloadVoices: function() {
+        const ctx = this._vCtx();
+        if (!ctx || typeof fetch !== "function") return;
+        this._vAllIds().forEach(id => {
+            if (this._vbuf[id] !== undefined) return;
+            this._vbuf[id] = null;                                // loading
+            fetch(this._vPath(id))
+                .then(r => { if (!r.ok) throw new Error("missing"); return r.arrayBuffer(); })
+                .then(b => new Promise((res, rej) => ctx.decodeAudioData(b, res, rej)))
+                .then(buf => { this._vbuf[id] = this._vTrim(buf); })
+                .catch(() => { this._vbuf[id] = false; });
+        });
+    },
+
+    // Cut the silence at both ends so pieces join closely.
+    _vTrim: function(buf) {
+        const ch = buf.getChannelData(0), n = ch.length, th = 0.01;
+        let a = 0, b = n - 1;
+        while (a < n && Math.abs(ch[a]) < th) a++;
+        while (b > a && Math.abs(ch[b]) < th) b--;
+        const pad = Math.floor(buf.sampleRate * 0.02);
+        a = Math.max(0, a - pad);
+        b = Math.min(n - 1, b + pad * 3);
+        if (b - a < 200) return buf;
+        const out = this._vCtx().createBuffer(buf.numberOfChannels, b - a + 1, buf.sampleRate);
+        for (let c = 0; c < buf.numberOfChannels; c++) out.getChannelData(c).set(buf.getChannelData(c).subarray(a, b + 1));
+        return out;
+    },
+
+    _vOn: function(id) {
+        if (!id || !this.cfg) return false;
+        const didja = id.indexOf("sd_") === 0;
+        if (didja ? !this.cfg.didja : this.cfg.voice !== "belle") return false;
+        return !!this._vbuf[id];
+    },
+
+    _vStop: function() {
+        this._vTok += 1;
+        (this._vSrc || []).forEach(s => { try { s.onended = null; s.stop(); } catch (err) { /* done */ } });
+        this._vSrc = [];
+    },
+
+    _speak: function(items) {
+        this._vStop();
+        items = (items || []).filter(Boolean);
+        let i = 0;
+        while (i < items.length && this._vOn(items[i].id)) i++;
+        const rest = items.slice(i).map(x => x.text).filter(Boolean).join(" ").replace(/ +\./g, ".").trim();
+        const ctx = (i > 0) ? this._vCtx() : null;
+        if (!ctx) { if (rest) this._say(rest); return; }
+        if (ctx.state === "suspended" && ctx.resume) ctx.resume();
+        const tok = this._vTok;
+        let t = ctx.currentTime + 0.05;
+        let prev = null;
+        items.slice(0, i).forEach(it => {
+            const who = it.id.indexOf("sd_") === 0 ? "d" : "b";
+            if (prev) t += (prev !== who) ? 0.18 : 0.05;          // a breath when the voice changes
+            prev = who;
+            const src = ctx.createBufferSource();
+            src.buffer = this._vbuf[it.id];
+            const g = ctx.createGain();
+            g.gain.value = this.VOL_VOICE;
+            src.connect(g);
+            g.connect(ctx.destination);
+            src.start(t);
+            t += src.buffer.duration;
+            this._vSrc.push(src);
+        });
+        const last = this._vSrc[this._vSrc.length - 1];
+        last.onended = () => {
+            if (this._vTok !== tok) return;
+            this._vSrc = [];
+            if (rest) this._say(rest);
+        };
+    },
+
+    // Belle's spelling of a word: cap J, E, R, R, Y.
+    _spellItems: function(w, lead) {
+        const L = String(w).split("");
+        return L.map((ch, i) => {
+            const cap = /[A-Z]/.test(ch);
+            const id = cap ? `sb_cap_${ch.toLowerCase()}` : (/[a-z]/.test(ch) ? `char_${ch}_snu` : null);
+            return { id: id, text: `${i === 0 && lead ? lead : ""}${cap ? `cap ${ch}` : ch.toUpperCase()}${i < L.length - 1 ? "," : "."}` };
+        });
+    },
+
+    // Level 1 Tab and Slash: cap F, hold Right Shift.
+    _letterHold: function(ch) {
+        const left = this.shiftFor(ch) === "Left Shift";
+        return [this._B(`sb_cap_${ch.toLowerCase()}`, `cap ${ch},`), this._B(left ? "sb_hold_left" : "sb_hold_right", `hold ${this.shiftFor(ch)}`)];
+    },
+
+    // A target's pieces: letters and names are one piece; logs keep theirs.
+    _segs: function(p) {
+        if (p.segs) return p.segs;
+        if (p.text.length === 1) return [{ id: `sb_cap_${p.text.toLowerCase()}`, w0: 0, w1: 1 }];
+        return [{ id: `sb_n_${this._vSlug(p.text)}`, w0: 0, w1: p.text.split(" ").length }];
+    },
+
+    // Belle says the target from word `from` on. A piece cut in the middle
+    // (Tab partway through a phrase) goes to the screen reader.
+    _targetItems: function(p, from) {
+        from = from || 0;
+        const words = p.text.split(" ");
+        const out = [];
+        this._segs(p).forEach(sg => {
+            if (sg.w1 <= from) return;
+            const w0 = Math.max(sg.w0, from);
+            const text = this.speechFor(words.slice(w0, sg.w1).join(" "));
+            out.push({ id: (w0 === sg.w0) ? sg.id : null, text: text });
+        });
+        return out;
+    },
+
     _say: function(text) {
         const lr = KC.els && KC.els.liveRegion;
         if (!KC.core || !KC.core.announce) return;
@@ -1026,13 +1257,14 @@ KC.mission.shift = {
  * ========================================================================= */
 Object.assign(KC.hub, {
     scIndex: 0,
-    scRows: ["howto", "level", "room", "patients", "shocks", "spell", "roomSpeech", "history", "start"],
+    scRows: ["howto", "level", "room", "patients", "shocks", "spell", "roomSpeech", "voice", "didja", "history", "start"],
+    scIntroSrc: "audio/intros/shift_didja.mp3",   // v3.89.0: Doctor Didja's recorded intro
     scIntroId: "D03-SHIFT",
     scPage: null,             // null | "history"
     scPageIndex: 0,
 
     scIntroText: function() {
-        return "Shift Change, in Medbay. Doctor Didja Reboot is the ship's new doctor. His advice for every patient: have you rebooted yet? He has no hands, so you type his charts, and every name, room and day needs its capital. Use the Shift key on the other hand: left hand letters take Right Shift, right hand letters take Left Shift. Wrong Shift, and his Reboot Paddles zap your keyboard. Patients keep arriving. If the waiting room fills, someone walks out, and three walkouts end the shift. Caps Lock is shouting, so leave it off. New here? Choose How to play, the first row.";
+        return "Shift Change, in Medbay. I am Doctor Didja Reboot, the ship's new doctor. My advice for every patient: have you rebooted yet? I have no hands, so you type my charts, and every name, room and day needs its capital. Use the Shift key on the other hand: left hand letters take Right Shift, right hand letters take Left Shift. Wrong Shift, and my Reboot Paddles zap your keyboard. Patients keep arriving. If the waiting room fills, someone walks out, and three walkouts end the shift. Caps Lock is shouting, so leave it off. New here? Choose How to play, the first row.";
     },
 
     scHowto: [
@@ -1044,12 +1276,13 @@ Object.assign(KC.hub, {
         "Caps Lock. Capitals must come from Shift. If Caps Lock is on, the waiting room pauses and Doctor Didja tells you. Turn it off and keep typing.",
         "The waiting room. It has 5 seats, and patients start arriving with your first key. Each arrival makes a door sound and a patient sound: a moo, a cluck, a robot beep or a cough. A murmur gets busier as seats fill, and a monitor beeps when 4 or 5 are waiting. If a patient arrives to a full room, the one who waited longest walks out with a door slam. Three walkouts end the shift. Down Arrow tells you the room at any time. Practice sends the next patient only when you finish one.",
         "Keys. In Levels 1 and 2 the next patient comes by itself as soon as you finish typing; no Enter needed. Pressing Enter before you start typing says the patient again. Tab spells the word you are on, then says the rest of the log. Once you have typed all of a word, Tab moves on to the next one. Shift Tab or Up Arrow says the whole target again. Slash also spells the word you are on. In Level 3, press Enter to send each log. Escape ends the shift and shows your results.",
+        "Voices. Belle, the Earth Archivist, says what to type: the targets and the spelling. Doctor Didja says everything else: greetings, corrections, zaps and results. In Level 3, Belle puts each log together from recorded pieces. Numbers, such as the waiting room count and your results, come from your screen reader. To hear it all from your screen reader instead, set Prompt voice to Screen reader and Doctor Didja voice to Off.",
         "Levels. Level 1 is single capital letters, home row first. Level 2 is one easy first name at a time, such as Jerry or Daisy. Level 3 is short medical logs you type for Doctor Didja, such as hard drive failed on Amelia, where only names, rooms and days get capitals.",
-        "Your results. Patients treated, walkouts, capital accuracy, how often you used the correct Shift hand, your Shift Shocks, speed, and the capitals you missed most. With 85 percent capital accuracy or more, your capitals are ready for Typing Certification. Each shift is saved in History, row 8."
+        "Your results. Patients treated, walkouts, capital accuracy, how often you used the correct Shift hand, your Shift Shocks, speed, and the capitals you missed most. With 85 percent capital accuracy or more, your capitals are ready for Typing Certification. Each shift is saved in History, row 10."
     ],
 
     scSettings: function() {
-        const d = { level: "letters", room: "normal", patients: 20, shocks: true, spell: "never", roomSpeech: "warn" };
+        const d = { level: "letters", room: "normal", patients: 20, shocks: true, spell: "never", roomSpeech: "warn", voice: "belle", didja: true };
         const p = KC.state && KC.state.profile;
         if (!p) return Object.assign({}, d);
         p.settings = p.settings || {};
@@ -1101,6 +1334,11 @@ Object.assign(KC.hub, {
                 const R = d.roomSpeech.find(x => x.id === s.roomSpeech) || d.roomSpeech[0];
                 return `Room updates spoken: ${R.name}${pos(this.scPos(d.roomSpeech.map(x => x.id), R.id))}`;
             }
+            case "voice": {
+                const V = d.voiceModes.find(x => x.id === s.voice) || d.voiceModes[0];
+                return `Prompt voice, what to type: ${V.name}${pos(this.scPos(d.voiceModes.map(x => x.id), V.id))}`;
+            }
+            case "didja": return `Doctor Didja voice: ${s.didja ? "On" : "Off, screen reader"}${pos(s.didja ? "1 of 2" : "2 of 2")}`;
             case "history": {
                 const n = KC.mission.shift._getRecord().history.length;
                 return n ? `History: ${n} ${n === 1 ? "shift" : "shifts"} saved, press Enter to review` : "History: no shifts saved yet";
@@ -1108,6 +1346,11 @@ Object.assign(KC.hub, {
             case "start": return this.startRowLabel("Shift Change");
         }
         return "";
+    },
+
+    // Doctor Didja's recorded intro, unless his voice is turned off.
+    scIntroSrcNow: function() {
+        return this.scSettings().didja ? this.scIntroSrc : null;
     },
 
     isShiftIntroDisabled: function() {
@@ -1133,7 +1376,14 @@ Object.assign(KC.hub, {
         const lead = isEntering ? "Shift Change setup. Up and Down choose a row, Left and Right change it, Enter starts. Press X to hear the mission instructions. " : "";
         const announceText = `${lead}${row}`;
         if (KC.audio && KC.audio.clearIntroCallback) KC.audio.clearIntroCallback();
+        if (isEntering) KC.mission.shift.preloadVoices();
         if (isEntering && !this.scSkipIntro && !this.isShiftIntroDisabled()) {
+            if (this.scIntroSrcNow() && KC.audio && KC.audio.playIntro) {
+                KC.audio.playIntro(this.scIntroSrcNow(), (prefix) => {
+                    KC.core.announce(prefix ? `${prefix} ${announceText}` : announceText);
+                });
+                return;
+            }
             KC.mission.shift._say(`${this.scIntroText()} ${announceText}`);
             return;
         }
@@ -1159,6 +1409,8 @@ Object.assign(KC.hub, {
         else if (row === "shocks") s.shocks = step([true, false], s.shocks);
         else if (row === "spell") s.spell = step(d.spellModes.map(x => x.id), s.spell);
         else if (row === "roomSpeech") s.roomSpeech = step(d.roomSpeech.map(x => x.id), s.roomSpeech);
+        else if (row === "voice") s.voice = step(d.voiceModes.map(x => x.id), s.voice);
+        else if (row === "didja") s.didja = step([true, false], s.didja);
         else { this.renderShiftSetup(false); return; }
         if (KC.core && KC.core.saveProgress) KC.core.saveProgress();
         this.renderShiftSetup(false);
@@ -1215,7 +1467,7 @@ Object.assign(KC.hub, {
         KC.state.status = "ACTIVE_TYPING";
         KC.mission.activeHandler = KC.handlers.shift;
         if (KC.input && KC.input.flush) KC.input.flush();
-        KC.mission.shift.init({ level: s.level, room: s.room, patients: s.patients, shocks: s.shocks, spell: s.spell, roomSpeech: s.roomSpeech });
+        KC.mission.shift.init({ level: s.level, room: s.room, patients: s.patients, shocks: s.shocks, spell: s.spell, roomSpeech: s.roomSpeech, voice: s.voice, didja: s.didja });
         KC.mission.shift.start();
     }
 });
