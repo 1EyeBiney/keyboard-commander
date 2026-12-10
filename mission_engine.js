@@ -831,6 +831,7 @@ KC.mission.engine = {
             this.stalls ? `Stalls: ${this.stalls}` : `Tempo: ${Math.round(this.bpm)} beats a minute`,
             `Earned ${blocks} Data Blocks` + (firstTuned ? " (includes 10 for your first full tune at this level)" : "")
         ];
+        this.resultLines.push(KC.RESULTS_EXIT_LINE);   // v3.94.0: the last review line is the exit instruction
         this.resultIndex = 0;
         this._renderResults();
         this._say(`Engine Tuning complete. Accuracy ${acc} percent. Engine ${tune} percent tuned. You earned ${blocks} Data Blocks. Press Enter to play again, Escape to return to the Hub, or Down Arrow to review the report.`);
@@ -838,8 +839,8 @@ KC.mission.engine = {
 
     _renderResults: function() {
         if (!KC.els || !KC.els.displayText || !this.resultLines) return;
-        const body = this.resultLines.map((l, i) => (i === this.resultIndex ? "> " : "  ") + l.toUpperCase()).join("\n");
-        KC.els.displayText.textContent = `${body}\n\n[Up/Down: Review Report | Enter: Play Again | Escape: Return to Hub]`;
+        const body = this.resultLines.map((l, i) => (i === this.resultIndex ? "> " : "  ") + (l === KC.RESULTS_EXIT_LINE ? l : l.toUpperCase())).join("\n");
+        KC.els.displayText.textContent = `${body}\n\n[Up/Down: Review Report]`;
     },
 
     _reviewResults: function(dir) {

@@ -2,6 +2,10 @@
 
 KC.handlers = KC.handlers || {}; 
 
+// v3.94.0 (Brian, 2026-12-10): the last line of every mission's results review
+// is the exit instruction. Enter goes to that mission's setup screen, never a new round.
+KC.RESULTS_EXIT_LINE = "Press Enter to return to the mission setup, or Escape to return to the deck hub.";
+
 KC.mission = {
     activeHandler: null,
     setupCursor: 0,
@@ -927,7 +931,7 @@ KC.mission = {
         // v3.60.0: missions replay from the report (Enter = setup screen,
         // Escape = Hub). Tutorials still just continue.
         const isTutorial = !!(KC.state.activeLesson && KC.state.activeLesson.type === "tutorial");
-        lines.push(isTutorial ? "[Enter: Continue | Up/Down: Review Report]" : "[Up/Down: Review Report | Enter: Play Again | Escape: Return to Hub]");
+        lines.push(isTutorial ? "[Enter: Continue | Up/Down: Review Report]" : KC.RESULTS_EXIT_LINE);
 
         KC.state.reportLines = lines;
         KC.state.reportIndex = 0;
@@ -956,9 +960,11 @@ KC.mission = {
     renderReport: function() {
         let display = "";
         KC.state.reportLines.forEach((line, i) => {
-            let marker = (i === KC.state.reportIndex) ? "&gt; " : "  ";
-            display += marker + line + "\n";
+            // v3.94.0: this is textContent, so write real > and < (the old &gt; showed as text).
+            let marker = (i === KC.state.reportIndex) ? "> " : "  ";
+            display += marker + String(line).replace(/&gt;/g, ">").replace(/&lt;/g, "<") + "\n";
         });
+        if (KC.state.reportLines[KC.state.reportLines.length - 1] === KC.RESULTS_EXIT_LINE) display += "\n[Up/Down: Review Report]";
         KC.els.displayText.textContent = display;
     },
 

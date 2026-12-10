@@ -1057,6 +1057,7 @@ KC.mission.shift = {
         this.resultLines.push(compare);
         this.resultLines.push(blocks > 0 ? `Earned ${blocks} Data Blocks${firstClear ? `, including ${this.REWARD_FIRST_CLEAR} for your first clear shift on this level` : ""}.` : "No Data Blocks this time.");
         this.resultLines.push(`Shifts finished: ${rec.shifts + 1}. Five shifts unlock The Virus, the Medbay boss, when the deck opens.`);
+        this.resultLines.push(KC.RESULTS_EXIT_LINE);   // v3.94.0: the last review line is the exit instruction
         this.resultIndex = 0;
 
         const numbers = `${this.treated} of ${this.cfg.patients} treated, ${this.walkouts} ${this.walkouts === 1 ? "walkout" : "walkouts"}. Capital accuracy ${capAcc} percent.${this.cfg.shocks ? ` Shift Shocks ${this.zaps}.` : ""}`;
@@ -1076,7 +1077,7 @@ KC.mission.shift = {
     _renderResults: function() {
         if (!KC.els || !KC.els.displayText || !this.resultLines) return;
         const body = this.resultLines.map((l, i) => (i === this.resultIndex ? "> " : "  ") + l).join("\n");
-        KC.els.displayText.textContent = `SHIFT CHANGE — RESULTS\n\n${body}\n\n[Up/Down: Review Report | Enter: Play Again | Escape: Return to Hub]`;
+        KC.els.displayText.textContent = `SHIFT CHANGE — RESULTS\n\n${body}\n\n[Up/Down: Review Report]`;
     },
 
     _reviewResults: function(dir) {

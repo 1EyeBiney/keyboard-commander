@@ -653,6 +653,7 @@ KC.mission.archive = {
         const missTxt = (misses === 1) ? "1 miss" : `${misses} misses`;
 
         this.resultLines = ["Archive restored", `Words restored: ${words}`, `Misses: ${misses}`];
+        this.resultLines.push(KC.RESULTS_EXIT_LINE);   // v3.94.0: the last review line is the exit instruction
         this.resultIndex = 0;
         this._renderResults();
         if (KC.core && KC.core.announce) {
@@ -663,8 +664,8 @@ KC.mission.archive = {
     // v3.62.0: results screen review, one line per Up/Down press.
     _renderResults: function() {
         if (!KC.els || !KC.els.displayText || !this.resultLines) return;
-        const body = this.resultLines.map((l, i) => (i === this.resultIndex ? "> " : "  ") + l.toUpperCase()).join("\n");
-        KC.els.displayText.textContent = `${body}\n\n[Up/Down: Review Report | Enter: Play Again | Escape: Return to Hub]`;
+        const body = this.resultLines.map((l, i) => (i === this.resultIndex ? "> " : "  ") + (l === KC.RESULTS_EXIT_LINE ? l : l.toUpperCase())).join("\n");
+        KC.els.displayText.textContent = `${body}\n\n[Up/Down: Review Report]`;
     },
 
     _reviewResults: function(dir) {

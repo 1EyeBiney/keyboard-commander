@@ -652,11 +652,12 @@ KC.mission_launch = {
             `ACCURACY: ${acc.toFixed(1)}%`,
             `FINAL SCORE: ${this.score}`,
             `REWARD: ${blocksEarned} Data Blocks`,
-            `>> NEW BALANCE: ${(KC.state.profile && KC.state.profile.wallet) ? KC.state.profile.wallet.data_blocks : 0} Data Blocks <<`
+            `>> NEW BALANCE: ${(KC.state.profile && KC.state.profile.wallet) ? KC.state.profile.wallet.data_blocks : 0} Data Blocks <<`,
+            KC.RESULTS_EXIT_LINE   // v3.94.0: the last review line is the exit instruction
         ];
         KC.state.reportIndex = 0;
         
-        let reportHTML = KC.state.reportLines.join("<br>") + "<br><br>[Up/Down: Review Report | Enter: Play Again | Escape: Return to Hub]";
+        let reportHTML = KC.state.reportLines.join("<br>") + "<br><br>[Up/Down: Review Report]";
         KC.els.displayText.innerHTML = reportHTML;
         
         setTimeout(() => {
@@ -690,10 +691,11 @@ KC.mission_launch = {
             `ROUNDS CLEARED: ${this.codesCleared}`,
             `ACCURACY: ${acc.toFixed(1)}%`,
             `REWARD: ${blocksEarned} Data Blocks`,
-            `>> NEW BALANCE: ${(p && p.wallet) ? p.wallet.data_blocks : 0} Data Blocks <<`
+            `>> NEW BALANCE: ${(p && p.wallet) ? p.wallet.data_blocks : 0} Data Blocks <<`,
+            KC.RESULTS_EXIT_LINE   // v3.94.0: the last review line is the exit instruction
         ];
         KC.state.reportIndex = 0;
-        KC.els.displayText.innerHTML = KC.state.reportLines.join("<br>") + "<br><br>[Up/Down: Review Report | Enter: Play Again | Escape: Return to Hub]";
+        KC.els.displayText.innerHTML = KC.state.reportLines.join("<br>") + "<br><br>[Up/Down: Review Report]";
         const recordText = isRecord ? "New record! " : "";
         setTimeout(() => {
             if (KC.state.status !== "REPORT") return;

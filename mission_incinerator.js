@@ -723,6 +723,7 @@ KC.mission.incinerator = {
             firstTime ? "Access Card: earned" : "Access Card: already yours",
             `Earned ${blocks} Data Blocks`
         ];
+        this.resultLines.push(KC.RESULTS_EXIT_LINE);   // v3.94.0: the last review line is the exit instruction
         this.resultIndex = 0;
         this._renderResults();
         const meltText = melts === 0 ? "with no meltdowns" : `with ${melts} ${melts === 1 ? "meltdown" : "meltdowns"}`;
@@ -732,8 +733,8 @@ KC.mission.incinerator = {
 
     _renderResults: function() {
         if (!KC.els || !KC.els.displayText || !this.resultLines) return;
-        const body = this.resultLines.map((l, i) => (i === this.resultIndex ? "> " : "  ") + l.toUpperCase()).join("\n");
-        KC.els.displayText.textContent = `${body}\n\n[Up/Down: Review Report | Enter: Play Again | Escape: Return to Hub]`;
+        const body = this.resultLines.map((l, i) => (i === this.resultIndex ? "> " : "  ") + (l === KC.RESULTS_EXIT_LINE ? l : l.toUpperCase())).join("\n");
+        KC.els.displayText.textContent = `${body}\n\n[Up/Down: Review Report]`;
     },
 
     _reviewResults: function(dir) {

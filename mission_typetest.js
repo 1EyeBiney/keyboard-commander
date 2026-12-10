@@ -1023,6 +1023,7 @@ KC.mission.typetest = {
             this.resultLines.push(`Line ${i + 1}, ${r.errors} ${r.errors === 1 ? "mistake" : "mistakes"}: ${this.describeMistakes(r.expected, r.ops)}. Expected: ${r.expected} You typed: ${r.typed}`);
         });
         if (bad === 0) this.resultLines.push("Every line was typed exactly right.");
+        this.resultLines.push(KC.RESULTS_EXIT_LINE);   // v3.94.0: the last review line is the exit instruction
         this.resultIndex = 0;
 
         const summary = `Test complete. ${verdict}. Net speed ${net} words per minute, target ${this.cfg.speed}. Accuracy ${acc} percent, target ${this.cfg.accuracy}. Most missed: ${missedText}.`;
@@ -1039,7 +1040,7 @@ KC.mission.typetest = {
     _renderResults: function() {
         if (!KC.els || !KC.els.displayText || !this.resultLines) return;
         const body = this.resultLines.map((l, i) => (i === this.resultIndex ? "> " : "  ") + l).join("\n");
-        KC.els.displayText.textContent = `TYPING CERTIFICATION — RESULTS\n\n${body}\n\n[Up/Down: Review Report | Enter: Play Again | Escape: Return to Hub]`;
+        KC.els.displayText.textContent = `TYPING CERTIFICATION — RESULTS\n\n${body}\n\n[Up/Down: Review Report]`;
     },
 
     _reviewResults: function(dir) {

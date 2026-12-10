@@ -883,6 +883,7 @@ KC.mission.comms = {
                     `Reminder from ${who}`,
                     `Words: ${learned.join(", ")}`
                 ];
+                this.resultLines.push(KC.RESULTS_EXIT_LINE);   // v3.94.0: the last review line is the exit instruction
                 this.resultIndex = 0;
                 this._renderResults();
                 this._say(`${who}'s words: ${learned.map(w => `${w}, spelled ${this._spell(w)}`).join(". ")}. Press Enter to play again, Escape to return to the Hub, or Down Arrow to review the report.`);
@@ -897,6 +898,7 @@ KC.mission.comms = {
             ];
             summary = `Conversation with ${who} complete, with ${replies}. Words learned: ${learned.join(", ")}. You earned ${blocks} Data Blocks.`;
         }
+        this.resultLines.push(KC.RESULTS_EXIT_LINE);   // v3.94.0: the last review line is the exit instruction
         this.resultIndex = 0;
         this._renderResults();
         this._say(`${summary} Press Enter to play again, Escape to return to the Hub, or Down Arrow to review the report.`);
@@ -904,8 +906,8 @@ KC.mission.comms = {
 
     _renderResults: function() {
         if (!KC.els || !KC.els.displayText || !this.resultLines) return;
-        const body = this.resultLines.map((l, i) => (i === this.resultIndex ? "> " : "  ") + l.toUpperCase()).join("\n");
-        KC.els.displayText.textContent = `${body}\n\n[Up/Down: Review Report | Enter: Play Again | Escape: Return to Hub]`;
+        const body = this.resultLines.map((l, i) => (i === this.resultIndex ? "> " : "  ") + (l === KC.RESULTS_EXIT_LINE ? l : l.toUpperCase())).join("\n");
+        KC.els.displayText.textContent = `${body}\n\n[Up/Down: Review Report]`;
     },
 
     _reviewResults: function(dir) {
