@@ -151,6 +151,12 @@ KC.mission.shift = {
     idleTimer:   null,
 
     SEATS:       5,
+    // v3.85.0 (Brian): background sounds sit well under the screen reader.
+    // The door (patient arriving) and the "next" chime stay as they were.
+    VOL_PATIENT: 0.25,       // moo, cluck, robot, cough (was 0.8)
+    VOL_MONITOR: 0.18,       // beeps at 4 and 5 waiting (was 0.55)
+    VOL_WALKOUT: 0.45,       // door slam (was 0.8)
+    VOL_ZAP:     0.45,       // Shift Shock (was 0.8)
     MAX_WALKOUTS: 3,
     ZAP_MS:      1000,
     IDLE_MS:     10000,
@@ -403,11 +409,11 @@ KC.mission.shift = {
         }
         const p = this._admit();
         this._sfx("sc_door");
-        const t = setTimeout(() => this._sfx(`sc_${p.kind}${(p.kind === "cow" || p.kind === "chicken") ? (Math.random() < 0.5 ? 1 : 2) : ""}`), 350);
+        const t = setTimeout(() => this._sfx(`sc_${p.kind}${(p.kind === "cow" || p.kind === "chicken") ? (Math.random() < 0.5 ? 1 : 2) : ""}`, this.VOL_PATIENT), 350);
         this.timeouts.push(t);
         this._roomChanged();
         if (left) {
-            const t2 = setTimeout(() => this._sfx("sc_walkout"), 700);
+            const t2 = setTimeout(() => this._sfx("sc_walkout", this.VOL_WALKOUT), 700);
             this.timeouts.push(t2);
             if (this.cfg.roomSpeech !== "off") this._say(`Walkout! ${left.name} left without rebooting. ${this.walkouts} of ${this.MAX_WALKOUTS}.`);
             if (this.walkouts >= this.MAX_WALKOUTS) {
@@ -443,7 +449,7 @@ KC.mission.shift = {
         const n = this.queue.length;
         if (n >= this.SEATS - 1) {
             const gap = (n >= this.SEATS) ? 500 : 900;
-            if (now - this.beepAt >= gap) { this.beepAt = now; this._sfx("sc_monitor", 0.55); }
+            if (now - this.beepAt >= gap) { this.beepAt = now; this._sfx("sc_monitor", this.VOL_MONITOR); }
         }
         if (this.activeMs % 1000 < this.TICK_MS) this._render();
     },
@@ -502,10 +508,11 @@ KC.mission.shift = {
     },
 
     // Murmur: quiet with 1 or 2 seated, busier from 3, packed at 5.
+    // v3.85.0: about a third of the old level (Brian could not hear speech).
     _roomChanged: function() {
         const n = this.started ? this.queue.length : 0;
-        if (this.loopLow) this.loopLow.volume = n >= 1 ? Math.min(0.6, 0.2 + 0.1 * n) : 0;
-        if (this.loopBusy) this.loopBusy.volume = n >= 3 ? Math.min(0.7, (n - 2) * 0.23) : 0;
+        if (this.loopLow) this.loopLow.volume = n >= 1 ? Math.min(0.18, 0.06 + 0.03 * n) : 0;
+        if (this.loopBusy) this.loopBusy.volume = n >= 3 ? Math.min(0.21, (n - 2) * 0.07) : 0;
     },
 
     /* ====================================================================
@@ -686,7 +693,7 @@ KC.mission.shift = {
         this.zaps += 1;
         this.zapMiss[ch] = (this.zapMiss[ch] || 0) + 1;
         this.zapUntil = performance.now() + this.ZAP_MS;
-        this._sfx(Math.random() < 0.5 ? "sc_zap1" : "sc_zap2", 0.8);
+        this._sfx(Math.random() < 0.5 ? "sc_zap1" : "sc_zap2", this.VOL_ZAP);
         this._say(`Clear! Zap! ${this.shiftFor(ch)} for ${ch}.`);
     },
 
