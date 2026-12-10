@@ -717,6 +717,21 @@ const GAME_DATA = {
       "tt_min3_ck": "audio/mg_typetest/tt_min3_ck.mp3",
       "tt_min2_ck": "audio/mg_typetest/tt_min2_ck.mp3",
       "tt_min1_ck": "audio/mg_typetest/tt_min1_ck.mp3",
+      // v3.80.0: Shift Change waiting room sounds
+      "sc_door": "audio/mg_shift/sc_door.mp3",
+      "sc_cow1": "audio/mg_shift/sc_cow1.mp3",
+      "sc_cow2": "audio/mg_shift/sc_cow2.mp3",
+      "sc_chicken1": "audio/mg_shift/sc_chicken1.mp3",
+      "sc_chicken2": "audio/mg_shift/sc_chicken2.mp3",
+      "sc_robot": "audio/mg_shift/sc_robot.mp3",
+      "sc_cough": "audio/mg_shift/sc_cough.mp3",
+      "sc_murmur_low": "audio/mg_shift/sc_murmur_low.mp3",
+      "sc_murmur_busy": "audio/mg_shift/sc_murmur_busy.mp3",
+      "sc_monitor": "audio/mg_shift/sc_monitor.mp3",
+      "sc_walkout": "audio/mg_shift/sc_walkout.mp3",
+      "sc_treated": "audio/mg_shift/sc_treated.mp3",
+      "sc_zap1": "audio/mg_shift/sc_zap1.mp3",
+      "sc_zap2": "audio/mg_shift/sc_zap2.mp3",
 
       // Commander Keyboard Hesitations (v3.22.0)
       "ck_mut_ack1": "audio/char/ack1_ck.mp3",
@@ -1482,7 +1497,9 @@ const GAME_DATA = {
             // v3.66.0: Engineering Deck rhythm mission, in the arcade for testing.
             { name: "Engine Tuning", type: "engine_mission", target_id: "D02-ENGINE", reward_est: "up to 75", desc: "The virus knocked the engine's timing out. Each key fires one cylinder. Hear Snippy's firing pattern, then play it back on the beat until the engine hums in tune.", obj: "Press each key on its beat. The smoother the hum, the better your timing." },
             // v3.73.0: typing speed and accuracy test (SRF entry baseline), in the arcade for testing.
-            { name: "Typing Certification", type: "typetest_mission", target_id: "D00-TYPETEST", reward_est: "10 to 50", desc: "The crew are AIs with no hands, so Commander Keyboard is the ship's typist, and he wants proof before he gives up the job. He reads a line; you type it.", obj: "Type each line exactly and press Enter. Only typing time counts. Target: 25 words per minute at 85 percent accuracy." }
+            { name: "Typing Certification", type: "typetest_mission", target_id: "D00-TYPETEST", reward_est: "10 to 50", desc: "The crew are AIs with no hands, so Commander Keyboard is the ship's typist, and he wants proof before he gives up the job. He reads a line; you type it.", obj: "Type each line exactly and press Enter. Only typing time counts. Target: 25 words per minute at 85 percent accuracy." },
+            // v3.80.0: Medbay Deck Shift key mission, in the arcade for testing.
+            { name: "Shift Change", type: "shift_mission", target_id: "D03-SHIFT", reward_est: "10 to 50", desc: "Doctor Didja Reboot has no hands, so you type his patient charts, with a capital on every name. Use the Shift key on the other hand, or his Reboot Paddles zap your keyboard.", obj: "Type each patient's chart exactly before the waiting room fills. Left hand letters take Right Shift, right hand letters take Left Shift." }
         ]
     }
   ],

@@ -1,0 +1,1173 @@
+/* mission_shift.js - v0.1.0 (game v3.80.0)
+ *
+ * "Shift Change" — the Medbay Deck mission that teaches the Shift key:
+ * capital letters, typed with the Shift key on the opposite hand.
+ * Sits in the Arcade for testing. Plan: docs/missions/shift_change_plan.md
+ *
+ * Story  : Doctor Didja Reboot, Medbay's wildly unqualified doctor AI ("Have
+ *          you rebooted yet?"), needs every chart typed with proper capitals.
+ *          He has no hands. Patients pile into the waiting room.
+ * Play   : each patient is one target. Level 1 single capital letters,
+ *          Level 2 titles and names, Level 3 short chart notes where only
+ *          names, places and days get capitals. Every key is checked as it
+ *          is typed: a right key goes through to #input-trap (the screen
+ *          reader echoes it); a wrong key is stopped and named in plain words.
+ * Shift  : left-hand letters take Right Shift, right-hand letters Left
+ *          Shift. Which Shift is held is tracked from ShiftLeft/ShiftRight
+ *          key events (kc_input drops Shift before handlers, so this file
+ *          listens on window itself). A wrong Shift with Shift Shocks on: the
+ *          letter counts, a zap plays, keys are ignored for ZAP_MS.
+ * Room   : 5 seats. Patients arrive on a timer (from the first key typed);
+ *          a full room makes the longest waiting patient (not the one being
+ *          treated) walk out. 3 walkouts end the shift. Sounds tell the room:
+ *          door + patient sound on arrival, a murmur that grows, a monitor
+ *          beep at 4 and 5, a slam on a walkout. The screen reader also warns
+ *          (Room updates setting) and Down Arrow says the room at any time.
+ * Caps   : Caps Lock pauses the room; capitals typed with it do not count.
+ *
+ * Setup screen (SHIFT_SETUP) lives at the end of this file on KC.hub.
+ *
+ * Sentinel Compliance:
+ *   S1 — strict === checks on state and keys.
+ *   S2 — async steps capture `dictationId` and abort on token drift.
+ *   S3 — stop() clears timeouts, intervals, listeners, loops and audio.
+ *   S4 — `if (e.repeat) return;` is the first gate in handleInput.
+ *   S6 — exit path: stop() -> stopIntro -> stopActiveAudio -> flush -> enterHub.
+ *   S7 — feedback uses KC.core.announce; no native modals.
+ */
+
+window.KC = window.KC || {};
+KC.handlers = KC.handlers || {};
+KC.mission  = KC.mission  || {};
+window.GAME_DATA = window.GAME_DATA || {};
+
+/* =========================================================================
+ *  1. GAME DATA
+ *  No word appears both with and without a capital (Brian, 2026-12-10).
+ *  No hyphens or apostrophes, so every target is letters and spaces.
+ * ========================================================================= */
+GAME_DATA.shift = {
+    levels: [
+        { id: "letters", n: 1, name: "Capital letters", detail: "one capital letter at a time" },
+        { id: "names",   n: 2, name: "Titles and names", detail: "such as Lieutenant Junie" },
+        { id: "notes",   n: 3, name: "Chart notes", detail: "short notes where names, places and days get capitals" }
+    ],
+    rooms: [
+        { id: "normal",   name: "Normal" },
+        { id: "busy",     name: "Busy, patients arrive faster" },
+        { id: "practice", name: "Practice, the next patient comes when you finish" }
+    ],
+    patientCounts: [10, 20, 30],
+    spellModes: [
+        { id: "first",  name: "First time a name appears" },
+        { id: "always", name: "Always" },
+        { id: "never",  name: "Never" }
+    ],
+    roomSpeech: [
+        { id: "warn",  name: "Warnings only" },
+        { id: "every", name: "Every patient" },
+        { id: "off",   name: "Off, sounds only" }
+    ],
+
+    leftHand: "qwertasdfgzxcvb",
+    homeRow: "ASDFGHJKL",
+
+    titles: ["Doctor", "Commander", "Lieutenant", "Ensign", "Captain", "Colonel", "Sergeant", "Nurse"],
+    crewNames: [
+        "Doctor Didja Reboot", "Commander Amelia Circuit", "Lieutenant Junie", "Lieutenant Deiter",
+        "Ensign Jerry", "Commander Keyboard", "Captain Bessie", "Colonel Cluck", "Sergeant Peck",
+        "Snippy", "Hope", "Belle", "Juniper", "Commander Circuit", "Doctor Didja"
+    ],
+    // Easy-to-spell night shift crew.
+    nightShift: ["Sam", "Max", "Rosa", "Omar", "Nina", "Leo", "Ava", "Kai", "Ben", "Lily",
+        "Zoe", "Hugo", "Ruby", "Felix", "Iris", "Otto", "Mabel", "Ivan", "Gus", "Tess",
+        "Ella", "Finn", "Gwen", "Hank", "Ida", "Jack", "Kate", "Liam", "Milo", "Ned",
+        "Olga", "Pete", "Quinn", "Rex", "Tara", "Uma", "Vera", "Walt", "Yara", "Zack"],
+    crew: ["Amelia", "Junie", "Jerry", "Deiter", "Snippy", "Hope", "Belle", "Didja"],
+    // Greenhouse patients: space cows and the contract chickens.
+    cows: ["Bessie", "Daisy", "Clover", "Buttercup", "Moonpie"],
+    chickens: ["Nugget", "Henrietta", "Eggbert", "Colonel Cluck", "Sergeant Peck"],
+    places: ["Garbage Deck", "Crew Quarters", "Engineering Deck", "Medbay", "Tactical Deck",
+        "Bridge", "Greenhouse", "Arcade", "Archive", "Echo Chamber", "Fabricator",
+        "Notice Board", "Data Cache", "Service Elevator", "Upgrade Bench", "Simulator", "Waste Disposal"],
+    planets: ["Earth", "Mars", "Venus", "Jupiter", "Saturn", "Pluto", "Neptune", "Orion"],
+    days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+    months: ["January", "February", "March", "April", "June", "July", "August",
+        "September", "October", "November", "December"],
+
+    // Level 3 chart notes. P person, Q a second person, A animal, L place,
+    // D day, M month, X planet. Lower case words never appear capitalised.
+    notes: [
+        "feed {A} at noon",
+        "send {P} to the {L}",
+        "check {P} on {D}",
+        "walk {A} to the {L}",
+        "{P} needs a nap",
+        "{A} is in the {L}",
+        "meet {P} in the {L}",
+        "give {A} a lollipop",
+        "{P} sneezed in the {L}",
+        "move {A} to the {L} on {D}",
+        "call {P} on {D}",
+        "{P} and {Q} are in the {L}",
+        "{P} has hiccups again",
+        "{P} flew to {X} in {M}",
+        "{A} ate lunch in the {L}",
+        "{P} is back on {D}",
+        "take {A} to the {L}",
+        "{P} lost a sock in the {L}",
+        "{Q} found {P} in the {L}",
+        "{A} wants to see {P}"
+    ]
+};
+
+/* =========================================================================
+ *  2. INPUT HANDLER — KC.handlers.shift
+ * ========================================================================= */
+KC.handlers.shift = {
+    handleInput: function(e) {
+        // ---- S4: Ghost-Key Filter (first gate). A held Tab never leaves.
+        if (e.repeat) { if (e.key === "Tab" || (typeof e.key === "string" && e.key.length === 1)) e.preventDefault(); return; }
+        KC.mission.shift.onKey(e);
+    },
+    endMission: function() {
+        KC.mission.shift.escape();
+    }
+};
+
+/* =========================================================================
+ *  3. MISSION CORE — KC.mission.shift
+ * ========================================================================= */
+KC.mission.shift = {
+    id: "D03-SHIFT",
+
+    /* -------- runtime fields -------- */
+    isActive:    false,
+    state:       "IDLE",      // IDLE | OPENING | LINE | DONE_LINE | FINISHING | COMPLETE | EXITING
+    dictationId: null,
+    timeouts:    [],
+    tickTimer:   null,
+    idleTimer:   null,
+
+    SEATS:       5,
+    MAX_WALKOUTS: 3,
+    ZAP_MS:      1000,
+    IDLE_MS:     10000,
+    TICK_MS:     100,
+    RECENT_MAX:  50,
+
+    /* ====================================================================
+     *  Lifecycle
+     * ==================================================================== */
+    init: function(cfg) {
+        this.stop();                                          // S3
+        this.isActive = true;
+        this.cfg = Object.assign({ level: "letters", room: "normal", patients: 20, shocks: true, spell: "first", roomSpeech: "warn" }, cfg || {});
+        const d = GAME_DATA.shift;
+        this.level = d.levels.find(l => l.id === this.cfg.level) || d.levels[0];
+        this.queue = [];            // patients in the room; queue[0] is being treated
+        this.treated = 0;
+        this.walkouts = 0;
+        this.spawned = 0;
+        this.walkoutNames = [];
+        this.pos = 0;               // characters of queue[0].text typed right
+        this.wordMisses = 0;
+        this.started = false;       // the room runs from the first key typed
+        this.activeMs = 0;          // room time, without pauses
+        this.firstKeyAt = 0;
+        this.endAt = 0;
+        this.nextArrival = 0;
+        this.arrivalGap = 0;
+        this.lastTick = 0;
+        this.beepAt = 0;
+        this.zapUntil = 0;
+        this.capsPaused = false;
+        this.spelled = {};
+        this.recent = [];
+        this.warned4 = false;
+        // Stats
+        this.keys = 0; this.goodKeys = 0;
+        this.capTotal = 0; this.capFirst = 0;
+        this.capHandRight = 0; this.capHandTotal = 0;
+        this.zaps = 0;
+        this.capMiss = {};          // capital letter -> mistakes
+        this.zapMiss = {};          // capital letter -> zaps
+        this.mistakeLog = [];
+        this.posMissed = false;
+        this.shiftHeld = { left: false, right: false };
+        this.resultLines = null;
+        this.resultIndex = 0;
+        this.state = "IDLE";
+        if (KC.els && KC.els.statusBar) KC.els.statusBar.textContent = "Shift Change";
+    },
+
+    start: function() {
+        if (!this.isActive) return;
+        if (KC.bgm && KC.bgm.duck) KC.bgm.duck(true);
+        if (KC.input && KC.input.flush) KC.input.flush();
+        this._listenShift(true);
+        this._startLoops();
+        const tok = this._newToken();
+        this.state = "OPENING";
+        this._admit();                                        // the first patient
+        this._render();
+        const rec = this._getRecord();
+        const first = rec.history.length === 0;
+        const open = first
+            ? "Doctor Didja Reboot: Welcome, welcome to Medbay! Have you rebooted yet? No matter. Type each chart exactly. Left hand letters take Right Shift, right hand letters take Left Shift. Tab repeats, Slash spells, Down Arrow tells you the waiting room. Patients start arriving when you type your first key."
+            : "Doctor Didja Reboot: Back again! Have you rebooted yet? The waiting room opens with your first key.";
+        this.state = "LINE";
+        this._say(`${open} First patient, ${this._patientIntro(this.queue[0])}`);
+        this._armIdle(tok);
+        this.tickTimer = setInterval(() => this._tick(), this.TICK_MS);
+        return tok;
+    },
+
+    stop: function() {
+        this.state = "EXITING";
+        this.dictationId = null;
+        if (Array.isArray(this.timeouts)) this.timeouts.forEach(clearTimeout);
+        this.timeouts = [];
+        if (this.tickTimer) clearInterval(this.tickTimer);
+        this.tickTimer = null;
+        this._clearIdle();
+        this._listenShift(false);
+        this._stopLoops();
+        if (this.isActive && KC.bgm && KC.bgm.duck) KC.bgm.duck(false);
+        this.isActive = false;
+        if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
+        this.state = "IDLE";
+    },
+
+    exitToHub: function() {
+        this.stop();
+        if (KC.mission) KC.mission.activeHandler = null;
+        if (KC.audio && KC.audio.stopIntro)       KC.audio.stopIntro();          // S6 step 1
+        if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();    // S6 step 2
+        if (KC.input && KC.input.flush)           KC.input.flush();              // S6 step 3
+        if (KC.hub && KC.hub.enterHub)            KC.hub.enterHub();             // S6 step 4
+    },
+
+    // Escape: during a shift with patients treated, end it and show results;
+    // otherwise (nothing done yet, or on the results screen) go to the hub.
+    escape: function() {
+        if ((this.state === "LINE" || this.state === "DONE_LINE") && this.treated > 0) {
+            if (KC.state) KC.state.status = "ACTIVE_TYPING";
+            this._finish("You ended the shift.");
+            return;
+        }
+        this.exitToHub();
+    },
+
+    replayFromResults: function() {
+        this.stop();
+        if (KC.mission) KC.mission.activeHandler = null;
+        if (KC.audio && KC.audio.stopIntro)       KC.audio.stopIntro();
+        if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
+        if (KC.input && KC.input.flush)           KC.input.flush();
+        if (KC.hub && KC.hub.enterShiftSetup)     KC.hub.enterShiftSetup(true);
+    },
+
+    /* ====================================================================
+     *  Targets
+     * ==================================================================== */
+    _pick: function(list) { return list[Math.floor(Math.random() * list.length)]; },
+
+    // A fresh pick, not one of the last few (so targets do not repeat soon).
+    _fresh: function(make) {
+        let t = make();
+        for (let i = 0; i < 12 && this.recent.indexOf(t) !== -1; i++) t = make();
+        this.recent.push(t);
+        if (this.recent.length > 8) this.recent.shift();
+        return t;
+    },
+
+    _makeTarget: function() {
+        const d = GAME_DATA.shift;
+        const lv = this.level.id;
+        if (lv === "letters") {
+            // The first 8 come from the home row, then any letter.
+            const src = (this.spawned < 8) ? d.homeRow : "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            return { text: this._fresh(() => this._pick(src.split(""))), kind: this._kindFor(null) };
+        }
+        if (lv === "names") {
+            const roll = Math.random();
+            let text, kind = "person";
+            if (roll < 0.35) text = this._fresh(() => this._pick(d.crewNames));
+            else if (roll < 0.5) { text = this._fresh(() => this._pick(d.cows.concat(d.chickens))); }
+            else text = this._fresh(() => `${this._pick(d.titles)} ${this._pick(d.nightShift)}`);
+            if (/Bessie|Daisy|Clover|Buttercup|Moonpie/.test(text)) kind = "cow";
+            else if (/Cluck|Peck|Nugget|Henrietta|Eggbert/.test(text)) kind = "chicken";
+            return { text: text, kind: this._kindFor(kind) };
+        }
+        // Chart notes
+        let kind = "person";
+        const text = this._fresh(() => {
+            const tpl = this._pick(d.notes);
+            const people = d.crew.concat(d.nightShift);
+            const p = this._pick(people);
+            let q = this._pick(people);
+            while (q === p) q = this._pick(people);
+            const a = this._pick(d.cows.concat(d.chickens));
+            kind = (tpl.indexOf("{A}") !== -1) ? (d.cows.indexOf(a) !== -1 ? "cow" : "chicken") : "person";
+            return tpl.replace("{P}", p).replace("{Q}", q).replace("{A}", a)
+                .replace("{L}", this._pick(d.places)).replace("{D}", this._pick(d.days))
+                .replace("{M}", this._pick(d.months)).replace("{X}", this._pick(d.planets));
+        });
+        return { text: text, kind: this._kindFor(kind) };
+    },
+
+    // The sound a patient makes on arrival.
+    _kindFor: function(kind) {
+        if (kind === "cow" || kind === "chicken") return kind;
+        return this._pick(["robot", "cough", "cow", "chicken"]);
+    },
+
+    // Whether a capitalised word gets spelled the first time (names only;
+    // titles, places, days, months and planets are everyday words).
+    _isName: function(w) {
+        const d = GAME_DATA.shift;
+        if (d.titles.indexOf(w) !== -1) return false;
+        if (d.days.indexOf(w) !== -1 || d.months.indexOf(w) !== -1 || d.planets.indexOf(w) !== -1) return false;
+        const placeWords = d.places.join(" ").split(" ");
+        if (placeWords.indexOf(w) !== -1) return false;
+        return /^[A-Z][a-z]+$/.test(w);
+    },
+
+    // Spoken form: "capital" before every capital (lines may start lower case).
+    speechFor: function(text) {
+        if (text.length === 1) return `capital ${text}`;
+        return text.split(" ").map(w => /^[A-Z]/.test(w) ? `capital ${w}` : w).join(" ");
+    },
+
+    _spellWord: function(w) {
+        return w.split("").map(ch => /[A-Z]/.test(ch) ? `capital ${ch}` : ch.toUpperCase()).join(", ");
+    },
+
+    // What is said when a patient comes up: the target and, for names not
+    // heard yet this shift (Spell names setting), their spelling.
+    _patientIntro: function(p) {
+        if (!p) return "";
+        let s = this.speechFor(p.text);
+        if (p.text.length > 1 && this.cfg.spell !== "never") {
+            const spell = [];
+            p.text.split(" ").forEach(w => {
+                if (!this._isName(w)) return;
+                if (this.cfg.spell === "first" && this.spelled[w]) return;
+                this.spelled[w] = true;
+                spell.push(`${w} is spelled ${this._spellWord(w)}`);
+            });
+            if (spell.length) s += `. ${spell.join(". ")}`;
+        }
+        return s;
+    },
+
+    /* ====================================================================
+     *  The waiting room
+     * ==================================================================== */
+    // Seconds between arrivals at the start, by level and room speed.
+    _baseGap: function() {
+        const base = { letters: 5000, names: 8000, notes: 12000 }[this.level.id] || 6000;
+        return (this.cfg.room === "busy") ? base * 0.75 : base;
+    },
+
+    _admit: function() {
+        const p = this._makeTarget();
+        p.id = ++this.spawned;
+        p.name = this._patientName(p);
+        this.queue.push(p);
+        return p;
+    },
+
+    // A display name for walkout lines.
+    _patientName: function(p) {
+        const d = GAME_DATA.shift;
+        const w = p.text.split(" ").find(x => this._isName(x));
+        if (w) return w;
+        if (p.kind === "cow") return this._pick(d.cows);
+        if (p.kind === "chicken") return this._pick(["Nugget", "Henrietta", "Eggbert"]);
+        return this._pick(d.nightShift);
+    },
+
+    _needed: function() {
+        // Patients still to come so the shift can reach its count.
+        return this.cfg.patients - this.treated - this.queue.length;
+    },
+
+    _arrive: function() {
+        if (this._needed() <= 0) return;
+        let left = null;
+        if (this.queue.length >= this.SEATS) {
+            // Full: the longest waiting patient (not the one being treated) walks out.
+            left = this.queue.splice(1, 1)[0];
+            this.walkouts += 1;
+            this.walkoutNames.push(left.name);
+        }
+        const p = this._admit();
+        this._sfx("sc_door");
+        const t = setTimeout(() => this._sfx(`sc_${p.kind}${(p.kind === "cow" || p.kind === "chicken") ? (Math.random() < 0.5 ? 1 : 2) : ""}`), 350);
+        this.timeouts.push(t);
+        this._roomChanged();
+        if (left) {
+            const t2 = setTimeout(() => this._sfx("sc_walkout"), 700);
+            this.timeouts.push(t2);
+            if (this.cfg.roomSpeech !== "off") this._say(`Walkout! ${left.name} left without rebooting. ${this.walkouts} of ${this.MAX_WALKOUTS}.`);
+            if (this.walkouts >= this.MAX_WALKOUTS) {
+                const t3 = setTimeout(() => { if (this.state === "LINE" || this.state === "DONE_LINE") this._finish("Three walkouts. The shift is over."); }, 1500);
+                this.timeouts.push(t3);
+            }
+            this._render();
+            return;
+        }
+        const n = this.queue.length;
+        if (this.cfg.roomSpeech === "every") this._say(`Patient arrived. ${n} waiting.`);
+        else if (this.cfg.roomSpeech === "warn" && n === this.SEATS - 1 && !this.warned4) { this.warned4 = true; this._say("Room almost full."); }
+        else if (this.cfg.roomSpeech === "warn" && n === this.SEATS) this._say("Room full.");
+        if (n < this.SEATS - 1) this.warned4 = false;
+        this._render();
+    },
+
+    _tick: function() {
+        const now = performance.now();
+        const dt = this.lastTick ? now - this.lastTick : 0;
+        this.lastTick = now;
+        if (!this.started || this.capsPaused) return;
+        if (this.state !== "LINE" && this.state !== "DONE_LINE") return;
+        if (this.walkouts >= this.MAX_WALKOUTS) return;          // the shift is ending
+        this.activeMs += dt;
+        if (this.cfg.room !== "practice" && this.activeMs >= this.nextArrival) {
+            this._arrive();
+            // A little faster with every arrival, down to 70 percent.
+            this.arrivalGap = Math.max(this._baseGap() * 0.7, this.arrivalGap * 0.97);
+            this.nextArrival = this.activeMs + this.arrivalGap;
+        }
+        // Monitor beep: every 900 ms with 4 waiting, 500 ms with a full room.
+        const n = this.queue.length;
+        if (n >= this.SEATS - 1) {
+            const gap = (n >= this.SEATS) ? 500 : 900;
+            if (now - this.beepAt >= gap) { this.beepAt = now; this._sfx("sc_monitor", 0.55); }
+        }
+        if (this.activeMs % 1000 < this.TICK_MS) this._render();
+    },
+
+    _startRoom: function() {
+        if (this.started) return;
+        this.started = true;
+        this.firstKeyAt = performance.now();
+        this.lastTick = performance.now();
+        this.arrivalGap = this._baseGap();
+        this.nextArrival = this.arrivalGap;
+        this._roomChanged();
+    },
+
+    roomStatus: function() {
+        const n = this.queue.length;
+        const waiting = Math.max(0, n - 1);
+        const left = this.cfg.patients - this.treated;
+        let s = `${waiting} waiting behind this patient, ${n} of ${this.SEATS} seats. ${this.walkouts} of ${this.MAX_WALKOUTS} walkouts. ${this.treated} treated, ${left} to go.`;
+        if (!this.started && this.cfg.room !== "practice") s += " The room opens with your first key.";
+        return s;
+    },
+
+    /* ====================================================================
+     *  Sounds (audio/mg_shift). Sounds add to speech; nothing needs them.
+     * ==================================================================== */
+    _sfx: function(key, vol) {
+        const path = GAME_DATA.audio_bank && GAME_DATA.audio_bank[key];
+        if (!path) return;
+        try {
+            const a = new Audio(path);
+            a.volume = (typeof vol === "number") ? vol : 0.8;
+            a.play().catch(() => {});
+        } catch (err) { /* no audio */ }
+    },
+
+    _startLoops: function() {
+        this._stopLoops();
+        const mk = (key) => {
+            const path = GAME_DATA.audio_bank && GAME_DATA.audio_bank[key];
+            if (!path) return null;
+            const a = new Audio(path);
+            a.loop = true;
+            a.volume = 0;
+            a.play().catch(() => {});
+            return a;
+        };
+        this.loopLow = mk("sc_murmur_low");
+        this.loopBusy = mk("sc_murmur_busy");
+    },
+
+    _stopLoops: function() {
+        [this.loopLow, this.loopBusy].forEach(a => { if (a) { try { a.pause(); } catch (err) { /* gone */ } } });
+        this.loopLow = null;
+        this.loopBusy = null;
+    },
+
+    // Murmur: quiet with 1 or 2 seated, busier from 3, packed at 5.
+    _roomChanged: function() {
+        const n = this.started ? this.queue.length : 0;
+        if (this.loopLow) this.loopLow.volume = n >= 1 ? Math.min(0.6, 0.2 + 0.1 * n) : 0;
+        if (this.loopBusy) this.loopBusy.volume = n >= 3 ? Math.min(0.7, (n - 2) * 0.23) : 0;
+    },
+
+    /* ====================================================================
+     *  Shift keys
+     * ==================================================================== */
+    _listenShift: function(on) {
+        if (this._shiftDown) {
+            window.removeEventListener("keydown", this._shiftDown, true);
+            window.removeEventListener("keyup", this._shiftUp, true);
+            window.removeEventListener("blur", this._shiftBlur);
+            this._shiftDown = this._shiftUp = this._shiftBlur = null;
+        }
+        if (!on) return;
+        this._shiftDown = (e) => {
+            if (e.code === "ShiftLeft") this.shiftHeld.left = true;
+            else if (e.code === "ShiftRight") this.shiftHeld.right = true;
+        };
+        this._shiftUp = (e) => {
+            if (e.code === "ShiftLeft") this.shiftHeld.left = false;
+            else if (e.code === "ShiftRight") this.shiftHeld.right = false;
+            if (e.key === "Shift" && !e.shiftKey) { this.shiftHeld.left = false; this.shiftHeld.right = false; }
+        };
+        this._shiftBlur = () => { this.shiftHeld.left = false; this.shiftHeld.right = false; };
+        window.addEventListener("keydown", this._shiftDown, true);
+        window.addEventListener("keyup", this._shiftUp, true);
+        window.addEventListener("blur", this._shiftBlur);
+    },
+
+    // "Left Shift" or "Right Shift" for a letter.
+    shiftFor: function(ch) {
+        return GAME_DATA.shift.leftHand.indexOf(ch.toLowerCase()) !== -1 ? "Right Shift" : "Left Shift";
+    },
+
+    // Whether the Shift actually held suits the letter; null when unknown.
+    _handOk: function(ch) {
+        const wantRight = this.shiftFor(ch) === "Right Shift";
+        const l = this.shiftHeld.left, r = this.shiftHeld.right;
+        if (!l && !r) return null;
+        return wantRight ? r : l;
+    },
+
+    /* ====================================================================
+     *  Keys
+     * ==================================================================== */
+    onKey: function(e) {
+        const k = e.key;
+        if (k === "Tab") {
+            e.preventDefault();
+            if (this.state === "LINE" || this.state === "DONE_LINE") { if (e.shiftKey) this.repeatAll(); else this.repeatRest(); }
+            return;
+        }
+        if (k === "Escape") return;                           // ACTIVE_TYPING router
+
+        if (this.state === "COMPLETE") {
+            e.preventDefault();
+            if (k === "Enter") this.replayFromResults();
+            else if (k === "ArrowDown") this._reviewResults(1);
+            else if (k === "ArrowUp") this._reviewResults(-1);
+            return;
+        }
+        if (this.state !== "LINE" && this.state !== "DONE_LINE") {
+            if (k === "Enter" || k === "Backspace" || (typeof k === "string" && k.length === 1)) e.preventDefault();
+            return;
+        }
+
+        if (k === "ArrowDown") { e.preventDefault(); this._say(this.roomStatus()); return; }
+        if (k === "ArrowUp") { e.preventDefault(); this.repeatAll(); return; }
+        if (k === "/") { e.preventDefault(); this.spellCurrent(); return; }
+        if (k === "Backspace") { e.preventDefault(); return; }    // only right keys are ever in the box
+
+        // Caps Lock: pause the room until it is off.
+        const caps = (typeof e.getModifierState === "function") && e.getModifierState("CapsLock");
+        if (k === "CapsLock") {
+            this._setCaps(caps);
+            return;
+        }
+        if (this.capsPaused && !caps && typeof k === "string" && k.length === 1) this._setCaps(false);
+
+        if (k === "Enter") {
+            e.preventDefault();
+            this._clearIdle();
+            const p = this.queue[0];
+            if (!p) return;
+            if (this.state === "DONE_LINE") { this._treat(); return; }
+            if (this.level.id === "notes") this._say(`Not finished. Next: ${this._nextHint()}`);
+            return;
+        }
+
+        if (typeof k !== "string" || k.length !== 1) return;
+
+        if (caps && /[A-Za-z]/.test(k)) {
+            e.preventDefault();
+            this._setCaps(true);
+            return;
+        }
+
+        // Reboot lockout after a zap: keys are ignored.
+        if (performance.now() < this.zapUntil) { e.preventDefault(); return; }
+
+        this._clearIdle();
+        this._startRoom();
+        const p = this.queue[0];
+        if (!p) { e.preventDefault(); return; }
+        if (this.state === "DONE_LINE") {
+            e.preventDefault();
+            if (this.level.id === "notes") this._say("That note is done. Press Enter to send it.");
+            return;
+        }
+        const want = p.text[this.pos];
+        this.keys += 1;
+        const isCap = /[A-Z]/.test(want);
+
+        if (k !== want) {
+            e.preventDefault();
+            if (isCap && !this.posMissed) this.capMiss[want] = (this.capMiss[want] || 0) + 1;
+            this.posMissed = true;
+            this.wordMisses += 1;
+            this.mistakeLog.push({ want: want, got: k, text: p.text });
+            this._sayMistake(k, want, p);
+            this._armIdle(this.dictationId);
+            return;
+        }
+
+        // Right key: let it through for the screen reader echo.
+        this.goodKeys += 1;
+        if (isCap) {
+            this.capTotal += 1;
+            if (!this.posMissed) this.capFirst += 1;
+            const ok = this._handOk(want);
+            if (ok !== null) {
+                this.capHandTotal += 1;
+                if (ok) this.capHandRight += 1;
+            }
+            if (ok === false && this.cfg.shocks) this._zap(want);
+        }
+        this.posMissed = false;
+        this.pos += 1;
+        if (want === " ") this.wordMisses = 0;
+        if (this.pos >= p.text.length) {
+            if (this.level.id === "notes") {
+                this.state = "DONE_LINE";
+                const t = setTimeout(() => this._render(), 0);
+                this.timeouts.push(t);
+            } else {
+                this.state = "DONE_LINE";
+                const tok = this.dictationId;
+                const t = setTimeout(() => { if (this.dictationId === tok && this.state === "DONE_LINE") this._treat(); }, 180);
+                this.timeouts.push(t);
+            }
+        } else {
+            const t = setTimeout(() => this._render(), 0);
+            this.timeouts.push(t);
+        }
+        this._armIdle(this.dictationId);
+    },
+
+    _setCaps: function(on) {
+        if (on && !this.capsPaused) {
+            this.capsPaused = true;
+            this._say("Caps Lock is on. Everyone is shouting! The waiting room is paused. Turn Caps Lock off, then keep typing.");
+        } else if (!on && this.capsPaused) {
+            this.capsPaused = false;
+            this.lastTick = performance.now();
+            this._say("Caps Lock off. Thank you. Back to work.");
+        }
+        this._render();
+    },
+
+    _zap: function(ch) {
+        this.zaps += 1;
+        this.zapMiss[ch] = (this.zapMiss[ch] || 0) + 1;
+        this.zapUntil = performance.now() + this.ZAP_MS;
+        this._sfx(Math.random() < 0.5 ? "sc_zap1" : "sc_zap2", 0.8);
+        this._say(`Clear! Zap! ${this.shiftFor(ch)} for ${ch}.`);
+    },
+
+    keyLabel: function(ch) {
+        if (ch === " ") return "Space";
+        if (/[A-Z]/.test(ch)) return `capital ${ch}`;
+        if (/[a-z]/.test(ch)) return `small ${ch}`;
+        const names = { ",": "comma", ".": "period", "/": "slash", ";": "semicolon", "'": "apostrophe", "-": "dash" };
+        return names[ch] || ch;
+    },
+
+    // The word you are in and its index.
+    _wordAt: function(p) {
+        const before = p.text.slice(0, this.pos);
+        const idx = before.split(" ").length - 1;
+        return { idx: idx, word: p.text.split(" ")[idx] || "" };
+    },
+
+    _sayMistake: function(got, want, p) {
+        let msg = `${this.keyLabel(got)}, needed ${this.keyLabel(want)}`;
+        if (want !== " " && p.text.length > 1) {
+            const w = this._wordAt(p);
+            msg += ` in ${w.word}`;
+            // A second miss in the same word spells the rest of it.
+            if (this.wordMisses >= 2) {
+                const start = p.text.lastIndexOf(" ", this.pos - 1) + 1;
+                const rest = p.text.slice(this.pos, start + w.word.length);
+                if (rest) msg += `. Rest of the word: ${this._spellWord(rest)}`;
+            }
+        }
+        if (/[A-Z]/.test(want) && got.toLowerCase() === want.toLowerCase()) msg += `. Hold ${this.shiftFor(want)}`;
+        this._say(`${msg}.`);
+    },
+
+    _nextHint: function() {
+        const p = this.queue[0];
+        if (!p) return "";
+        const ch = p.text[this.pos];
+        if (ch === undefined) return "press Enter";
+        if (ch === " ") return "Space";
+        return this.keyLabel(ch);
+    },
+
+    /* ====================================================================
+     *  Treating a patient
+     * ==================================================================== */
+    _treat: function() {
+        const p = this.queue.shift();
+        if (!p) return;
+        this.treated += 1;
+        this.pos = 0;
+        this.wordMisses = 0;
+        this.posMissed = false;
+        if (KC.input && KC.input.flush) KC.input.flush();
+        this._sfx("sc_treated", 0.6);
+        this._roomChanged();
+        if (this.treated >= this.cfg.patients) { this._finish("Shift complete."); return; }
+        if (this.queue.length === 0 || this.cfg.room === "practice") {
+            if (this.queue.length === 0) {
+                this._admit();
+                if (this.cfg.room !== "practice") {
+                    this._sfx("sc_door");
+                    if (this.started) this.nextArrival = this.activeMs + this.arrivalGap;
+                }
+            }
+        }
+        this.state = "LINE";
+        const tok = this._newToken();
+        this._roomChanged();
+        this._render();
+        const lead = this._pick(["Next!", "Next patient.", "Next please!", "Excellent. Next!", "Rebooted. Next!"]);
+        this._say(`${lead} ${this._patientIntro(this.queue[0])}`);
+        this._armIdle(tok);
+    },
+
+    repeatAll: function() {
+        const p = this.queue[0];
+        if (!p) return;
+        this._clearIdle();
+        this._say(this.speechFor(p.text));
+        this._armIdle(this.dictationId);
+    },
+
+    // Tab: the rest from the word you are on.
+    repeatRest: function() {
+        const p = this.queue[0];
+        if (!p) return;
+        this._clearIdle();
+        if (this.state === "DONE_LINE") { this._say("That is everything. Press Enter to send it."); return; }
+        if (this.pos === 0 || p.text.length === 1) { this.repeatAll(); return; }
+        const w = this._wordAt(p);
+        const rest = p.text.split(" ").slice(w.idx).join(" ");
+        const typedInWord = this.pos - (p.text.lastIndexOf(" ", this.pos - 1) + 1);
+        this._say(`${typedInWord > 0 ? "Still in " : ""}${this.speechFor(rest)}`);
+        this._armIdle(this.dictationId);
+    },
+
+    // Slash: spell the word you are on.
+    spellCurrent: function() {
+        const p = this.queue[0];
+        if (!p) return;
+        this._clearIdle();
+        if (this.state === "DONE_LINE") { this._say("That is everything. Press Enter to send it."); return; }
+        if (p.text.length === 1) { this._say(`capital ${p.text}, hold ${this.shiftFor(p.text)}`); return; }
+        const w = this._wordAt(p);
+        this._say(`${w.word} spelled ${this._spellWord(w.word)}`);
+        this._armIdle(this.dictationId);
+    },
+
+    _clearIdle: function() {
+        if (this.idleTimer) clearTimeout(this.idleTimer);
+        this.idleTimer = null;
+    },
+
+    // 10 seconds with no key: the target again, with a hint for the next capital.
+    _armIdle: function(tok) {
+        this._clearIdle();
+        this.idleTimer = setTimeout(() => {
+            this.idleTimer = null;
+            if (this.dictationId !== tok || (this.state !== "LINE" && this.state !== "DONE_LINE")) return;   // S2
+            const p = this.queue[0];
+            if (!p) return;
+            if (this.state === "DONE_LINE") { this._say("Press Enter to send the note."); this._armIdle(tok); return; }
+            const rest = p.text.slice(this.pos);
+            const cap = rest.split("").find(ch => /[A-Z]/.test(ch));
+            const hint = cap ? ` ${cap} takes ${this.shiftFor(cap)}.` : "";
+            this._say(`Doctor Didja is waiting. ${this.speechFor(p.text)}.${hint} Next key: ${this._nextHint()}.`);
+            this._armIdle(tok);
+        }, this.IDLE_MS);
+        this.timeouts.push(this.idleTimer);
+    },
+
+    /* ====================================================================
+     *  Results
+     * ==================================================================== */
+    _finish: function(why) {
+        if (this.state === "FINISHING" || this.state === "COMPLETE") return;
+        const tok = this._newToken();
+        this._clearIdle();
+        if (this.tickTimer) clearInterval(this.tickTimer);
+        this.tickTimer = null;
+        this._stopLoops();
+        this.state = "FINISHING";
+        this.endAt = performance.now();
+        const capAcc = this.capTotal ? Math.floor(this.capFirst / this.capTotal * 100) : 0;
+        const acc = this.keys ? Math.floor(this.goodKeys / this.keys * 100) : 0;
+        const hand = this.capHandTotal ? Math.floor(this.capHandRight / this.capHandTotal * 100) : 100;
+        const mins = this.firstKeyAt ? Math.max(1, this.endAt - this.firstKeyAt) / 60000 : 0;
+        const wpm = mins > 0 ? Math.floor((this.goodKeys / 5) / mins) : 0;
+        const ready = this.capTotal >= 5 && capAcc >= 85 && this.walkouts < this.MAX_WALKOUTS;
+        const rec = this._getRecord();
+        const prev = rec.history.length ? rec.history[rec.history.length - 1] : null;
+        const clear = (this.treated >= this.cfg.patients) && this.walkouts === 0 && capAcc >= 85 && (!this.cfg.shocks || hand >= 80);
+        const firstClear = clear && !rec.cleared[this.level.id];
+        const blocks = this.treated + (firstClear ? this.REWARD_FIRST_CLEAR : 0);
+        this._payReward(blocks);
+        this._record({
+            date: new Date().toISOString(), level: this.level.id, room: this.cfg.room,
+            patients: this.cfg.patients, treated: this.treated, walkouts: this.walkouts,
+            capAcc: capAcc, acc: acc, hand: hand, zaps: this.zaps, wpm: wpm,
+            shocks: this.cfg.shocks
+        }, clear);
+
+        const top = (map) => Object.keys(map).map(k => [k, map[k]]).sort((a, b) => b[1] - a[1]).slice(0, 3);
+        const missTop = top(this.capMiss);
+        const zapTop = top(this.zapMiss);
+        const fmt = (list) => list.length ? list.map(([k, n]) => `${k} ${n} ${n === 1 ? "time" : "times"}`).join(", ") : "none";
+        let verdict;
+        if (ready) verdict = "Excellent shift! Your capitals are healthy, and ready for Typing Certification.";
+        else if (this.walkouts >= this.MAX_WALKOUTS) verdict = "Too many walkouts! I prescribe a calmer waiting room, or Practice. And a reboot.";
+        else if (this.capTotal >= 5) verdict = "Not bad. I prescribe one more shift. And a reboot.";
+        else verdict = "Too few capitals to judge. Have you rebooted yet? Try a longer shift.";
+
+        this.resultLines = [
+            `${why} ${this.treated} of ${this.cfg.patients} patients treated, ${this.walkouts} ${this.walkouts === 1 ? "walkout" : "walkouts"}.`,
+            `Capital accuracy: ${capAcc} percent, ${this.capFirst} of ${this.capTotal} capitals right first time.`,
+            `Overall accuracy: ${acc} percent of keys right.`
+        ];
+        if (this.cfg.shocks) {
+            this.resultLines.push(`Correct Shift hand: ${this.capHandRight} of ${this.capHandTotal} capitals.`);
+            this.resultLines.push(`Shift Shocks: ${this.zaps}${zapTop.length ? `, most on ${fmt(zapTop)}` : ""}.`);
+        }
+        this.resultLines.push(`Speed: ${wpm} ${wpm === 1 ? "word" : "words"} per minute.`);
+        this.resultLines.push(`Capitals missed most: ${fmt(missTop)}.`);
+        this.resultLines.push(`Doctor Didja says: ${verdict}`);
+        let compare = "First shift saved. Open History on the setup screen to hear your shifts.";
+        if (prev) {
+            const dc = capAcc - prev.capAcc;
+            compare = `Since your last shift: capital accuracy ${dc === 0 ? "the same" : `${dc > 0 ? "up" : "down"} ${Math.abs(dc)} percent`}.`;
+        }
+        this.resultLines.push(compare);
+        this.resultLines.push(blocks > 0 ? `Earned ${blocks} Data Blocks${firstClear ? `, including ${this.REWARD_FIRST_CLEAR} for your first clear shift on this level` : ""}.` : "No Data Blocks this time.");
+        this.resultLines.push(`Shifts finished: ${rec.shifts + 1}. Five shifts unlock The Virus, the Medbay boss, when the deck opens.`);
+        this.resultIndex = 0;
+
+        const summary = `${why} ${this.treated} of ${this.cfg.patients} treated, ${this.walkouts} ${this.walkouts === 1 ? "walkout" : "walkouts"}. Capital accuracy ${capAcc} percent.${this.cfg.shocks ? ` Shift Shocks ${this.zaps}.` : ""} ${verdict}`;
+        this._sfx(ready ? "sc_treated" : "sc_walkout", 0.6);
+        const t = setTimeout(() => {
+            if (this.dictationId !== tok) return;            // S2
+            this.state = "COMPLETE";
+            this._renderResults();
+            this._say(`${summary} Press Enter to play again, Escape to return to the Hub, or Down Arrow to review the report.`);
+        }, 500);
+        this.timeouts.push(t);
+        this._renderResults();
+    },
+
+    _renderResults: function() {
+        if (!KC.els || !KC.els.displayText || !this.resultLines) return;
+        const body = this.resultLines.map((l, i) => (i === this.resultIndex ? "> " : "  ") + l).join("\n");
+        KC.els.displayText.textContent = `SHIFT CHANGE — RESULTS\n\n${body}\n\n[Up/Down: Review Report | Enter: Play Again | Escape: Return to Hub]`;
+    },
+
+    _reviewResults: function(dir) {
+        if (!this.resultLines) return;
+        const n = this.resultLines.length;
+        this.resultIndex = Math.max(0, Math.min(n - 1, this.resultIndex + dir));
+        this._renderResults();
+        this._say(`${this.resultLines[this.resultIndex]} ${this.resultIndex + 1} of ${n}.`);
+    },
+
+    REWARD_FIRST_CLEAR: 20,
+
+    _payReward: function(blocks) {
+        const p = KC.state && KC.state.profile;
+        if (p && p.wallet && blocks > 0) p.wallet.data_blocks = (p.wallet.data_blocks || 0) + blocks;
+    },
+
+    _getRecord: function() {
+        const p = KC.state && KC.state.profile;
+        const recs = (p && p.mission_records) ? p.mission_records : {};
+        const rec = recs[this.id] || {};
+        return {
+            history: Array.isArray(rec.history) ? rec.history : [],
+            cleared: (rec.cleared && typeof rec.cleared === "object") ? rec.cleared : {},
+            shifts: typeof rec.shifts === "number" ? rec.shifts : 0
+        };
+    },
+
+    // mission_records["D03-SHIFT"] = { history: [...last 50], cleared: {level: true}, shifts }.
+    _record: function(entry, clear) {
+        const p = KC.state && KC.state.profile;
+        if (!p) return;
+        p.mission_records = p.mission_records || {};
+        const rec = this._getRecord();
+        const cleared = Object.assign({}, rec.cleared);
+        if (clear) cleared[this.level.id] = true;
+        p.mission_records[this.id] = {
+            history: rec.history.concat([entry]).slice(-this.RECENT_MAX),
+            cleared: cleared,
+            shifts: rec.shifts + 1
+        };
+        if (KC.core && KC.core.saveProgress) KC.core.saveProgress();
+    },
+
+    /* ====================================================================
+     *  Helpers
+     * ==================================================================== */
+    // Visual only (sighted players): the chart, each capital's Shift key, the room.
+    _render: function() {
+        if (!KC.els || !KC.els.displayText) return;
+        if (this.state === "COMPLETE" || this.state === "FINISHING") return;
+        const p = this.queue[0];
+        if (!p) return;
+        const typed = p.text.slice(0, this.pos);
+        const caps = [];
+        p.text.split("").forEach(ch => { if (/[A-Z]/.test(ch) && caps.indexOf(ch) === -1) caps.push(ch); });
+        const capLine = caps.map(ch => `${ch}: ${this.shiftFor(ch)}`).join("   ");
+        const n = this.queue.length;
+        const seats = "[" + "#".repeat(n) + "-".repeat(Math.max(0, this.SEATS - n)) + "]";
+        const room = this.cfg.room === "practice" ? "Practice: no waiting room" : `Waiting room: ${n} of ${this.SEATS} ${seats}${this.started ? "" : " (opens with your first key)"}`;
+        const keysHelp = this.level.id === "notes" ? "Type the note, Enter: send" : "Type it";
+        KC.els.displayText.textContent = `SHIFT CHANGE — ${this.level.name.toUpperCase()}\n\nPATIENT ${this.treated + 1} OF ${this.cfg.patients}\n\n${p.text}\n\n> ${typed}_\n\n${capLine}\n\n${room}\nWalkouts: ${this.walkouts} of ${this.MAX_WALKOUTS}   Shift Shocks: ${this.zaps}${this.capsPaused ? "\n\nCAPS LOCK IS ON: room paused" : ""}${performance.now() < this.zapUntil ? "\n\nZAP! Rebooting your keyboard..." : ""}\n\n[${keysHelp} | Tab: rest | Shift+Tab: all | /: spell | Down: waiting room | Escape: end shift]`;
+    },
+
+    _say: function(text) {
+        const lr = KC.els && KC.els.liveRegion;
+        if (!KC.core || !KC.core.announce) return;
+        if (lr && lr.innerText === text) {
+            lr.innerText = "";
+            setTimeout(() => KC.core.announce(text), 80);
+            return;
+        }
+        KC.core.announce(text);
+    },
+
+    _newToken: function() {
+        const tok = (Date.now() << 0) ^ Math.floor(Math.random() * 0xffff);
+        this.dictationId = tok;
+        return tok;
+    }
+};
+
+/* =========================================================================
+ *  4. SETUP SCREEN — KC.hub (status SHIFT_SETUP)
+ *  Rows: How to play, Level, Waiting room, Patients, Shift Shocks, Spell
+ *  names, Room updates, History, Start mission. Saved in profile.settings.shift.
+ * ========================================================================= */
+Object.assign(KC.hub, {
+    scIndex: 0,
+    scRows: ["howto", "level", "room", "patients", "shocks", "spell", "roomSpeech", "history", "start"],
+    scIntroId: "D03-SHIFT",
+    scPage: null,             // null | "history"
+    scPageIndex: 0,
+
+    scIntroText: function() {
+        return "Shift Change, in Medbay. Doctor Didja Reboot is the ship's new doctor. His advice for every patient: have you rebooted yet? He has no hands, so you type his charts, and every name, title, place and day needs its capital. Use the Shift key on the other hand: left hand letters take Right Shift, right hand letters take Left Shift. Wrong Shift, and his Reboot Paddles zap your keyboard. Patients keep arriving. If the waiting room fills, someone walks out, and three walkouts end the shift. Caps Lock is shouting, so leave it off. New here? Choose How to play, the first row.";
+    },
+
+    scHowto: [
+        "The goal. Doctor Didja Reboot has no hands, so you type his patient charts. Each patient is one target. Type it exactly and the patient goes home.",
+        "Each patient. Doctor Didja says the target. The word capital comes before every capital letter: capital Junie means type Junie with a capital J. The first time a name comes up, he spells it. Type it as you hear it.",
+        "Right and wrong. Right keys are typed silently, so you hear your screen reader echo them. A wrong key is not typed. Doctor Didja says what you pressed and what was needed, for example: small d, needed capital D. Then type the right key. Backspace is never needed.",
+        "The Shift rule. Hold the Shift key on the other hand from the letter. Letters typed with your left hand, Q W E R T, A S D F G and Z X C V B, take Right Shift. Letters typed with your right hand, Y U I O P, H J K L, N and M, take Left Shift. That keeps both hands on the home row.",
+        "Shift Shock. With Shift Shocks on, using the wrong Shift key still types the letter, but Doctor Didja shouts Clear! and zaps your keyboard. It is rebooting for about one second, and keys are ignored, while the waiting room keeps filling. You hear, for example: Clear! Zap! Left Shift for J.",
+        "Caps Lock. Capitals must come from Shift. If Caps Lock is on, the waiting room pauses and Doctor Didja tells you. Turn it off and keep typing.",
+        "The waiting room. It has 5 seats, and patients start arriving with your first key. Each arrival makes a door sound and a patient sound: a moo, a cluck, a robot beep or a cough. A murmur gets busier as seats fill, and a monitor beeps when 4 or 5 are waiting. If a patient arrives to a full room, the one who waited longest walks out with a door slam. Three walkouts end the shift. Down Arrow tells you the room at any time. Practice sends the next patient only when you finish one.",
+        "Keys. Tab repeats from the word you are on, and Shift Tab or Up Arrow repeats all of it. Slash spells the word you are on. In Level 3, press Enter to send each note. Escape ends the shift and shows your results.",
+        "Levels. Level 1 is single capital letters, home row first. Level 2 is titles and names, such as Lieutenant Junie or Colonel Cluck. Level 3 is short chart notes, such as feed Bessie at noon, where only names, places and days get capitals.",
+        "Your results. Patients treated, walkouts, capital accuracy, how often you used the correct Shift hand, your Shift Shocks, speed, and the capitals you missed most. With 85 percent capital accuracy or more, your capitals are ready for Typing Certification. Each shift is saved in History, row 8."
+    ],
+
+    scSettings: function() {
+        const d = { level: "letters", room: "normal", patients: 20, shocks: true, spell: "first", roomSpeech: "warn" };
+        const p = KC.state && KC.state.profile;
+        if (!p) return Object.assign({}, d);
+        p.settings = p.settings || {};
+        p.settings.shift = p.settings.shift || {};
+        const s = p.settings.shift;
+        Object.keys(d).forEach(k => { if (s[k] === undefined) s[k] = d[k]; });
+        return s;
+    },
+
+    enterShiftSetup: function(replay = false) {
+        KC.state.status = "SHIFT_SETUP";
+        if (KC.input && KC.input.flush) KC.input.flush();
+        this.scPage = null;
+        if (!replay) this.scIndex = 0;
+        this.scSkipIntro = (replay === true);
+        this.renderShiftSetup(true);
+        this.scSkipIntro = false;
+    },
+
+    scPos: function(list, v) {
+        const i = list.indexOf(v);
+        return `${(i === -1 ? 0 : i) + 1} of ${list.length}`;
+    },
+
+    scRowText: function(row, spoken) {
+        const s = this.scSettings();
+        const d = GAME_DATA.shift;
+        const pos = (txt) => spoken ? `, ${txt}` : "";
+        switch (row) {
+            case "howto": return KC.setupHelp ? KC.setupHelp.HOWTO_ROW : "How to play";
+            case "level": {
+                const L = d.levels.find(x => x.id === s.level) || d.levels[0];
+                return `Level ${L.n}: ${L.name}, ${L.detail}${pos(this.scPos(d.levels.map(x => x.id), L.id))}`;
+            }
+            case "room": {
+                const R = d.rooms.find(x => x.id === s.room) || d.rooms[0];
+                return `Waiting room: ${R.name}${pos(this.scPos(d.rooms.map(x => x.id), R.id))}`;
+            }
+            case "patients": return `Patients per shift: ${s.patients}${pos(this.scPos(d.patientCounts, s.patients))}`;
+            case "shocks": return `Shift Shocks: ${s.shocks ? "On, a wrong Shift key gets a zap" : "Off, any Shift key is fine"}${pos(s.shocks ? "1 of 2" : "2 of 2")}`;
+            case "spell": {
+                const S = d.spellModes.find(x => x.id === s.spell) || d.spellModes[0];
+                return `Spell names: ${S.name}${pos(this.scPos(d.spellModes.map(x => x.id), S.id))}`;
+            }
+            case "roomSpeech": {
+                const R = d.roomSpeech.find(x => x.id === s.roomSpeech) || d.roomSpeech[0];
+                return `Room updates spoken: ${R.name}${pos(this.scPos(d.roomSpeech.map(x => x.id), R.id))}`;
+            }
+            case "history": {
+                const n = KC.mission.shift._getRecord().history.length;
+                return n ? `History: ${n} ${n === 1 ? "shift" : "shifts"} saved, press Enter to review` : "History: no shifts saved yet";
+            }
+            case "start": return this.startRowLabel("Shift Change");
+        }
+        return "";
+    },
+
+    isShiftIntroDisabled: function() {
+        const d = (KC.state.profile && KC.state.profile.disabled_intros) ? KC.state.profile.disabled_intros : {};
+        return d[this.scIntroId] === true;
+    },
+
+    renderShiftSetup: function(isEntering = false) {
+        const rows = this.scRows;
+        const n = rows.length;
+        this.scIndex = ((this.scIndex % n) + n) % n;
+        let content = "SHIFT CHANGE — MEDBAY, DOCTOR DIDJA REBOOT\n\n";
+        content += "Type each patient's chart with proper capitals. Shift on the other hand.\n\n";
+        rows.forEach((row, i) => {
+            content += `${i === this.scIndex ? "> " : "  "}${this.scRowText(row, false)}\n`;
+        });
+        content += "\n[Up/Down: row | Left/Right: change | Enter: start | Escape: return to the deck hub]";
+        KC.els.displayText.textContent = content;
+
+        const row = (rows[this.scIndex] === "start")
+            ? this.startRowSpeech("Shift Change", this.scIndex + 1, n)
+            : `${this.scRowText(rows[this.scIndex], true)}, row ${this.scIndex + 1} of ${n}.`;
+        const lead = isEntering ? "Shift Change setup. Up and Down choose a row, Left and Right change it, Enter starts. Press X to hear the mission instructions. " : "";
+        const announceText = `${lead}${row}`;
+        if (KC.audio && KC.audio.clearIntroCallback) KC.audio.clearIntroCallback();
+        if (isEntering && !this.scSkipIntro && !this.isShiftIntroDisabled()) {
+            KC.mission.shift._say(`${this.scIntroText()} ${announceText}`);
+            return;
+        }
+        KC.mission.shift._say(announceText);
+    },
+
+    moveShiftSetup: function(dir) {
+        this.scIndex += dir;
+        this.renderShiftSetup(false);
+    },
+
+    changeShiftSetup: function(dir) {
+        const row = this.scRows[this.scIndex];
+        const s = this.scSettings();
+        const d = GAME_DATA.shift;
+        const step = (list, v) => {
+            const i = list.indexOf(v);
+            return list[Math.max(0, Math.min(list.length - 1, (i === -1 ? 0 : i) + dir))];
+        };
+        if (row === "level") s.level = step(d.levels.map(x => x.id), s.level);
+        else if (row === "room") s.room = step(d.rooms.map(x => x.id), s.room);
+        else if (row === "patients") s.patients = step(d.patientCounts, s.patients);
+        else if (row === "shocks") s.shocks = step([true, false], s.shocks);
+        else if (row === "spell") s.spell = step(d.spellModes.map(x => x.id), s.spell);
+        else if (row === "roomSpeech") s.roomSpeech = step(d.roomSpeech.map(x => x.id), s.roomSpeech);
+        else { this.renderShiftSetup(false); return; }
+        if (KC.core && KC.core.saveProgress) KC.core.saveProgress();
+        this.renderShiftSetup(false);
+    },
+
+    scHistoryLines: function() {
+        const levels = GAME_DATA.shift.levels;
+        return KC.mission.shift._getRecord().history.slice().reverse().map(h => {
+            const dt = new Date(h.date);
+            const when = isNaN(dt.getTime()) ? "" : dt.toLocaleDateString(undefined, { month: "long", day: "numeric" }) + ", ";
+            const lv = (levels.find(l => l.id === h.level) || { name: "Shift" }).name;
+            return `${when}${lv}: ${h.treated} of ${h.patients} treated, ${h.walkouts} walkouts, capital accuracy ${h.capAcc} percent${h.shocks ? `, ${h.zaps} Shift Shocks` : ""}.`;
+        });
+    },
+
+    openShiftHistory: function() {
+        if (KC.mission.shift._getRecord().history.length === 0) {
+            KC.mission.shift._say("No shifts saved yet. Finish a shift and it appears here.");
+            return;
+        }
+        this.scPage = "history";
+        this.scPageIndex = 0;
+        this.stepShiftPage(0);
+    },
+
+    stepShiftPage: function(dir) {
+        const lines = this.scHistoryLines();
+        const n = lines.length;
+        this.scPageIndex = Math.max(0, Math.min(n - 1, this.scPageIndex + dir));
+        const i = this.scPageIndex;
+        KC.els.displayText.textContent = `SHIFT CHANGE — HISTORY, NEWEST FIRST\n\nSHIFT ${i + 1} OF ${n}\n\n${lines[i]}\n\n[Down: next | Up: previous | Enter or Escape: back to the menu]`;
+        let tail = "";
+        if (i === 0 && dir === 0) tail = " Down Arrow for the next one. Enter or Escape goes back to the menu.";
+        else if (i === n - 1 && dir !== 0) tail = " That's the last one. Enter or Escape goes back to the menu.";
+        const head = (i === 0 && dir === 0) ? "History, newest first. " : "";
+        KC.mission.shift._say(`${head}Shift ${i + 1} of ${n}. ${lines[i]}${tail}`);
+    },
+
+    closeShiftPage: function() {
+        this.scPage = null;
+        this.renderShiftSetup(false);
+    },
+
+    selectShiftSetup: function() {
+        const row = this.scRows[this.scIndex];
+        if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro();
+        if (KC.setupHelp) KC.setupHelp.textHoldUntil = 0;
+        if (row === "howto") {
+            KC.setupHelp.openGuide("SHIFT CHANGE", this.scHowto, () => this.renderShiftSetup(false));
+            return;
+        }
+        if (row === "history") { this.openShiftHistory(); return; }
+        const s = this.scSettings();
+        KC.state.status = "ACTIVE_TYPING";
+        KC.mission.activeHandler = KC.handlers.shift;
+        if (KC.input && KC.input.flush) KC.input.flush();
+        KC.mission.shift.init({ level: s.level, room: s.room, patients: s.patients, shocks: s.shocks, spell: s.spell, roomSpeech: s.roomSpeech });
+        KC.mission.shift.start();
+    }
+});

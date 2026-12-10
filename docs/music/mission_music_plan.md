@@ -115,6 +115,24 @@ Listed in the order I would make them.
 
   `instrumental dark ambient drone, smooth low synth pad, slow and spacious, quiet listening room, calm concentration, beatless, no percussion, no noise, no crackle, no vocals`
 
+### 7. Shift Change (Medbay Deck, Doctor Didja Reboot), added 2026-12-10
+
+- Story: Medbay's waiting room fills with patients (space cows, contract chickens, crew), and you type their charts with proper capitals for Doctor Didja Reboot, a goofy Eastern European accented doctor AI whose answer to everything is "Have you rebooted yet?". Wrong Shift key gets a comic zap.
+- Watch out: the waiting room is told by sounds. Patients arriving, a room murmur that gets busier, a quickening heart monitor beep when it is nearly full, and the zap. So the music must have no beeps, no heart monitor or hospital sounds, no crowd chatter, no electric buzz or zaps, and no door sounds.
+- Mood: a silly medical comedy. Bouncy and a little mischievous, never creepy or hospital-sad.
+- Tempo: about 120 BPM. A steady bounce helps typing.
+- Keep the middle quiet: accordion and clarinet are mid range instruments, so keep them soft and in the background, and let the tuba, plucked strings and high sparkle carry it.
+
+Option A, my pick: quirky Eastern European folk comedy (fits the doctor's accent)
+
+  `instrumental quirky eastern european folk comedy, bouncy oom-pah tuba bass, pizzicato strings, soft background accordion, light brushed snare, playful glockenspiel accents, mischievous and silly, 120 bpm, steady energy, no vocals, no beeps, no hospital sounds, no crowd noise`
+
+Option B: retro waiting room lounge (plays on the waiting room joke)
+
+  `instrumental retro 1960s waiting room lounge, light bossa nova groove, soft vibraphone, gentle upright bass, brushed drums, cheesy and calm with a wink, 110 bpm, no vocals, no beeps, no ringing phones, no crowd noise`
+
+- File names: `bmu_shift1.mp3`, `bmu_shift2.mp3` and so on. 4 tracks is plenty.
+
 ### Bonus idea: Garbage Deck calm track
 
 - For the Snippy talk before the Incinerator fight, so the fight music arrives as a change.
@@ -140,6 +158,7 @@ Listed in the order I would make them.
   - Earth Archive: `bmu_archive1.mp3` ...
   - Launch Codes Sequence: `bmu_sequence1.mp3` ...
   - Acoustic Analysis: `bmu_acoustic1.mp3` ...
+  - Shift Change (Medbay): `bmu_shift1.mp3` ...
   - Garbage Deck talk: `bmu_garbage1.mp3` ...
 - Only commit tracks you are sure of. Once a file is pushed, it stays in the history forever and counts toward the repository size, even if it is deleted later.
 - When the tracks are ready, I will match their loudness to the existing music, convert them to a smaller file size, and wire them into the missions.

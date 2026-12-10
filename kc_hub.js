@@ -261,6 +261,7 @@ KC.hub = {
         if (item.type === "incinerator_mission") { this.enterIncinSetup(); return; } // v3.65.0
         if (item.type === "engine_mission") { this.enterEngineSetup(); return; }     // v3.66.0
         if (item.type === "typetest_mission") { this.enterTypetestSetup(); return; } // v3.73.0
+        if (item.type === "shift_mission") { this.enterShiftSetup(); return; }       // v3.80.0
         KC.mission.loadLesson(item.target_id);
     },
 
