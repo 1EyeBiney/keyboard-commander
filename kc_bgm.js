@@ -27,11 +27,13 @@ KC.bgm = {
         comms: ["bmu_comms1", "bmu_comms2", "bmu_comms3", "bmu_comms4", "bmu_comms5", "bmu_comms6"],
         deiter: ["bmu_deiter1", "bmu_deiter2", "bmu_deiter3", "bmu_deiter4"],
         incinerator: ["bmu_incinerator1", "bmu_incinerator2", "bmu_incinerator3", "bmu_incinerator4", "bmu_incinerator5", "bmu_incinerator6"],
-        sequence: ["bmu_sequence1", "bmu_sequence2", "bmu_sequence3", "bmu_sequence4"]
+        sequence: ["bmu_sequence1", "bmu_sequence2", "bmu_sequence3", "bmu_sequence4"],
+        // v3.81.0: Shift Change (Medbay), Brian's Suno set
+        shift: ["bmu_shift1", "bmu_shift2", "bmu_shift3", "bmu_shift4", "bmu_shift5", "bmu_shift6"]
     },
 
     // v3.67.0: mission styles are not hub choices, so cycleStyle skips them.
-    missionOnly: ["archive", "comms", "deiter", "incinerator", "sequence"],
+    missionOnly: ["archive", "comms", "deiter", "incinerator", "sequence", "shift"],
 
     init: function() {
         this.activeAudio = this.audioA;

@@ -203,7 +203,7 @@ KC.mission.shift = {
 
     start: function() {
         if (!this.isActive) return;
-        if (KC.bgm && KC.bgm.duck) KC.bgm.duck(true);
+        // v3.81.0: the mission music plays on under the shift (not ducked).
         if (KC.input && KC.input.flush) KC.input.flush();
         this._listenShift(true);
         this._startLoops();
@@ -233,7 +233,6 @@ KC.mission.shift = {
         this._clearIdle();
         this._listenShift(false);
         this._stopLoops();
-        if (this.isActive && KC.bgm && KC.bgm.duck) KC.bgm.duck(false);
         this.isActive = false;
         if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
         this.state = "IDLE";
@@ -1016,6 +1015,7 @@ Object.assign(KC.hub, {
 
     enterShiftSetup: function(replay = false) {
         KC.state.status = "SHIFT_SETUP";
+        if (KC.bgm && KC.bgm.switchToStyle) KC.bgm.switchToStyle("shift");     // v3.81.0: Brian's music
         if (KC.input && KC.input.flush) KC.input.flush();
         this.scPage = null;
         if (!replay) this.scIndex = 0;
