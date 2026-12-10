@@ -217,7 +217,8 @@ KC.mission.shift = {
             ? "Doctor Didja Reboot: Welcome, welcome to Medbay! Have you rebooted yet? No matter. Type each chart exactly. Left hand letters take Right Shift, right hand letters take Left Shift. Tab spells the word you are on and says the rest, Shift Tab says it all, Down Arrow tells you the waiting room. Patients start arriving when you type your first key."
             : "Doctor Didja Reboot: Back again! Have you rebooted yet? The waiting room opens with your first key.";
         this.state = "LINE";
-        this._say(`${open} First patient, ${this._patientIntro(this.queue[0])}`);
+        const auto = (this.level.id === "notes") ? " Press Enter to send each note." : " No Enter needed: the next patient comes by itself.";
+        this._say(`${open}${auto} First patient, ${this._patientIntro(this.queue[0])}`);
         this._armIdle(tok);
         this.tickTimer = setInterval(() => this._tick(), this.TICK_MS);
         return tok;
@@ -587,8 +588,16 @@ KC.mission.shift = {
             this._clearIdle();
             const p = this.queue[0];
             if (!p) return;
-            if (this.state === "DONE_LINE") { this._treat(); return; }
-            if (this.level.id === "notes") this._say(`Not finished. Next: ${this._nextHint()}`);
+            if (this.state === "DONE_LINE") {
+                if (this.level.id === "notes") this._treat();
+                return;                                      // Levels 1 and 2 move on by themselves
+            }
+            // v3.83.0: Enter before typing anything says the patient again.
+            // Levels 1 and 2 move on by themselves, so an Enter pressed out
+            // of habit after a name made the screen reader stop speaking just
+            // as the next patient was announced (Brian's test).
+            if (this.pos === 0) { this._say(this.speechFor(p.text)); this._armIdle(this.dictationId); return; }
+            this._say(`Not finished. Next: ${this._nextHint()}`);
             return;
         }
 
@@ -1008,7 +1017,7 @@ Object.assign(KC.hub, {
         "Shift Shock. With Shift Shocks on, using the wrong Shift key still types the letter, but Doctor Didja shouts Clear! and zaps your keyboard. It is rebooting for about one second, and keys are ignored, while the waiting room keeps filling. You hear, for example: Clear! Zap! Left Shift for J.",
         "Caps Lock. Capitals must come from Shift. If Caps Lock is on, the waiting room pauses and Doctor Didja tells you. Turn it off and keep typing.",
         "The waiting room. It has 5 seats, and patients start arriving with your first key. Each arrival makes a door sound and a patient sound: a moo, a cluck, a robot beep or a cough. A murmur gets busier as seats fill, and a monitor beeps when 4 or 5 are waiting. If a patient arrives to a full room, the one who waited longest walks out with a door slam. Three walkouts end the shift. Down Arrow tells you the room at any time. Practice sends the next patient only when you finish one.",
-        "Keys. Tab spells the word you are on, then says the rest of the note. Once you have typed all of a word, Tab moves on to the next one. Shift Tab or Up Arrow says the whole target again. Slash also spells the word you are on. In Level 3, press Enter to send each note. Escape ends the shift and shows your results.",
+        "Keys. In Levels 1 and 2 the next patient comes by itself as soon as you finish typing; no Enter needed. Pressing Enter before you start typing says the patient again. Tab spells the word you are on, then says the rest of the note. Once you have typed all of a word, Tab moves on to the next one. Shift Tab or Up Arrow says the whole target again. Slash also spells the word you are on. In Level 3, press Enter to send each note. Escape ends the shift and shows your results.",
         "Levels. Level 1 is single capital letters, home row first. Level 2 is one easy first name at a time, such as Jerry or Daisy. Level 3 is short chart notes with easy words, such as feed Bessie at noon, where only names, places and days get capitals.",
         "Your results. Patients treated, walkouts, capital accuracy, how often you used the correct Shift hand, your Shift Shocks, speed, and the capitals you missed most. With 85 percent capital accuracy or more, your capitals are ready for Typing Certification. Each shift is saved in History, row 8."
     ],
