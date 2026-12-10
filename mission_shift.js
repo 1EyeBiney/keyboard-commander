@@ -69,9 +69,10 @@ GAME_DATA.shift = {
         { id: "belle",  name: "Belle" },
         { id: "reader", name: "Screen reader" }
     ],
+    // v3.91.0 (Brian): arrivals are never spoken; the door sound says it, and
+    // Down Arrow gives the count. Warnings wait until Belle has finished.
     roomSpeech: [
         { id: "warn",  name: "Warnings only" },
-        { id: "every", name: "Every patient" },
         { id: "off",   name: "Off, sounds only" }
     ],
 
@@ -264,6 +265,7 @@ KC.mission.shift = {
         this._listenShift(false);
         this._stopLoops();
         this._vStop();
+        this._vPending = null;
         this.isActive = false;
         if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
         this.state = "IDLE";
@@ -459,7 +461,7 @@ KC.mission.shift = {
         if (left) {
             const t2 = setTimeout(() => this._sfx("sc_walkout", this.VOL_WALKOUT), 700);
             this.timeouts.push(t2);
-            if (this.cfg.roomSpeech !== "off") this._speak([this._D(`sd_walk${Math.min(3, this.walkouts)}`, `Walkout! ${left.name} left without rebooting. ${this.walkouts} of ${this.MAX_WALKOUTS}.`)]);
+            if (this.cfg.roomSpeech !== "off") this._speakAfter([this._D(`sd_walk${Math.min(3, this.walkouts)}`, `Walkout! ${left.name} left without rebooting. ${this.walkouts} of ${this.MAX_WALKOUTS}.`)]);
             if (this.walkouts >= this.MAX_WALKOUTS) {
                 const t3 = setTimeout(() => { if (this.state === "LINE" || this.state === "DONE_LINE") this._finish("Three walkouts. The shift is over."); }, 1500);
                 this.timeouts.push(t3);
@@ -468,9 +470,8 @@ KC.mission.shift = {
             return;
         }
         const n = this.queue.length;
-        if (this.cfg.roomSpeech === "every") this._speak([this._T(`Patient arrived. ${n} waiting.`)]);
-        else if (this.cfg.roomSpeech === "warn" && n === this.SEATS - 1 && !this.warned4) { this.warned4 = true; this._speak([this._D("sd_almost_full", "Room almost full.")]); }
-        else if (this.cfg.roomSpeech === "warn" && n === this.SEATS) this._speak([this._D("sd_full", "Room full.")]);
+        if (this.cfg.roomSpeech === "warn" && n === this.SEATS - 1 && !this.warned4) { this.warned4 = true; this._speakAfter([this._D("sd_almost_full", "Room almost full.")]); }
+        else if (this.cfg.roomSpeech === "warn" && n === this.SEATS) this._speakAfter([this._D("sd_full", "Room full.")]);
         if (n < this.SEATS - 1) this.warned4 = false;
         this._render();
     },
@@ -907,6 +908,9 @@ KC.mission.shift = {
         this.idleTimer = setTimeout(() => {
             this.idleTimer = null;
             if (this.dictationId !== tok || (this.state !== "LINE" && this.state !== "DONE_LINE")) return;   // S2
+            // v3.91.0: never talk over a voice that is still speaking (the
+            // Level 3 opening is longer than 10 seconds); count from its end.
+            if (this._vBusy()) { this._armIdle(tok); return; }
             const p = this.queue[0];
             if (!p) return;
             if (this.state === "DONE_LINE") { this._speak([this._D("sd_send_log", "Press Enter to send the log.")]); this._armIdle(tok); return; }
@@ -1154,6 +1158,15 @@ KC.mission.shift = {
         return !!this._vbuf[id];
     },
 
+    _vBusy: function() { return !!(this._vSrc && this._vSrc.length); },
+
+    // Room news (warnings, walkouts) waits for the line being spoken, so it
+    // never cuts off Belle. Only the latest waiting news is kept.
+    _speakAfter: function(items) {
+        if (this._vBusy()) { this._vPending = items; return; }
+        this._speak(items);
+    },
+
     _vStop: function() {
         this._vTok += 1;
         (this._vSrc || []).forEach(s => { try { s.onended = null; s.stop(); } catch (err) { /* done */ } });
@@ -1191,6 +1204,9 @@ KC.mission.shift = {
             if (this._vTok !== tok) return;
             this._vSrc = [];
             if (rest) this._say(rest);
+            const next = this._vPending;
+            this._vPending = null;
+            if (next && this.isActive && (this.state === "LINE" || this.state === "DONE_LINE")) this._speak(next);
         };
     },
 
@@ -1291,6 +1307,8 @@ Object.assign(KC.hub, {
         Object.keys(d).forEach(k => { if (s[k] === undefined) s[k] = d[k]; });
         // v3.84.0: the old default (spell the first time) becomes off, once.
         if (s.spellV2 !== true) { s.spell = "never"; s.spellV2 = true; }
+        // v3.91.0: "Every patient" is gone; arrivals are not spoken.
+        if (s.roomSpeech === "every") s.roomSpeech = "warn";
         return s;
     },
 
