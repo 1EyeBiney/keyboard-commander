@@ -16,7 +16,9 @@
  *          Shift. Which Shift is held is tracked from ShiftLeft/ShiftRight
  *          key events (kc_input drops Shift before handlers, so this file
  *          listens on window itself). A wrong Shift with Shift Shocks on: the
- *          letter counts, a zap plays, keys are ignored for ZAP_MS.
+ *          letter counts and a zap plays. (v3.93.0: keys are no longer
+ *          ignored after a zap; they were lost silently, so the game fell a
+ *          letter or more behind the player.)
  * Room   : 5 seats. Patients arrive on a timer (from the first key typed);
  *          a full room makes the longest waiting patient (not the one being
  *          treated) walk out. 3 walkouts end the shift. Sounds tell the room:
@@ -215,6 +217,11 @@ KC.mission.shift = {
         this.capTotal = 0; this.capFirst = 0;
         this.capHandRight = 0; this.capHandTotal = 0;
         this.zaps = 0;
+        this.typos = 0;             // v3.93.0: small typos, counted quietly
+        this.extraCaps = 0;         // capitals typed where none belonged
+        this.errPatients = 0;       // patients with any mistake
+        this.patientErr = false;
+        this.typed = "";
         this.capMiss = {};          // capital letter -> mistakes
         this.zapMiss = {};          // capital letter -> zaps
         this.mistakeLog = [];
@@ -650,7 +657,9 @@ KC.mission.shift = {
             // of habit after a name made the screen reader stop speaking just
             // as the next patient was announced (Brian's test).
             if (this.pos === 0) { this._speak(this._targetItems(p, 0)); this._armIdle(this.dictationId); return; }
-            this._speak([this._D("sd_notdone", "Not finished. Next:"), this._nextItem()]);
+            // v3.93.0 (Brian): never stuck. Enter sends an unfinished entry;
+            // the rest counts as one typo, and any capitals left as missed.
+            this._finishEarly(p);
             return;
         }
 
@@ -662,8 +671,6 @@ KC.mission.shift = {
             return;
         }
 
-        // Reboot lockout after a zap: keys are ignored.
-        if (performance.now() < this.zapUntil) { e.preventDefault(); return; }
 
         this._clearIdle();
         this._startRoom();
@@ -679,17 +686,19 @@ KC.mission.shift = {
         const isCap = /[A-Z]/.test(want);
 
         if (k !== want) {
-            e.preventDefault();
-            if (isCap && !this.posMissed) this.capMiss[want] = (this.capMiss[want] || 0) + 1;
-            this.posMissed = true;
-            this.wordMisses += 1;
-            this.mistakeLog.push({ want: want, got: k, text: p.text });
-            this._sayMistake(k, want, p);
-            this._armIdle(this.dictationId);
+            // v3.93.0 (Brian): this mission judges capitals, not spelling.
+            // A capital mistake (missed capital, or a capital where none
+            // belongs) gets a correction and one retry; anything else is a
+            // small typo, counted quietly, and typing carries on.
+            const kCap = /[A-Z]/.test(k);
+            if (isCap || (kCap && want !== " ")) { e.preventDefault(); this._capMistake(k, want, p); return; }
+            this._typo(k, want, p);
             return;
         }
 
         // Right key: let it through for the screen reader echo.
+        // v3.93.0: a correction or reminder still talking is now out of date.
+        if (this._vStale) this._vStop();
         this.goodKeys += 1;
         if (isCap) {
             this.capTotal += 1;
@@ -703,7 +712,12 @@ KC.mission.shift = {
         }
         this.posMissed = false;
         this.pos += 1;
-        if (want === " ") this.wordMisses = 0;
+        this.typed += k;
+        this._afterAdvance(p);
+    },
+
+    // After the position moves on: the entry may be complete.
+    _afterAdvance: function(p) {
         if (this.pos >= p.text.length) {
             if (this.level.id === "notes") {
                 this.state = "DONE_LINE";
@@ -720,6 +734,62 @@ KC.mission.shift = {
             this.timeouts.push(t);
         }
         this._armIdle(this.dictationId);
+    },
+
+    // v3.93.0: a small typo. No speech and no retyping. A wrong letter takes
+    // its place; Space where a letter was due skips to the next word; an
+    // extra letter where Space was due is dropped.
+    _typo: function(k, want, p) {
+        if (this._vStale) this._vStop();
+        this.typos += 1;
+        this.patientErr = true;
+        this.mistakeLog.push({ want: want, got: k, text: p.text });
+        if (want === " ") { this._armIdle(this.dictationId); return; }
+        if (k === " ") {
+            const sp = p.text.indexOf(" ", this.pos);
+            const end = (sp === -1) ? p.text.length : sp + 1;
+            // Capitals skipped over still count as missed.
+            p.text.slice(this.pos, end).split("").forEach(ch => { if (/[A-Z]/.test(ch)) { this.capTotal += 1; this.capMiss[ch] = (this.capMiss[ch] || 0) + 1; } });
+            this.typed += p.text.slice(this.pos, end).replace(/[^ ]/g, "_");
+            this.pos = end;
+        } else {
+            this.typed += k;
+            this.pos += 1;
+        }
+        this.posMissed = false;
+        this._afterAdvance(p);
+    },
+
+    // v3.93.0: a capital mistake. Doctor Didja corrects it and the player
+    // gets one more try; a second miss is typed for them, and they go on.
+    _capMistake: function(k, want, p) {
+        const isCap = /[A-Z]/.test(want);
+        this.patientErr = true;
+        this.mistakeLog.push({ want: want, got: k, text: p.text });
+        if (!this.posMissed) {
+            if (isCap) this.capMiss[want] = (this.capMiss[want] || 0) + 1;
+            else this.extraCaps += 1;
+            this.posMissed = true;
+            this._sayMistake(k, want, p);
+            this._armIdle(this.dictationId);
+            return;
+        }
+        // Second miss: typed for you.
+        if (isCap) this.capTotal += 1;
+        this.posMissed = false;
+        this.typed += want;
+        this.pos += 1;
+        this._speak([this._keyItem(want), this._T("typed for you. Keep going.")], true);
+        this._afterAdvance(p);
+    },
+
+    // Enter before the end (Level 3), or nothing left to judge: send it.
+    _finishEarly: function(p) {
+        const rest = p.text.slice(this.pos);
+        rest.split("").forEach(ch => { if (/[A-Z]/.test(ch)) { this.capTotal += 1; this.capMiss[ch] = (this.capMiss[ch] || 0) + 1; } });
+        if (rest.replace(/ /g, "")) this.typos += 1;
+        this.patientErr = true;
+        this._treat();
     },
 
     _setCaps: function(on) {
@@ -767,12 +837,6 @@ KC.mission.shift = {
         if (want !== " " && p.text.length > 1) {
             const w = this._wordAt(p);
             wantText += ` in ${w.word}`;
-            // A second miss in the same word spells the rest of it.
-            if (this.wordMisses >= 2) {
-                const start = p.text.lastIndexOf(" ", this.pos - 1) + 1;
-                const rest = p.text.slice(this.pos, start + w.word.length);
-                if (rest) spell = [this._D("sd_rest", "Rest of the word:")].concat(this._spellItems(rest));
-            }
         }
         const it = this._keyItem(want);
         it.text = wantText + ".";
@@ -782,7 +846,7 @@ KC.mission.shift = {
             const left = this.shiftFor(want) === "Left Shift";
             items.push(this._D(left ? "sd_hold_left" : "sd_hold_right", `Hold ${this.shiftFor(want)}.`));
         }
-        this._speak(items);
+        this._speak(items, true);
     },
 
     // Doctor Didja's name for a key: small d, cap D, Space.
@@ -817,6 +881,9 @@ KC.mission.shift = {
         const p = this.queue.shift();
         if (!p) return;
         this.treated += 1;
+        if (this.patientErr) this.errPatients += 1;
+        this.patientErr = false;
+        this.typed = "";
         this.pos = 0;
         this.wordMisses = 0;
         this.posMissed = false;
@@ -921,7 +988,7 @@ KC.mission.shift = {
             const rest = p.text.slice(this.pos);
             const cap = rest.split("").find(ch => /[A-Z]/.test(ch));
             const hint = cap ? `${cap} takes ${this.shiftFor(cap)}. ` : "";
-            this._speak([this._D("sd_waiting", "Doctor Didja is waiting.")].concat(this._targetItems(p, 0), [this._T(`${hint}Next key: ${this._nextHint()}.`)]));
+            this._speak([this._D("sd_waiting", "Doctor Didja is waiting.")].concat(this._targetItems(p, 0), [this._T(`${hint}Next key: ${this._nextHint()}.`)]), true);
             this._armIdle(tok);
         }, this.IDLE_MS);
         this.timeouts.push(this.idleTimer);
@@ -939,7 +1006,9 @@ KC.mission.shift = {
         this._stopLoops();
         this.state = "FINISHING";
         this.endAt = performance.now();
-        const capAcc = this.capTotal ? Math.floor(this.capFirst / this.capTotal * 100) : 0;
+        // v3.93.0: capitals typed where none belonged count against it too.
+        const capDen = this.capTotal + this.extraCaps;
+        const capAcc = capDen ? Math.floor(this.capFirst / capDen * 100) : 0;
         const acc = this.keys ? Math.floor(this.goodKeys / this.keys * 100) : 0;
         const hand = this.capHandTotal ? Math.floor(this.capHandRight / this.capHandTotal * 100) : 100;
         const mins = this.firstKeyAt ? Math.max(1, this.endAt - this.firstKeyAt) / 60000 : 0;
@@ -970,8 +1039,8 @@ KC.mission.shift = {
 
         this.resultLines = [
             `${why} ${this.treated} of ${this.cfg.patients} patients treated, ${this.walkouts} ${this.walkouts === 1 ? "walkout" : "walkouts"}.`,
-            `Capital accuracy: ${capAcc} percent, ${this.capFirst} of ${this.capTotal} capitals right first time.`,
-            `Overall accuracy: ${acc} percent of keys right.`
+            `Capital accuracy: ${capAcc} percent, ${this.capFirst} of ${this.capTotal} capitals right first time${this.extraCaps ? `, and ${this.extraCaps} ${this.extraCaps === 1 ? "capital" : "capitals"} where none belonged` : ""}.`,
+            `Small typos: ${this.typos}, not counted against your capitals.`
         ];
         if (this.cfg.shocks) {
             this.resultLines.push(`Correct Shift hand: ${this.capHandRight} of ${this.capHandTotal} capitals.`);
@@ -1061,7 +1130,7 @@ KC.mission.shift = {
         if (this.state === "COMPLETE" || this.state === "FINISHING") return;
         const p = this.queue[0];
         if (!p) return;
-        const typed = p.text.slice(0, this.pos);
+        const typed = this.typed || "";
         const caps = [];
         p.text.split("").forEach(ch => { if (/[A-Z]/.test(ch) && caps.indexOf(ch) === -1) caps.push(ch); });
         const capLine = caps.map(ch => `${ch}: ${this.shiftFor(ch)}`).join("   ");
@@ -1173,18 +1242,23 @@ KC.mission.shift = {
 
     _vStop: function() {
         this._vTok += 1;
+        this._vStale = false;
         (this._vSrc || []).forEach(s => { try { s.onended = null; s.stop(); } catch (err) { /* done */ } });
         this._vSrc = [];
     },
 
-    _speak: function(items) {
+    // stale: true for corrections and reminders, which stop (and drop any
+    // screen reader rest) as soon as the player types a right key.
+    _speak: function(items, stale) {
         this._vStop();
+        this._vStale = !!stale;
+        const posAt = this.pos;
         items = (items || []).filter(Boolean);
         let i = 0;
         while (i < items.length && this._vOn(items[i].id)) i++;
         const rest = items.slice(i).map(x => x.text).filter(Boolean).join(" ").replace(/ +\./g, ".").trim();
         const ctx = (i > 0) ? this._vCtx() : null;
-        if (!ctx) { if (rest) this._say(rest); return; }
+        if (!ctx) { if (rest) this._say(rest); this._vStale = false; return; }
         if (ctx.state === "suspended" && ctx.resume) ctx.resume();
         const tok = this._vTok;
         let t = ctx.currentTime + 0.05;
@@ -1207,7 +1281,9 @@ KC.mission.shift = {
         last.onended = () => {
             if (this._vTok !== tok) return;
             this._vSrc = [];
-            if (rest) this._say(rest);
+            const wasStale = this._vStale;
+            this._vStale = false;
+            if (rest && !(wasStale && this.pos !== posAt)) this._say(rest);
             const next = this._vPending;
             this._vPending = null;
             if (next && this.isActive && (this.state === "LINE" || this.state === "DONE_LINE")) { this._speak(next); return; }
@@ -1293,15 +1369,15 @@ Object.assign(KC.hub, {
     scHowto: [
         "The goal. Doctor Didja Reboot has no hands, so you type his patient charts. Each patient is one target. Type it exactly and the patient goes home.",
         "Each patient. Doctor Didja says the target. The word cap comes before every capital letter: cap Jerry means type Jerry with a capital J. To hear a word spelled, press Tab or Slash. The Spell names row can make him spell names by himself.",
-        "Right and wrong. Right keys are typed silently, so you hear your screen reader echo them. A wrong key is not typed. Doctor Didja says what you pressed and what was needed, for example: small d, needed cap D. Then type the right key. Backspace is never needed.",
+        "Right and wrong. This mission checks capitals, not spelling. A wrong small letter is counted quietly and you keep going; you never type it again. A capital mistake, such as small d where cap D was needed, or a capital where none belongs, is not typed, and Doctor Didja corrects you, for example: small d, needed cap D. You get one more try. Miss it again and he types it for you, and you carry on. Backspace is never needed.",
         "The Shift rule. Hold the Shift key on the other hand from the letter. Letters typed with your left hand, Q W E R T, A S D F G and Z X C V B, take Right Shift. Letters typed with your right hand, Y U I O P, H J K L, N and M, take Left Shift. That keeps both hands on the home row.",
-        "Shift Shock. With Shift Shocks on, using the wrong Shift key still types the letter, but Doctor Didja shouts Clear! and zaps your keyboard. It is rebooting for about one second, and keys are ignored, while the waiting room keeps filling. You hear, for example: Clear! Zap! Left Shift for J.",
+        "Shift Shock. With Shift Shocks on, using the wrong Shift key still types the letter, but Doctor Didja shouts Clear! and zaps your keyboard. Keep typing; the zap only costs you a moment of noise. You hear, for example: Clear! Zap! Left Shift for J.",
         "Caps Lock. Capitals must come from Shift. If Caps Lock is on, the waiting room pauses and Doctor Didja tells you. Turn it off and keep typing.",
         "The waiting room. It has 5 seats, and patients start arriving with your first key. Each arrival makes a door sound and a patient sound: a moo, a cluck, a robot beep or a cough. A murmur gets busier as seats fill, and a monitor beeps when 4 or 5 are waiting. If a patient arrives to a full room, the one who waited longest walks out with a door slam. Three walkouts end the shift. Down Arrow tells you the room at any time. Practice sends the next patient only when you finish one.",
-        "Keys. In Levels 1 and 2 the next patient comes by itself as soon as you finish typing; no Enter needed. Pressing Enter before you start typing says the patient again. Tab spells the word you are on, then says the rest of the log. Once you have typed all of a word, Tab moves on to the next one. Shift Tab or Up Arrow says the whole target again. Slash also spells the word you are on. In Level 3, press Enter to send each log. Escape ends the shift and shows your results.",
+        "Keys. In Levels 1 and 2 the next patient comes by itself as soon as you finish typing; no Enter needed. Pressing Enter before you start typing says the patient again. Tab spells the word you are on, then says the rest of the log. Once you have typed all of a word, Tab moves on to the next one. Shift Tab or Up Arrow says the whole target again. Slash also spells the word you are on. In Level 3, press Enter to send each log; Enter sends it even if it is not finished, and the rest counts as a typo. Escape ends the shift and shows your results.",
         "Voices. Belle, the Earth Archivist, says what to type: the targets and the spelling. Doctor Didja says everything else: greetings, corrections, zaps and results. In Level 3, Belle puts each log together from recorded pieces. Numbers, such as the waiting room count and your results, come from your screen reader. To hear it all from your screen reader instead, set Prompt voice to Screen reader and Doctor Didja voice to Off.",
         "Levels. Level 1 is single capital letters, home row first. Level 2 is one easy first name at a time, such as Jerry or Daisy. Level 3 is short medical logs of 5 words or fewer, such as hard drive failed on Amelia, where only names, rooms and days get capitals.",
-        "Your results. Patients treated, walkouts, capital accuracy, how often you used the correct Shift hand, your Shift Shocks, speed, and the capitals you missed most. With 85 percent capital accuracy or more, your capitals are ready for Typing Certification. Each shift is saved in History, row 10."
+        "Your results. Patients treated, walkouts, capital accuracy, small typos, how often you used the correct Shift hand, your Shift Shocks, speed, and the capitals you missed most. With 85 percent capital accuracy or more, your capitals are ready for Typing Certification. Each shift is saved in History, row 10."
     ],
 
     scSettings: function() {
