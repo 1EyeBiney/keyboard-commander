@@ -1499,7 +1499,9 @@ const GAME_DATA = {
             // v3.73.0: typing speed and accuracy test (SRF entry baseline), in the arcade for testing.
             { name: "Typing Certification", type: "typetest_mission", target_id: "D00-TYPETEST", reward_est: "10 to 50", desc: "The crew are AIs with no hands, so Commander Keyboard is the ship's typist, and he wants proof before he gives up the job. He reads a line; you type it.", obj: "Type each line exactly and press Enter. Only typing time counts. Target: 25 words per minute at 85 percent accuracy." },
             // v3.80.0: Medbay Deck Shift key mission, in the arcade for testing.
-            { name: "Shift Change", type: "shift_mission", target_id: "D03-SHIFT", reward_est: "10 to 50", desc: "Doctor Didja Reboot has no hands, so you type his patient charts, with a capital on every name. Use the Shift key on the other hand, or his Reboot Paddles zap your keyboard.", obj: "Type each patient's chart exactly before the waiting room fills. Left hand letters take Right Shift, right hand letters take Left Shift." }
+            { name: "Shift Change", type: "shift_mission", target_id: "D03-SHIFT", reward_est: "10 to 50", desc: "Doctor Didja Reboot has no hands, so you type his patient charts, with a capital on every name. Use the Shift key on the other hand, or his Reboot Paddles zap your keyboard.", obj: "Type each patient's chart exactly before the waiting room fills. Left hand letters take Right Shift, right hand letters take Left Shift." },
+            // v3.95.0: Tactical Deck symbols mission, in the arcade for testing.
+            { name: "Interception", type: "intercept_mission", target_id: "D04-INTERCEPT", reward_est: "10 to 50", desc: "Chrome Armada drones want to upgrade the ship and switch the crew off. Snippy fires alphabet soup from her noodle cannons: type each drone's symbol to splat its screen.", obj: "Splat every drone before five of them dock. Level 1 punctuation, Level 2 Shift symbols, Level 3 short words with a symbol." }
         ]
     }
   ],

@@ -1,6 +1,6 @@
 # Interception: mission plan, version 1
 
-Tactical Deck (Deck 4) mission. Plan only: nothing is built, rendered or pushed until Brian says yes.
+Tactical Deck (Deck 4) mission. Brian said yes to all seven questions on 11 December 2026. Built in v3.95.0 (mission_intercept.js), screen reader lines plus the reused podcast sounds; Snippy's own lines still to be rendered after a dry run.
 
 ## Questions for Brian
 

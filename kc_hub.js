@@ -262,6 +262,7 @@ KC.hub = {
         if (item.type === "engine_mission") { this.enterEngineSetup(); return; }     // v3.66.0
         if (item.type === "typetest_mission") { this.enterTypetestSetup(); return; } // v3.73.0
         if (item.type === "shift_mission") { this.enterShiftSetup(); return; }       // v3.80.0
+        if (item.type === "intercept_mission") { this.enterInterceptSetup(); return; } // v3.95.0
         KC.mission.loadLesson(item.target_id);
     },
 

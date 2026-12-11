@@ -29,11 +29,13 @@ KC.bgm = {
         incinerator: ["bmu_incinerator1", "bmu_incinerator2", "bmu_incinerator3", "bmu_incinerator4", "bmu_incinerator5", "bmu_incinerator6"],
         sequence: ["bmu_sequence1", "bmu_sequence2", "bmu_sequence3", "bmu_sequence4"],
         // v3.81.0: Shift Change (Medbay), Brian's Suno set
-        shift: ["bmu_shift1", "bmu_shift2", "bmu_shift3", "bmu_shift4", "bmu_shift5", "bmu_shift6"]
+        shift: ["bmu_shift1", "bmu_shift2", "bmu_shift3", "bmu_shift4", "bmu_shift5", "bmu_shift6"],
+        // v3.95.0: Interception, Brian's cues from Chatbot Chronicles S2E2
+        intercept: ["bmu_intercept1", "bmu_intercept2", "bmu_intercept3"]
     },
 
     // v3.67.0: mission styles are not hub choices, so cycleStyle skips them.
-    missionOnly: ["archive", "comms", "deiter", "incinerator", "sequence", "shift"],
+    missionOnly: ["archive", "comms", "deiter", "incinerator", "sequence", "shift", "intercept"],
 
     init: function() {
         this.activeAudio = this.audioA;
