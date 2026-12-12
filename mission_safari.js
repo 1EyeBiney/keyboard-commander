@@ -60,7 +60,13 @@ GAME_DATA.safari = {
         { id: "excel",   name: "Cargo Manifest", detail: "Excel", say: "Cargo Manifest, in Excel" },
         { id: "brief",   name: "Briefing Room",  detail: "PowerPoint and PDFs" },
         { id: "fleet",   name: "Fleet Call",     detail: "Gmail, Google Calendar, Drive and Zoom" },
-        { id: "core",    name: "Snippy's Core",  detail: "screen reader commands, Hands off only" }
+        // Its own mission since v3.106.0 (own: true keeps it off Shortcut Safari's Stop row).
+        { id: "core",    name: "Snippy's Core",  detail: "screen reader commands, Hands off only", own: true }
+    ],
+    // Snippy's Core, the screen reader mission (v3.106.0): the same engine, stop "core".
+    coreLevels: [
+        { id: "guide", n: 1, name: "Field Guide", detail: "Snippy teaches the commands, then checks you remember" },
+        { id: "calls", n: 2, name: "Quiz",        detail: "choose the right keys from three" }
     ],
     readers: [
         { id: "nvda",     name: "NVDA" },
@@ -209,7 +215,21 @@ GAME_DATA.safari = {
         ["core", "Control Windows K", "drop a temporary placemarker", "jaws"],
         ["core", "Control Windows Enter", "start or stop Narrator", "narrator"], ["core", "Control Windows N", "open the Narrator menu", "narrator"],
         ["core", "Insert Spacebar", "switch scan mode on or off", "narrator"], ["core", "Insert Equals", "make the voice faster", "narrator"],
-        ["core", "Insert Dash", "make the voice slower", "narrator"], ["core", "Insert Down Arrow", "read everything from here, say all", "narrator"]
+        ["core", "Insert Dash", "make the voice slower", "narrator"], ["core", "Insert Down Arrow", "read everything from here, say all", "narrator"],
+        // v3.106.0: more for Snippy's Core
+        ["core", "Insert Down Arrow", "read everything from here, say all", "nvda"], ["core", "Insert Up Arrow", "read the current line", "nvda"],
+        ["core", "Insert Tab", "hear the item with focus", "nvda"], ["core", "Insert B", "read the whole window", "nvda"],
+        ["core", "Insert F7", "open the elements list, for links and headings", "nvda"], ["core", "Insert F12", "hear the time", "nvda"],
+        ["core", "Insert End", "read the status bar", "nvda"], ["core", "Insert F", "hear the font and formatting", "nvda"],
+        ["core", "Insert Down Arrow", "read everything from here, say all", "jaws"], ["core", "Insert Up Arrow", "read the current line", "jaws"],
+        ["core", "Insert Tab", "hear the item with focus", "jaws"], ["core", "Insert B", "read the whole window", "jaws"],
+        ["core", "Insert F7", "list the links", "jaws"], ["core", "Insert F6", "list the headings", "jaws"],
+        ["core", "Insert F5", "list the form fields", "jaws"], ["core", "Insert F12", "hear the time", "jaws"],
+        ["core", "Insert Page Down", "read the status bar", "jaws"], ["core", "Insert J", "open the JAWS window", "jaws"],
+        ["core", "Insert F7", "list the links", "narrator"], ["core", "Insert F6", "list the headings", "narrator"],
+        ["core", "Insert Control D", "hear a description of a picture", "narrator"], ["core", "Insert F1", "list all Narrator commands", "narrator"],
+        ["core", "Insert Tab", "hear the item with focus", "narrator"], ["core", "Control", "stop the speech for a moment", "narrator"],
+        ["core", "Control", "stop the speech for a moment", "nvda"], ["core", "Control", "stop the speech for a moment", "jaws"]
     ],
 
     // The Captain never edits his own orders. A fresh excuse every time.
@@ -347,9 +367,13 @@ KC.mission.safari = {
     init: function(cfg) {
         this.stop();
         this.isActive = true;
-        this.cfg = Object.assign({ level: "calls", stop: "all", handsOff: "mixed", reader: "nvda", pace: "steady", round: 20 }, cfg || {});
+        this.cfg = Object.assign({ level: "calls", stop: "all", handsOff: "mixed", reader: "nvda", pace: "steady", round: 20, core: false }, cfg || {});
         const d = GAME_DATA.safari;
-        this.level = d.levels.find(l => l.id === this.cfg.level) || d.levels[0];
+        // Snippy's Core is its own mission: stop "core" only, its own record.
+        if (this.cfg.core) { this.cfg.stop = "core"; this.cfg.handsOff = "mixed"; }
+        this.id = this.cfg.core ? "D05-CORE" : "D05-SAFARI";
+        const levels = this.cfg.core ? d.coreLevels : d.levels;
+        this.level = levels.find(l => l.id === this.cfg.level) || levels[0];
         this.pace = d.paces.find(p => p.id === this.cfg.pace) || d.paces[1];
         this.practice = this.pace.callMs === 0;
         this.calls = 0; this.right = 0; this.firstTry = 0; this.misses = 0;
@@ -360,7 +384,7 @@ KC.mission.safari = {
         this.cur = null;
         this.startedAt = performance.now();
         this.state = "IDLE";
-        if (KC.els && KC.els.statusBar) KC.els.statusBar.textContent = "Shortcut Safari";
+        if (KC.els && KC.els.statusBar) KC.els.statusBar.textContent = this.cfg.core ? "Snippy's Core" : "Shortcut Safari";
     },
 
     start: function() {
@@ -369,7 +393,7 @@ KC.mission.safari = {
         this._newToken();
         const rec = this._getRecord();
         const first = rec.history.length === 0;
-        const amelia = (first || Math.random() < 0.3)
+        const amelia = this.cfg.core ? "" : (first || Math.random() < 0.3)
             ? " Amelia: Shall I sing Shortcut Safari? I wrote it in my spare time. Junie: No." : "";
         if (this.level.room) {
             this._roomStart(amelia);
@@ -379,7 +403,9 @@ KC.mission.safari = {
             this.state = "CALLS";
             this.deck = this._buildDeck();
             if (!this.deck.length) { this._say("No shortcuts for that stop and screen reader. Change the Stop row."); this.exitSoon(); return; }
-            const open = first
+            const open = this.cfg.core
+                ? (first ? "Snippy: Screen reader quiz. I name a command, you choose its keys from three, with Up and Down, then Enter. Never press them here. Slash repeats, Backslash gives the answer, Equals the score." : "Snippy: Quiz. Ready. Snippy is always ready.")
+                : first
                 ? `Junie: Welcome to the Bridge. I call an action and where you are, you press the shortcut. Hold the keys together. Slash repeats, Backslash gives a hint, Equals gives the score.${amelia}`
                 : `Junie: Call signs. Ready.${amelia}`;
             this._say(open);
@@ -500,7 +526,8 @@ KC.mission.safari = {
      *  Level 1: Call signs
      * ==================================================================== */
     _stopIds: function() {
-        return this.cfg.stop === "all" ? GAME_DATA.safari.stops.filter(x => x.id !== "all").map(x => x.id) : [this.cfg.stop];
+        if (this.cfg.core) return ["core"];
+        return this.cfg.stop === "all" ? GAME_DATA.safari.stops.filter(x => x.id !== "all" && !x.own).map(x => x.id) : [this.cfg.stop];
     },
 
     _buildDeck: function() {
@@ -587,7 +614,7 @@ KC.mission.safari = {
                 this._render();
             } else if (e.key === "Enter") {
                 if (c.choice === -1) { this._say("Use Up and Down to hear the answers first."); return; }
-                if (c.choices[c.choice] === c.it.keys) { this.hoRight++; this._right(`Right. ${c.it.keys}. Never press it here.`); }
+                if (c.choices[c.choice] === c.it.keys) { this.hoRight++; this._right(`Right. ${c.it.keys}.${this.cfg.core ? "" : " Never press it here."}`); }
                 else this._wrongFinal(`Not quite. It is ${c.it.keys}.`);
             }
             return;
@@ -707,7 +734,10 @@ KC.mission.safari = {
     },
     _place: function(it) { const s = this._split(it.action); return `${this._stopSay(it.stop)}${s.app ? `, in ${s.app}` : ""}`; },
     _callText: function(it) { return `${this._place(it)}: ${this._split(it.action).what}.`; },
-    _handsText: function(it) { return `Hands off. ${this._place(it)}: which keys ${this._split(it.action).what}? Up and Down hear the answers, Enter chooses.`; },
+    _handsText: function(it) {
+        if (this.cfg.core) return `Which keys ${this._split(it.action).what}? Up and Down hear the answers, Enter chooses.`;
+        return `Hands off. ${this._place(it)}: which keys ${this._split(it.action).what}? Up and Down hear the answers, Enter chooses.`;
+    },
 
     _guideItems: function(stop, cfg) {
         cfg = cfg || this.cfg;
@@ -754,8 +784,10 @@ KC.mission.safari = {
         this.gQueue = [];
         this.gAsked = 0;
         this.state = "GUIDE";
-        const where = `${this._stopSay(pick.stop)}, batch ${pick.b + 1} of ${pick.n}${pick.fresh ? "" : ", for review"}. ${this.gItems.length} shortcuts.`;
-        const open = first
+        const where = `${this._stopSay(pick.stop)}, batch ${pick.b + 1} of ${pick.n}${pick.fresh ? "" : ", for review"}. ${this.gItems.length} ${this.cfg.core ? "commands" : "shortcuts"}.`;
+        const open = this.cfg.core
+            ? (first ? `Snippy: Welcome to my core. Field Guide. I tell you each screen reader command and its keys. Never press them here; the game cannot hear them, and some would close it. Try them for real later. Then I check you remember. No clock. Slash repeats, Backslash gives the keys. ${where}` : `Snippy: Field Guide. ${where}`)
+            : first
             ? `Junie: Field Guide. I tell you the keys, you press them, holding them together. Then I check you remember. No clock, and a miss costs nothing. Slash repeats, Backslash gives the keys.${amelia} ${where}`
             : `Junie: Field Guide.${amelia} ${where}`;
         this._say(open);
@@ -774,7 +806,8 @@ KC.mission.safari = {
                     if (!q.some((x, i) => i && q[i - 1] === x)) break;
                 }
                 this.gQueue = q;
-                const t = "Now the quiz. I say the action, you press the keys. A miss tells you the keys, and that one comes back later.";
+                const t = this.cfg.core ? "That is the batch. Try each one for real later, outside the game, in any window. Now the quiz. I name the command, you choose its keys from three. A miss tells you the answer, and that one comes back later."
+                    : "Now the quiz. I say the action, you press the keys. A miss tells you the keys, and that one comes back later.";
                 this._say(t);
                 this._later(() => this._guideNext(), this._estMs(t));
                 return;
@@ -786,7 +819,7 @@ KC.mission.safari = {
                 text = `${this._callText(it)} ${this.speakKeys(it.keys)}. Press it now.`;
             } else {
                 const s = this._split(it.action);
-                text = `Hands off. ${this._place(it)}. To ${s.what}, ${it.keys}. Never press it here. ${this.TRY[it.stop] || ""} Press Enter to go on.`;
+                text = this.cfg.core ? `To ${s.what}: ${it.keys}. Press Enter to go on.` : `Hands off. ${this._place(it)}. To ${s.what}, ${it.keys}. Never press it here. ${this.TRY[it.stop] || ""} Press Enter to go on.`;
             }
             this.cur.text = text;
             this._say(text);
@@ -840,7 +873,7 @@ KC.mission.safari = {
                 if (c.choices[c.choice] === c.it.keys && !c.hinted) {
                     this.hoRight++; this.right++; this.firstTry++;
                     this._chime();
-                    this._say(`Right. ${c.it.keys}. Never press it here.`);
+                    this._say(`Right. ${c.it.keys}.${this.cfg.core ? "" : " Never press it here."}`);
                     this._later(() => this._guideNext(), 1600);
                 } else {
                     this.misses++;
@@ -890,7 +923,7 @@ KC.mission.safari = {
     },
 
     guideAllDone: function(g, cfg) {
-        const ids = GAME_DATA.safari.stops.filter(x => x.id !== "all").map(x => x.id);
+        const ids = cfg.core ? ["core"] : GAME_DATA.safari.stops.filter(x => x.id !== "all" && !x.own).map(x => x.id);
         return ids.every(s => { const n = this.guideBatches(s, cfg).length; return !n || (g[`${s}:${cfg.reader}`] || 0) >= n; });
     },
 
@@ -1225,20 +1258,20 @@ KC.mission.safari = {
             guide = done ? this._guideSave(rec) : rec.guide;
             if (done && g.fresh) batchBonus = this.REWARD_BATCH;
             clear = done && this.guideAllDone(guide, this.cfg);
-            lines.push(done ? `Batch complete. ${this._stopSay(g.stop)}, batch ${g.b + 1} of ${g.n}, ${this.gItems.length} shortcuts.`
+            lines.push(done ? `Batch complete. ${this._stopSay(g.stop)}, batch ${g.b + 1} of ${g.n}, ${this.gItems.length} ${this.cfg.core ? "commands" : "shortcuts"}.`
                 : `You ended the batch. ${this._stopSay(g.stop)}, batch ${g.b + 1} of ${g.n} is not saved yet; it comes back next time.`);
             lines.push(this.calls ? `Quiz: ${this.right} right without help, ${this.misses} ${this.misses === 1 ? "miss" : "misses"}.` : "The quiz did not start.");
             const nx = done ? (() => { const nextG = guide; const stops = this._stopIds();
                 for (let i = 0; i < stops.length; i++) { const n = this.guideBatches(stops[i]).length; const d0 = nextG[this._guideKeyOf(stops[i])] || 0; if (n && d0 < n) return `Next time: ${this._stopSay(stops[i])}, batch ${d0 + 1} of ${n}.`; }
                 return "Every batch on this Stop is learned. Next time is review, or try Level 2, Call signs."; })() : "";
             if (nx) lines.push(nx);
-            verdict = done ? (g.fresh ? "Junie: Logged in the field guide. Laminated, obviously." : "Junie: Good review. Still sharp.") : "Junie: The guide waits for you.";
+            verdict = done ? (g.fresh ? (this.cfg.core ? "Snippy: Stored in my core. Snippy never forgets. Snippy sometimes misplaces." : "Junie: Logged in the field guide. Laminated, obviously.") : "Junie: Good review. Still sharp.") : "Junie: The guide waits for you.";
         } else if (lv === "calls") {
             const asked = Math.max(1, this.calls);
             acc = Math.floor(this.firstTry / asked * 100);
             clear = why === "complete" && !this.practice && acc >= this.CLEAR_ACC;
             const avg = this.times.length ? this.times.reduce((a, b) => a + b, 0) / this.times.length : 0;
-            lines.push(`${why === "complete" ? "Round complete." : "You ended the round."} ${this.right} of ${this.calls} calls right, ${this.firstTry} first time.`);
+            lines.push(`${why === "complete" ? "Round complete." : "You ended the round."} ${this.right} of ${this.calls} ${this.cfg.core ? "questions" : "calls"} right, ${this.firstTry} first time.`);
             lines.push(`Accuracy: ${acc} percent. ${this.misses} ${this.misses === 1 ? "miss" : "misses"}.`);
             lines.push(this.times.length ? `Average time to the right keys: ${avg.toFixed(1)} seconds.` : "No calls timed.");
             if (this.hoTotal) lines.push(`Hands off questions: ${this.hoRight} of ${this.hoTotal} right.`);
@@ -1275,7 +1308,7 @@ KC.mission.safari = {
             right: lv === "calls" || lv === "guide" ? this.right : this.done, total: lv === "calls" || lv === "guide" ? this.calls : this.tasksTotal,
             acc: acc, keys: this.keys, par: this.par, clear: clear, hints: this.level.room ? this.hints : undefined,
             gStop: lv === "guide" ? this.g.stop : undefined, gBatch: lv === "guide" ? this.g.b + 1 : undefined, gDone: lv === "guide" ? why === "complete" : undefined }, clear, missed, guide);
-        this.resultLines = lines;
+        this.resultLines = this.cfg.core ? lines.map(l => l.replace(/Junie:/g, "Snippy:")) : lines;
         this.resultIndex = 0;
         const summary = `${lines[0]} ${verdict} Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`;
         this._renderResults();
@@ -1290,7 +1323,7 @@ KC.mission.safari = {
     _renderResults: function() {
         if (!KC.els || !KC.els.displayText || !this.resultLines) return;
         const body = this.resultLines.map((l, i) => (i === this.resultIndex ? "> " : "  ") + l).join("\n");
-        KC.els.displayText.textContent = `SHORTCUT SAFARI — RESULTS\n\n${body}\n\n[Up/Down: Review Report]`;
+        KC.els.displayText.textContent = `${this.cfg && this.cfg.core ? "SNIPPY'S CORE" : "SHORTCUT SAFARI"} — RESULTS\n\n${body}\n\n[Up/Down: Review Report]`;
     },
 
     _reviewResults: function(dir) {
@@ -1334,7 +1367,7 @@ KC.mission.safari = {
     /* ---------------- screen ---------------- */
     _render: function() {
         if (!KC.els || !KC.els.displayText) return;
-        const head = `SHORTCUT SAFARI — LEVEL ${this.level.n}: ${this.level.name.toUpperCase()}${this.practice && this.level.id !== "guide" ? " (PRACTICE)" : ""}`;
+        const head = `${this.cfg.core ? "SNIPPY'S CORE" : "SHORTCUT SAFARI"} — LEVEL ${this.level.n}: ${this.level.name.toUpperCase()}${this.practice && this.level.id !== "guide" ? " (PRACTICE)" : ""}`;
         if (this.state === "CALLS" && this.cur) {
             const it = this.cur.it;
             let body = `${this._stopName(it.stop).toUpperCase()}\n\n${it.type === "press" ? it.action.toUpperCase() : "HANDS OFF: WHICH KEYS " + it.action.toUpperCase() + "?"}`;
@@ -1356,6 +1389,8 @@ KC.mission.safari = {
 
     /* ---------------- speech and sound ---------------- */
     _say: function(text) {
+        // In Snippy's Core, Snippy hosts.
+        if (this.cfg && this.cfg.core && this.isActive) text = String(text).replace(/Junie:/g, "Snippy:").replace(/Junie /g, "Snippy ");
         const lr = KC.els && KC.els.liveRegion;
         if (!KC.core || !KC.core.announce) return;
         if (lr && lr.innerText === text) { lr.innerText = ""; setTimeout(() => KC.core.announce(text), 80); return; }
@@ -1402,20 +1437,37 @@ KC.mission.safari = {
 Object.assign(KC.hub, {
     sfIndex: 0,
     sfRows: ["howto", "level", "stop", "handsOff", "reader", "pace", "round", "history", "start"],
+    SF_ROWS: ["howto", "level", "stop", "handsOff", "reader", "pace", "round", "history", "start"],
+    CORE_ROWS: ["howto", "level", "reader", "pace", "round", "history", "start"],
+    sfMode: "safari",          // "safari" or "core" (Snippy's Core, the screen reader mission)
     sfIntroId: "D05-SAFARI",
+    sfCore: function() { return this.sfMode === "core"; },
+    sfTitle: function() { return this.sfCore() ? "Snippy's Core" : "Shortcut Safari"; },
+    sfLevels: function() { return this.sfCore() ? GAME_DATA.safari.coreLevels : GAME_DATA.safari.levels; },
     sfPage: null,
     sfPageIndex: 0,
 
     sfIntroText: function() {
+        if (this.sfCore()) return "Snippy's Core, on the Bridge. Snippy here. This is where I keep every screen reader command, filed by screen reader. NVDA, JAWS or Narrator, choose yours on the Screen reader row. The game cannot hear these keys, so I teach them, I quiz you, and you try them for real later. New here? Choose How to play, the first row.";
         return "Shortcut Safari, on the Bridge. Lieutenant Junie here, at the navigation console. The Captain gives the orders, and he will not edit them himself. He always has an excuse. I have no hands, so you press the keys. Amelia wants to sing her song about it. She will not. New here? Choose How to play, the first row.";
     },
 
+    sfHowtoCore: [
+        "The goal. Learn your screen reader's own commands: reading, lists of links and headings, the time, the status bar, speech and the screen reader's own menu. Choose NVDA, JAWS or Narrator on the Screen reader row, row 3; each has its own commands and its own saved progress.",
+        "Hands off, always. Screen reader commands use the Insert key, or Caps Lock, and they go to your screen reader, never to the game. Some would even close it. So here you never press them. Snippy says the keys, and you try them for real later, in any window.",
+        "Level 1, Field Guide. Snippy teaches one batch of up to 5 commands: what it does and its keys, then Enter to go on. Then a short quiz: Snippy names the command, and you choose its keys from three answers with Up and Down, then Enter. A miss tells you the answer, and that one comes back later. Each one has to be right twice without help. There is no clock. Each finished batch is saved, and the Level row says how many you have learned.",
+        "Level 2, Quiz. Snippy asks about commands from every batch, the ones you missed most more often. Choose the keys from three with Up, Down and Enter. Calls per round, row 5, sets the length.",
+        "Keys during a round. Slash repeats the question. Backslash gives the answer, or the keys in the Field Guide. Equals gives the score. Escape ends the round.",
+        "Pace, row 4. The Field Guide has no clock. On the Quiz, Practice has no clock, Steady gives 16 seconds a question and Sharp 8, with a soft tick in the last 3 seconds.",
+        "Your results. Answers right, accuracy and the commands you missed most. You earn 1 Data Block for each right answer, 5 for each new Field Guide batch, and 20 the first time you clear a level: every batch for your screen reader on Level 1, or 85 percent on the Quiz on Steady or Sharp. Each round is saved in History, row 6."
+    ],
+
     sfHowto: [
-        "The goal. Practise the shortcuts from the Screen Reader Fundamentals course: copy and paste, moving and selecting text, web quick keys, files, Outlook, Excel, PowerPoint and PDFs, Gmail and Zoom, and your screen reader's own commands. Start with Level 1, the Field Guide, which tells you the keys.",
+        "The goal. Practise the shortcuts from the Screen Reader Fundamentals course: copy and paste, moving and selecting text, web quick keys, files, Outlook, Excel, PowerPoint and PDFs, Gmail and Zoom. Start with Level 1, the Field Guide, which tells you the keys.",
         "Level 1, Field Guide. Junie teaches one batch of up to 5 shortcuts from one stop. For each one she says the action and the keys, for example: Captain's Log: copy. Control C. Press it now. Hold the keys together. Then a short quiz: she says only the action, you press the keys. A miss tells you the keys, and that one comes back later. Each shortcut has to be right twice without help. There is no clock. Each finished batch is saved, and the Stop row says how many you have learned.",
         "Level 2, Call signs. Junie names a stop and an action, for example: Captain's Log, copy. Press the shortcut. A right answer chimes and the next call comes. A wrong one makes a low tone and tells you what you pressed. After two misses on one call, Junie tells you the keys.",
-        "Stops, row 3. Captain's Log is text, selecting, editing and Word. Navigation is web browsing, including quick keys such as H for the next heading; those work on a real web page in browse mode. Ship Systems is Windows and files. Comms is Outlook. Cargo Manifest is Excel. Briefing Room is PowerPoint and PDFs. Fleet Call is Gmail, Google Calendar, Drive and Zoom; some Gmail keys are two keys one after the other, such as G, then I, for the Inbox. Snippy's Core is your screen reader's own commands. The same keys can mean different things in different places, so listen for the stop.",
-        "Hands off. Some shortcuts belong to the browser, Windows, another program or your screen reader, and pressing them here would close the game or the window. For those, Junie asks which keys do something, and you choose from three answers with Up and Down, then Enter. Never press them. The Hands off row turns these on or off. Snippy's Core is all Hands off, and the Field Guide tells you where to try each one for real.",
+        "Stops, row 3. Captain's Log is text, selecting, editing and Word. Navigation is web browsing, including quick keys such as H for the next heading; those work on a real web page in browse mode. Ship Systems is Windows and files. Comms is Outlook. Cargo Manifest is Excel. Briefing Room is PowerPoint and PDFs. Fleet Call is Gmail, Google Calendar, Drive and Zoom; some Gmail keys are two keys one after the other, such as G, then I, for the Inbox. Your screen reader's own commands have their own mission, Snippy's Core. The same keys can mean different things in different places, so listen for the stop.",
+        "Hands off. Some shortcuts belong to the browser, Windows, another program or your screen reader, and pressing them here would close the game or the window. For those, Junie asks which keys do something, and you choose from three answers with Up and Down, then Enter. Never press them. The Hands off row turns these on or off.",
         "Screen reader, row 5. Choose NVDA, JAWS or Narrator, so the questions and quick keys match the one you use. The Field Guide keeps your progress for each screen reader.",
         "Level 3, Captain's Orders. An edit box holds one of the Captain's orders. Junie asks for one change at a time: go to the end, select a word, cut it, paste it, undo. Your screen reader reads the line as you move, just like in Notepad. Any way that works is fine, but the report compares your keys with Junie's par. Typing letters is switched off here.",
         "Level 4, Full watch. A four-line log with a list of orders, including Control F to find a word: type the word, then Enter. The last job is the sign on the Captain's Chair.",
@@ -1428,18 +1480,30 @@ Object.assign(KC.hub, {
     ],
 
     sfSettings: function() {
-        const d = { level: "guide", stop: "all", handsOff: "mixed", reader: "nvda", pace: "steady", round: 20 };
+        const core = this.sfCore();
+        const d = core ? { level: "guide", reader: "nvda", pace: "steady", round: 10 }
+            : { level: "guide", stop: "all", handsOff: "mixed", reader: "nvda", pace: "steady", round: 20 };
+        const key = core ? "safari_core" : "safari";
         const p = KC.state && KC.state.profile;
         if (!p) return Object.assign({}, d);
         p.settings = p.settings || {};
-        p.settings.safari = p.settings.safari || {};
-        const s = p.settings.safari;
+        p.settings[key] = p.settings[key] || {};
+        const s = p.settings[key];
         Object.keys(d).forEach(k => { if (s[k] === undefined) s[k] = d[k]; });
+        if (!core && s.stop === "core") s.stop = "all";     // Snippy's Core left this list in v3.106.0
+        if (!this.sfLevels().some(x => x.id === s.level)) s.level = d.level;
         return s;
     },
 
-    enterSafariSetup: function(replay = false) {
+    // mode: "safari" or "core"; left out on a replay, which keeps the mode.
+    enterSafariSetup: function(replay = false, mode) {
         if (KC.mission.safari.isActive) KC.mission.safari.stop();
+        if (mode) this.sfMode = mode;
+        const core = this.sfCore();
+        this.sfRows = core ? this.CORE_ROWS : this.SF_ROWS;
+        this.sfIntroId = core ? "D05-CORE" : "D05-SAFARI";
+        KC.mission.safari.id = this.sfIntroId;
+        KC.mission.safari.cfg = Object.assign({}, KC.mission.safari.cfg || {}, { core: core });
         KC.state.status = "SAFARI_SETUP";
         if (KC.input && KC.input.flush) KC.input.flush();
         this.sfPage = null;
@@ -1456,23 +1520,30 @@ Object.assign(KC.hub, {
         const pos = (txt) => spoken ? `, ${txt}` : "";
         switch (row) {
             case "howto": return KC.setupHelp ? KC.setupHelp.HOWTO_ROW : "How to play";
-            case "level": { const L = d.levels.find(x => x.id === s.level) || d.levels[0]; return `Level ${L.n}: ${L.name}, ${L.detail}${pos(this.sfPos(d.levels.map(x => x.id), L.id))}`; }
-            case "stop": { const S = d.stops.find(x => x.id === s.stop) || d.stops[0]; 
+            case "level": {
+                const lv = this.sfLevels(), L = lv.find(x => x.id === s.level) || lv[0];
+                let learned = "";
+                if (this.sfCore() && L.id === "guide") {
+                    const m = KC.mission.safari, n = m.guideBatches("core", { reader: s.reader, handsOff: "mixed" }).length;
+                    learned = `, ${Math.min(n, m._getRecord().guide[`core:${s.reader}`] || 0)} of ${n} batches learned`;
+                }
+                return `Level ${L.n}: ${L.name}, ${L.detail}${learned}${pos(this.sfPos(lv.map(x => x.id), L.id))}`; }
+            case "stop": { const stops = d.stops.filter(x => !x.own), S = stops.find(x => x.id === s.stop) || stops[0]; 
                 let learned = "";
                 if (s.level === "guide") {
                     const m = KC.mission.safari, g = m._getRecord().guide, cfg = { reader: s.reader, handsOff: s.handsOff };
-                    const ids = S.id === "all" ? d.stops.filter(x => x.id !== "all").map(x => x.id) : [S.id];
+                    const ids = S.id === "all" ? stops.filter(x => x.id !== "all").map(x => x.id) : [S.id];
                     let tot = 0, dn = 0;
                     ids.forEach(id => { const n = m.guideBatches(id, cfg).length; tot += n; dn += Math.min(n, g[`${id}:${s.reader}`] || 0); });
                     learned = `, ${dn} of ${tot} batches learned`;
                 }
-                return `Stop, Levels 1 and 2: ${S.name}${S.detail ? `, ${S.detail}` : ""}${learned}${pos(this.sfPos(d.stops.map(x => x.id), S.id))}`; }
+                return `Stop, Levels 1 and 2: ${S.name}${S.detail ? `, ${S.detail}` : ""}${learned}${pos(this.sfPos(stops.map(x => x.id), S.id))}`; }
             case "handsOff": { const H = d.handsOffModes.find(x => x.id === s.handsOff) || d.handsOffModes[0]; return `Hands off questions, Levels 1 and 2: ${H.name}${pos(this.sfPos(d.handsOffModes.map(x => x.id), H.id))}`; }
             case "reader": { const R = d.readers.find(x => x.id === s.reader) || d.readers[0]; return `Screen reader: ${R.name}${pos(this.sfPos(d.readers.map(x => x.id), R.id))}`; }
-            case "pace": { const P = d.paces.find(x => x.id === s.pace) || d.paces[1]; return `Pace: ${P.name}${pos(this.sfPos(d.paces.map(x => x.id), P.id))}`; }
-            case "round": return `Calls per round, Level 2: ${s.round}${pos(this.sfPos(d.roundSizes, s.round))}`;
+            case "pace": { const P = d.paces.find(x => x.id === s.pace) || d.paces[1]; return `Pace: ${this.sfCore() ? ({ practice: "Practice, no clock", steady: "Steady, 16 seconds a question", sharp: "Sharp, 8 seconds a question" })[P.id] : P.name}${pos(this.sfPos(d.paces.map(x => x.id), P.id))}`; }
+            case "round": return `${this.sfCore() ? "Questions per round, Quiz" : "Calls per round, Level 2"}: ${s.round}${pos(this.sfPos(d.roundSizes, s.round))}`;
             case "history": { const n = KC.mission.safari._getRecord().history.length; return n ? `History: ${n} ${n === 1 ? "round" : "rounds"} saved, press Enter to review` : "History: no rounds saved yet"; }
-            case "start": return this.startRowLabel("Shortcut Safari");
+            case "start": return this.startRowLabel(this.sfTitle());
         }
         return "";
     },
@@ -1485,14 +1556,15 @@ Object.assign(KC.hub, {
     renderSafariSetup: function(isEntering = false) {
         const rows = this.sfRows, n = rows.length;
         this.sfIndex = ((this.sfIndex % n) + n) % n;
-        let content = "SHORTCUT SAFARI — BRIDGE DECK, LIEUTENANT JUNIE\n\nPress the shortcut Junie calls, then fix the Captain's orders.\n\n";
+        let content = this.sfCore() ? "SNIPPY'S CORE — BRIDGE DECK, SNIPPY\n\nLearn your screen reader's own commands.\n\n"
+            : "SHORTCUT SAFARI — BRIDGE DECK, LIEUTENANT JUNIE\n\nPress the shortcut Junie calls, then fix the Captain's orders.\n\n";
         rows.forEach((row, i) => { content += `${i === this.sfIndex ? "> " : "  "}${this.sfRowText(row, false)}\n`; });
         content += "\n[Up/Down: row | Left/Right: change | Enter: start | Escape: return to the deck hub]";
         KC.els.displayText.textContent = content;
         const row = rows[this.sfIndex] === "start"
-            ? this.startRowSpeech("Shortcut Safari", this.sfIndex + 1, n)
+            ? this.startRowSpeech(this.sfTitle(), this.sfIndex + 1, n)
             : `${this.sfRowText(rows[this.sfIndex], true)}, row ${this.sfIndex + 1} of ${n}.`;
-        const lead = isEntering ? "Shortcut Safari setup. Up and Down choose a row, Left and Right change it, Enter starts. Press X to hear the mission instructions. " : "";
+        const lead = isEntering ? `${this.sfTitle()} setup. Up and Down choose a row, Left and Right change it, Enter starts. Press X to hear the mission instructions. ` : "";
         if (KC.audio && KC.audio.clearIntroCallback) KC.audio.clearIntroCallback();
         if (isEntering && !this.sfSkipIntro && !this.isSafariIntroDisabled()) { KC.mission.safari._say(`${this.sfIntroText()} ${lead}${row}`); return; }
         KC.mission.safari._say(`${lead}${row}`);
@@ -1503,8 +1575,8 @@ Object.assign(KC.hub, {
     changeSafariSetup: function(dir) {
         const row = this.sfRows[this.sfIndex], s = this.sfSettings(), d = GAME_DATA.safari;
         const step = (list, v) => { const i = list.indexOf(v); return list[Math.max(0, Math.min(list.length - 1, (i === -1 ? 0 : i) + dir))]; };
-        if (row === "level") s.level = step(d.levels.map(x => x.id), s.level);
-        else if (row === "stop") s.stop = step(d.stops.map(x => x.id), s.stop);
+        if (row === "level") s.level = step(this.sfLevels().map(x => x.id), s.level);
+        else if (row === "stop") s.stop = step(d.stops.filter(x => !x.own).map(x => x.id), s.stop);
         else if (row === "handsOff") s.handsOff = step(d.handsOffModes.map(x => x.id), s.handsOff);
         else if (row === "reader") s.reader = step(d.readers.map(x => x.id), s.reader);
         else if (row === "pace") s.pace = step(d.paces.map(x => x.id), s.pace);
@@ -1519,9 +1591,9 @@ Object.assign(KC.hub, {
         return KC.mission.safari._getRecord().history.slice().reverse().map(h => {
             const dt = new Date(h.date);
             const when = isNaN(dt.getTime()) ? "" : dt.toLocaleDateString(undefined, { month: "long", day: "numeric" }) + ", ";
-            const L = d.levels.find(l => l.id === h.level) || { name: "Round", id: "" };
+            const L = this.sfLevels().find(l => l.id === h.level) || { name: "Round", id: "" };
             const what = L.room ? `${h.right} of ${h.total} jobs done, ${h.hints || 0} ${h.hints === 1 ? "hint" : "hints"}` : L.id === "guide" ? `${KC.mission.safari._stopName(h.gStop) || "a stop"}, batch ${h.gBatch || 1}${h.gDone ? " learned" : " not finished"}, ${h.right} quiz answers right without help` :
-                L.id === "calls" ? `${h.right} of ${h.total} calls right, ${h.acc} percent` : `${h.right} of ${h.total} orders done yourself, ${h.keys} keys, par ${h.par}`;
+                L.id === "calls" ? `${h.right} of ${h.total} ${this.sfCore() ? "answers" : "calls"} right, ${h.acc} percent` : `${h.right} of ${h.total} orders done yourself, ${h.keys} keys, par ${h.par}`;
             return `${when}${L.name}${L.id === "guide" || L.room ? "" : `, ${h.pace}`}: ${what}${h.clear ? ", cleared" : ""}.`;
         });
     },
@@ -1535,7 +1607,7 @@ Object.assign(KC.hub, {
         const lines = this.sfHistoryLines(), n = lines.length;
         this.sfPageIndex = Math.max(0, Math.min(n - 1, this.sfPageIndex + dir));
         const i = this.sfPageIndex;
-        KC.els.displayText.textContent = `SHORTCUT SAFARI — HISTORY, NEWEST FIRST\n\nROUND ${i + 1} OF ${n}\n\n${lines[i]}\n\n[Down: next | Up: previous | Enter or Escape: back to the menu]`;
+        KC.els.displayText.textContent = `${this.sfTitle().toUpperCase()} — HISTORY, NEWEST FIRST\n\nROUND ${i + 1} OF ${n}\n\n${lines[i]}\n\n[Down: next | Up: previous | Enter or Escape: back to the menu]`;
         let tail = "";
         if (i === 0 && dir === 0) tail = " Down Arrow for the next one. Enter or Escape goes back to the menu.";
         else if (i === n - 1 && dir !== 0) tail = " That's the last one. Enter or Escape goes back to the menu.";
@@ -1548,13 +1620,13 @@ Object.assign(KC.hub, {
         const row = this.sfRows[this.sfIndex];
         if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro();
         if (KC.setupHelp) KC.setupHelp.textHoldUntil = 0;
-        if (row === "howto") { KC.setupHelp.openGuide("SHORTCUT SAFARI", this.sfHowto, () => this.renderSafariSetup(false)); return; }
+        if (row === "howto") { KC.setupHelp.openGuide(this.sfTitle().toUpperCase(), this.sfCore() ? this.sfHowtoCore : this.sfHowto, () => this.renderSafariSetup(false)); return; }
         if (row === "history") { this.openSafariHistory(); return; }
         const s = this.sfSettings();
         KC.state.status = "ACTIVE_TYPING";
         KC.mission.activeHandler = KC.handlers.safari;
         if (KC.input && KC.input.flush) KC.input.flush();
-        KC.mission.safari.init({ level: s.level, stop: s.stop, handsOff: s.handsOff, reader: s.reader, pace: s.pace, round: s.round });
+        KC.mission.safari.init({ level: s.level, stop: s.stop, handsOff: s.handsOff, reader: s.reader, pace: s.pace, round: s.round, core: this.sfCore() });
         KC.mission.safari.start();
     }
 });
