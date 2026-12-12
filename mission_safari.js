@@ -371,7 +371,9 @@ KC.mission.safari = {
         const first = rec.history.length === 0;
         const amelia = (first || Math.random() < 0.3)
             ? " Amelia: Shall I sing Shortcut Safari? I wrote it in my spare time. Junie: No." : "";
-        if (this.level.id === "guide") {
+        if (this.level.room) {
+            this._roomStart(amelia);
+        } else if (this.level.id === "guide") {
             this._guideStart(first, amelia);
         } else if (this.level.id === "calls") {
             this.state = "CALLS";
@@ -404,6 +406,7 @@ KC.mission.safari = {
         if (this.tickTimer) clearInterval(this.tickTimer);
         this.tickTimer = null;
         this._hideEdit();
+        if (this._roomForm) this._roomForm(false);
         this.isActive = false;
         this.state = "IDLE";
     },
@@ -420,7 +423,8 @@ KC.mission.safari = {
     },
 
     escape: function() {
-        const progress = this.state === "GUIDE" ? (this.gIdx > 0 || this.right + this.misses > 0) :
+        const progress = this.state === "ROOM" ? this.done > 0 :
+            this.state === "GUIDE" ? (this.gIdx > 0 || this.right + this.misses > 0) :
             this.state === "CALLS" ? (this.right + this.misses > 0) : (this.state === "ORDERS" ? this.done + this.byJunie > 0 : false);
         if (progress) { KC.state.status = "ACTIVE_TYPING"; this._finish("ended"); return; }
         this.exitToHub();
@@ -487,6 +491,7 @@ KC.mission.safari = {
         }
         if (this.state === "CALLS") { e.preventDefault(); if (!e.repeat) this._callKey(e); return; }
         if (this.state === "GUIDE") { e.preventDefault(); if (!e.repeat) this._guideKey(e); return; }
+        if (this.state === "ROOM") { this._roomKey(e); return; }
         if (this.state === "ORDERS") { this._orderKey(e); return; }
         e.preventDefault();
     },
@@ -1200,13 +1205,21 @@ KC.mission.safari = {
         this.state = "FINISHING";
         this.cur = null; this.task = null;
         this._hideEdit();
+        if (this._roomForm) this._roomForm(false);
         const rec = this._getRecord();
         const prev = rec.history.length ? rec.history[rec.history.length - 1] : null;
         const lv = this.level.id;
         let clear = false, acc = 0, lines = [], verdict;
         const mins = Math.round((performance.now() - this.startedAt) / 6000) / 10;
         let guide = null, batchBonus = 0;
-        if (lv === "guide") {
+        if (this.level.room) {
+            const total = this.room.tasks.length;
+            acc = Math.floor(this.done / total * 100);
+            clear = why === "complete" && this.hints === 0;
+            lines.push(`${why === "complete" ? `${this.room.name} complete.` : "You ended the round."} ${this.done} of ${total} jobs done.`);
+            lines.push(`Hints: ${this.hints}. Keys pressed: ${this.keys}. Time: ${mins} minutes.`);
+            verdict = clear ? "Junie: No hints. The Captain will think he did it himself." : (why === "complete" ? "Junie: Done. Clear the room with no hints for the bonus." : "Junie: The desk will wait. The Captain's inbox will not shrink by itself.");
+        } else if (lv === "guide") {
             const g = this.g, done = why === "complete";
             acc = this.calls ? Math.floor(this.firstTry / this.calls * 100) : 0;
             guide = done ? this._guideSave(rec) : rec.guide;
@@ -1246,7 +1259,7 @@ KC.mission.safari = {
         const top = Object.keys(this.missMap).filter(k => k.indexOf("order:") !== 0).sort((a, b) => this.missMap[b] - this.missMap[a]).slice(0, 3);
         if (lv === "calls" || lv === "guide") lines.push(`Missed most: ${top.length ? top.map(k => { const it = (lv === "guide" ? this.gItems : this.deck).find(x => x.id === k); return it ? `${it.action}, ${it.type === "press" ? this.speakKeys(it.keys) : it.keys}` : k; }).join("; ") : "none"}.`);
         lines.push(verdict);
-        if (prev && prev.level === lv && lv !== "guide") {
+        if (prev && prev.level === lv && lv !== "guide" && !this.level.room) {
             const da = acc - (prev.acc || 0);
             lines.push(`Since your last round on this level: ${da === 0 ? "the same" : `${da > 0 ? "up" : "down"} ${Math.abs(da)} percent`}.`);
         } else lines.push("Round saved. Open History on the setup screen to hear your rounds.");
@@ -1260,7 +1273,7 @@ KC.mission.safari = {
         lines.push(KC.RESULTS_EXIT_LINE);
         this._record({ date: new Date().toISOString(), level: lv, stop: this.cfg.stop, pace: this.pace.id,
             right: lv === "calls" || lv === "guide" ? this.right : this.done, total: lv === "calls" || lv === "guide" ? this.calls : this.tasksTotal,
-            acc: acc, keys: this.keys, par: this.par, clear: clear,
+            acc: acc, keys: this.keys, par: this.par, clear: clear, hints: this.level.room ? this.hints : undefined,
             gStop: lv === "guide" ? this.g.stop : undefined, gBatch: lv === "guide" ? this.g.b + 1 : undefined, gDone: lv === "guide" ? why === "complete" : undefined }, clear, missed, guide);
         this.resultLines = lines;
         this.resultIndex = 0;
@@ -1327,6 +1340,8 @@ KC.mission.safari = {
             let body = `${this._stopName(it.stop).toUpperCase()}\n\n${it.type === "press" ? it.action.toUpperCase() : "HANDS OFF: WHICH KEYS " + it.action.toUpperCase() + "?"}`;
             if (it.type === "hands") body += "\n\n" + this.cur.choices.map((c, i) => (i === this.cur.choice ? "> " : "  ") + c).join("\n");
             KC.els.displayText.textContent = `${head}\n\nCall ${this.calls} of ${this.deck.length}   Right: ${this.right}   Misses: ${this.misses}\n\n${body}\n\n[Press the shortcut | Slash: repeat | Backslash: hint | Equals: score | Escape: end]`;
+        } else if (this.state === "ROOM" && this.rs) {
+            KC.els.displayText.textContent = `SHORTCUT SAFARI — LEVEL ${this.level.n}: ${this.level.name.toUpperCase()}\n\n${this.task ? "JOB: " + this.task.t.say : ""}\n\n${this.room.render(this.rs)}\n\n[Program keys | Slash: repeat | Backslash: hint | Equals: status | Escape: end]`;
         } else if (this.state === "GUIDE" && this.cur) {
             const it = this.cur.it, sp = this._split(it.action);
             const top = this.gPhase === "teach" ? `LEARNING ${this.gIdx + 1} OF ${this.gItems.length}` : `QUIZ: ${this.gQueue.length + 1} TO GO   Right: ${this.right}   Misses: ${this.misses}`;
@@ -1404,6 +1419,7 @@ Object.assign(KC.hub, {
         "Screen reader, row 5. Choose NVDA, JAWS or Narrator, so the questions and quick keys match the one you use. The Field Guide keeps your progress for each screen reader.",
         "Level 3, Captain's Orders. An edit box holds one of the Captain's orders. Junie asks for one change at a time: go to the end, select a word, cut it, paste it, undo. Your screen reader reads the line as you move, just like in Notepad. Any way that works is fine, but the report compares your keys with Junie's par. Typing letters is switched off here.",
         "Level 4, Full watch. A four-line log with a list of orders, including Control F to find a word: type the word, then Enter. The last job is the sign on the Captain's Chair.",
+        "Level 5, Comms desk. A practice room: a pretend Outlook inbox that the game reads aloud. Up and Down move through the messages, Enter reads one, Delete deletes it and Control Z brings it back. Control R replies, Control Shift R replies to everyone, Control F forwards, and Control Shift M writes a new message; in Outlook Control N does too, but in a browser Control N opens a new window, so the room uses Control Shift M. In a message, Tab and Shift Tab move between the To, Subject and Message fields, which are real edit fields your screen reader reads, and Control Enter sends. Control 2 opens the calendar and Control 1 goes back to mail. Junie gives one job at a time. There is no clock; clear the room by doing every job with no hints. In the fields, Slash, Backslash and Equals type as usual.",
         "Keys during a round. Slash repeats the call or the order. Backslash gives a hint, or the keys in the Field Guide. Equals gives the score. Escape ends the round. Pressing Control on its own stops your screen reader talking, so hear the whole call first. Tab and Shift Tab are shortcuts here, so they never repeat anything.",
         "Pace, row 6. The Field Guide has no clock. Practice has no clock either. Steady gives 8 seconds a call and 30 seconds an order. Sharp gives 4 and 15. On Level 4 the whole watch has 4 minutes on Steady and 2 on Sharp. A soft tick sounds in the last 3 seconds of a call or order. If time runs out, Junie does the order for you and the round goes on.",
         "Your results. Calls right, accuracy, average time, Hands off answers, keys against par and the shortcuts you missed most, which come up more often next time. You earn 1 Data Block for each right call, quiz answer or order, 5 for each new Field Guide batch, and 20 more the first time you clear a level: every batch on every stop for Level 1, 85 percent on Level 2, or every order done yourself on Levels 3 and 4, on Steady or Sharp. Each round is saved in History, row 8."
@@ -1502,9 +1518,9 @@ Object.assign(KC.hub, {
             const dt = new Date(h.date);
             const when = isNaN(dt.getTime()) ? "" : dt.toLocaleDateString(undefined, { month: "long", day: "numeric" }) + ", ";
             const L = d.levels.find(l => l.id === h.level) || { name: "Round", id: "" };
-            const what = L.id === "guide" ? `${KC.mission.safari._stopName(h.gStop) || "a stop"}, batch ${h.gBatch || 1}${h.gDone ? " learned" : " not finished"}, ${h.right} quiz answers right without help` :
+            const what = L.room ? `${h.right} of ${h.total} jobs done, ${h.hints || 0} ${h.hints === 1 ? "hint" : "hints"}` : L.id === "guide" ? `${KC.mission.safari._stopName(h.gStop) || "a stop"}, batch ${h.gBatch || 1}${h.gDone ? " learned" : " not finished"}, ${h.right} quiz answers right without help` :
                 L.id === "calls" ? `${h.right} of ${h.total} calls right, ${h.acc} percent` : `${h.right} of ${h.total} orders done yourself, ${h.keys} keys, par ${h.par}`;
-            return `${when}${L.name}${L.id === "guide" ? "" : `, ${h.pace}`}: ${what}${h.clear ? ", cleared" : ""}.`;
+            return `${when}${L.name}${L.id === "guide" || L.room ? "" : `, ${h.pace}`}: ${what}${h.clear ? ", cleared" : ""}.`;
         });
     },
 

@@ -186,3 +186,21 @@ body:has(#input-trap:focus) {
     overflow-x: auto;
 }
 #safari-edit[hidden] { display: none; }
+#safari-room {
+    display: block;
+    width: min(90%, 900px);
+    margin: 1rem auto 0;
+    font-size: calc(1.6rem * var(--font-scale, 1));
+}
+#safari-room label { display: block; margin-top: 0.5em; }
+#safari-room input, #safari-room textarea {
+    display: block;
+    width: 100%;
+    font: inherit;
+    background: transparent;
+    color: inherit;
+    border: 2px solid currentColor;
+    padding: 0.3em;
+    resize: none;
+}
+#safari-room[hidden] { display: none; }
