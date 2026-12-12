@@ -120,9 +120,10 @@ KC.shortcutTest = {
         else KC.core.announce(text, true);
     },
 
-    open: function() {
+    open: function(from) {
         this.load();
-        this.prevStatus = (KC.dev && KC.dev.previousStatus) || "HUB";
+        this.from = from || "console";
+        this.prevStatus = from === "arcade" ? "ARCADE" : ((KC.dev && KC.dev.previousStatus) || "HUB");
         KC.state.status = "SHORTCUT_TEST";
         if (!this._listening) {
             this._listening = true;
@@ -276,7 +277,8 @@ KC.shortcutTest = {
     close: function() {
         this.mode = null;
         KC.state.status = this.prevStatus || "HUB";
+        if (this.from === "arcade" && KC.hub) { KC.hub.renderArcade(); return; }
         KC.core.announce("Shortcut capture test closed.");
-        if (KC.state.status === "HUB" && KC.hub) KC.hub.render();
+        if (KC.state.status === "MENU_NAV" && KC.hub) KC.hub.renderGameMenu();
     }
 };

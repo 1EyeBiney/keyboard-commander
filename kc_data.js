@@ -1501,7 +1501,9 @@ const GAME_DATA = {
             // v3.80.0: Medbay Deck Shift key mission, in the arcade for testing.
             { name: "Shift Change", type: "shift_mission", target_id: "D03-SHIFT", reward_est: "10 to 50", desc: "Doctor Didja Reboot has no hands, so you type his patient charts, with a capital on every name. Use the Shift key on the other hand, or his Reboot Paddles zap your keyboard.", obj: "Type each patient's chart exactly before the waiting room fills. Left hand letters take Right Shift, right hand letters take Left Shift." },
             // v3.95.0: Tactical Deck symbols mission, in the arcade for testing.
-            { name: "Interception", type: "intercept_mission", target_id: "D04-INTERCEPT", reward_est: "10 to 50", desc: "Chrome Armada drones want to upgrade the ship and switch the crew off. Snippy fires alphabet soup from her noodle cannons: type each drone's symbol to splat its screen.", obj: "Splat every drone before five of them dock. Level 1 punctuation, Level 2 Shift symbols, Level 3 short words with a symbol." }
+            { name: "Interception", type: "intercept_mission", target_id: "D04-INTERCEPT", reward_est: "10 to 50", desc: "Chrome Armada drones want to upgrade the ship and switch the crew off. Snippy fires alphabet soup from her noodle cannons: type each drone's symbol to splat its screen.", obj: "Splat every drone before five of them dock. Level 1 punctuation, Level 2 Shift symbols, Level 3 short words with a symbol." },
+            // v3.100.1: Shortcut Safari planning tool, reachable without Control+Shift+F2.
+            { name: "Shortcut Capture Test", type: "shortcut_test", target_id: "DEV-SHORTCUT-TEST", reward_est: "none", desc: "A test for planning Shortcut Safari, the Bridge Deck mission. It asks for one shortcut at a time and records whether the game received it.", obj: "Press each shortcut asked for. Slash skips one that did nothing. Equals repeats. Escape reads the report." }
         ]
     }
   ],

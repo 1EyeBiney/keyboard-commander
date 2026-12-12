@@ -240,7 +240,7 @@ Windows names. On a Mac, Command is accepted wherever Control is asked for, and 
 
 ## Capture test before building (built in v3.100.0)
 
-- How to open it: Control+Shift+F2 opens the developer console (or the hub's "stay out" item). Down Arrow to the last option, "Shortcut Capture Test", then Enter.
+- How to open it (v3.100.1): Arcade, first list, last item "Shortcut Capture Test", then Enter. It is also the last option in the developer console (Control+Shift+F2; on many laptops F2 needs the Fn key).
 - It asks for 91 shortcuts one at a time ("5 of 91. Press Control Left Arrow. Read by word."). Press the shortcut. If the game says nothing, or the browser does something else, press Slash to mark it "did not arrive". Equals repeats. Escape stops and reads the report (Up and Down, line by line; Enter starts again; Escape closes).
 - A different combination arriving is reported ("That came through as Control Shift C").
 - The safe shortcuts come first. Before the risky ones (those that might reload the page or open a browser panel) it warns once. Results are saved after every key, so a reload loses nothing: the shortcut that was being tried is marked "lost", and the test resumes at the next one.
