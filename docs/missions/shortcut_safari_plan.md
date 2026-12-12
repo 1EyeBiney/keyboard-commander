@@ -28,6 +28,26 @@ Bridge Deck (Deck 5) unique mission. Planning only, nothing built. The goal is t
 4. **Single-letter keys are practised too.** These are the web quick keys (H for heading, B for button, T for table, Shift+H to go back) and the Gmail and Calendar letters (C to compose, G then I for Inbox). They live at the Navigation stop. The game can catch them because it keeps the screen reader in focus mode, and each call says where they work ("On a web page, in browse mode: next heading").
 5. **Office ribbon sequences (Alt, H, I, R and so on) are Hands off in the first build**, because they start with Alt. If the capture test shows Alt can be caught safely, they move to a "press it" round in the second build, where you press Alt and then the letters one at a time.
 
+## Version 5 proposals (after Brian's play test, 12 December 2026)
+
+Brian played all three levels and likes them. He found Level 1 hard to start cold, even as the teacher, and asked about levels for other programs and for screen reader use.
+
+### Questions for Brian
+
+1. **A guided level first, called Field Guide?** Recommended: yes, as the new Level 1. The others move up: 2 Call signs, 3 Captain's Orders, 4 Full watch.
+   - Junie teaches a small batch of 4 or 5 shortcuts from one stop, one at a time: "Copy. Control and C. Press it now."
+   - Once each has been pressed, she calls the same batch again without the keys. A miss gives the keys straight away, with no penalty.
+   - The batch is finished when each shortcut has been pressed right twice without help. Then the next batch.
+   - No clock. Progress is saved per batch, so a player can come back to the next batch later.
+   - Hands off shortcuts are taught the same way, but Junie says "Never press this one here," and the player answers its question instead.
+2. **Practice rooms for other programs, like Levels 3 and 4 do for text?** Recommended: yes, one at a time, each a small pretend version of the program that the game reads aloud (the screen reader can't read a real Outlook inside the game).
+   - Comms desk (Outlook): an inbox list, Up and Down through messages, Control R to reply, Tab and Shift Tab through the To, Subject and message fields, Control Enter to send, Control Shift R reply all, Control 2 to the calendar.
+   - Cargo manifest (Excel): a small grid read as "B3, 42", arrows, Control Home and End, Control arrows to the edges of the data, Shift Spacebar and Control Spacebar to select a row or column, Control Shift 4 for dollars, Control Semicolon for today's date.
+   - Navigation page (web): a pretend page read in browse mode style, H and Shift H for headings, 1 to 6 for levels, B, E, X, F, T and Tab for buttons, edit boxes, checkboxes, form fields, tables and links, D or R for landmarks.
+   - Which first? Recommended: Comms desk, then Cargo manifest, then Navigation page.
+3. **Add the second build stops to Call signs and Field Guide now?** Recommended: yes. Cargo Manifest (Excel), Briefing Room (PowerPoint and PDFs) and Fleet Call (Gmail, Google Calendar, Drive and Zoom), using the shortcuts the capture test caught. The ones it didn't, and the Alt keys, stay Hands off until the Alt press-it round.
+4. **Screen reader levels?** The game can never catch NVDA or JAWS commands (Insert and Caps Lock combinations), so Snippy's Core can't be a pressing level. Recommended: Snippy's Core gets its own Field Guide batches and a quiz round (Hands off questions only, with the screen reader row choosing NVDA, JAWS or Narrator), plus a short "try it for real" line after each batch, for example "Now press Insert T in any window to hear its title." Listening skills stay with the Away Missions after the Bridge.
+
 ## Story framing
 
 - The ship is fixed and free, and the Bridge is where it gets steered. Every order to the ship is typed, and the Captain refuses to edit his own orders. Today's excuse is always fresh ("My keyboard is Bluetoothed to the toaster").
