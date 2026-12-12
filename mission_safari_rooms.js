@@ -5,8 +5,8 @@
  * the program's real shortcuts. Plan: docs/missions/shortcut_safari_plan.md
  * (version 5, item 2). Loaded after mission_safari.js.
  *
- * Rooms  : Level 5 Comms desk (Outlook). Later: Cargo manifest (Excel),
- *          Navigation page (web).
+ * Rooms  : Level 5 Comms desk (Outlook), Level 6 Cargo manifest (Excel).
+ *          Later: Navigation page (web).
  * Engine : a room has make() (fresh state), key(e, st, inField) (returns
  *          nothing; calls preventDefault itself), render(st) and tasks, each
  *          { say, hint, check(st), ok }. No clock. A task is checked after
@@ -16,7 +16,8 @@
  */
 
 GAME_DATA.safari.levels.push(
-    { id: "room_comms", n: 5, name: "Comms desk", detail: "an Outlook practice room", room: "comms" }
+    { id: "room_comms", n: 5, name: "Comms desk", detail: "an Outlook practice room", room: "comms" },
+    { id: "room_cargo", n: 6, name: "Cargo manifest", detail: "an Excel practice room", room: "cargo" }
 );
 
 GAME_DATA.safari.rooms = {
@@ -210,6 +211,244 @@ GAME_DATA.safari.rooms = {
             m._roomForm(false);
             m._say(`Sent to ${d.to}.`);
         }
+    },
+
+    /* ------------------------------------------------------------------
+     *  Cargo manifest: Excel. A sheet of 8 columns (A to H) and 12 rows,
+     *  with data in A1 to D6. Cells read as "C3, 42". Arrows, Home,
+     *  Control arrows to the edge of the data, Control Home and End,
+     *  Control G go to, typing then Enter or Tab, Delete, Control Z,
+     *  Shift Space and Control Space select a row or column, Control
+     *  Shift 4 dollars, Control Shift 5 percent, Control Semicolon today's
+     *  date, Alt Equals AutoSum then Enter, Control Shift L filters.
+     * ------------------------------------------------------------------ */
+    cargo: {
+        name: "Cargo manifest",
+        COLS: 8, ROWS: 12,
+        intro: "Junie: The cargo manifest, in Excel. The Captain calls it his spreadsheet. He has never opened it. Arrows move from cell to cell, and I read each cell as its name and what is in it. One job at a time.",
+        data: [
+            ["Item", "Deck", "Count", "Price"],
+            ["Waffle irons", "Medbay", 1, 39.5],
+            ["Oxygen tanks", "Engineering", 64, 120],
+            ["Confetti cannons", "Deck 3", 12, 4.25],
+            ["Noodle cannons", "Galley", 6, 18],
+            ["Spare keyboards", "Bridge", 30, 22.75]
+        ],
+        tasks: [
+            { say: "Go to the top of the sheet, cell A1.", hint: "Control Home.",
+              check: st => st.r === 0 && st.c === 0, ok: "The top of the sheet." },
+            { say: "Go to the last cell with data.", hint: "Control End.",
+              check: st => st.r === 5 && st.c === 3, ok: "The bottom right corner of the data." },
+            { say: "Go to the Count header, at the top of column C.", hint: "Left Arrow to column C, then Control Up Arrow jumps to the top of the data.",
+              check: st => st.r === 0 && st.c === 2, ok: "Count." },
+            { say: "Go to the count of confetti cannons.", hint: "Down Arrow from the Count header until you reach the confetti cannons row, row 4.",
+              check: st => st.r === 3 && st.c === 2, ok: "Twelve. The Captain says that is not enough for a parade." },
+            { say: "Change it to 40. Type 40, then Enter.", hint: "Type 4 and 0, then press Enter.",
+              check: st => st.cells[3][2].v === 40, ok: "Forty confetti cannons. Snippy has concerns." },
+            { say: "Select the whole Price column, column D.", hint: "Move to any cell in column D, then Control Spacebar.",
+              check: st => st.selCol === 3, ok: "That is the Price column." },
+            { say: "Format it as dollars.", hint: "Control Shift 4, with the column still selected.",
+              check: st => [1, 2, 3, 4, 5].every(r => st.cells[r][3].f === "dollar"), ok: "Prices in dollars. The Captain still will not pay." },
+            { say: "Go to cell F1 and put today's date in it. Control G goes straight to a cell.", hint: "Control G, type F1, Enter. Then Control Semicolon types today's date.",
+              check: st => st.cells[0][5].date === true, ok: "Dated. Very official." },
+            { say: "Put a total at the bottom of the Count column, in cell C7.", hint: "Go to C7, then Alt Equals for AutoSum, then Enter.",
+              check: st => st.cells[6][2].sum === true, ok: "The total is in. The Comms desk could never." }
+        ],
+
+        make: function() {
+            const cells = [];
+            for (let r = 0; r < this.ROWS; r++) {
+                cells.push([]);
+                for (let c = 0; c < this.COLS; c++) {
+                    const v = this.data[r] && this.data[r][c] !== undefined ? this.data[r][c] : "";
+                    cells[r].push({ v: v });
+                }
+            }
+            // Start in B4 (Deck 3), so the first job needs a move.
+            return { cells: cells, r: 3, c: 1, selRow: null, selCol: null, edit: null, go: null, sum: null, filters: false, undo: [] };
+        },
+
+        name1: function(r, c) { return String.fromCharCode(65 + c) + (r + 1); },
+
+        show: function(cell) {
+            const v = cell.v;
+            if (v === "" || v === null || v === undefined) return "blank";
+            if (typeof v === "number") {
+                if (cell.f === "dollar") return "$" + v.toFixed(2);
+                if (cell.f === "percent") return Math.round(v * 100) + "%";
+                return String(v);
+            }
+            return String(v);
+        },
+
+        cellText: function(st) { return `${this.name1(st.r, st.c)}, ${this.show(st.cells[st.r][st.c])}`; },
+
+        filled: function(st, r, c) { const v = st.cells[r][c].v; return v !== "" && v !== null && v !== undefined; },
+
+        // The edge of the data, as Control and an arrow find it in Excel.
+        edge: function(st, dr, dc) {
+            const inside = (r, c) => r >= 0 && c >= 0 && r < this.ROWS && c < this.COLS;
+            let r = st.r, c = st.c;
+            if (!inside(r + dr, c + dc)) return null;
+            if (this.filled(st, r, c) && this.filled(st, r + dr, c + dc)) {
+                while (inside(r + dr, c + dc) && this.filled(st, r + dr, c + dc)) { r += dr; c += dc; }
+                return [r, c];
+            }
+            r += dr; c += dc;
+            while (inside(r, c) && !this.filled(st, r, c)) {
+                if (!inside(r + dr, c + dc)) return [r, c];
+                r += dr; c += dc;
+            }
+            return [r, c];
+        },
+
+        lastCell: function(st) {
+            let lr = 0, lc = 0;
+            for (let r = 0; r < this.ROWS; r++) for (let c = 0; c < this.COLS; c++) if (this.filled(st, r, c)) { lr = Math.max(lr, r); lc = Math.max(lc, c); }
+            return [lr, lc];
+        },
+
+        snap: function(st) { st.undo.push(JSON.stringify(st.cells)); if (st.undo.length > 30) st.undo.shift(); },
+
+        typing: function(st) { return st.edit !== null || st.go !== null; },
+
+        render: function(st) {
+            const w = 14, pad = s => (s.length > w - 1 ? s.slice(0, w - 2) + "…" : s).padEnd(w);
+            let out = "    " + [...Array(this.COLS)].map((_, c) => pad(String.fromCharCode(65 + c))).join("") + "\n";
+            for (let r = 0; r < 8; r++) {
+                out += String(r + 1).padStart(2) + "  " + st.cells[r].map((cell, c) => {
+                    const t = this.show(cell) === "blank" ? "" : this.show(cell);
+                    const here = r === st.r && c === st.c;
+                    return pad((here ? "[" : "") + t + (here ? "]" : ""));
+                }).join("") + "\n";
+            }
+            if (st.edit !== null) out += `\nEditing ${this.name1(st.r, st.c)}: ${st.edit}_`;
+            if (st.go !== null) out += `\nGo to: ${st.go}_`;
+            return "CARGO MANIFEST\n\n" + out;
+        },
+
+        move: function(st, m, r, c) {
+            st.selRow = null; st.selCol = null;
+            if (r === st.r && c === st.c) { m._soft(); }
+            st.r = r; st.c = c;
+            m._say(this.cellText(st));
+        },
+
+        commit: function(st, m) {
+            const t = st.edit.trim();
+            this.snap(st);
+            const n = Number(t);
+            st.cells[st.r][st.c] = { v: t !== "" && !isNaN(n) ? n : t, f: st.cells[st.r][st.c].f };
+            st.edit = null;
+        },
+
+        key: function(e, st, m) {
+            e.preventDefault();
+            const ctrl = e.ctrlKey || e.metaKey, k = e.code;
+            const printable = e.key.length === 1 && !ctrl && !e.altKey;
+            // ---- Go to (Control G): type a cell name, Enter jumps.
+            if (st.go !== null) {
+                if (e.key === "Enter") {
+                    const mm = /^([A-Ha-h])([0-9]{1,2})$/.exec(st.go.trim());
+                    st.go = null;
+                    const r = mm ? Number(mm[2]) - 1 : -1;
+                    if (!mm || r < 0 || r >= this.ROWS) { m._say("That is not a cell on this sheet. Cells go from A1 to H12."); return; }
+                    this.move(st, m, r, mm[1].toUpperCase().charCodeAt(0) - 65);
+                    return;
+                }
+                if (e.key === "Backspace") { st.go = st.go.slice(0, -1); m._say(st.go || "Empty."); return; }
+                if (printable) { st.go += e.key; return; }
+                return;
+            }
+            // ---- AutoSum waiting for Enter.
+            if (st.sum) {
+                if (e.key === "Enter") {
+                    this.snap(st);
+                    st.cells[st.r][st.c] = { v: st.sum.total, sum: true };
+                    st.sum = null;
+                    m._say(`${this.name1(st.r, st.c)}, ${st.cells[st.r][st.c].v}. The total.`);
+                    return;
+                }
+                st.sum = null;
+                m._say("AutoSum cancelled.");
+                return;
+            }
+            // ---- Typing into a cell.
+            if (st.edit !== null) {
+                if (e.key === "Enter" || e.key === "Tab") {
+                    this.commit(st, m);
+                    const r = e.key === "Enter" ? Math.min(this.ROWS - 1, st.r + (e.shiftKey ? -1 : 1)) : st.r;
+                    const c = e.key === "Tab" ? Math.min(this.COLS - 1, Math.max(0, st.c + (e.shiftKey ? -1 : 1))) : st.c;
+                    const was = this.cellText(st);
+                    st.r = Math.max(0, r); st.c = c;
+                    m._say(`${was}. Now ${this.cellText(st)}`);
+                    return;
+                }
+                if (e.key === "Backspace") { st.edit = st.edit.slice(0, -1); return; }
+                if (ctrl && k === "KeyZ") { st.edit = null; m._say(`Typing cancelled. ${this.cellText(st)}`); return; }
+                if (printable) { st.edit += e.key; return; }
+                if (e.key.indexOf("Arrow") === 0) { this.commit(st, m); }
+                else return;
+            }
+            if (e.repeat && !(e.key.indexOf("Arrow") === 0)) return;
+            const dirs = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
+            if (dirs[e.key] && !e.shiftKey && !e.altKey) {
+                const d = dirs[e.key];
+                if (ctrl) { const to = this.edge(st, d[0], d[1]); if (!to) { m._soft(); m._say(this.cellText(st)); return; } this.move(st, m, to[0], to[1]); return; }
+                const r = st.r + d[0], c = st.c + d[1];
+                if (r < 0 || c < 0 || r >= this.ROWS || c >= this.COLS) { m._soft(); m._say(this.cellText(st)); return; }
+                this.move(st, m, r, c);
+                return;
+            }
+            if (e.key === "Home" && !e.shiftKey) { if (ctrl) this.move(st, m, 0, 0); else this.move(st, m, st.r, 0); return; }
+            if (e.key === "End" && ctrl && !e.shiftKey) { const l = this.lastCell(st); this.move(st, m, l[0], l[1]); return; }
+            if (k === "Space" && e.shiftKey && !ctrl) { st.selRow = st.r; st.selCol = null; m._say(`Row ${st.r + 1} selected.`); return; }
+            if (k === "Space" && ctrl && !e.shiftKey) { st.selCol = st.c; st.selRow = null; m._say(`Column ${String.fromCharCode(65 + st.c)} selected.`); return; }
+            if (ctrl && !e.altKey && !e.shiftKey && k === "KeyG") { st.go = ""; m._say("Go to. Type a cell name, such as B4, then Enter."); return; }
+            if (ctrl && !e.altKey && !e.shiftKey && k === "KeyZ") {
+                const prev = st.undo.pop();
+                if (!prev) { m._say("Nothing to undo."); return; }
+                st.cells = JSON.parse(prev);
+                m._say(`Undone. ${this.cellText(st)}`);
+                return;
+            }
+            if (ctrl && !e.altKey && !e.shiftKey && k === "Semicolon") {
+                this.snap(st);
+                const today = new Date().toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" });
+                st.cells[st.r][st.c] = { v: today, date: true };
+                m._say(`${this.name1(st.r, st.c)}, ${today}.`);
+                return;
+            }
+            if (ctrl && e.shiftKey && (k === "Digit4" || k === "Digit5")) {
+                const f = k === "Digit4" ? "dollar" : "percent";
+                this.snap(st);
+                const list = [];
+                for (let r = 0; r < this.ROWS; r++) for (let c = 0; c < this.COLS; c++) {
+                    const hit = st.selCol !== null ? c === st.selCol : st.selRow !== null ? r === st.selRow : (r === st.r && c === st.c);
+                    if (hit) list.push(st.cells[r][c]);
+                }
+                list.forEach(cell => { if (typeof cell.v === "number") cell.f = f; });
+                const where = st.selCol !== null ? `Column ${String.fromCharCode(65 + st.selCol)}` : st.selRow !== null ? `Row ${st.selRow + 1}` : this.name1(st.r, st.c);
+                m._say(`${where} formatted as ${f === "dollar" ? "dollars" : "a percentage"}.${st.selCol === null && st.selRow === null ? " " + this.show(st.cells[st.r][st.c]) + "." : ""}`);
+                return;
+            }
+            if (ctrl && e.shiftKey && k === "KeyL") { st.filters = !st.filters; m._say(st.filters ? "Filter buttons on, in the header row." : "Filter buttons off."); return; }
+            if (e.altKey && !ctrl && k === "Equal") {
+                // Add up the numbers above, back to the header.
+                let r = st.r - 1, total = 0, top = st.r;
+                while (r >= 0 && typeof st.cells[r][st.c].v === "number") { total += st.cells[r][st.c].v; top = r; r--; }
+                if (top === st.r) { m._say("AutoSum needs numbers just above this cell."); return; }
+                st.sum = { total: total };
+                const col = String.fromCharCode(65 + st.c);
+                m._say(`Sum of ${col}${top + 1} to ${col}${st.r}. Press Enter to put it in.`);
+                return;
+            }
+            if (e.key === "Delete" && !ctrl) { this.snap(st); st.cells[st.r][st.c] = { v: "" }; m._say(`${this.name1(st.r, st.c)}, cleared.`); return; }
+            if (e.key === "Enter") { this.move(st, m, Math.min(this.ROWS - 1, st.r + 1), st.c); return; }
+            if (e.key === "Tab") { this.move(st, m, st.r, Math.max(0, Math.min(this.COLS - 1, st.c + (e.shiftKey ? -1 : 1)))); return; }
+            if (printable && e.code !== "Space") { st.edit = e.key; st.selRow = null; st.selCol = null; return; }
+            m._soft();
+        }
     }
 };
 
@@ -300,10 +539,11 @@ Object.assign(KC.mission.safari, {
         this.task = { t: t, text: t.say, hinted: false };
         this._say(`${lead ? lead + " " : ""}Junie: ${t.say}`);
         this._render();
+        this._roomCheckSoon();
     },
 
     _roomKey: function(e) {
-        const inField = this._roomFieldFocused();
+        const inField = this._roomFieldFocused() || (this.room.typing ? this.room.typing(this.rs) : false);
         const plain = !e.ctrlKey && !e.altKey && !e.shiftKey && !e.metaKey;
         const t = this.task;
         if (!inField && plain && (e.code === "Slash" || e.code === "Backslash" || e.code === "Equal")) {
@@ -314,7 +554,7 @@ Object.assign(KC.mission.safari, {
             else this._say(`Job ${this.rIndex + 1} of ${this.room.tasks.length}. ${this.done} done, ${this.hints} ${this.hints === 1 ? "hint" : "hints"}.`);
             return;
         }
-        if (!t) { if (!inField) e.preventDefault(); return; }
+        if (!this.rs || this.state !== "ROOM") { if (!inField) e.preventDefault(); return; }
         if (!e.repeat || inField) this.keys++;
         this.room.key(e, this.rs, this, inField);
         this._render();
