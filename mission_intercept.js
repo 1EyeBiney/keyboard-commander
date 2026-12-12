@@ -327,8 +327,7 @@ KC.mission.intercept = {
 
     // "bye, exclamation point" / "colon, close parenthesis" / "at sign".
     speechFor: function(t) {
-        const parts = String(t).match(/[a-z0-9]+|[^a-z0-9]/gi) || [];
-        return parts.map(p => {
+        return this._parts(t).map(p => {
             const s = this.sym(p);
             if (s) return s.name;
             return (p.length === 1 && /[a-z]/i.test(p)) ? p.toUpperCase() : p;
@@ -644,12 +643,35 @@ KC.mission.intercept = {
 
     // Speak a drone's target: clips where they exist, then the screen reader.
     _playTarget: function(dr, interrupt) {
-        const parts = String(dr.target).match(/[a-z0-9]+|[^a-z0-9]/gi) || [];
-        const items = parts.map(p => {
+        // v3.96.0 (Brian): words, letters and numbers have clips too, so a
+        // Level 3 target is not half Belle and half screen reader.
+        const items = this._parts(dr.target).map(p => {
             const s = this.sym(p);
-            return { clip: s ? this._clipFor(s) : null, text: s ? s.name : ((p.length === 1 && /[a-z]/i.test(p)) ? p.toUpperCase() : p) };
+            return { clip: s ? this._clipFor(s) : this._partClip(p), text: s ? s.name : ((p.length === 1 && /[a-z]/i.test(p)) ? p.toUpperCase() : p) };
         });
         this._speakItems(items, dr.lane.pan, dr, interrupt);
+    },
+
+    // A target in spoken pieces: a word, a single digit, or a symbol.
+    _parts: function(t) { return String(t).match(/[a-z]+|[0-9]|[^a-z0-9]/gi) || []; },
+
+    // Clip ids for a word, letter or digit in the chosen voice. A word not
+    // recorded in that voice uses the other voice's take before the reader.
+    _partIds: function(p, v) {
+        const w = p.toLowerCase();
+        const sfx = v === "belle" ? "snu" : "am";
+        if (/^[0-9]$/.test(w)) return { id: `num_${w}_${sfx}`, path: `audio/numbers/num_${w}_${sfx}.mp3` };
+        if (w.length === 1) { const a = v === "belle" ? "snu" : "ame"; return { id: `char_${w}_${a}`, path: `audio/alpha/char_${w}_${a}.mp3` }; }
+        return { id: `iw_${w}_${sfx}`, path: `${this.SFX_DIR}vo/iw_${w}_${sfx}.mp3` };
+    },
+
+    _partClip: function(p) {
+        const v = this.cfg.voice;
+        if (v === "reader") return null;
+        const own = this._partIds(p, v).id;
+        if (this._buf[own]) return own;
+        const other = this._partIds(p, v === "belle" ? "amelia" : "belle").id;
+        return (p.length > 1 && this._buf[other]) ? other : own;
     },
 
     _clipFor: function(s) {
@@ -775,6 +797,10 @@ KC.mission.intercept = {
             if (s.am) load(s.am, `audio/symbols/${s.am}.mp3`);
             if (s.snu) load(s.snu, `audio/symbols/${s.snu}.mp3`);
         });
+        // v3.96.0: Level 3 words, letters and digits in both voices.
+        const parts = {};
+        GAME_DATA.intercept.words.forEach(t => this._parts(t).forEach(p => { if (!this.sym(p)) parts[p.toLowerCase()] = true; }));
+        Object.keys(parts).forEach(p => ["belle", "amelia"].forEach(v => { const x = this._partIds(p, v); load(x.id, x.path); }));
     },
 
     _sfx: function(id, vol, pan, rate) {
