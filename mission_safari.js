@@ -46,16 +46,20 @@ window.GAME_DATA = window.GAME_DATA || {};
  * ========================================================================= */
 GAME_DATA.safari = {
     levels: [
-        { id: "calls",  n: 1, name: "Call signs",       detail: "press the shortcut Junie calls" },
-        { id: "orders", n: 2, name: "Captain's Orders", detail: "real edits on one line" },
-        { id: "watch",  n: 3, name: "Full watch",       detail: "a whole log, ending at the Captain's Chair" }
+        { id: "guide",  n: 1, name: "Field Guide",      detail: "Junie tells you the keys, then checks you remember" },
+        { id: "calls",  n: 2, name: "Call signs",       detail: "press the shortcut Junie calls" },
+        { id: "orders", n: 3, name: "Captain's Orders", detail: "real edits on one line" },
+        { id: "watch",  n: 4, name: "Full watch",       detail: "a whole log, ending at the Captain's Chair" }
     ],
     stops: [
         { id: "all",     name: "All stops" },
         { id: "log",     name: "Captain's Log",  detail: "text, selecting, editing and Word" },
         { id: "nav",     name: "Navigation",     detail: "web browsing and quick keys" },
         { id: "systems", name: "Ship Systems",   detail: "Windows and files" },
-        { id: "comms",   name: "Comms",          detail: "Outlook mail and calendar" },
+        { id: "comms",   name: "Comms",          detail: "Outlook mail and calendar", say: "Comms, in Outlook" },
+        { id: "excel",   name: "Cargo Manifest", detail: "Excel", say: "Cargo Manifest, in Excel" },
+        { id: "brief",   name: "Briefing Room",  detail: "PowerPoint and PDFs" },
+        { id: "fleet",   name: "Fleet Call",     detail: "Gmail, Google Calendar, Drive and Zoom" },
         { id: "core",    name: "Snippy's Core",  detail: "screen reader commands, Hands off only" }
     ],
     readers: [
@@ -125,7 +129,30 @@ GAME_DATA.safari = {
         ["comms", "Ctrl+Alt+Digit1", "calendar day view"], ["comms", "Ctrl+Alt+Digit2", "calendar work week view"],
         ["comms", "Ctrl+Alt+Digit3", "calendar full week view"], ["comms", "Ctrl+Alt+Digit4", "calendar month view"],
         ["comms", "Ctrl+Shift+KeyA", "make a new appointment"], ["comms", "Ctrl+Shift+KeyQ", "make a new meeting"],
-        ["comms", "Tab", "next field in a message"], ["comms", "Shift+Tab", "previous field in a message"]
+        ["comms", "Tab", "next field in a message"], ["comms", "Shift+Tab", "previous field in a message"],
+        // Cargo Manifest: Excel (v3.102.0; all caught in Brian's capture test)
+        ["excel", "Ctrl+Home", "go to cell A1"], ["excel", "Ctrl+End", "go to the last cell with data"],
+        ["excel", "Ctrl+ArrowRight", "jump to the right edge of the data"], ["excel", "Ctrl+ArrowDown", "jump to the bottom of the data"],
+        ["excel", "Ctrl+KeyG", "go to a cell"], ["excel", "Shift+Space", "select the row"], ["excel", "Ctrl+Space", "select the column"],
+        ["excel", "Ctrl+Digit1", "open Format Cells"], ["excel", "Ctrl+Shift+Digit4", "format as dollars"],
+        ["excel", "Ctrl+Shift+Digit5", "format as a percentage"], ["excel", "Ctrl+Semicolon", "type today's date"],
+        ["excel", "Ctrl+Shift+KeyL", "turn filtering on or off"], ["excel", "Alt+Equal", "AutoSum"],
+        // Briefing Room: PowerPoint and PDFs
+        ["brief", "Ctrl+KeyM", "PowerPoint: a new slide like this one"], ["brief", "Space", "PowerPoint slide show: next slide"],
+        ["brief", "Backspace", "PowerPoint slide show: previous slide"], ["brief", "Tab", "PowerPoint: next object on the slide"],
+        ["brief", "Ctrl+Home", "PDF: start of the document"], ["brief", "Ctrl+End", "PDF: end of the document"],
+        ["brief", "Ctrl+Shift+Digit5", "PDF: change the reading order"],
+        // Fleet Call: Gmail and Google Calendar. "A B" = A, then B. "A|B" = A or B.
+        ["fleet", "KeyC", "Gmail: write a new message"], ["fleet", "KeyX", "Gmail: select a message"],
+        ["fleet", "KeyN", "Gmail: go to the message body"], ["fleet", "Shift+Digit3", "Gmail: delete the selected messages"],
+        ["fleet", "Ctrl+Shift+KeyC", "Gmail: add the CC field"], ["fleet", "Ctrl+Shift+KeyB", "Gmail: add the BCC field"],
+        ["fleet", "Ctrl+Enter", "Gmail: send the message"], ["fleet", "KeyG KeyI", "Gmail: go to the Inbox"],
+        ["fleet", "KeyG KeyT", "Gmail: go to sent messages"], ["fleet", "KeyG KeyD", "Gmail: go to drafts"],
+        ["fleet", "KeyG KeyC", "Gmail: go to contacts"],
+        ["fleet", "KeyT", "Calendar: go to today"], ["fleet", "KeyA", "Calendar: agenda view"], ["fleet", "KeyG", "Calendar: go to a date"],
+        ["fleet", "KeyC", "Calendar: create an event"], ["fleet", "Ctrl+KeyS", "Calendar: save the event"], ["fleet", "KeyE", "Calendar: edit the event"],
+        ["fleet", "KeyD", "Calendar: day view"], ["fleet", "KeyW", "Calendar: week view"], ["fleet", "KeyM", "Calendar: month view"],
+        ["fleet", "KeyP|KeyK", "Calendar: previous period"], ["fleet", "KeyN|KeyJ", "Calendar: next period"]
     ],
 
     // Hands off: never pressed. [stop, keys as spoken, action, screen reader or null].
@@ -153,6 +180,22 @@ GAME_DATA.safari = {
         ["systems", "Alt Tab", "switch between open windows"], ["systems", "Alt F4", "close a window or program"],
         ["comms", "Control N", "write a new message"], ["comms", "Alt S", "send the message from the keyboard ribbon"],
         ["comms", "Alt, then P, then B", "add or remove the BCC field"],
+        ["excel", "Control Page Down", "move to the next worksheet"], ["excel", "Shift F11", "add a new worksheet"],
+        ["excel", "F5", "go to a cell"], ["excel", "Control P", "open the print dialog"],
+        ["excel", "Alt, then H, then I, then R", "insert a row"], ["excel", "Alt, then H, then D, then R", "delete a row"],
+        ["excel", "Alt, then H, then O, then I", "autofit the column width"], ["excel", "Alt, then N, then V", "create a pivot table"],
+        ["excel", "Insert Shift 1", "create monitor cell 1", "jaws"], ["excel", "Alt Shift 1", "read monitor cell 1", "jaws"],
+        ["excel", "Control Shift S", "list the worksheets", "jaws"],
+        ["brief", "F5", "PowerPoint: start the slide show from the first slide"], ["brief", "Shift F5", "PowerPoint: start the slide show from this slide"],
+        ["brief", "Escape", "PowerPoint: leave the slide show"], ["brief", "F6", "PowerPoint: switch between panes"],
+        ["brief", "Alt, then H, then I", "PowerPoint: add a slide of a different type"], ["brief", "Insert Tab", "PowerPoint: hear the selected object"],
+        ["brief", "Control Page Down", "PDF: go to the next page"], ["brief", "Control Shift N", "PDF: go to a page"],
+        ["fleet", "Alt, then G, then F", "Google Drive: switch to folder view"], ["fleet", "Alt A", "Google Drive: open the actions menu"],
+        ["fleet", "Alt N", "Google Drive: open the create menu"], ["fleet", "Control Alt Z", "Google Docs: turn on screen reader support"],
+        ["fleet", "Alt F", "Google Docs: open the File menu"],
+        ["fleet", "Alt A", "Zoom: mute or unmute"], ["fleet", "Alt V", "Zoom: turn video on or off"], ["fleet", "Alt S", "Zoom: share the screen"],
+        ["fleet", "Alt Y", "Zoom: raise or lower your hand"], ["fleet", "Alt H", "Zoom: open the chat"], ["fleet", "Alt U", "Zoom: open the participants list"],
+        ["fleet", "Alt R", "Zoom: start or stop recording"],
         ["core", "Insert T", "hear the title of the window", "nvda"], ["core", "Control Alt N", "start NVDA", "nvda"],
         ["core", "Insert Q", "quit NVDA", "nvda"], ["core", "Insert N", "open the NVDA menu", "nvda"],
         ["core", "Insert 4", "switch speaking of command keys on or off", "nvda"],
@@ -284,7 +327,7 @@ KC.handlers.safari = {
 KC.mission.safari = {
     id: "D05-SAFARI",
     isActive: false,
-    state: "IDLE",            // IDLE | CALLS | ORDERS | FINISHING | COMPLETE
+    state: "IDLE",            // IDLE | GUIDE | CALLS | ORDERS | FINISHING | COMPLETE
     dictationId: null,
     timeouts: [],
     tickTimer: null,
@@ -328,7 +371,9 @@ KC.mission.safari = {
         const first = rec.history.length === 0;
         const amelia = (first || Math.random() < 0.3)
             ? " Amelia: Shall I sing Shortcut Safari? I wrote it in my spare time. Junie: No." : "";
-        if (this.level.id === "calls") {
+        if (this.level.id === "guide") {
+            this._guideStart(first, amelia);
+        } else if (this.level.id === "calls") {
             this.state = "CALLS";
             this.deck = this._buildDeck();
             if (!this.deck.length) { this._say("No shortcuts for that stop and screen reader. Change the Stop row."); this.exitSoon(); return; }
@@ -375,7 +420,8 @@ KC.mission.safari = {
     },
 
     escape: function() {
-        const progress = this.state === "CALLS" ? (this.right + this.misses > 0) : (this.state === "ORDERS" ? this.done + this.byJunie > 0 : false);
+        const progress = this.state === "GUIDE" ? (this.gIdx > 0 || this.right + this.misses > 0) :
+            this.state === "CALLS" ? (this.right + this.misses > 0) : (this.state === "ORDERS" ? this.done + this.byJunie > 0 : false);
         if (progress) { KC.state.status = "ACTIVE_TYPING"; this._finish("ended"); return; }
         this.exitToHub();
     },
@@ -405,6 +451,29 @@ KC.mission.safari = {
         }).join(" ");
     },
 
+    // "Ctrl+KeyC" -> "Control C"; "KeyG KeyI" -> "G, then I"; "KeyP|KeyK" -> "P or K".
+    speakKeys: function(keys) {
+        return String(keys).split("|").map(alt => alt.split(" ").map(k => this.speak(k)).join(", then ")).join(" or ");
+    },
+
+    // Does this key press answer the shortcut? Handles "A|B" and "A B" (in order).
+    // Returns "yes", "step" (first key of a sequence) or "no".
+    _matchKey: function(c, combo) {
+        const alts = String(c.it.keys).split("|");
+        for (let i = 0; i < alts.length; i++) {
+            const seq = alts[i].split(" ");
+            const pos = (c.seqAlt === i) ? c.seqPos : 0;
+            if (seq[pos] === combo) {
+                if (pos + 1 >= seq.length) { c.seqPos = 0; c.seqAlt = -1; return "yes"; }
+                c.seqPos = pos + 1; c.seqAlt = i; return "step";
+            }
+        }
+        c.seqPos = 0; c.seqAlt = -1;
+        return "no";
+    },
+
+    _stopSay: function(id) { const s = GAME_DATA.safari.stops.find(x => x.id === id); return s ? (s.say || s.name) : ""; },
+
     onKey: function(e) {
         if (["Control", "Shift", "Alt", "Meta"].indexOf(e.key) !== -1) return;
         if (e.key === "Escape") return;                    // the ACTIVE_TYPING router
@@ -417,6 +486,7 @@ KC.mission.safari = {
             return;
         }
         if (this.state === "CALLS") { e.preventDefault(); if (!e.repeat) this._callKey(e); return; }
+        if (this.state === "GUIDE") { e.preventDefault(); if (!e.repeat) this._guideKey(e); return; }
         if (this.state === "ORDERS") { this._orderKey(e); return; }
         e.preventDefault();
     },
@@ -425,7 +495,7 @@ KC.mission.safari = {
      *  Level 1: Call signs
      * ==================================================================== */
     _stopIds: function() {
-        return this.cfg.stop === "all" ? ["log", "nav", "systems", "comms", "core"] : [this.cfg.stop];
+        return this.cfg.stop === "all" ? GAME_DATA.safari.stops.filter(x => x.id !== "all").map(x => x.id) : [this.cfg.stop];
     },
 
     _buildDeck: function() {
@@ -463,12 +533,12 @@ KC.mission.safari = {
         this.cur = { it: it, misses: 0, clockAt: 0, ticks: 0 };
         let text;
         if (it.type === "press") {
-            text = `${this._stopName(it.stop)}: ${it.action}.`;
+            text = this._callText(it);
         } else {
             this.hoTotal++;
             this.cur.choices = this._choices(it);
             this.cur.choice = -1;
-            text = `Hands off. ${this._stopName(it.stop)}: which keys ${it.action}? Up and Down hear the answers, Enter chooses.`;
+            text = this._handsText(it);
         }
         this.cur.text = text;
         this._say(text);
@@ -479,11 +549,16 @@ KC.mission.safari = {
 
     _choices: function(it) {
         const d = GAME_DATA.safari, r = this.cfg.reader;
-        const others = d.handsOff.filter(x => x[1] !== it.keys && (!x[3] || x[3] === r)).map(x => x[1])
-            .concat(d.press.filter(x => x[0] === it.stop).map(x => this.speak(x[1])));
-        const uniq = others.filter((k, i) => others.indexOf(k) === i && k !== it.keys);
+        const fit = x => x[1] !== it.keys && (!x[3] || x[3] === r);
+        // Wrong answers from the same stop first, so they sound alike.
+        const near = d.handsOff.filter(x => fit(x) && x[0] === it.stop).map(x => x[1])
+            .concat(d.press.filter(x => x[0] === it.stop).map(x => this.speakKeys(x[1])));
+        const far = d.handsOff.filter(x => fit(x) && x[0] !== it.stop).map(x => x[1]);
         const pick = [];
-        while (pick.length < 2 && uniq.length) pick.push(uniq.splice(Math.floor(Math.random() * uniq.length), 1)[0]);
+        [near, far].forEach(list => {
+            const uniq = list.filter((k, i) => list.indexOf(k) === i && k !== it.keys && pick.indexOf(k) === -1);
+            while (pick.length < 2 && uniq.length) pick.push(uniq.splice(Math.floor(Math.random() * uniq.length), 1)[0]);
+        });
         const all = pick.concat([it.keys]);
         for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = all[i]; all[i] = all[j]; all[j] = t; }
         return all;
@@ -496,7 +571,7 @@ KC.mission.safari = {
         if (plain && e.code === "Slash") { this._say(c.text); return; }
         if (plain && e.code === "Equal") { this._say(this._status()); return; }
         if (plain && e.code === "Backslash") {
-            this._say(c.it.type === "press" ? `The keys are ${this.speak(c.it.keys)}.` : `It is ${c.it.keys}.`);
+            this._say(c.it.type === "press" ? `The keys are ${this.speakKeys(c.it.keys)}.` : `It is ${c.it.keys}.`);
             return;
         }
         if (c.it.type === "hands") {
@@ -513,10 +588,9 @@ KC.mission.safari = {
             return;
         }
         const got = this.comboOf(e);
-        if (got === c.it.keys) {
-            this._right(this._praise());
-            return;
-        }
+        const m = this._matchKey(c, got);
+        if (m === "yes") { this._right(this._praise()); return; }
+        if (m === "step") return;
         // A letter or number without Control, when Control is needed.
         if (c.it.keys.indexOf("Ctrl+") === 0 && !e.ctrlKey && !e.metaKey && c.it.keys.slice(-e.code.length) === e.code) {
             this._say("Hold Control.");
@@ -528,7 +602,7 @@ KC.mission.safari = {
         this._tone(196, 0, 0.12, this.VOL_MISS);
         let what = this._meaning(got, c.it.stop);
         let text = `That was ${this.speak(got)}${what ? `, ${what}` : ""}.`;
-        if (c.misses >= 2) text += ` The keys are ${this.speak(c.it.keys)}.`;
+        if (c.misses >= 2) text += ` The keys are ${this.speakKeys(c.it.keys)}.`;
         this._say(text);
     },
 
@@ -583,7 +657,7 @@ KC.mission.safari = {
                 this.misses++;
                 this.missMap[c.it.id] = (this.missMap[c.it.id] || 0) + 1;
                 this.cur = null;
-                const t = c.it.type === "press" ? `Time. It was ${this.speak(c.it.keys)}.` : `Time. It was ${c.it.keys}.`;
+                const t = c.it.type === "press" ? `Time. It was ${this.speakKeys(c.it.keys)}.` : `Time. It was ${c.it.keys}.`;
                 this._tone(196, 0, 0.12, this.VOL_MISS);
                 this._say(t);
                 this._later(() => this._nextCall(), 900 + 45 * t.length);
@@ -603,7 +677,220 @@ KC.mission.safari = {
     },
 
     /* ====================================================================
-     *  Levels 2 and 3: the edit box
+     *  Level 1: Field Guide (v3.102.0)
+     *  One batch of up to 5 shortcuts from one stop. Junie teaches each,
+     *  keys spoken; then a quiz with no keys, until each is right twice
+     *  without help. No clock. Progress saved per stop and screen reader.
+     * ==================================================================== */
+    GUIDE_SIZE: 5,
+    REWARD_BATCH: 5,
+    TRY: {
+        log: "It works the same in Notepad, Word and most edit boxes.",
+        nav: "Try it for real on a web page, in browse mode.",
+        systems: "It works anywhere in Windows.",
+        comms: "Try it for real in Outlook.",
+        excel: "Try it for real in an Excel sheet.",
+        brief: "Try it for real in a slide deck or a PDF.",
+        fleet: "Try it for real in your browser, on that site.",
+        core: "Try it for real later, outside the game, in any window."
+    },
+
+    // "Gmail: write a new message" -> { app: "Gmail", what: "write a new message" }
+    _split: function(action) {
+        const m = /^([^:]+): (.*)$/.exec(action);
+        return m ? { app: m[1], what: m[2] } : { app: "", what: action };
+    },
+    _place: function(it) { const s = this._split(it.action); return `${this._stopSay(it.stop)}${s.app ? `, in ${s.app}` : ""}`; },
+    _callText: function(it) { return `${this._place(it)}: ${this._split(it.action).what}.`; },
+    _handsText: function(it) { return `Hands off. ${this._place(it)}: which keys ${this._split(it.action).what}? Up and Down hear the answers, Enter chooses.`; },
+
+    _guideItems: function(stop, cfg) {
+        cfg = cfg || this.cfg;
+        const d = GAME_DATA.safari, r = cfg.reader;
+        const fits = x => x[0] === stop && (!x[3] || x[3] === r);
+        const press = d.press.filter(fits).map(x => ({ type: "press", stop: stop, keys: x[1], action: x[2], id: stop + ":" + x[1] }));
+        const ho = (cfg.handsOff === "off" && stop !== "core") ? [] :
+            d.handsOff.filter(fits).map(x => ({ type: "hands", stop: stop, keys: x[1], action: x[2], id: stop + ":" + x[1] }));
+        return press.concat(ho);
+    },
+
+    guideBatches: function(stop, cfg) {
+        const items = this._guideItems(stop, cfg), out = [];
+        for (let i = 0; i < items.length; i += this.GUIDE_SIZE) out.push(items.slice(i, i + this.GUIDE_SIZE));
+        return out;
+    },
+
+    _guideKeyOf: function(stop) { return `${stop}:${this.cfg.reader}`; },
+
+    // Which stop and batch comes next: the first stop with a batch not yet done.
+    _guidePick: function() {
+        const g = this._getRecord().guide;
+        const stops = this._stopIds();
+        for (let i = 0; i < stops.length; i++) {
+            const n = this.guideBatches(stops[i]).length;
+            const done = g[this._guideKeyOf(stops[i])] || 0;
+            if (n && done < n) return { stop: stops[i], b: done, n: n, fresh: true };
+        }
+        // All done: go round again, a random stop and batch.
+        const withBatches = stops.filter(s => this.guideBatches(s).length);
+        if (!withBatches.length) return null;
+        const s = withBatches[Math.floor(Math.random() * withBatches.length)];
+        const n = this.guideBatches(s).length;
+        return { stop: s, b: Math.floor(Math.random() * n), n: n, fresh: false };
+    },
+
+    _guideStart: function(first, amelia) {
+        const pick = this._guidePick();
+        if (!pick) { this._say("No shortcuts for that stop and screen reader. Change the Stop row."); this.exitSoon(); return; }
+        this.g = pick;
+        this.gItems = this.guideBatches(pick.stop)[pick.b];
+        this.gPhase = "teach";
+        this.gIdx = 0;
+        this.gQueue = [];
+        this.gAsked = 0;
+        this.state = "GUIDE";
+        const where = `${this._stopSay(pick.stop)}, batch ${pick.b + 1} of ${pick.n}${pick.fresh ? "" : ", for review"}. ${this.gItems.length} shortcuts.`;
+        const open = first
+            ? `Junie: Field Guide. I tell you the keys, you press them, holding them together. Then I check you remember. No clock, and a miss costs nothing. Slash repeats, Backslash gives the keys.${amelia} ${where}`
+            : `Junie: Field Guide.${amelia} ${where}`;
+        this._say(open);
+        this._later(() => this._guideNext(), this._estMs(open));
+    },
+
+    _guideNext: function() {
+        if (this.state !== "GUIDE") return;
+        if (this.gPhase === "teach") {
+            if (this.gIdx >= this.gItems.length) {
+                this.gPhase = "quiz";
+                // Each shortcut twice, shuffled, never the same one twice in a row.
+                const q = this.gItems.concat(this.gItems);
+                for (let t = 0; t < 20; t++) {
+                    for (let i = q.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const x = q[i]; q[i] = q[j]; q[j] = x; }
+                    if (!q.some((x, i) => i && q[i - 1] === x)) break;
+                }
+                this.gQueue = q;
+                const t = "Now the quiz. I say the action, you press the keys. A miss tells you the keys, and that one comes back later.";
+                this._say(t);
+                this._later(() => this._guideNext(), this._estMs(t));
+                return;
+            }
+            const it = this.gItems[this.gIdx];
+            this.cur = { it: it, misses: 0, teach: true, seqPos: 0, seqAlt: -1 };
+            let text;
+            if (it.type === "press") {
+                text = `${this._callText(it)} ${this.speakKeys(it.keys)}. Press it now.`;
+            } else {
+                const s = this._split(it.action);
+                text = `Hands off. ${this._place(it)}. To ${s.what}, ${it.keys}. Never press it here. ${this.TRY[it.stop] || ""} Press Enter to go on.`;
+            }
+            this.cur.text = text;
+            this._say(text);
+            this._render();
+            return;
+        }
+        // Quiz
+        if (!this.gQueue.length) { this._finish("complete"); return; }
+        const it = this.gQueue.shift();
+        this.gAsked++;
+        this.calls++;
+        this.cur = { it: it, misses: 0, hinted: false, seqPos: 0, seqAlt: -1, askedAt: performance.now() };
+        let text;
+        if (it.type === "press") text = this._callText(it);
+        else { this.cur.choices = this._choices(it); this.cur.choice = -1; this.hoTotal++; text = this._handsText(it); }
+        this.cur.text = text;
+        this._say(text);
+        this._render();
+    },
+
+    _guideKey: function(e) {
+        const c = this.cur;
+        if (!c) return;
+        const plain = !e.ctrlKey && !e.altKey && !e.shiftKey && !e.metaKey;
+        if (plain && e.code === "Slash") { this._say(c.text); return; }
+        if (plain && e.code === "Equal") {
+            this._say(this.gPhase === "teach" ? `Learning shortcut ${this.gIdx + 1} of ${this.gItems.length}.` : `Quiz: ${this.gQueue.length + 1} to go. ${this.right} right, ${this.misses} ${this.misses === 1 ? "miss" : "misses"}.`);
+            return;
+        }
+        if (plain && e.code === "Backslash") {
+            if (!c.teach) c.hinted = true;
+            this._say(c.it.type === "press" ? `The keys are ${this.speakKeys(c.it.keys)}.` : `It is ${c.it.keys}.`);
+            return;
+        }
+        // Teaching a Hands off shortcut: Enter goes on.
+        if (c.teach && c.it.type === "hands") {
+            if (e.key === "Enter") { this.cur = null; this.gIdx++; this._guideNext(); }
+            else this._say("Never press it here. Press Enter to go on.");
+            return;
+        }
+        // Quiz, Hands off: choose with Up, Down and Enter.
+        if (c.it.type === "hands") {
+            const n = c.choices.length;
+            if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                c.choice = c.choice === -1 ? (e.key === "ArrowDown" ? 0 : n - 1) : (c.choice + (e.key === "ArrowDown" ? 1 : -1) + n) % n;
+                this._say(`${c.choices[c.choice]}, ${c.choice + 1} of ${n}.`);
+                this._render();
+            } else if (e.key === "Enter") {
+                if (c.choice === -1) { this._say("Use Up and Down to hear the answers first."); return; }
+                this.cur = null;
+                if (c.choices[c.choice] === c.it.keys && !c.hinted) {
+                    this.hoRight++; this.right++; this.firstTry++;
+                    this._chime();
+                    this._say(`Right. ${c.it.keys}. Never press it here.`);
+                    this._later(() => this._guideNext(), 1600);
+                } else {
+                    this.misses++;
+                    this.missMap[c.it.id] = (this.missMap[c.it.id] || 0) + 1;
+                    this.gQueue.push(c.it);
+                    const t = c.choices[c.choice] === c.it.keys ? `Right, with a hint. It is ${c.it.keys}. It comes back later.` : `Not quite. It is ${c.it.keys}. It comes back later.`;
+                    this._tone(196, 0, 0.12, this.VOL_MISS);
+                    this._say(t);
+                    this._later(() => this._guideNext(), 900 + 45 * t.length);
+                }
+            }
+            return;
+        }
+        const got = this.comboOf(e);
+        const m = this._matchKey(c, got);
+        if (m === "step") return;
+        if (m === "yes") {
+            this.cur = null;
+            this._chime();
+            if (c.teach) { this.gIdx++; this._say("Got it."); this._later(() => this._guideNext(), 900); return; }
+            if (c.misses === 0 && !c.hinted) { this.right++; this.firstTry++; this._say(this._praise()); }
+            else { this.gQueue.push(c.it); this._say("That's it. It comes back later."); }
+            this._later(() => this._guideNext(), 1200);
+            return;
+        }
+        if (c.it.keys.indexOf("Ctrl+") === 0 && !e.ctrlKey && !e.metaKey && c.it.keys.slice(-e.code.length) === e.code) {
+            this._say(`Hold Control. The keys are ${this.speakKeys(c.it.keys)}.`);
+            return;
+        }
+        c.misses++;
+        if (!c.teach) {
+            if (c.misses === 1) { this.misses++; this.missMap[c.it.id] = (this.missMap[c.it.id] || 0) + 1; }
+        }
+        this._tone(196, 0, 0.12, this.VOL_MISS);
+        const what = this._meaning(got, c.it.stop);
+        this._say(`That was ${this.speak(got)}${what ? `, ${what}` : ""}. The keys are ${this.speakKeys(c.it.keys)}. Press them now.`);
+    },
+
+    _chime: function() { this._tone(660, 0, 0.08, this.VOL_RIGHT); this._tone(880, 0.08, 0.1, this.VOL_RIGHT); },
+
+    // After a finished batch: save it; true when every stop is now learned.
+    _guideSave: function(rec) {
+        const g = Object.assign({}, rec.guide);
+        const k = this._guideKeyOf(this.g.stop);
+        if (this.g.fresh) g[k] = Math.max(g[k] || 0, this.g.b + 1);
+        return g;
+    },
+
+    guideAllDone: function(g, cfg) {
+        const ids = GAME_DATA.safari.stops.filter(x => x.id !== "all").map(x => x.id);
+        return ids.every(s => { const n = this.guideBatches(s, cfg).length; return !n || (g[`${s}:${cfg.reader}`] || 0) >= n; });
+    },
+
+    /* ====================================================================
+     *  Levels 3 and 4: the edit box
      * ==================================================================== */
     _buildOrders: function() {
         const d = GAME_DATA.safari;
@@ -918,7 +1205,22 @@ KC.mission.safari = {
         const lv = this.level.id;
         let clear = false, acc = 0, lines = [], verdict;
         const mins = Math.round((performance.now() - this.startedAt) / 6000) / 10;
-        if (lv === "calls") {
+        let guide = null, batchBonus = 0;
+        if (lv === "guide") {
+            const g = this.g, done = why === "complete";
+            acc = this.calls ? Math.floor(this.firstTry / this.calls * 100) : 0;
+            guide = done ? this._guideSave(rec) : rec.guide;
+            if (done && g.fresh) batchBonus = this.REWARD_BATCH;
+            clear = done && this.guideAllDone(guide, this.cfg);
+            lines.push(done ? `Batch complete. ${this._stopSay(g.stop)}, batch ${g.b + 1} of ${g.n}, ${this.gItems.length} shortcuts.`
+                : `You ended the batch. ${this._stopSay(g.stop)}, batch ${g.b + 1} of ${g.n} is not saved yet; it comes back next time.`);
+            lines.push(this.calls ? `Quiz: ${this.right} right without help, ${this.misses} ${this.misses === 1 ? "miss" : "misses"}.` : "The quiz did not start.");
+            const nx = done ? (() => { const nextG = guide; const stops = this._stopIds();
+                for (let i = 0; i < stops.length; i++) { const n = this.guideBatches(stops[i]).length; const d0 = nextG[this._guideKeyOf(stops[i])] || 0; if (n && d0 < n) return `Next time: ${this._stopSay(stops[i])}, batch ${d0 + 1} of ${n}.`; }
+                return "Every batch on this Stop is learned. Next time is review, or try Level 2, Call signs."; })() : "";
+            if (nx) lines.push(nx);
+            verdict = done ? (g.fresh ? "Junie: Logged in the field guide. Laminated, obviously." : "Junie: Good review. Still sharp.") : "Junie: The guide waits for you.";
+        } else if (lv === "calls") {
             const asked = Math.max(1, this.calls);
             acc = Math.floor(this.firstTry / asked * 100);
             clear = why === "complete" && !this.practice && acc >= this.CLEAR_ACC;
@@ -942,20 +1244,24 @@ KC.mission.safari = {
         const missed = rec.missed;
         Object.keys(this.missMap).forEach(k => { if (k.indexOf("order:") !== 0) missed[k] = (missed[k] || 0) + this.missMap[k]; });
         const top = Object.keys(this.missMap).filter(k => k.indexOf("order:") !== 0).sort((a, b) => this.missMap[b] - this.missMap[a]).slice(0, 3);
-        if (lv === "calls") lines.push(`Missed most: ${top.length ? top.map(k => { const it = this.deck.find(x => x.id === k); return it ? `${it.action}, ${it.type === "press" ? this.speak(it.keys) : it.keys}` : k; }).join("; ") : "none"}.`);
+        if (lv === "calls" || lv === "guide") lines.push(`Missed most: ${top.length ? top.map(k => { const it = (lv === "guide" ? this.gItems : this.deck).find(x => x.id === k); return it ? `${it.action}, ${it.type === "press" ? this.speakKeys(it.keys) : it.keys}` : k; }).join("; ") : "none"}.`);
         lines.push(verdict);
-        if (prev && prev.level === lv) {
+        if (prev && prev.level === lv && lv !== "guide") {
             const da = acc - (prev.acc || 0);
             lines.push(`Since your last round on this level: ${da === 0 ? "the same" : `${da > 0 ? "up" : "down"} ${Math.abs(da)} percent`}.`);
         } else lines.push("Round saved. Open History on the setup screen to hear your rounds.");
         const firstClear = clear && !rec.cleared[lv];
-        const blocks = (lv === "calls" ? this.right : this.done) + (firstClear ? this.REWARD_FIRST_CLEAR : 0);
+        const blocks = (lv === "calls" || lv === "guide" ? this.right : this.done) + batchBonus + (firstClear ? this.REWARD_FIRST_CLEAR : 0);
         this._payReward(blocks);
-        lines.push(blocks > 0 ? `Earned ${blocks} Data Blocks${firstClear ? `, including ${this.REWARD_FIRST_CLEAR} for clearing this level the first time` : ""}.` : "No Data Blocks this time.");
+        const extras = [];
+        if (batchBonus) extras.push(`${batchBonus} for a new batch`);
+        if (firstClear) extras.push(lv === "guide" ? `${this.REWARD_FIRST_CLEAR} for learning every batch on every stop` : `${this.REWARD_FIRST_CLEAR} for clearing this level the first time`);
+        lines.push(blocks > 0 ? `Earned ${blocks} Data Blocks${extras.length ? `, including ${extras.join(" and ")}` : ""}.` : "No Data Blocks this time.");
         lines.push(KC.RESULTS_EXIT_LINE);
         this._record({ date: new Date().toISOString(), level: lv, stop: this.cfg.stop, pace: this.pace.id,
-            right: lv === "calls" ? this.right : this.done, total: lv === "calls" ? this.calls : this.tasksTotal,
-            acc: acc, keys: this.keys, par: this.par, clear: clear }, clear, missed);
+            right: lv === "calls" || lv === "guide" ? this.right : this.done, total: lv === "calls" || lv === "guide" ? this.calls : this.tasksTotal,
+            acc: acc, keys: this.keys, par: this.par, clear: clear,
+            gStop: lv === "guide" ? this.g.stop : undefined, gBatch: lv === "guide" ? this.g.b + 1 : undefined, gDone: lv === "guide" ? why === "complete" : undefined }, clear, missed, guide);
         this.resultLines = lines;
         this.resultIndex = 0;
         const summary = `${lines[0]} ${verdict} Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`;
@@ -994,31 +1300,40 @@ KC.mission.safari = {
             history: Array.isArray(rec.history) ? rec.history : [],
             cleared: (rec.cleared && typeof rec.cleared === "object") ? rec.cleared : {},
             missed: (rec.missed && typeof rec.missed === "object") ? Object.assign({}, rec.missed) : {},
+            guide: (rec.guide && typeof rec.guide === "object") ? rec.guide : {},
             rounds: typeof rec.rounds === "number" ? rec.rounds : 0
         };
     },
 
-    // mission_records["D05-SAFARI"] = { history (last 50), cleared {level}, missed {stop:keys: count}, rounds }.
-    _record: function(entry, clear, missed) {
+    // mission_records["D05-SAFARI"] = { history (last 50), cleared {level}, missed {stop:keys: count},
+    //   guide {"stop:reader": batches done}, rounds }.
+    _record: function(entry, clear, missed, guide) {
         const p = KC.state && KC.state.profile;
         if (!p) return;
         p.mission_records = p.mission_records || {};
         const rec = this._getRecord();
         const cleared = Object.assign({}, rec.cleared);
         if (clear) cleared[this.level.id] = true;
-        p.mission_records[this.id] = { history: rec.history.concat([entry]).slice(-this.RECENT_MAX), cleared: cleared, missed: missed, rounds: rec.rounds + 1 };
+        p.mission_records[this.id] = { history: rec.history.concat([entry]).slice(-this.RECENT_MAX), cleared: cleared, missed: missed, guide: guide || rec.guide, rounds: rec.rounds + 1 };
         if (KC.core && KC.core.saveProgress) KC.core.saveProgress();
     },
 
     /* ---------------- screen ---------------- */
     _render: function() {
         if (!KC.els || !KC.els.displayText) return;
-        const head = `SHORTCUT SAFARI — LEVEL ${this.level.n}: ${this.level.name.toUpperCase()}${this.practice ? " (PRACTICE)" : ""}`;
+        const head = `SHORTCUT SAFARI — LEVEL ${this.level.n}: ${this.level.name.toUpperCase()}${this.practice && this.level.id !== "guide" ? " (PRACTICE)" : ""}`;
         if (this.state === "CALLS" && this.cur) {
             const it = this.cur.it;
             let body = `${this._stopName(it.stop).toUpperCase()}\n\n${it.type === "press" ? it.action.toUpperCase() : "HANDS OFF: WHICH KEYS " + it.action.toUpperCase() + "?"}`;
             if (it.type === "hands") body += "\n\n" + this.cur.choices.map((c, i) => (i === this.cur.choice ? "> " : "  ") + c).join("\n");
             KC.els.displayText.textContent = `${head}\n\nCall ${this.calls} of ${this.deck.length}   Right: ${this.right}   Misses: ${this.misses}\n\n${body}\n\n[Press the shortcut | Slash: repeat | Backslash: hint | Equals: score | Escape: end]`;
+        } else if (this.state === "GUIDE" && this.cur) {
+            const it = this.cur.it, sp = this._split(it.action);
+            const top = this.gPhase === "teach" ? `LEARNING ${this.gIdx + 1} OF ${this.gItems.length}` : `QUIZ: ${this.gQueue.length + 1} TO GO   Right: ${this.right}   Misses: ${this.misses}`;
+            let body = `${this._place(it).toUpperCase()}\n\n${sp.what.toUpperCase()}`;
+            if (this.cur.teach) body += `\n\nKEYS: ${it.type === "press" ? this.speakKeys(it.keys).toUpperCase() : it.keys.toUpperCase() + " (HANDS OFF: NEVER PRESS IT HERE)"}`;
+            if (it.type === "hands" && this.cur.choices) body += "\n\n" + this.cur.choices.map((c, i) => (i === this.cur.choice ? "> " : "  ") + c).join("\n");
+            KC.els.displayText.textContent = `${head}\n\n${this._stopName(this.g.stop).toUpperCase()}, BATCH ${this.g.b + 1} OF ${this.g.n}\n${top}\n\n${body}\n\n[Press the keys | Slash: repeat | Backslash: keys | Equals: progress | Escape: end]`;
         } else if (this.state === "ORDERS" && this.task) {
             KC.els.displayText.textContent = `${head}\n\n${this.doc.name ? this.doc.name.toUpperCase() + "\n\n" : ""}${this.task.t.say}\n\n[Edit the box below | Slash: repeat | Backslash: hint | Equals: status | Escape: end]`;
         }
@@ -1081,20 +1396,21 @@ Object.assign(KC.hub, {
     },
 
     sfHowto: [
-        "The goal. Practise the shortcuts from the Screen Reader Fundamentals course: copy and paste, moving and selecting text, web quick keys, files, Outlook and your screen reader's own commands. Junie calls, you press.",
-        "Level 1, Call signs. Junie names a stop and an action, for example: Captain's Log, copy. Press the shortcut, holding the keys together, here Control and C. A right answer chimes and the next call comes. A wrong one makes a low tone and tells you what you pressed. After two misses on one call, Junie tells you the keys.",
-        "Stops, row 3. Captain's Log is text, selecting, editing and Word. Navigation is web browsing, including quick keys such as H for the next heading; those work on a real web page in browse mode. Ship Systems is Windows and files. Comms is Outlook. Snippy's Core is your screen reader's own commands. The same keys can mean different things in different places, so listen for the stop.",
-        "Hands off. Some shortcuts belong to the browser, Windows or your screen reader, and pressing them here would close the game or the window. For those, Junie asks which keys do something, and you choose from three answers with Up and Down, then Enter. Never press them. The Hands off row turns these questions on or off. Snippy's Core is all Hands off.",
-        "Screen reader, row 5. Choose NVDA, JAWS or Narrator, so the questions and quick keys match the one you use.",
-        "Level 2, Captain's Orders. An edit box holds one of the Captain's orders. Junie asks for one change at a time: go to the end, select a word, cut it, paste it, undo. Your screen reader reads the line as you move, just like in Notepad. Any way that works is fine, but the report compares your keys with Junie's par. Typing letters is switched off here.",
-        "Level 3, Full watch. A four-line log with a list of orders, including Control F to find a word: type the word, then Enter. The last job is the sign on the Captain's Chair.",
-        "Keys during a round. Slash repeats the call or the order. Backslash gives a hint. Equals gives the score. Escape ends the round. Pressing Control on its own stops your screen reader talking, so hear the whole call first. Tab and Shift Tab are shortcuts here, so they never repeat anything.",
-        "Pace, row 6. Practice has no clock. Steady gives 8 seconds a call and 30 seconds an order. Sharp gives 4 and 15. On Level 3 the whole watch has 4 minutes on Steady and 2 on Sharp. A soft tick sounds in the last 3 seconds of a call or order. If time runs out, Junie does the order for you and the round goes on.",
-        "Your results. Calls right, accuracy, average time, Hands off answers, keys against par and the shortcuts you missed most, which come up more often next time. You earn 1 Data Block for each right call or order, and 20 more the first time you clear a level: 85 percent on Level 1, or every order done yourself on Levels 2 and 3, on Steady or Sharp. Each round is saved in History, row 8."
+        "The goal. Practise the shortcuts from the Screen Reader Fundamentals course: copy and paste, moving and selecting text, web quick keys, files, Outlook, Excel, PowerPoint and PDFs, Gmail and Zoom, and your screen reader's own commands. Start with Level 1, the Field Guide, which tells you the keys.",
+        "Level 1, Field Guide. Junie teaches one batch of up to 5 shortcuts from one stop. For each one she says the action and the keys, for example: Captain's Log: copy. Control C. Press it now. Hold the keys together. Then a short quiz: she says only the action, you press the keys. A miss tells you the keys, and that one comes back later. Each shortcut has to be right twice without help. There is no clock. Each finished batch is saved, and the Stop row says how many you have learned.",
+        "Level 2, Call signs. Junie names a stop and an action, for example: Captain's Log, copy. Press the shortcut. A right answer chimes and the next call comes. A wrong one makes a low tone and tells you what you pressed. After two misses on one call, Junie tells you the keys.",
+        "Stops, row 3. Captain's Log is text, selecting, editing and Word. Navigation is web browsing, including quick keys such as H for the next heading; those work on a real web page in browse mode. Ship Systems is Windows and files. Comms is Outlook. Cargo Manifest is Excel. Briefing Room is PowerPoint and PDFs. Fleet Call is Gmail, Google Calendar, Drive and Zoom; some Gmail keys are two keys one after the other, such as G, then I, for the Inbox. Snippy's Core is your screen reader's own commands. The same keys can mean different things in different places, so listen for the stop.",
+        "Hands off. Some shortcuts belong to the browser, Windows, another program or your screen reader, and pressing them here would close the game or the window. For those, Junie asks which keys do something, and you choose from three answers with Up and Down, then Enter. Never press them. The Hands off row turns these on or off. Snippy's Core is all Hands off, and the Field Guide tells you where to try each one for real.",
+        "Screen reader, row 5. Choose NVDA, JAWS or Narrator, so the questions and quick keys match the one you use. The Field Guide keeps your progress for each screen reader.",
+        "Level 3, Captain's Orders. An edit box holds one of the Captain's orders. Junie asks for one change at a time: go to the end, select a word, cut it, paste it, undo. Your screen reader reads the line as you move, just like in Notepad. Any way that works is fine, but the report compares your keys with Junie's par. Typing letters is switched off here.",
+        "Level 4, Full watch. A four-line log with a list of orders, including Control F to find a word: type the word, then Enter. The last job is the sign on the Captain's Chair.",
+        "Keys during a round. Slash repeats the call or the order. Backslash gives a hint, or the keys in the Field Guide. Equals gives the score. Escape ends the round. Pressing Control on its own stops your screen reader talking, so hear the whole call first. Tab and Shift Tab are shortcuts here, so they never repeat anything.",
+        "Pace, row 6. The Field Guide has no clock. Practice has no clock either. Steady gives 8 seconds a call and 30 seconds an order. Sharp gives 4 and 15. On Level 4 the whole watch has 4 minutes on Steady and 2 on Sharp. A soft tick sounds in the last 3 seconds of a call or order. If time runs out, Junie does the order for you and the round goes on.",
+        "Your results. Calls right, accuracy, average time, Hands off answers, keys against par and the shortcuts you missed most, which come up more often next time. You earn 1 Data Block for each right call, quiz answer or order, 5 for each new Field Guide batch, and 20 more the first time you clear a level: every batch on every stop for Level 1, 85 percent on Level 2, or every order done yourself on Levels 3 and 4, on Steady or Sharp. Each round is saved in History, row 8."
     ],
 
     sfSettings: function() {
-        const d = { level: "calls", stop: "all", handsOff: "mixed", reader: "nvda", pace: "steady", round: 20 };
+        const d = { level: "guide", stop: "all", handsOff: "mixed", reader: "nvda", pace: "steady", round: 20 };
         const p = KC.state && KC.state.profile;
         if (!p) return Object.assign({}, d);
         p.settings = p.settings || {};
@@ -1123,11 +1439,20 @@ Object.assign(KC.hub, {
         switch (row) {
             case "howto": return KC.setupHelp ? KC.setupHelp.HOWTO_ROW : "How to play";
             case "level": { const L = d.levels.find(x => x.id === s.level) || d.levels[0]; return `Level ${L.n}: ${L.name}, ${L.detail}${pos(this.sfPos(d.levels.map(x => x.id), L.id))}`; }
-            case "stop": { const S = d.stops.find(x => x.id === s.stop) || d.stops[0]; return `Stop, Level 1: ${S.name}${S.detail ? `, ${S.detail}` : ""}${pos(this.sfPos(d.stops.map(x => x.id), S.id))}`; }
-            case "handsOff": { const H = d.handsOffModes.find(x => x.id === s.handsOff) || d.handsOffModes[0]; return `Hands off questions, Level 1: ${H.name}${pos(this.sfPos(d.handsOffModes.map(x => x.id), H.id))}`; }
+            case "stop": { const S = d.stops.find(x => x.id === s.stop) || d.stops[0]; 
+                let learned = "";
+                if (s.level === "guide") {
+                    const m = KC.mission.safari, g = m._getRecord().guide, cfg = { reader: s.reader, handsOff: s.handsOff };
+                    const ids = S.id === "all" ? d.stops.filter(x => x.id !== "all").map(x => x.id) : [S.id];
+                    let tot = 0, dn = 0;
+                    ids.forEach(id => { const n = m.guideBatches(id, cfg).length; tot += n; dn += Math.min(n, g[`${id}:${s.reader}`] || 0); });
+                    learned = `, ${dn} of ${tot} batches learned`;
+                }
+                return `Stop, Levels 1 and 2: ${S.name}${S.detail ? `, ${S.detail}` : ""}${learned}${pos(this.sfPos(d.stops.map(x => x.id), S.id))}`; }
+            case "handsOff": { const H = d.handsOffModes.find(x => x.id === s.handsOff) || d.handsOffModes[0]; return `Hands off questions, Levels 1 and 2: ${H.name}${pos(this.sfPos(d.handsOffModes.map(x => x.id), H.id))}`; }
             case "reader": { const R = d.readers.find(x => x.id === s.reader) || d.readers[0]; return `Screen reader: ${R.name}${pos(this.sfPos(d.readers.map(x => x.id), R.id))}`; }
             case "pace": { const P = d.paces.find(x => x.id === s.pace) || d.paces[1]; return `Pace: ${P.name}${pos(this.sfPos(d.paces.map(x => x.id), P.id))}`; }
-            case "round": return `Calls per round, Level 1: ${s.round}${pos(this.sfPos(d.roundSizes, s.round))}`;
+            case "round": return `Calls per round, Level 2: ${s.round}${pos(this.sfPos(d.roundSizes, s.round))}`;
             case "history": { const n = KC.mission.safari._getRecord().history.length; return n ? `History: ${n} ${n === 1 ? "round" : "rounds"} saved, press Enter to review` : "History: no rounds saved yet"; }
             case "start": return this.startRowLabel("Shortcut Safari");
         }
@@ -1177,8 +1502,9 @@ Object.assign(KC.hub, {
             const dt = new Date(h.date);
             const when = isNaN(dt.getTime()) ? "" : dt.toLocaleDateString(undefined, { month: "long", day: "numeric" }) + ", ";
             const L = d.levels.find(l => l.id === h.level) || { name: "Round", id: "" };
-            const what = L.id === "calls" ? `${h.right} of ${h.total} calls right, ${h.acc} percent` : `${h.right} of ${h.total} orders done yourself, ${h.keys} keys, par ${h.par}`;
-            return `${when}${L.name}, ${h.pace}: ${what}${h.clear ? ", cleared" : ""}.`;
+            const what = L.id === "guide" ? `${KC.mission.safari._stopName(h.gStop) || "a stop"}, batch ${h.gBatch || 1}${h.gDone ? " learned" : " not finished"}, ${h.right} quiz answers right without help` :
+                L.id === "calls" ? `${h.right} of ${h.total} calls right, ${h.acc} percent` : `${h.right} of ${h.total} orders done yourself, ${h.keys} keys, par ${h.par}`;
+            return `${when}${L.name}${L.id === "guide" ? "" : `, ${h.pace}`}: ${what}${h.clear ? ", cleared" : ""}.`;
         });
     },
 
