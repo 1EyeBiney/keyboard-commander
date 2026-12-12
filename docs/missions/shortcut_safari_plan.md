@@ -1,10 +1,11 @@
-# Shortcut Safari: Bridge Deck shortcut mission plan, version 2
+# Shortcut Safari: Bridge Deck shortcut mission plan, version 3
 
 Bridge Deck (Deck 5) unique mission. Planning only, nothing built. The goal is to practise the shortcuts from Brian's Screen Reader Fundamentals teaching, for players who already know the keyboard.
 
 - Version 1 (11 December 2026) was called "Copy That". Brian answered all eight of its questions the same evening (see "Decided").
 - Version 2 adds his answers and a much fuller shortcut list, taken from his Windows Screenreader Primer, Fifth Edition, Appendix 1 Keystrokes (C:\Gdrive\.FAFTB\.JAWS training\Windows Screenreader Primer Fifth Edition\Windows Screenreader Primer Fifth EditionChapter Files in Word\A1 Keystrokes.docx).
 - The two game-wide key fixes he approved were built in v3.99.0.
+- Version 3 (12 December 2026): Brian said yes to all five version 2 questions. No questions are open. The shortcut capture test is built (v3.100.0, developer console) and waits for Brian to run it. The mission itself is not built yet.
 
 ## Decided (Brian, 11 December 2026)
 
@@ -17,13 +18,13 @@ Bridge Deck (Deck 5) unique mission. Planning only, nothing built. The goal is t
 7. **Lead-in to the Captain's Chair:** Level 3's last order is Junie's laminated sign, "DO NOT SIT. THIS MEANS YOU." You delete the word NOT. It is not required for the ending.
 8. **Two game-wide fixes:** done in v3.99.0. The progress wipe (Control+Shift+Backspace or Delete) now asks first, with Enter to wipe and any other key to cancel. The music keys Shift+V and Shift+M no longer fire when Control, Alt or Windows is held, so Control+Shift+V is free.
 
-## New questions for Brian
+## Round 2 decisions (Brian, 12 December 2026, all yes)
 
-1. **Sort the shortcuts by program, as the Primer does, and make each program a "stop" on the safari?** Recommended: yes. Each stop is one Bridge console with its own programs (see "Stops"). The setup screen picks which stops are in a round, and Level 1 can mix them. A round can also say "Same keys, different room": Control+R is Reply in Outlook but Right align in Word, and Control+F is Forward in Outlook but Find everywhere else.
-2. **Which stops in the first build?** Recommended: Captain's Log (text reading, selecting, editing, Word formatting), Navigation (web browsing), Ship Systems (Windows and files), Comms (Outlook), and Snippy's Core (screen reader commands, Hands off only). Excel, PowerPoint, PDFs, Gmail, Google Calendar, Google Drive and Zoom come in a second build.
-3. **A "Screen reader" row on the setup screen: NVDA, JAWS or Narrator?** Recommended: yes, NVDA first. The commands differ (find text is Control+Insert+F in NVDA, Control+F in JAWS), so the Hands off questions and the hints ask about your own screen reader. The Primer already marks which is which.
-4. **Practise single-letter keys too?** These are the web quick keys (H for heading, B for button, T for table, Shift+H to go back) and the Gmail and Calendar letters (C to compose, G then I for Inbox). Recommended: yes, at the Navigation stop. The game can catch them because it keeps the screen reader in focus mode, and each call says where they work ("On a web page, in browse mode: next heading").
-5. **Office ribbon sequences (Alt, H, I, R to insert a row, and so on)?** Recommended: Hands off in the first build, because they start with Alt. If the capture test shows Alt can be caught safely, they move to a "press it" round in the second build, where you press Alt and then the letters one at a time.
+1. **Shortcuts sorted by program, each program a "stop" on the safari.** Each stop is one Bridge console with its own programs (see "Stops"). The setup screen picks which stops are in a round, and Level 1 can mix them. A round can also say "Same keys, different room": Control+R is Reply in Outlook but Right align in Word, and Control+F is Forward in Outlook but Find everywhere else.
+2. **First build stops:** Captain's Log (text reading, selecting, editing, Word formatting), Navigation (web browsing), Ship Systems (Windows and files), Comms (Outlook), and Snippy's Core (screen reader commands, Hands off only). Excel, PowerPoint, PDFs, Gmail, Google Calendar, Google Drive and Zoom come in a second build.
+3. **A "Screen reader" row on the setup screen: NVDA (first), JAWS, Narrator.** The commands differ (find text is Control+Insert+F in NVDA, Control+F in JAWS), so the Hands off questions and the hints ask about your own screen reader. The Primer already marks which is which.
+4. **Single-letter keys are practised too.** These are the web quick keys (H for heading, B for button, T for table, Shift+H to go back) and the Gmail and Calendar letters (C to compose, G then I for Inbox). They live at the Navigation stop. The game can catch them because it keeps the screen reader in focus mode, and each call says where they work ("On a web page, in browse mode: next heading").
+5. **Office ribbon sequences (Alt, H, I, R and so on) are Hands off in the first build**, because they start with Alt. If the capture test shows Alt can be caught safely, they move to a "press it" round in the second build, where you press Alt and then the letters one at a time.
 
 ## Story framing
 
@@ -237,9 +238,14 @@ Windows names. On a Mac, Command is accepted wherever Control is asked for, and 
 - **Briefing Room (PowerPoint and PDFs):** Control+M, Tab, Escape, Spacebar and Backspace in a slide show, F5, Shift+F5, F6 (Hands off), Control+Shift+N (Hands off), Control+Page Up and Down (Hands off).
 - **Fleet Call (Zoom and Google):** Zoom's Alt keys (Alt+A mute, Alt+V video, Alt+Y raise hand and others, all Hands off unless Alt can be caught), Gmail letters (C, X, N, G then I, T, D, C, N, P, Shift+3) and Control+Shift+C or B for CC and BCC, Google Calendar letters (T, A, G, C, E, D, W, M, P or K, N or J), Drive's Alt keys (Hands off).
 
-## Capture test before building
+## Capture test before building (built in v3.100.0)
 
-- A hidden test screen in the developer console lists every Press and Test shortcut above and says "caught" or "not caught" as each is pressed.
+- How to open it: Control+Shift+F2 opens the developer console (or the hub's "stay out" item). Down Arrow to the last option, "Shortcut Capture Test", then Enter.
+- It asks for 91 shortcuts one at a time ("5 of 91. Press Control Left Arrow. Read by word."). Press the shortcut. If the game says nothing, or the browser does something else, press Slash to mark it "did not arrive". Equals repeats. Escape stops and reads the report (Up and Down, line by line; Enter starts again; Escape closes).
+- A different combination arriving is reported ("That came through as Control Shift C").
+- The safe shortcuts come first. Before the risky ones (those that might reload the page or open a browser panel) it warns once. Results are saved after every key, so a reload loses nothing: the shortcut that was being tried is marked "lost", and the test resumes at the next one.
+- If a shortcut is caught but the browser still acts on it (focus leaves the game, or the page reloads), it is marked that way. Alt on its own is checked by whether focus stays in the game after letting go.
+- Results stay in the browser (localStorage "kc_shortcut_test"), so they can be read back afterwards.
 - Brian runs it in Chrome and Edge with NVDA, and with JAWS if possible. Anything not caught everywhere moves to Hands off. The build uses the tested list, not this one.
 - The test also checks whether pressing and letting go of Alt can be stopped from moving focus to the browser menu (question 5), and whether Control+R and Control+1 to 3 can be kept from the browser while the mission runs.
 

@@ -280,7 +280,8 @@ KC.dev = {
         "Unlock All Missions",
         "Add 10000 Credits",
         "Add 10000 EXP",
-        "Clear Save Data"
+        "Clear Save Data",
+        "Shortcut Capture Test"
     ],
     toggleConsole: function() {
         this.active = !this.active;
@@ -335,6 +336,11 @@ KC.dev = {
                 KC.core.announce("Save data cleared. Refreshing system.");
                 localStorage.removeItem('kc_profile');
                 setTimeout(() => location.reload(), 1500);
+                break;
+            case 6: // v3.100.0: Shortcut Safari planning tool
+                this.active = false;
+                { const el = document.getElementById('dev-console'); if (el) el.style.display = 'none'; }
+                if (KC.shortcutTest) KC.shortcutTest.open();
                 break;
         }
     },

@@ -41,6 +41,12 @@ KC.input = {
             return;
         }
 
+        // --- SHORTCUT CAPTURE TEST (v3.100.0, dev console) --- gets every key first.
+        if (KC.state.status === "SHORTCUT_TEST" && KC.shortcutTest) {
+            KC.shortcutTest.key(e);
+            return;
+        }
+
         // --- SILENT MODIFIERS ---
         if (["Shift", "Control", "Alt", "Meta"].includes(e.key)) {
             return;
