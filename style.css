@@ -169,3 +169,20 @@ body:has(#input-trap:focus) {
     header { margin-bottom: 1rem; padding-bottom: 0.5rem; }
     footer { padding-top: 0.5rem; }
 }
+
+/* v3.101.0: Shortcut Safari's edit box (Levels 2 and 3), visible for sighted players */
+#safari-edit {
+    display: block;
+    width: min(90%, 900px);
+    margin: 1rem auto 0;
+    font: inherit;
+    font-size: calc(1.8rem * var(--font-scale, 1));
+    background: transparent;
+    color: inherit;
+    border: 2px solid currentColor;
+    padding: 0.4em;
+    resize: none;
+    white-space: pre;
+    overflow-x: auto;
+}
+#safari-edit[hidden] { display: none; }

@@ -46,6 +46,9 @@ KC.setupHelp = {
         SHIFT_SETUP:    function() {                     // v3.80.0
             return { id: KC.hub.scIntroId, src: KC.hub.scIntroSrcNow() || null, text: KC.hub.scIntroSrcNow() ? null : KC.hub.scIntroText(), paused: KC.hub.scPage !== null, howto: true };
         },
+        SAFARI_SETUP: function() {                       // v3.101.0
+            return { id: KC.hub.sfIntroId, src: null, text: KC.hub.sfIntroText(), paused: KC.hub.sfPage !== null, howto: true };
+        },
         INTERCEPT_SETUP: function() {                    // v3.95.0
             return { id: KC.hub.icIntroId, src: null, text: KC.hub.icIntroText(), paused: KC.hub.icPage !== null, howto: true };
         },

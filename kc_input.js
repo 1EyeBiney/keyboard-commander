@@ -24,7 +24,9 @@ KC.input = {
 
         // v3.73.0: the typing test needs every printable key, including
         // capital V and M (Shift+V / Shift+M are music shortcuts elsewhere).
-        const typingTest = (KC.state.status === "ACTIVE_TYPING" && KC.mission && KC.handlers && (KC.mission.activeHandler === KC.handlers.typetest || KC.mission.activeHandler === KC.handlers.shift || KC.mission.activeHandler === KC.handlers.intercept));   // v3.80.0: Shift Change too; v3.95.0: Interception
+        const typingTest = (KC.state.status === "ACTIVE_TYPING" && KC.mission && KC.handlers && (KC.mission.activeHandler === KC.handlers.typetest || KC.mission.activeHandler === KC.handlers.shift || KC.mission.activeHandler === KC.handlers.intercept || KC.mission.activeHandler === KC.handlers.safari));
+        // v3.101.0: Shortcut Safari needs Control+R and must never wipe progress by accident.
+        const safari = (KC.state.status === "ACTIVE_TYPING" && KC.mission && KC.handlers && KC.mission.activeHandler === KC.handlers.safari);   // v3.80.0: Shift Change too; v3.95.0: Interception
 
         // --- DEV CONSOLE INTERCEPT ---
         if (e.ctrlKey && e.shiftKey && e.key === 'F2') {
@@ -68,12 +70,12 @@ KC.input = {
 
         // --- BROWSER DEFAULTS WHITELIST ---
         if (["F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12"].includes(e.key) || 
-            (e.ctrlKey && e.key.toLowerCase() === "r")) {
+            (e.ctrlKey && e.key.toLowerCase() === "r" && !safari)) {
             return;
         }
 
         // --- EMERGENCY OVERRIDES ---
-        if (e.ctrlKey && e.shiftKey && (e.key === "Backspace" || e.key === "Delete")) {
+        if (e.ctrlKey && e.shiftKey && (e.key === "Backspace" || e.key === "Delete") && !safari) {
             e.preventDefault();
             this._wipePending = true;
             KC.core.announce("Wipe all progress for this cadet? This cannot be undone. Press Enter to wipe, or any other key to cancel.", true);
@@ -570,6 +572,31 @@ KC.input = {
             return;
         }
 
+        // --- SAFARI_SETUP (v3.101.0) --- same keys as Interception setup.
+        if (KC.state.status === "SAFARI_SETUP") {
+            if (e.repeat) return;                                // S4
+            e.preventDefault();
+            if (KC.hub.sfPage !== null) {                        // History pages
+                if (e.key === "ArrowDown")    { KC.audio.playSound('click'); KC.hub.stepSafariPage(1); }
+                else if (e.key === "ArrowUp") { KC.audio.playSound('click'); KC.hub.stepSafariPage(-1); }
+                else if (e.key === "Enter" || e.key === "Escape") { KC.audio.playSound('click'); KC.hub.closeSafariPage(); }
+                return;
+            }
+            if (e.key === "ArrowDown")       { KC.audio.playSound('click'); KC.hub.moveSafariSetup(1); }
+            else if (e.key === "ArrowUp")    { KC.audio.playSound('click'); KC.hub.moveSafariSetup(-1); }
+            else if (e.key === "ArrowRight") { KC.audio.playSound('click'); KC.hub.changeSafariSetup(1); }
+            else if (e.key === "ArrowLeft")  { KC.audio.playSound('click'); KC.hub.changeSafariSetup(-1); }
+            else if (e.key === "Enter")      { this.flush(); KC.hub.selectSafariSetup(); }
+            else if (e.key === "x" || e.key === "X") { if (KC.setupHelp) KC.setupHelp.pressX(); }
+            else if (e.key === "Escape") {
+                if (KC.audio && KC.audio.stopIntro)        KC.audio.stopIntro();
+                if (KC.audio && KC.audio.stopActiveAudio)  KC.audio.stopActiveAudio();
+                this.flush();
+                KC.hub.enterHub();
+            }
+            return;
+        }
+
         // --- INTERCEPT_SETUP (v3.95.0) --- same keys as Shift Change setup.
         if (KC.state.status === "INTERCEPT_SETUP") {
             if (e.repeat) return;                                // S4
@@ -715,6 +742,8 @@ KC.input = {
             }
         }, 0);
         if (document.hasFocus() && document.activeElement === document.body) return;
+        // v3.101.0: Shortcut Safari's own edit box has focus on purpose.
+        if (KC.mission && KC.mission.safari && KC.mission.safari.isEditFocused && KC.mission.safari.isEditFocused()) return;
         if (KC.state.status === "ACTIVE_TYPING") {
             KC.audio.stopActiveAudio();
             KC.state.status = "PAUSED";

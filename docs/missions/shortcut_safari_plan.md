@@ -6,6 +6,7 @@ Bridge Deck (Deck 5) unique mission. Planning only, nothing built. The goal is t
 - Version 2 adds his answers and a much fuller shortcut list, taken from his Windows Screenreader Primer, Fifth Edition, Appendix 1 Keystrokes (C:\Gdrive\.FAFTB\.JAWS training\Windows Screenreader Primer Fifth Edition\Windows Screenreader Primer Fifth EditionChapter Files in Word\A1 Keystrokes.docx).
 - The two game-wide key fixes he approved were built in v3.99.0.
 - Version 3 (12 December 2026): Brian said yes to all five version 2 questions. No questions are open. The shortcut capture test is built (v3.100.0, developer console) and waits for Brian to run it. The mission itself is not built yet.
+- Built in v3.101.0 (12 December 2026, Brian said proceed): mission_safari.js, in the Arcade. First build differences from this plan: the Stop row picks one stop or all (not on/off per stop); Hands off questions have double the call time; Level 2 rounds are 3 orders from 6; Level 3 is one of 2 logs plus the chair sign.
 - Version 4 (12 December 2026): Brian ran the capture test in Chrome with NVDA: 87 of 91 caught (see "Capture test results"). Brian: the Applications key is not used in the mission at all.
 
 ## Decided (Brian, 11 December 2026)
