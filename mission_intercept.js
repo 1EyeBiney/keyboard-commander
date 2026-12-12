@@ -187,7 +187,11 @@ KC.mission.intercept = {
     init: function(cfg) {
         this.stop();                                          // S3
         this.isActive = true;
-        this.cfg = Object.assign({ level: "punct", speed: "normal", wave: 20, voice: "belle" }, cfg || {});
+        this.cfg = Object.assign({ level: "punct", lanes: 1, speed: "normal", wave: 20, voice: "belle" }, cfg || {});
+        // v3.98.0 (Brian): 1 lane = one drone at a time, centre; 2 = left and right; 3 = all.
+        const ln = this.cfg.lanes;
+        this.lanes = ln === 1 ? this.LANES.filter(l => l.id === "centre") : (ln === 2 ? this.LANES.filter(l => l.id !== "centre") : this.LANES.slice());
+        this.lastKeyAt = 0;
         const d = GAME_DATA.intercept;
         this.level = d.levels.find(l => l.id === this.cfg.level) || d.levels[0];
         this.speed = d.speeds.find(s => s.id === this.cfg.speed) || d.speeds[1];
@@ -335,6 +339,7 @@ KC.mission.intercept = {
     },
 
     _maxAtOnce: function() {
+        if (this.lanes.length === 1) return 1;
         if (this.level.id === "punct" && this.spawned < 3) return 1;
         return 2;
     },
@@ -343,12 +348,12 @@ KC.mission.intercept = {
      *  Drones
      * ==================================================================== */
     _spawn: function() {
-        const free = this.LANES.filter(l => !this.drones.some(dr => dr.lane.id === l.id));
+        const free = this.lanes.filter(l => !this.drones.some(dr => dr.lane.id === l.id));
         if (!free.length) return;
         const lane = this._pick(free);
         const dr = {
             id: this.nextId++, lane: lane, target: this._makeTarget(), pos: 0,
-            t: 0, announced: false, announcedAt: 0, misses: 0, missed: false,
+            t: 0, announced: false, announcedAt: 0, clockAt: 0, misses: 0, missed: false,
             hinted: false, beepAt: 0, hum: null
         };
         this.drones.push(dr);
@@ -400,7 +405,8 @@ KC.mission.intercept = {
         this.activeMs += dt;
         // Drones approach, beep near the end, and dock.
         for (const dr of this.drones.slice()) {
-            if (!dr.announced) { this._humLevel(dr, 0); continue; }
+            // v3.98.0: a drone closes in only once its prompt has been fully spoken.
+            if (!dr.announced || !dr.clockAt || now < dr.clockAt) { this._humLevel(dr, dr.announced ? 0.05 : 0); continue; }
             if (this.practice) { this._humLevel(dr, 0.3); continue; }
             dr.t += dt;
             const f = Math.min(1, dr.t / this.speed.ms);
@@ -503,6 +509,7 @@ KC.mission.intercept = {
         }
         if (typeof k !== "string" || k.length !== 1) return;
         e.preventDefault();                                   // the splat is the echo
+        this.lastKeyAt = performance.now();
         if (!this.started) this._startWave();
         if (this.level.id === "words") this._keyWords(k);
         else this._keySymbol(k);
@@ -630,6 +637,8 @@ KC.mission.intercept = {
     _pumpSay: function() {
         if (!this.sayQ.length || performance.now() < this.busyUntil) return;
         if (this._clipBusy()) return;
+        // v3.98.0 (Brian): the next prompt waits while you are typing a word.
+        if (this.lockId !== null && performance.now() - this.lastKeyAt < 3000) return;
         const q = this.sayQ.shift();
         if (q.drone) this._announce(q.drone);
         else this._sayNow(q.text, 0);
@@ -693,6 +702,7 @@ KC.mission.intercept = {
 
     _speakItems: function(items, pan, dr, interrupt) {
         if (interrupt) this._clipStop();
+        if (dr) this.sayQ = this.sayQ.filter(q => q.drone !== dr);   // being said now
         let i = 0;
         while (i < items.length && items[i].clip && this._buf[items[i].clip]) i++;
         const rest = items.slice(i).map(x => x.text).join(", ");
@@ -701,6 +711,7 @@ KC.mission.intercept = {
             const text = items.map(x => x.text).join(", ") + ".";
             this._say(text);
             this.busyUntil = performance.now() + this._estMs(text);
+            if (dr && !dr.clockAt) dr.clockAt = this.busyUntil;
             return;
         }
         if (ctx.state === "suspended" && ctx.resume) ctx.resume();
@@ -726,6 +737,7 @@ KC.mission.intercept = {
             this._clipSrc = [];
             this._clipDrone = null;
             if (rest) { this._say(rest + "."); this.busyUntil = performance.now() + this._estMs(rest); }
+            if (dr && !dr.clockAt) dr.clockAt = rest ? this.busyUntil : performance.now();
             this._pumpSay();
         };
     },
@@ -734,7 +746,15 @@ KC.mission.intercept = {
     _clipSrc: [],
     _clipDrone: null,
     _clipBusy: function() { return !!(this._clipSrc && this._clipSrc.length); },
+    // v3.98.0 (Brian heard drones with no prompt): a target cut off before
+    // it finished (by Space, Tab, a hint...) goes back to the front of the
+    // queue and is said again in full; its clock has not started.
     _clipStop: function() {
+        const dr = this._clipDrone;
+        if (dr && !dr.clockAt && this.drones && this.drones.indexOf(dr) !== -1) {
+            dr.announced = false;
+            this.sayQ = [{ drone: dr }].concat(this.sayQ.filter(q => q.drone !== dr));
+        }
         this._clipTok += 1;
         (this._clipSrc || []).forEach(s => { try { s.onended = null; s.stop(); } catch (err) { /* done */ } });
         this._clipSrc = [];
@@ -1020,7 +1040,7 @@ KC.mission.intercept = {
         if (!KC.els || !KC.els.displayText) return;
         if (this.state !== "WAVE") return;
         const W = 20;
-        const rows = this.LANES.map(l => {
+        const rows = this.lanes.map(l => {
             const dr = this.drones.find(x => x.lane.id === l.id);
             const name = (l.name + ":").padEnd(8);
             if (!dr) return `${name}  .`;
@@ -1052,7 +1072,7 @@ KC.mission.intercept = {
  * ========================================================================= */
 Object.assign(KC.hub, {
     icIndex: 0,
-    icRows: ["howto", "level", "speed", "wave", "voice", "history", "start"],
+    icRows: ["howto", "level", "lanes", "speed", "wave", "voice", "history", "start"],
     icIntroSrc: null,             // screen reader lines in the first build
     icIntroId: "D04-INTERCEPT",
     icPage: null,                 // null | "history"
@@ -1064,19 +1084,20 @@ Object.assign(KC.hub, {
 
     icHowto: [
         "The goal. Chrome Armada drones fly at the ship, each carrying a symbol on its screen. Type a drone's symbol and Snippy's noodle cannons splat it. If a drone reaches the ship, it docks and installs a smart upgrade. Five upgrades end the wave.",
-        "Each drone. You hear a whoosh in its lane, left, centre or right, then its symbol is spoken once, from that side if you wear headphones. Up to two drones fly at once, and you can splat them in any order. Two drones in the sky never share a symbol.",
+        "Each drone. You hear a whoosh in its lane, then its symbol is spoken once, from that side if you wear headphones. A new drone's symbol never talks over another one, and in Level 3 it waits while you type a word. A drone starts closing in only after its symbol has been said in full.",
+        "Lanes, row 3. 1 lane: one drone at a time, straight ahead in the centre. The calm way to start. 2 lanes: left and right, up to two drones at once. 3 lanes: left, centre and right, up to two drones at once. With two drones you can splat them in any order, and they never share a symbol.",
         "Time. A drone's clock starts only once its symbol has been spoken. Its hum gets louder and higher as it closes in, and it beeps in its last 3 seconds. Slow gives 12 seconds, Normal 9 and Fast 6. In Practice, drones never get through. The wave starts with your first key.",
         "Wrong keys. A wrong key makes a soft plop, and you keep going. Nothing is locked. After two misses on the same drone, the game tells you where its key is.",
         "Keys. Space sweeps the radar: every drone, nearest first, with its lane and distance. Tab tells you where the nearest drone's key is, for example: at sign, Shift and 2. Shift Tab or Up Arrow says its symbol again. Down Arrow tells you the score. Slash is a target, so it is not a repeat key here. Escape ends the wave.",
         "Levels. Level 1, Warning shots, is plain punctuation with no Shift: semicolon, comma, period, slash, single quote, dash, equals and the brackets. Level 2, Shift fire, is the Shift symbols, starting with the number row. On both, new keys join as the wave goes on.",
         "Level 3, Overwrite. Each drone carries a short word with a symbol, such as bye exclamation point, or colon close parenthesis. The first key you type locks onto that drone. Only the symbols are judged: a slip on a letter goes through quietly. A wrong symbol is a miss, and you try that symbol again. Backspace drops the lock. Shift Tab or Up Arrow spells the word.",
         "Voices. Belle or Amelia names the symbols, set by Target voice. Everything else comes from your screen reader. Screen reader in Target voice makes it all screen reader.",
-        "Your results. Drones splatted, upgrades installed, symbol accuracy, fastest and average splat, best streak and the symbols you missed most. You earn 1 Data Block for each splat, and 20 more the first time you clear a level with fewer than five upgrades. Each wave is saved in History, row 6."
+        "Your results. Drones splatted, upgrades installed, symbol accuracy, fastest and average splat, best streak and the symbols you missed most. You earn 1 Data Block for each splat, and 20 more the first time you clear a level with fewer than five upgrades. Each wave is saved in History, row 7."
     ],
 
     icSettings: function() {
         const pv = (KC.state && KC.state.profile && KC.state.profile.settings && KC.state.profile.settings.preferred_voice) || "Belle";
-        const d = { level: "punct", speed: "normal", wave: 20, voice: pv === "Amelia" ? "amelia" : "belle" };
+        const d = { level: "punct", lanes: 1, speed: "normal", wave: 20, voice: pv === "Amelia" ? "amelia" : "belle" };
         const p = KC.state && KC.state.profile;
         if (!p) return Object.assign({}, d);
         p.settings = p.settings || {};
@@ -1111,6 +1132,11 @@ Object.assign(KC.hub, {
             case "level": {
                 const L = d.levels.find(x => x.id === s.level) || d.levels[0];
                 return `Level ${L.n}: ${L.name}, ${L.detail}${pos(this.icPos(d.levels.map(x => x.id), L.id))}`;
+            }
+            case "lanes": {
+                const n = s.lanes;
+                const txt = n === 1 ? "1, one drone at a time" : (n === 2 ? "2, left and right, up to two drones" : "3, left, centre and right, up to two drones");
+                return `Lanes: ${txt}${pos(this.icPos([1, 2, 3], n))}`;
             }
             case "speed": {
                 const S = d.speeds.find(x => x.id === s.speed) || d.speeds[1];
@@ -1175,6 +1201,7 @@ Object.assign(KC.hub, {
             return list[Math.max(0, Math.min(list.length - 1, (i === -1 ? 0 : i) + dir))];
         };
         if (row === "level") s.level = step(d.levels.map(x => x.id), s.level);
+        else if (row === "lanes") s.lanes = step([1, 2, 3], s.lanes);
         else if (row === "speed") s.speed = step(d.speeds.map(x => x.id), s.speed);
         else if (row === "wave") s.wave = step(d.waveSizes, s.wave);
         else if (row === "voice") s.voice = step(d.voiceModes.map(x => x.id), s.voice);
@@ -1235,7 +1262,7 @@ Object.assign(KC.hub, {
         KC.state.status = "ACTIVE_TYPING";
         KC.mission.activeHandler = KC.handlers.intercept;
         if (KC.input && KC.input.flush) KC.input.flush();
-        KC.mission.intercept.init({ level: s.level, speed: s.speed, wave: s.wave, voice: s.voice });
+        KC.mission.intercept.init({ level: s.level, lanes: s.lanes, speed: s.speed, wave: s.wave, voice: s.voice });
         KC.mission.intercept.start();
     }
 });
