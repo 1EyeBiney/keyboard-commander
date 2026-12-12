@@ -46,6 +46,20 @@ KC.input = {
             return;
         }
 
+        // --- PROGRESS WIPE CONFIRMATION (v3.99.0) ---
+        // Control+Shift+Backspace/Delete only asks; Enter wipes, any other key cancels.
+        if (this._wipePending) {
+            e.preventDefault();
+            this._wipePending = false;
+            if (e.key === "Enter") {
+                KC.core.announce("Wiping progress.");
+                setTimeout(() => KC.core.resetProgress(), 500);
+            } else {
+                KC.core.announce("Cancelled. Your progress is safe.");
+            }
+            return;
+        }
+
         // --- BROWSER DEFAULTS WHITELIST ---
         if (["F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12"].includes(e.key) || 
             (e.ctrlKey && e.key.toLowerCase() === "r")) {
@@ -55,18 +69,21 @@ KC.input = {
         // --- EMERGENCY OVERRIDES ---
         if (e.ctrlKey && e.shiftKey && (e.key === "Backspace" || e.key === "Delete")) {
             e.preventDefault();
-            KC.core.announce("Hard Reset Initiated...");
-            setTimeout(() => KC.core.resetProgress(), 500);
+            this._wipePending = true;
+            KC.core.announce("Wipe all progress for this cadet? This cannot be undone. Press Enter to wipe, or any other key to cancel.", true);
             return;
         }
 
         // --- GLOBAL AUDIO CONTROLS ---
-        if (e.shiftKey && e.key.toLowerCase() === "v" && !typingTest) {
+        // v3.99.0: only plain Shift+V / Shift+M; never with Control, Alt or Windows held
+        // (Control+Shift+V is paste as plain text).
+        const plainShift = !e.ctrlKey && !e.altKey && !e.metaKey;
+        if (plainShift && e.shiftKey && e.key.toLowerCase() === "v" && !typingTest) {
             e.preventDefault();
             if (KC.bgm) KC.bgm.cycleVolume();
             return;
         }
-        if (e.shiftKey && e.key.toLowerCase() === "m" && !typingTest) {
+        if (plainShift && e.shiftKey && e.key.toLowerCase() === "m" && !typingTest) {
             e.preventDefault();
             if (KC.bgm) KC.bgm.cycleStyle();
             return;

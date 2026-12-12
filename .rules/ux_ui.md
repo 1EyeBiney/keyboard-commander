@@ -14,6 +14,11 @@
 ## Target Key Restrictions
 * **Rule:** System modifier keys can never be used as active targets in typing missions.
 * **Banned Targets:** `Control`, `Alt`, `Shift`, `Meta`, `Tab`, `CapsLock`.
+* **Exception (Brian, 2026-12-11, planned):** the Bridge Deck shortcut mission (docs/missions/shortcut_safari_plan.md) may use modifier combinations from its tested shortcut list as targets, plus Tab and Shift+Tab. Lone modifiers are still never targets.
+
+## Global Key Safety (v3.99.0)
+* **Rule:** The progress wipe (Control+Shift+Backspace/Delete) always asks first: Enter wipes, any other key cancels.
+* **Rule:** The music keys (Shift+V volume, Shift+M style) fire only with no Control, Alt or Meta held, and are skipped in missions that need capital V and M.
 
 ## Mission Setup Screens (Brian, 2026-12-07)
 * **Rule:** Every mission setup screen announces the selected row's position when moving Up/Down, e.g. `Mode: Sequence, 7 of 9`. A row whose value is chosen from a list also says the value's position, e.g. `Target Zone: Bottom Row, 3 of 7`.
