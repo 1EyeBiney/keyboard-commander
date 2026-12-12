@@ -344,3 +344,10 @@ Windows names. On a Mac, Command is accepted wherever Control is asked for, and 
 - Levels 2 and 3 use a real textarea (single line for Level 2). Moving and selecting keys are left native; copy, cut, paste, undo, redo, select all and find are caught and done by the game with its own clipboard and history, because changing the text by code breaks the browser's own undo.
 - Checks run after each keyup by comparing the text, caret and selection with the order's goal.
 - Shortcut data lives in one table (keys, action, stop, screen reader, mark), so the second build only adds rows.
+
+## Built in v3.102.0 (Field Guide and new stops)
+
+- Field Guide is Level 1; Call signs, Captain's Orders and Full watch are Levels 2, 3 and 4.
+- Batches of up to 5 shortcuts per stop: the stop's Press shortcuts for your screen reader, then its Hands off ones. Teach (keys spoken, press it now; Hands off ones say "never press it here" plus a "try it for real" line), then a quiz where each is right twice without help. Progress saved per stop and screen reader; the Stop row says how many batches are learned. With All stops, the next unfinished batch comes first; when all are done, a random batch for review.
+- New stops: Cargo Manifest (Excel), Briefing Room (PowerPoint and PDFs), Fleet Call (Gmail, Google Calendar, Drive and Zoom). Gmail's G then I style shortcuts are sequences; Calendar's P or K and N or J accept either key. Ribbon sequences, Zoom and Drive Alt keys, F5, Shift F11, Control P and the JAWS Excel commands are Hands off.
+- Still to build: the practice rooms (Comms desk, then Cargo manifest, then Navigation page).
