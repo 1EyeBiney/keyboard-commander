@@ -350,4 +350,11 @@ Windows names. On a Mac, Command is accepted wherever Control is asked for, and 
 - Field Guide is Level 1; Call signs, Captain's Orders and Full watch are Levels 2, 3 and 4.
 - Batches of up to 5 shortcuts per stop: the stop's Press shortcuts for your screen reader, then its Hands off ones. Teach (keys spoken, press it now; Hands off ones say "never press it here" plus a "try it for real" line), then a quiz where each is right twice without help. Progress saved per stop and screen reader; the Stop row says how many batches are learned. With All stops, the next unfinished batch comes first; when all are done, a random batch for review.
 - New stops: Cargo Manifest (Excel), Briefing Room (PowerPoint and PDFs), Fleet Call (Gmail, Google Calendar, Drive and Zoom). Gmail's G then I style shortcuts are sequences; Calendar's P or K and N or J accept either key. Ribbon sequences, Zoom and Drive Alt keys, F5, Shift F11, Control P and the JAWS Excel commands are Hands off.
-- Still to build: the practice rooms (Comms desk, then Cargo manifest, then Navigation page).
+- Practice rooms: see below.
+
+## Built in v3.103.0 to v3.105.0 (practice rooms)
+
+- Each practice room is its own level, in mission_safari_rooms.js: Level 5 Comms desk (Outlook, v3.103.0), Level 6 Cargo manifest (Excel, v3.104.0), Level 7 Navigation page (web in browse mode, v3.105.0).
+- Nine jobs from Junie in each. No clock. 1 Data Block per job, 20 for the first clear, which needs no hints.
+- Comms desk: Control N would open a browser window, so a new message is Control Shift M (Outlook's other key); Control N is still accepted if it arrives. The To, Subject and Message boxes are real edit fields.
+- Navigation page: quick keys follow the Screen reader row. The edit box uses Enter to start and finish typing, because Escape ends the round.

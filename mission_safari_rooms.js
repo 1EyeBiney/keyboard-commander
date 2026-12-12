@@ -5,8 +5,8 @@
  * the program's real shortcuts. Plan: docs/missions/shortcut_safari_plan.md
  * (version 5, item 2). Loaded after mission_safari.js.
  *
- * Rooms  : Level 5 Comms desk (Outlook), Level 6 Cargo manifest (Excel).
- *          Later: Navigation page (web).
+ * Rooms  : Level 5 Comms desk (Outlook), Level 6 Cargo manifest (Excel),
+ *          Level 7 Navigation page (web, browse mode).
  * Engine : a room has make() (fresh state), key(e, st, inField) (returns
  *          nothing; calls preventDefault itself), render(st) and tasks, each
  *          { say, hint, check(st), ok }. No clock. A task is checked after
@@ -17,7 +17,8 @@
 
 GAME_DATA.safari.levels.push(
     { id: "room_comms", n: 5, name: "Comms desk", detail: "an Outlook practice room", room: "comms" },
-    { id: "room_cargo", n: 6, name: "Cargo manifest", detail: "an Excel practice room", room: "cargo" }
+    { id: "room_cargo", n: 6, name: "Cargo manifest", detail: "an Excel practice room", room: "cargo" },
+    { id: "room_nav", n: 7, name: "Navigation page", detail: "a web page practice room, in browse mode", room: "nav" }
 );
 
 GAME_DATA.safari.rooms = {
@@ -449,6 +450,173 @@ GAME_DATA.safari.rooms = {
             if (printable && e.code !== "Space") { st.edit = e.key; st.selRow = null; st.selCol = null; return; }
             m._soft();
         }
+    },
+
+    /* ------------------------------------------------------------------
+     *  Navigation page: a web page in browse mode, read line by line.
+     *  Up and Down read the next line; quick keys jump by element type
+     *  (with Shift, backwards), matched to the chosen screen reader:
+     *  H headings, 1 to 6 heading levels, D or R landmarks, B buttons,
+     *  E edit boxes, X checkboxes, R or A radio buttons, C combo boxes,
+     *  F form fields, T tables, G graphics, K links (NVDA, Narrator),
+     *  P paragraphs (JAWS, Narrator), N text after links. Tab and Shift Tab
+     *  move through links and controls. Enter on an edit box types into it
+     *  (Enter again finishes), Spacebar ticks and chooses, Enter presses.
+     * ------------------------------------------------------------------ */
+    nav: {
+        name: "Navigation page",
+        intro: "Junie: The navigation page. The Galley's web page, in browse mode, as your screen reader would show it. Down Arrow reads the next line, Up Arrow the one before. The quick keys jump. I give you one job at a time.",
+        page: [
+            { t: "landmark", text: "banner" },
+            { t: "heading", lv: 1, text: "Galley News" },
+            { t: "landmark", text: "navigation" },
+            { t: "link", text: "Home" }, { t: "link", text: "Menu" }, { t: "link", text: "Recipes" }, { t: "link", text: "Complaints" },
+            { t: "landmark", text: "main", id: "main" },
+            { t: "heading", lv: 2, text: "Today's menu", id: "menuHead" },
+            { t: "table", text: "Today's menu, table with 4 rows and 2 columns", id: "table" },
+            { t: "text", text: "Row 1: Dish, Price" }, { t: "text", text: "Row 2: Alphabet soup, 3 credits" },
+            { t: "text", text: "Row 3: Noodle cannon special, 5 credits" }, { t: "text", text: "Row 4: Mystery waffle, free, for a reason" },
+            { t: "text", text: "End of table." },
+            { t: "para", text: "The galley is open all shift. The Captain's waffles are made to order, eventually." },
+            { t: "heading", lv: 2, text: "Order a meal", id: "orderHead" },
+            { t: "edit", text: "Your name", id: "name" },
+            { t: "combo", text: "Meal", value: "Alphabet soup" },
+            { t: "checkbox", text: "Extra noodles", id: "noodles" },
+            { t: "radio", text: "Pickup", group: "how" }, { t: "radio", text: "Delivery", group: "how", id: "delivery" },
+            { t: "button", text: "Place order", id: "order" },
+            { t: "heading", lv: 3, text: "Allergies" },
+            { t: "para", text: "Our noodles may contain traces of keyboard." },
+            { t: "graphic", text: "Photo of a mystery waffle" },
+            { t: "heading", lv: 2, text: "Contact the galley" },
+            { t: "link", text: "Email the galley" },
+            { t: "landmark", text: "content information" },
+            { t: "para", text: "Galley News. No refunds on mystery waffles." }
+        ],
+        // Quick keys for each screen reader (letter code: element type).
+        keysFor: function(reader) {
+            const k = { KeyH: "heading", KeyB: "button", KeyC: "combo", KeyE: "edit", KeyX: "checkbox", KeyF: "form", KeyT: "table", KeyG: "graphic", KeyN: "nonlink" };
+            if (reader === "jaws") Object.assign(k, { KeyR: "landmark", KeyA: "radio", KeyP: "para" });
+            else if (reader === "narrator") Object.assign(k, { KeyD: "landmark", KeyR: "radio", KeyP: "para", KeyK: "link" });
+            else Object.assign(k, { KeyD: "landmark", KeyR: "radio", KeyK: "link" });
+            return k;
+        },
+        tasks: [
+            { say: "Go to the first heading on the page.", hint: "H, for heading.",
+              check: st => st.page[st.i] && st.page[st.i].lv === 1, ok: "Galley News. Riveting." },
+            { say: "Jump to the main landmark, where the page's own content starts.", hint: r => `${r === "jaws" ? "R" : "D"}, for landmarks. Press it until you hear main landmark.`,
+              check: st => st.page[st.i] && st.page[st.i].id === "main", ok: "Main. Everything before it was the banner and the links." },
+            { say: "Jump to the table, and read the first two rows of the menu.", hint: "T, for table. Then Down Arrow reads the rows.",
+              check: st => st.readRows >= 2, ok: "Alphabet soup. Again." },
+            { say: "Jump to the heading Order a meal. It is a level 2 heading.", hint: "2 jumps to the next level 2 heading. H also works.",
+              check: st => st.page[st.i] && st.page[st.i].id === "orderHead", ok: "The order form." },
+            { say: "Go to the edit box and type your name. Enter starts typing, and Enter again finishes.", hint: "E, for edit box. Enter, type your name, then Enter.",
+              check: st => st.vals.name && st.vals.name.trim().length > 0 && !st.forms, ok: "Got your name. The galley will shout it." },
+            { say: "Tick the checkbox for extra noodles.", hint: "X, for checkbox. Then Spacebar ticks it.",
+              check: st => st.vals.noodles === true, ok: "Extra noodles. Snippy approves." },
+            { say: "Choose Delivery.", hint: r => `${r === "jaws" ? "A" : "R"}, for radio button, until you hear Delivery. Then Spacebar.`,
+              check: st => st.vals.how === "Delivery", ok: "Delivery. Somebody has to carry it up four decks." },
+            { say: "Press the Place order button.", hint: "B, for button. Then Enter.",
+              check: st => st.ordered, ok: "It will arrive eventually." },
+            { say: "Go back up to the heading Today's menu.", hint: "Shift H goes to the previous heading. Shift 2 to the previous level 2 heading.",
+              check: st => st.page[st.i] && st.page[st.i].id === "menuHead", ok: "Back at the menu. The navigation page is clear." }
+        ],
+
+        typing: function(st) { return st.forms; },
+
+        make: function() {
+            return { page: this.page, i: -1, vals: { how: null, noodles: false, name: "" }, forms: false, buf: "", ordered: false, readRows: 0, inTable: false };
+        },
+
+        speakEl: function(st, el) {
+            if (!el) return "";
+            switch (el.t) {
+                case "heading": return `${el.text}, heading level ${el.lv}`;
+                case "landmark": return `${el.text} landmark`;
+                case "link": return `link, ${el.text}`;
+                case "table": return el.text;
+                case "edit": return `${el.text}, edit, ${st.vals.name ? st.vals.name : "blank"}`;
+                case "combo": return `${el.text}, combo box, ${el.value}`;
+                case "checkbox": return `${el.text}, checkbox, ${st.vals.noodles ? "checked" : "not checked"}`;
+                case "radio": { const g = st.page.filter(x => x.group === el.group); return `${el.text}, radio button, ${st.vals.how === el.text ? "checked" : "not checked"}, ${g.indexOf(el) + 1} of ${g.length}`; }
+                case "button": return `${el.text}, button`;
+                case "graphic": return `graphic, ${el.text}`;
+                default: return el.text;
+            }
+        },
+
+        render: function(st) {
+            const lines = st.page.map((el, i) => `${i === st.i ? "> " : "  "}${this.speakEl(st, el)}`);
+            const from = Math.max(0, Math.min(st.page.length - 14, (st.i === -1 ? 0 : st.i) - 6));
+            return `GALLEY NEWS — BROWSE MODE${st.forms ? " (TYPING IN THE EDIT BOX)" : ""}\n\n` + lines.slice(from, from + 14).join("\n") + (st.forms ? `\n\nYour name: ${st.buf}_` : "");
+        },
+
+        go: function(st, m, i) {
+            st.i = i;
+            const el = st.page[i];
+            // Rows read after the table count for the table job.
+            if (el.t === "table") st.inTable = true;
+            else if (st.inTable && /^Row [234]:/.test(el.text)) st.readRows = Math.max(st.readRows, Number(el.text.charAt(4)) - 1);
+            else if (el.t !== "text") st.inTable = false;
+            m._say(this.speakEl(st, el));
+        },
+
+        key: function(e, st, m) {
+            e.preventDefault();
+            const ctrl = e.ctrlKey || e.metaKey, k = e.code, n = st.page.length;
+            // ---- typing in the edit box
+            if (st.forms) {
+                if (e.key === "Enter") { st.forms = false; st.vals.name = st.buf; m._say(`${this.speakEl(st, st.page[st.i])}. Browse mode.`); return; }
+                if (e.key === "Backspace") { st.buf = st.buf.slice(0, -1); return; }
+                if (e.key.length === 1 && !ctrl && !e.altKey) { st.buf += e.key; return; }
+                if (e.key === "Tab") { st.forms = false; st.vals.name = st.buf; }
+                else return;
+            }
+            if (e.repeat && e.key.indexOf("Arrow") !== 0) return;
+            const back = e.shiftKey;
+            const find = (test, label) => {
+                for (let s = 1; s <= n; s++) {
+                    const i = st.i + (back ? -s : s);
+                    if (i < 0 || i >= n) break;
+                    if (test(st.page[i], i)) { this.go(st, m, i); return; }
+                }
+                m._soft();
+                m._say(`No ${back ? "previous" : "next"} ${label}.`);
+            };
+            if ((e.key === "ArrowDown" || e.key === "ArrowUp") && !ctrl && !e.altKey) {
+                const i = st.i + (e.key === "ArrowDown" ? 1 : -1);
+                if (i < 0 || i >= n) { m._soft(); m._say(i < 0 ? "Top of the page." : "Bottom of the page."); return; }
+                this.go(st, m, i); return;
+            }
+            if (ctrl && (e.key === "Home" || e.key === "End")) { this.go(st, m, e.key === "Home" ? 0 : n - 1); return; }
+            if (e.key === "Tab") { const f = ["link", "edit", "combo", "checkbox", "radio", "button"]; find(el => f.indexOf(el.t) !== -1, "link or control"); return; }
+            if (ctrl || e.altKey) { m._soft(); return; }
+            const el = st.page[st.i];
+            if (e.key === "Enter") {
+                if (!el) { m._say("Top of the page. Down Arrow reads the first line."); return; }
+                if (el.t === "edit") { st.forms = true; st.buf = st.vals.name || ""; m._say(`${el.text}, edit. Typing. Enter finishes. On a real page, your screen reader switches to focus mode here.`); return; }
+                if (el.t === "button") { st.ordered = true; m._say("Order placed. Thank you for choosing the galley."); return; }
+                if (el.t === "link") { m._say(`${el.text}. This page is pretend, so the link stays here.`); return; }
+                m._say(this.speakEl(st, el)); return;
+            }
+            if (k === "Space") {
+                if (el && el.t === "checkbox") { st.vals.noodles = !st.vals.noodles; m._say(st.vals.noodles ? "checked" : "not checked"); return; }
+                if (el && el.t === "radio") { st.vals.how = el.text; m._say(`${el.text}, checked`); return; }
+                if (el && (el.t === "button")) { st.ordered = true; m._say("Order placed. Thank you for choosing the galley."); return; }
+                m._soft(); return;
+            }
+            const dm = /^Digit([1-6])$/.exec(k);
+            if (dm) { const lv = Number(dm[1]); find(x => x.t === "heading" && x.lv === lv, `heading at level ${lv}`); return; }
+            const type = this.keysFor(m.cfg.reader)[k];
+            if (type) {
+                const label = { heading: "heading", button: "button", combo: "combo box", edit: "edit field", checkbox: "checkbox", form: "form field", table: "table", graphic: "graphic", nonlink: "text after links", landmark: "landmark", radio: "radio button", para: "paragraph", link: "link" }[type];
+                if (type === "form") { const f = ["edit", "combo", "checkbox", "radio", "button"]; find(x => f.indexOf(x.t) !== -1, label); return; }
+                if (type === "nonlink") { find((x, i) => x.t !== "link" && x.t !== "landmark" && i > 0 && st.page[i - 1].t === "link" || (x.t === "para"), label); return; }
+                if (type === "para") { find(x => x.t === "para", label); return; }
+                find(x => x.t === type, label);
+                return;
+            }
+            m._soft();
+        }
     }
 };
 
@@ -550,7 +718,7 @@ Object.assign(KC.mission.safari, {
             e.preventDefault();
             if (!t) return;
             if (e.code === "Slash") this._say(`Junie: ${t.text}`);
-            else if (e.code === "Backslash") { if (!t.hinted) { t.hinted = true; this.hints++; } this._say(t.t.hint); }
+            else if (e.code === "Backslash") { if (!t.hinted) { t.hinted = true; this.hints++; } this._say(typeof t.t.hint === "function" ? t.t.hint(this.cfg.reader) : t.t.hint); }
             else this._say(`Job ${this.rIndex + 1} of ${this.room.tasks.length}. ${this.done} done, ${this.hints} ${this.hints === 1 ? "hint" : "hints"}.`);
             return;
         }
@@ -558,7 +726,8 @@ Object.assign(KC.mission.safari, {
         if (!e.repeat || inField) this.keys++;
         this.room.key(e, this.rs, this, inField);
         this._render();
-        this._roomCheckSoon();
+        // Checked straight away, so passing through the right place counts.
+        if (inField) this._roomCheckSoon(); else this._roomCheck();
     },
 
     _roomCheckSoon: function() {
