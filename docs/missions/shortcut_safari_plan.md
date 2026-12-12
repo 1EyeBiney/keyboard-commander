@@ -1,4 +1,4 @@
-# Shortcut Safari: Bridge Deck shortcut mission plan, version 3
+# Shortcut Safari: Bridge Deck shortcut mission plan, version 4
 
 Bridge Deck (Deck 5) unique mission. Planning only, nothing built. The goal is to practise the shortcuts from Brian's Screen Reader Fundamentals teaching, for players who already know the keyboard.
 
@@ -6,6 +6,7 @@ Bridge Deck (Deck 5) unique mission. Planning only, nothing built. The goal is t
 - Version 2 adds his answers and a much fuller shortcut list, taken from his Windows Screenreader Primer, Fifth Edition, Appendix 1 Keystrokes (C:\Gdrive\.FAFTB\.JAWS training\Windows Screenreader Primer Fifth Edition\Windows Screenreader Primer Fifth EditionChapter Files in Word\A1 Keystrokes.docx).
 - The two game-wide key fixes he approved were built in v3.99.0.
 - Version 3 (12 December 2026): Brian said yes to all five version 2 questions. No questions are open. The shortcut capture test is built (v3.100.0, developer console) and waits for Brian to run it. The mission itself is not built yet.
+- Version 4 (12 December 2026): Brian ran the capture test in Chrome with NVDA: 87 of 91 caught (see "Capture test results"). Brian: the Applications key is not used in the mission at all.
 
 ## Decided (Brian, 11 December 2026)
 
@@ -106,7 +107,7 @@ Windows names. On a Mac, Command is accepted wherever Control is asked for, and 
 | Control+Up and Down Arrow | Read by paragraph | Press |
 | Home, End | Start and end of line | Press |
 | Control+Home, Control+End | Top and bottom of document | Press |
-| Alt+Up and Down Arrow | Previous and next sentence (NVDA and Narrator) | Hands off (Alt) |
+| Alt+Up and Down Arrow | Previous and next sentence (NVDA and Narrator) | Hands off (did not arrive) |
 | Insert+Down Arrow, Insert+A | Say all (desktop and laptop layout) | Hands off |
 | Insert+N, Insert+Y | Next and previous sentence (JAWS) | Hands off |
 
@@ -132,22 +133,22 @@ Windows names. On a Mac, Command is accepted wherever Control is asked for, and 
 | Keys | Action | Mark |
 | --- | --- | --- |
 | Control+S | Save | Press |
-| Control+B, Control+I, Control+U | Bold, italic, underline | Press (Control+U to test) |
-| Control+L, Control+E, Control+J, Control+R | Align left, centre, justify, right | Test |
-| Control+Alt+1, 2, 3 | Heading levels 1, 2, 3 | Test |
+| Control+B, Control+I | Bold, italic | Press |
+| Control+U | Underline | Hands off (Chrome opened its page source; the game never saw it) |
+| Control+L, Control+E, Control+J, Control+R | Align left, centre, justify, right | Press |
+| Control+Alt+1, 2, 3 | Heading levels 1, 2, 3 | Press |
 | Control+Shift+N | Normal style | Hands off (Chrome takes it) |
-| Control+Shift+E | Track changes on or off | Test |
+| Control+Shift+E | Track changes on or off | Press |
 | F7 | Spell check | Hands off (F keys belong to the browser) |
 | F12 | Save As | Hands off |
 | Alt, then ribbon letters (Alt H E, Alt R W, Alt N H and others) | Ribbon commands | Hands off (question 5) |
 | Insert+F | Check formatting | Hands off |
-| Applications key | Context menu | Test |
 
 ### Navigation: web browsing
 
 | Keys | Action | Mark |
 | --- | --- | --- |
-| H and Shift+H | Next and previous heading | Press (question 4) |
+| H and Shift+H | Next and previous heading | Press |
 | 1 to 6 | Next heading at that level | Press |
 | Tab and Shift+Tab | Next and previous link or field | Press |
 | B, C, E, X, F, T, G, N, P | Button, combo box, edit box, checkbox, form field, table, graphic, text, paragraph | Press |
@@ -157,7 +158,7 @@ Windows names. On a Mac, Command is accepted wherever Control is asked for, and 
 | Control+F | Find text (JAWS) | Press |
 | Control+Insert+F, Insert+F3 | Find and find next (NVDA and Narrator) | Hands off |
 | F3 | Find next (JAWS) | Hands off |
-| Control+D, Control+H, Control+J | Bookmark, history, downloads | Test |
+| Control+D, Control+H, Control+J | Bookmark, history, downloads | Press |
 | Alt+D or F6 | Address bar | Hands off |
 | Alt+Left and Right Arrow, Backspace | Back and forward a page | Hands off |
 | Control+T, Control+Tab, Control+W, Control+F4 | New tab, next tab, close tab | Hands off |
@@ -166,7 +167,7 @@ Windows names. On a Mac, Command is accepted wherever Control is asked for, and 
 | Alt+F, then S or L | Browser menu, settings, more tools | Hands off |
 | Insert+F6, Insert+F7, Insert+F5 | Headings, links or elements, form fields lists | Hands off |
 | Insert+Spacebar, Insert+Z | Browse mode (NVDA), virtual cursor (JAWS) | Hands off |
-| Control+Alt+arrows | Move through a table | Test |
+| Control+Alt+arrows | Move through a table | Hands off (did not arrive) |
 
 ### Ship Systems: Windows and files
 
@@ -194,18 +195,18 @@ Windows names. On a Mac, Command is accepted wherever Control is asked for, and 
 | Control+N | New message | Hands off (Chrome takes it) |
 | Tab and Shift+Tab | Move through message fields | Press |
 | Control+Enter, Alt+S | Send | Control+Enter Press, Alt+S Hands off |
-| Control+R | Reply | Test (the game lets Control+R reload the page today) |
-| Control+Shift+R | Reply all | Test |
+| Control+R | Reply | Press (the mission must catch it; the game lets Control+R reload elsewhere) |
+| Control+Shift+R | Reply all | Press |
 | Control+F | Forward | Press |
 | Control+Y | Folder tree | Press |
-| Control+Shift+E | New folder | Test |
-| Control+Shift+I | Go to Inbox | Test |
-| Control+1, 2, 3 | Mail, calendar, contacts | Test (Chrome uses them for tabs) |
-| Control+Shift+C | New contact | Test |
-| Control+E | Search | Test |
-| Control+Alt+K | Search this folder only | Test |
-| Control+Alt+1 to 4 | Day, work week, week, month view | Test |
-| Control+Shift+A, Control+Shift+Q | New appointment, new meeting | Test |
+| Control+Shift+E | New folder | Press |
+| Control+Shift+I | Go to Inbox | Press |
+| Control+1, 2, 3 | Mail, calendar, contacts | Press |
+| Control+Shift+C | New contact | Press |
+| Control+E | Search | Press |
+| Control+Alt+K | Search this folder only | Press |
+| Control+Alt+1 to 4 | Day, work week, week, month view | Press |
+| Control+Shift+A, Control+Shift+Q | New appointment, new meeting | Press |
 | Alt P B | Add or remove BCC | Hands off |
 
 ### Snippy's Core: screen reader basics (all Hands off)
@@ -237,6 +238,14 @@ Windows names. On a Mac, Command is accepted wherever Control is asked for, and 
 - **Cargo Manifest (Excel):** Control+Home, Control+End, Control+arrows, Control+G, Shift+Spacebar, Control+Spacebar, Control+1, Control+Shift+4, Control+Shift+5, Control+Semicolon, Control+Shift+L, Alt+Equals, Control+P, and the ribbon sequences (Alt H I R and others, Hands off), plus the JAWS monitor cell keys (Hands off).
 - **Briefing Room (PowerPoint and PDFs):** Control+M, Tab, Escape, Spacebar and Backspace in a slide show, F5, Shift+F5, F6 (Hands off), Control+Shift+N (Hands off), Control+Page Up and Down (Hands off).
 - **Fleet Call (Zoom and Google):** Zoom's Alt keys (Alt+A mute, Alt+V video, Alt+Y raise hand and others, all Hands off unless Alt can be caught), Gmail letters (C, X, N, G then I, T, D, C, N, P, Shift+3) and Control+Shift+C or B for CC and BCC, Google Calendar letters (T, A, G, C, E, D, W, M, P or K, N or J), Drive's Alt keys (Hands off).
+
+## Capture test results (Brian, 12 December 2026, Chrome with NVDA)
+
+- **87 of 91 caught.** Every "Test" shortcut except the ones below was caught, so all of them are now marked Press.
+- **Not caught (now Hands off):** Control+U (Chrome opened its page source in a new tab), Control+Alt+Down Arrow and Control+Alt+Right Arrow (table moves; never reached the game), Alt+Down Arrow (NVDA's next sentence; never reached the game).
+- **Alt is safe:** Alt pressed and let go on its own was caught and focus stayed in the game. Alt+S, Alt+Equals and Alt+H were caught too. So the ribbon sequences (Alt, then H, I, R) can become a press-it round in the second build, as decision 5 allowed. The first build keeps them Hands off.
+- **Applications key:** caught, but Brian does not want it used. Removed from the mission.
+- Still worth a run in Edge and with JAWS before the build is final; the mission keeps one table of shortcuts, so moving one to Hands off is a one-line change.
 
 ## Capture test before building (built in v3.100.0)
 
