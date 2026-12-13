@@ -1881,7 +1881,8 @@ Object.assign(KC.mission.safari, {
 
     // A practice room level, or (exam) one room's short jobs with their own intro.
     _roomStart: function(amelia, roomId, tasks, intro) {
-        const R = GAME_DATA.safari.rooms[roomId || this.level.room];
+        this.roomId = roomId || this.level.room;
+        const R = GAME_DATA.safari.rooms[this.roomId];
         this._roomForm(false);
         this.room = R;
         this.rTasks = tasks || R.tasks;
@@ -1946,7 +1947,7 @@ Object.assign(KC.mission.safari, {
             return;
         }
         this.task = null;
-        if (this.exam) { this.exam.total++; if (!t.hinted) this.exam.pts++; }
+        if (this.exam) { this.exam.total++; if (!t.hinted) this.exam.pts++; this.exLog.push({ st: this._stationOfRoom(this.roomId), ok: !t.hinted }); }
         else this.done++;
         this._chime();
         this.rIndex++;

@@ -111,7 +111,9 @@ GAME_DATA.safari = {
         { id: "mixed", name: "mixed in" },
         { id: "off",   name: "off" }
     ],
-    roundSizes: [10, 20, 30],
+    // v3.115.0: a Call signs round is a qualifying round (half the station's list, no repeats,
+    // 80 percent unlocks Shortcut Safari) or a 10-call practice round that doesn't count.
+    roundSizes: ["qualify", 10],
 
     // Shortcuts the game can catch: [stop, keys, action, screen reader or null].
     // Keys: Ctrl, Shift, Alt then the key's code, joined with +.
@@ -412,6 +414,7 @@ KC.mission.safari = {
     RECENT_MAX: 50,
     REWARD_FIRST_CLEAR: 20,
     CLEAR_ACC: 85,
+    QUALIFY_PASS: 80,
     VOL_RIGHT: 0.05, VOL_MISS: 0.06, VOL_TICK: 0.03,
 
     NAMES: { Ctrl: "Control", Shift: "Shift", Alt: "Alt", ArrowLeft: "Left Arrow", ArrowRight: "Right Arrow",
@@ -467,6 +470,10 @@ KC.mission.safari = {
         this.cfg.core = !this.cfg.exam && this.cfg.station === "core";
         if (this.cfg.core) { this.cfg.stop = "core"; this.cfg.handsOff = "mixed"; }
         if (this.cfg.exam) { this.cfg.stop = "all"; this.cfg.handsOff = "mixed"; this.cfg.round = this.EXAM_CALLS; }
+        if (this.cfg.round !== 10 && !this.cfg.exam) this.cfg.round = "qualify";      // old 20 and 30 call rounds are qualifying rounds now
+        // A qualifying round is the whole station, Hands off questions included.
+        this.qualify = !this.cfg.exam && this.cfg.round === "qualify";
+        if (this.qualify && this.cfg.level === "calls") { this.cfg.stop = this.cfg.core ? "core" : "all"; this.cfg.handsOff = "mixed"; }
         const d = GAME_DATA.safari;
         this.id = this.recordId(this.cfg);
         const levels = this.levelsFor(this.cfg);
@@ -475,7 +482,7 @@ KC.mission.safari = {
         this.pace = d.paces.find(p => p.id === this.cfg.pace) || d.paces[1];
         this.practice = this.pace.callMs === 0;
         this.calls = 0; this.right = 0; this.firstTry = 0; this.misses = 0;
-        this.hoRight = 0; this.hoTotal = 0;
+        this.hoRight = 0; this.hoTotal = 0; this.hints = 0; this.exLog = [];
         this.times = []; this.missMap = {};
         this.done = 0; this.byJunie = 0; this.keys = 0; this.par = 0; this.tasksTotal = 0;
         this.resultLines = null; this.resultIndex = 0;
@@ -640,6 +647,7 @@ KC.mission.safari = {
         const ho = (this.cfg.handsOff === "off" && this.cfg.stop !== "core") ? [] :
             d.handsOff.filter(fits).map(x => ({ type: "hands", stop: x[0], keys: x[1], action: x[2], id: x[0] + ":" + x[1] }));
         const missed = this._getRecord().missed;
+        if (this.qualify || this.exam) return this._dealDeck(press.concat(ho));
         const pick = [];
         const n = this.cfg.round;
         // About one Hands off question in four, unless Snippy's Core alone.
@@ -655,6 +663,29 @@ KC.mission.safari = {
             while (tries < 40 && pick.slice(-Math.min(5, Math.floor(pool.length / 2))).some(p => p.id === it.id || (p.type === it.type && p.action === it.action)));
             pick.push(it);
         }
+        return pick;
+    },
+
+    // v3.115.0: deal without repeats. A qualifying round is half the list, rounded up: the
+    // shortcuts missed last round first, then the ones not dealt last round, so two rounds in
+    // a row cover the whole station. The exam deals 30 from every station.
+    _dealKey: function() { return `${this.cfg.platform || "ms"}:${this.cfg.reader}`; },
+    qualifySize: function(cfg) {
+        const d = GAME_DATA.safari, r = cfg.reader;
+        const topics = cfg.station === "core" ? ["core"] : this.stationPart(cfg.station, cfg.platform).topics;
+        const fits = x => topics.indexOf(x[0]) !== -1 && (!x[3] || x[3] === r);
+        return Math.ceil((d.press.filter(fits).length + d.handsOff.filter(fits).length) / 2);
+    },
+    _dealDeck: function(all) {
+        const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+        const n = this.exam ? Math.min(this.EXAM_CALLS, all.length) : Math.ceil(all.length / 2);
+        const deal = (this._getRecord().deal || {})[this._dealKey()] || { last: [], missed: [] };
+        const pool = shuffle(all.slice());
+        const rank = it => this.exam ? 0 : deal.missed.indexOf(it.id) !== -1 ? 0 : deal.last.indexOf(it.id) === -1 ? 1 : 2;
+        pool.sort((a, b) => rank(a) - rank(b));
+        const pick = shuffle(pool.slice(0, n));
+        // Not the same action twice in a row, where it can be helped.
+        for (let i = 1; i < pick.length; i++) if (pick[i].action === pick[i - 1].action) { const j = (i + 2) % pick.length; const t = pick[i]; pick[i] = pick[j]; pick[j] = t; }
         return pick;
     },
 
@@ -709,6 +740,8 @@ KC.mission.safari = {
         if (plain && e.code === "Slash") { this._say(c.text); return; }
         if (plain && e.code === "Equal") { this._say(this._status()); return; }
         if (plain && e.code === "Backslash") {
+            // v3.115.0: a hint counts as a miss.
+            if (!c.hinted) { c.hinted = true; this.hints = (this.hints || 0) + 1; if (!c.misses) { c.misses = 1; this.missMap[c.it.id] = (this.missMap[c.it.id] || 0) + 1; } }
             this._say(c.it.type === "press" ? `The keys are ${this.speakKeys(c.it.keys)}.` : `It is ${c.it.keys}.`);
             return;
         }
@@ -1384,7 +1417,7 @@ KC.mission.safari = {
         const ex = this.exam;
         if (!ex || !this.isActive) return;
         const was = ex.phase;
-        if (was === 0) { ex.pts += this.firstTry; ex.total += this.calls; }
+        if (was === 0) { ex.pts += this.firstTry; ex.total += this.calls; this._examCallsLog(); }
         ex.phase++;
         const wingName = this.WINGS[was % this.WINGS.length] || "";
         const wing = was >= 0 ? `${wingName.charAt(0).toUpperCase()}${wingName.slice(1)} is restored. ` : "";
@@ -1420,7 +1453,24 @@ KC.mission.safari = {
         if (!this.exam || !this._exSnap) return;
         const d = this.done - this._exSnap.d, j = this.byJunie - this._exSnap.j;
         this.exam.pts += d; this.exam.total += d + j;
+        for (let i = 0; i < d + j; i++) this.exLog.push({ st: "edit", ok: i < d });
         this._exSnap = null;
+    },
+
+    // v3.115.0: which station each exam point came from, so a failed exam can name the weakest.
+    _stationOfTopic: function(t) { const st = GAME_DATA.safari.stations.find(x => this.stationPart(x.id, this.cfg.platform).topics.indexOf(t) !== -1); return st ? st.id : "edit"; },
+    _stationOfRoom: function(rid) {
+        const st = GAME_DATA.safari.stations.find(x => this.stationPart(x.id, this.cfg.platform).rooms.some(l => { const L = GAME_DATA.safari.levels.find(y => y.id === l); return L && L.room === rid; }));
+        return st ? st.id : "edit";
+    },
+    _examCallsLog: function() {
+        this.deck.slice(0, this.calls).forEach(it => this.exLog.push({ st: this._stationOfTopic(it.stop), ok: !this.missMap[it.id] }));
+    },
+    _examWeakest: function() {
+        const by = {};
+        this.exLog.forEach(x => { by[x.st] = by[x.st] || { r: 0, t: 0 }; by[x.st].t++; if (x.ok) by[x.st].r++; });
+        return Object.keys(by).map(id => ({ id: id, r: by[id].r, t: by[id].t, p: by[id].r / by[id].t }))
+            .filter(x => x.p < this.EXAM_PASS / 100).sort((a, b) => a.p - b.p).slice(0, 3);
     },
 
     // Practice rooms for the exam: every station's rooms for the platform.
@@ -1456,10 +1506,10 @@ KC.mission.safari = {
         const lv = this.level.id;
         let clear = false, acc = 0, lines = [], verdict;
         const mins = Math.round((performance.now() - this.startedAt) / 6000) / 10;
-        let guide = null, batchBonus = 0;
+        let guide = null, batchBonus = 0, deal = null;
         if (this.exam) {
             const ex = this.exam;
-            if (ex.phase === 0) { ex.pts += this.firstTry; ex.total += this.calls; ex.phase = 0.5; }
+            if (ex.phase === 0) { ex.pts += this.firstTry; ex.total += this.calls; ex.phase = 0.5; this._examCallsLog(); }
             this._examTally();
             if (this.state === "ROOM" || this.rTasks) { /* rooms are counted as they go */ }
             acc = ex.total ? Math.floor(ex.pts / ex.total * 100) : 0;
@@ -1467,9 +1517,11 @@ KC.mission.safari = {
             lines.push(`${why === "complete" ? "Shortcut Safari complete." : "You ended the exam."} ${ex.pts} of ${ex.total} right, first time and without help: ${acc} percent. The pass mark is ${this.EXAM_PASS}.`);
             lines.push(`Calls: ${this.firstTry} of ${this.calls} right first time.${this.hoTotal ? ` Hands off questions: ${this.hoRight} of ${this.hoTotal}.` : ""} Hints: ${this.hints || 0}.`);
             lines.push(`Time: ${mins} minutes.`);
+            const weak = clear ? [] : this._examWeakest();
+            if (weak.length) lines.push(`Weakest stations: ${weak.map(w => `${this.station(w.id).name}, ${w.r} of ${w.t}`).join("; ")}. Go back to their Call signs, and their practice rooms.`);
             verdict = clear
                 ? "The Earth Archive is restored. Commander Keyboard: Free! Thank you, Cadet. While I was in there, I kept working on something. Years of it. Neuroplasticity: training your ears to do more. The Away Missions are open."
-                : (why === "complete" ? "Junie: Not yet. The Archive is still corrupted, and Commander Keyboard is still inside. Practise at the stations, then try again." : "Junie: The Archive will wait. Commander Keyboard says he is fine. He is not fine.");
+                : (why === "complete" ? `Junie: Not yet. The Archive is still corrupted, and Commander Keyboard is still inside. ${weak.length ? `Practise at ${weak.map(w => this.station(w.id).name).join(" and ")}` : "Practise at the stations"}, then try again.` : "Junie: The Archive will wait. Commander Keyboard says he is fine. He is not fine.");
         } else if (this.level.room) {
             const total = this.rTasks.length;
             acc = Math.floor(this.done / total * 100);
@@ -1494,13 +1546,17 @@ KC.mission.safari = {
         } else if (lv === "calls") {
             const asked = Math.max(1, this.calls);
             acc = Math.floor(this.firstTry / asked * 100);
-            clear = why === "complete" && !this.practice && acc >= this.CLEAR_ACC;
+            clear = why === "complete" && this.qualify && !this.practice && acc >= this.QUALIFY_PASS;
+            if (this.qualify && why === "complete") deal = { last: this.deck.map(x => x.id), missed: this.deck.filter(x => this.missMap[x.id]).map(x => x.id) };
             const avg = this.times.length ? this.times.reduce((a, b) => a + b, 0) / this.times.length : 0;
             lines.push(`${why === "complete" ? "Round complete." : "You ended the round."} ${this.right} of ${this.calls} ${this.cfg.core ? "questions" : "calls"} right, ${this.firstTry} first time.`);
-            lines.push(`Accuracy: ${acc} percent. ${this.misses} ${this.misses === 1 ? "miss" : "misses"}.`);
+            lines.push(`Accuracy: ${acc} percent. ${this.misses} ${this.misses === 1 ? "miss" : "misses"}${this.hints ? `, ${this.hints} ${this.hints === 1 ? "hint" : "hints"}` : ""}.${this.qualify ? ` A qualifying round, pass mark ${this.QUALIFY_PASS} percent.` : " A practice round."}`);
             lines.push(this.times.length ? `Average time to the right keys: ${avg.toFixed(1)} seconds.` : "No calls timed.");
             if (this.hoTotal) lines.push(`Hands off questions: ${this.hoRight} of ${this.hoTotal} right.`);
-            verdict = clear ? "Junie: Efficient. I approve. I may laminate your score." : (this.practice ? "Junie: Good practice. Try Steady when you are ready." : `Junie: Clear the level with ${this.CLEAR_ACC} percent on Steady or Sharp.`);
+            verdict = clear ? "Junie: Qualified. This station counts toward Shortcut Safari. I may laminate your score."
+                : !this.qualify ? "Junie: Good practice. A practice round doesn't count toward Shortcut Safari; a qualifying round does."
+                : this.practice ? `Junie: Good practice. To qualify, score ${this.QUALIFY_PASS} percent on Steady or Sharp.`
+                : `Junie: Not yet. A qualifying round needs ${this.QUALIFY_PASS} percent, and a hint counts as a miss. The ones you missed come first next time.`;
         } else {
             const total = this.tasksTotal;
             acc = total ? Math.floor(this.done / total * 100) : 0;
@@ -1534,7 +1590,7 @@ KC.mission.safari = {
             right: this.exam ? this.exam.pts : lv === "calls" || lv === "guide" ? this.right : this.done,
             total: this.exam ? this.exam.total : lv === "calls" || lv === "guide" ? this.calls : this.tasksTotal, platform: this.cfg.platform,
             acc: acc, keys: this.keys, par: this.par, clear: clear, hints: this.level.room ? this.hints : undefined,
-            gStop: lv === "guide" ? this.g.stop : undefined, gBatch: lv === "guide" ? this.g.b + 1 : undefined, gDone: lv === "guide" ? why === "complete" : undefined }, clear, missed, guide);
+            gStop: lv === "guide" ? this.g.stop : undefined, gBatch: lv === "guide" ? this.g.b + 1 : undefined, gDone: lv === "guide" ? why === "complete" : undefined, qualify: lv === "calls" ? !!this.qualify : undefined }, clear, missed, guide, deal);
         this.resultLines = this.cfg.core ? lines.map(l => l.replace(/Junie:/g, "Snippy:")) : lines;
         this.resultIndex = 0;
         // An Earth Archive animal for a cleared level or a finished batch: one more piece of the Archive mended.
@@ -1576,20 +1632,23 @@ KC.mission.safari = {
             cleared: (rec.cleared && typeof rec.cleared === "object") ? rec.cleared : {},
             missed: (rec.missed && typeof rec.missed === "object") ? Object.assign({}, rec.missed) : {},
             guide: (rec.guide && typeof rec.guide === "object") ? rec.guide : {},
-            rounds: typeof rec.rounds === "number" ? rec.rounds : 0
+            rounds: typeof rec.rounds === "number" ? rec.rounds : 0,
+            deal: (rec.deal && typeof rec.deal === "object") ? rec.deal : {}
         };
     },
 
     // mission_records["D05-SAFARI"] = { history (last 50), cleared {level}, missed {stop:keys: count},
     //   guide {"stop:reader": batches done}, rounds }.
-    _record: function(entry, clear, missed, guide) {
+    _record: function(entry, clear, missed, guide, deal) {
         const p = KC.state && KC.state.profile;
         if (!p) return;
         p.mission_records = p.mission_records || {};
         const rec = this._getRecord();
         const cleared = Object.assign({}, rec.cleared);
         if (clear) cleared[this._clearKey(this.level.id)] = true;
-        p.mission_records[this.id] = { history: rec.history.concat([entry]).slice(-this.RECENT_MAX), cleared: cleared, missed: missed, guide: guide || rec.guide, rounds: rec.rounds + 1 };
+        const deals = Object.assign({}, rec.deal);
+        if (deal) deals[this._dealKey()] = deal;
+        p.mission_records[this.id] = { history: rec.history.concat([entry]).slice(-this.RECENT_MAX), cleared: cleared, missed: missed, guide: guide || rec.guide, rounds: rec.rounds + 1, deal: deals };
         if (KC.core && KC.core.saveProgress) KC.core.saveProgress();
     },
 
@@ -1715,10 +1774,10 @@ Object.assign(KC.hub, {
         "The goal. Learn your screen reader's own commands: reading, lists of links and headings, the time, the status bar, speech and the screen reader's own menu. Choose NVDA, JAWS or Narrator on the Screen reader row, row 3; each has its own commands and its own saved progress.",
         "Hands off, always. Screen reader commands use the Insert key, or Caps Lock, and they go to your screen reader, never to the game. Some would even close it. So here you never press them. Snippy says the keys, and you try them for real later, in any window.",
         "Level 1, Field Guide. Snippy teaches one batch of up to 5 commands: what it does and its keys, then Enter to go on. Then a short quiz: Snippy names the command, and you choose its keys from three answers with Up and Down, then Enter. A miss tells you the answer, and that one comes back later. Each one has to be right twice without help. There is no clock. Each finished batch is saved, and the Level row says how many you have learned.",
-        "Level 2, Quiz. Snippy asks about commands from every batch, the ones you missed most more often. Choose the keys from three with Up, Down and Enter. Calls per round, row 5, sets the length.",
+        "Level 2, Quiz. Snippy asks about commands from every batch. Choose the keys from three with Up, Down and Enter. The Round row, row 5, chooses a qualifying round or a practice round. A qualifying round asks half of your screen reader's commands, never the same one twice, and the ones you missed come first next time, so two rounds cover them all. Pass it with 80 percent on Steady or Sharp, where Backslash for the answer counts as a miss, and Snippy's Core counts toward unlocking Shortcut Safari. A practice round is 10 questions and doesn't count.",
         "Keys during a round. Slash repeats the question. Backslash gives the answer, or the keys in the Field Guide. Equals gives the score. Escape ends the round.",
         "Pace, row 4. The Field Guide has no clock. On the Quiz, Practice has no clock, Steady gives 16 seconds a question and Sharp 8, with a soft tick in the last 3 seconds.",
-        "Your results. Answers right, accuracy and the commands you missed most. You earn 1 Data Block for each right answer, 5 for each new Field Guide batch, and 20 the first time you clear a level: every batch for your screen reader on Level 1, or 85 percent on the Quiz on Steady or Sharp. Each round is saved in History, row 6."
+        "Your results. Answers right, accuracy and the commands you missed most. You earn 1 Data Block for each right answer, 5 for each new Field Guide batch, and 20 the first time you clear a level: every batch for your screen reader on Level 1, or passing a qualifying Quiz. Each round is saved in History, row 6."
     ],
 
     HOWTO_ROOMS: {
@@ -1745,7 +1804,7 @@ Object.assign(KC.hub, {
             "Part 2, one of the Captain's orders, in a real edit box, as at the Text Editing station.",
             "Part 3, a short job in each practice room: two jobs in each.",
             "Part 4, the sign on the Captain's Chair: delete the word NOT.",
-            "Unlocking. Shortcut Safari opens once you have cleared Call signs at every station, or the Quiz at Snippy's Core: 85 percent on Steady or Sharp. Either platform counts for Office and Comms.",
+            "Unlocking. Shortcut Safari opens once you have passed a qualifying Call signs round at every station, the Quiz at Snippy's Core included: 80 percent on Steady or Sharp. Either platform counts for Office and Comms. You don't have to finish the Field Guides or the practice rooms first.",
             "Passing. 85 percent of everything, right first time and without help. A hint with Backslash costs that point, and an order Junie does for you when time runs out doesn't count. Escape ends the exam.",
             "Rows. Platform, Microsoft or Google, chooses the Office and Comms parts. Screen reader chooses the Hands off questions and quick keys. Pace sets the clock for calls and orders; the practice rooms have no clock.",
             "Your results. Your score, the calls and the time. You earn 1 Data Block for each point, and 50 the first time you pass. Each run is saved in History."
@@ -1754,7 +1813,8 @@ Object.assign(KC.hub, {
         const out = [
             `The goal. ${st.blurb} Start with Level 1, the Field Guide, which tells you the keys. When you know them, Call signs tests you, then the practice rooms put them to work.`,
             "Level 1, Field Guide. Junie teaches one batch of up to 5 shortcuts. For each one she says the action and the keys, for example: Text editing: copy. Control C. Press it now. Hold the keys together. Then a short quiz: she says only the action, you press the keys. A miss tells you the keys, and that one comes back later. Each shortcut has to be right twice without help. There is no clock. Each finished batch is saved, and the Topic or Level row says how many you have learned.",
-            "Level 2, Call signs. Junie names a topic and an action, for example: Text editing, copy. Press the shortcut. A right answer chimes and the next call comes. A wrong one makes a low tone and tells you what you pressed. After two misses on one call, Junie tells you the keys."
+            "Level 2, Call signs. Junie names a topic and an action, for example: Text editing, copy. Press the shortcut. A right answer chimes and the next call comes. A wrong one makes a low tone and tells you what you pressed. After two misses on one call, Junie tells you the keys. Call signs is open from the start; you don't have to finish the Field Guide first.",
+            "The Round row. A qualifying round is half of the station's shortcuts, Hands off questions included, never the same one twice. The ones you missed come first next time, then the ones you didn't get, so two rounds in a row cover the whole station. Pass with 80 percent on Steady or Sharp, where Backslash for the keys counts as a miss, and the station counts toward unlocking Shortcut Safari. A practice round is 10 calls from the Topic you choose; it doesn't count."
         ];
         if (st.platforms) out.push("Platform. Microsoft or Google. Each platform has its own shortcuts, practice rooms and saved progress, so you can learn both.");
         out.push("Hands off. Some shortcuts belong to the browser, Windows, another program or your screen reader, and pressing them here would close the game or the window. For those, Junie asks which keys do something, and you choose from three answers with Up and Down, then Enter. Never press them. The Hands off row turns these on or off.");
@@ -1769,8 +1829,8 @@ Object.assign(KC.hub, {
     sfSettings: function() {
         const mode = this.sfMode;
         const d = mode === "exam" ? { reader: "nvda", pace: "steady", platform: "ms" }
-            : mode === "core" ? { level: "guide", reader: "nvda", pace: "steady", round: 10 }
-            : { level: "guide", stop: "all", handsOff: "mixed", reader: "nvda", pace: "steady", round: 20, platform: "ms" };
+            : mode === "core" ? { level: "guide", reader: "nvda", pace: "steady", round: "qualify" }
+            : { level: "guide", stop: "all", handsOff: "mixed", reader: "nvda", pace: "steady", round: "qualify", platform: "ms" };
         const key = mode === "exam" ? "safari_exam" : mode === "core" ? "safari_core" : "safari_st_" + mode;
         const p = KC.state && KC.state.profile;
         let s;
@@ -1783,6 +1843,7 @@ Object.assign(KC.hub, {
             s = p.settings[key];
         }
         Object.keys(d).forEach(k => { if (s[k] === undefined) s[k] = d[k]; });
+        if (s.round !== undefined && s.round !== 10 && s.round !== "qualify") s.round = "qualify";   // v3.115.0: 20 and 30 call rounds became qualifying rounds
         if (mode !== "exam") {
             const lv = KC.mission.safari.levelsFor(Object.assign({}, s, { station: mode, exam: false }));
             if (!lv.some(x => x.id === s.level)) s.level = "guide";
@@ -1832,15 +1893,18 @@ Object.assign(KC.hub, {
                 const ids = ["all"].concat(this.sfTopics());
                 const S = d.stops.find(x => x.id === (ids.indexOf(s.stop) === -1 ? "all" : s.stop));
                 const learned = s.level === "guide" ? this.sfLearned(S.id === "all" ? this.sfTopics() : [S.id]) : "";
-                return `Topic, Levels 1 and 2: ${S.name}${S.detail ? `, ${S.detail}` : ""}${learned}${pos(this.sfPos(ids, S.id))}`; }
-            case "handsOff": { const H = d.handsOffModes.find(x => x.id === s.handsOff) || d.handsOffModes[0]; return `Hands off questions, Levels 1 and 2: ${H.name}${pos(this.sfPos(d.handsOffModes.map(x => x.id), H.id))}`; }
+                return `Topic, Field Guide and practice rounds: ${S.name}${S.detail ? `, ${S.detail}` : ""}${learned}${pos(this.sfPos(ids, S.id))}`; }
+            case "handsOff": { const H = d.handsOffModes.find(x => x.id === s.handsOff) || d.handsOffModes[0]; return `Hands off questions, Field Guide and practice rounds: ${H.name}${pos(this.sfPos(d.handsOffModes.map(x => x.id), H.id))}`; }
             case "reader": { const R = d.readers.find(x => x.id === s.reader) || d.readers[0]; return `Screen reader: ${R.name}${pos(this.sfPos(d.readers.map(x => x.id), R.id))}`; }
             case "pace": { const P = d.paces.find(x => x.id === s.pace) || d.paces[1]; return `Pace: ${this.sfCore() ? ({ practice: "Practice, no clock", steady: "Steady, 16 seconds a question", sharp: "Sharp, 8 seconds a question" })[P.id] : P.name}${pos(this.sfPos(d.paces.map(x => x.id), P.id))}`; }
-            case "round": return `${this.sfCore() ? "Questions per round, Quiz" : "Calls per round, Level 2"}: ${s.round}${pos(this.sfPos(d.roundSizes, s.round))}`;
+            case "round": {
+                const n = KC.mission.safari.qualifySize(Object.assign({}, s, { station: this.sfMode }));
+                const what = s.round === "qualify" ? `Qualifying, ${n} ${this.sfCore() ? "questions" : "calls"}, half the list, counts toward Shortcut Safari` : `Practice, 10 ${this.sfCore() ? "questions" : "calls"}, doesn't count`;
+                return `Round, ${this.sfCore() ? "Quiz" : "Level 2"}: ${what}${pos(this.sfPos(d.roundSizes, s.round))}`; }
             case "history": { const n = KC.mission.safari._getRecord().history.length; return n ? `History: ${n} ${n === 1 ? "round" : "rounds"} saved, press Enter to review` : "History: no rounds saved yet"; }
             case "start": {
                 const miss = this.sfExam() ? this.sfExamMissing() : [];
-                return miss.length ? `Start mission: locked. Clear Call signs at every station first. Still to clear: ${miss.join(", ")}` : this.startRowLabel(this.sfTitle()); }
+                return miss.length ? `Start mission: locked. Pass a qualifying Call signs round at every station first. Still to pass: ${miss.join(", ")}` : this.startRowLabel(this.sfTitle()); }
         }
         return "";
     },
@@ -1926,7 +1990,7 @@ Object.assign(KC.hub, {
         if (KC.setupHelp) KC.setupHelp.textHoldUntil = 0;
         if (row === "howto") { KC.setupHelp.openGuide(this.sfTitle().toUpperCase(), this.sfHowtoFor(), () => this.renderSafariSetup(false)); return; }
         if (row === "history") { this.openSafariHistory(); return; }
-        if (this.sfExam() && this.sfExamMissing().length) { KC.mission.safari._say(`Locked. ${this.sfExamMissing().length} stations still need Call signs cleared: ${this.sfExamMissing().join(", ")}.`); return; }
+        if (this.sfExam() && this.sfExamMissing().length) { KC.mission.safari._say(`Locked. ${this.sfExamMissing().length} stations still need a qualifying Call signs round: ${this.sfExamMissing().join(", ")}.`); return; }
         KC.state.status = "ACTIVE_TYPING";
         KC.mission.activeHandler = KC.handlers.safari;
         if (KC.input && KC.input.flush) KC.input.flush();
