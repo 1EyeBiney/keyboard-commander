@@ -1,4 +1,4 @@
-/* mission_safari_rooms.js - v0.6.0 (game v3.112.0)
+/* mission_safari_rooms.js - v0.7.0 (game v3.113.0)
  *
  * Shortcut Safari practice rooms: small pretend versions of real programs,
  * read aloud by the game, where Junie gives one job at a time and you use
@@ -1502,6 +1502,171 @@ GAME_DATA.safari.levels.push(
     R.gsheet.exam = [ Object.assign({}, C.tasks[0], { ok: "A1." }), R.gsheet.tasks[5] ];
 })();
 
+
+/* -------------------------------------------------------------------------
+ *  Briefing room (v3.113.0): PowerPoint basics, for the Office station
+ *  (Microsoft), kept light. The slide list (Up and Down), Control M for a
+ *  new slide, Delete, F6 between the slide list and the slide, Tab through
+ *  the boxes on a slide, typing to fill one (Escape finishes), F5 and
+ *  Shift F5 for the slide show, Space and Backspace through it, Escape out.
+ * ------------------------------------------------------------------------- */
+GAME_DATA.safari.levels.push(
+    { id: "room_ppt", n: 14, name: "Briefing room", detail: "a PowerPoint practice room, the basics", room: "ppt" }
+);
+
+GAME_DATA.safari.rooms.ppt = {
+    name: "Briefing room",
+    intro: "Junie: Briefing room. The Captain's parade briefing, in PowerPoint. Four slides. You start in the slide list: Up and Down move through the slides. I give you one job at a time.",
+    SLIDES: [
+        { title: "Parade briefing", body: "By the Captain" },
+        { title: "Why a parade", body: "Because I said so." },
+        { title: "Parade route", body: "Deck 3, then Deck 3 again." },
+        { title: "Questions", body: "There will be no questions." }
+    ],
+    tasks: [
+        { say: "Move to slide 3, Parade route.", hint: "Down Arrow in the slide list.",
+          check: st => st.pane === "list" && st.cur === 2 && !st.show, ok: "Parade route." },
+        { say: "Add a new slide after it.", hint: "Control M.",
+          check: st => st.slides.length >= 5 && st.slides[3] && st.slides[3].isNew, ok: "Slide 4, empty. The Captain will fill it with himself." },
+        { say: "Go to the slide itself, to work on it.", hint: "F6 moves between the slide list and the slide. On a laptop you may need the Fn key.",
+          check: st => st.pane === "slide" && st.cur === 3, ok: "The slide. It has a title box and a content box." },
+        { say: "Give it the title: Snacks. Tab to the title box, type, then Escape.", hint: "Tab until you hear Title. Type Snacks. Escape finishes typing.",
+          check: (st, m) => st.slides[3] && m._has(st.slides[3].title, "snacks") && !st.editing, ok: "Snacks. The most popular slide." },
+        { say: "Start the slide show from the first slide.", hint: "F5.",
+          check: st => st.show && st.showFrom === 0, ok: "The slide show." },
+        { say: "Go forward to slide 3.", hint: "Spacebar goes to the next slide. Right Arrow and Page Down do too.",
+          check: st => st.show && st.at === 2, ok: "Parade route." },
+        { say: "Go back one slide.", hint: "Backspace goes back. Left Arrow and Page Up do too.",
+          check: st => st.show && st.at === 1 && st.backs > 0, ok: "Why a parade. Still no reason." },
+        { say: "Leave the slide show.", hint: "Escape.",
+          check: st => !st.show && st.shows > 0, ok: "Back to editing." },
+        { say: "Start the slide show from the current slide, your Snacks slide.", hint: "Shift F5 starts from the slide you are on.",
+          check: st => st.show && st.showFrom === 3, ok: "Snacks, on the big screen. The Briefing room is clear." }
+    ],
+
+    make: function() {
+        return { slides: this.SLIDES.map(x => Object.assign({}, x)), cur: 0, pane: "list", obj: -1, editing: null,
+            show: false, at: 0, showFrom: -1, shows: 0, backs: 0, undo: [], last: null };
+    },
+    OBJ: ["title", "body"],
+    objName: function(o) { return o === "title" ? "Title" : "Content"; },
+    slideLine: function(st, i) { const x = st.slides[i]; return `Slide ${i + 1}, ${x.title || "empty title"}, ${i + 1} of ${st.slides.length}.`; },
+
+    render: function(st) {
+        if (st.show) { const x = st.slides[st.at]; return `SLIDE SHOW — SLIDE ${st.at + 1} OF ${st.slides.length}\n\n${(x.title || "").toUpperCase()}\n\n${x.body || ""}\n\n(Space: next | Backspace: previous | Escape: end the show)`; }
+        const list = st.slides.map((x, i) => `${i === st.cur ? ">" : " "} ${i + 1}. ${x.title || "(empty title)"}`).join("\n");
+        const x = st.slides[st.cur];
+        const box = o => `${st.pane === "slide" && this.OBJ[st.obj] === o ? "> " : "  "}${this.objName(o)}: ${x[o] || "(click to add)"}`;
+        return `PARADE BRIEFING.PPTX — ${st.pane === "list" ? "SLIDE LIST" : "SLIDE " + (st.cur + 1)}\n\n${list}\n\n${box("title")}\n${box("body")}${st.editing ? "\n\n(Typing. Escape finishes.)" : ""}`;
+    },
+
+    wants: function(e, st) {
+        if ((e.key === "F5" || e.key === "F6") && !e.ctrlKey && !e.altKey) return true;
+        return e.key === "Escape" && (st.show || !!st.editing);
+    },
+    typing: function(st) { return !!st.editing; },
+
+    startShow: function(st, m, from) {
+        st.show = true; st.at = from; st.showFrom = from; st.shows++;
+        m._oneField(false); st.editing = null;
+        const x = st.slides[from];
+        m._say(`Slide show. Slide ${from + 1}. ${x.title || ""}. ${x.body || ""}`);
+    },
+    endEdit: function(st, m) {
+        const o = st.editing; if (!o) return;
+        const v = m._oneFieldValue().replace(/\s+/g, " ").trim();
+        st.undo.push({ t: "text", i: st.cur, o: o, v: st.slides[st.cur][o] });
+        st.slides[st.cur][o] = v;
+        st.editing = null;
+        m._oneField(false);
+        m._say(`${this.objName(o)} placeholder${v ? ", " + v : ", empty"}.`);
+    },
+
+    key: function(e, st, m, inField) {
+        const ctrl = e.ctrlKey || e.metaKey, k = e.code;
+        if (st.editing) {
+            if (e.key === "Escape") { e.preventDefault(); this.endEdit(st, m); return; }
+            if (e.key === "Tab") { e.preventDefault(); this.endEdit(st, m); return; }
+            if (!inField) { e.preventDefault(); m._oneField(true); }
+            return;   // typing is native in the box
+        }
+        e.preventDefault();
+        if (e.repeat && e.key.indexOf("Arrow") !== 0) return;
+        const n = st.slides.length;
+        // ---- the slide show
+        if (st.show) {
+            const fwd = k === "Space" || e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === "PageDown" || k === "KeyN" || (e.key === "Enter" && !ctrl);
+            const bk = e.key === "Backspace" || e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "PageUp" || k === "KeyP";
+            if (e.key === "Escape") { st.show = false; m._say(`End of slide show. ${this.slideLine(st, st.cur)}`); return; }
+            if (fwd || bk) {
+                const i = st.at + (fwd ? 1 : -1);
+                if (i >= n) { m._say("End of slide show. Press Escape to exit."); return; }
+                if (i < 0) { m._soft(); return; }
+                st.at = i; if (bk) st.backs++;
+                const x = st.slides[i];
+                m._say(`Slide ${i + 1}. ${x.title || ""}. ${x.body || ""}`); return;
+            }
+            if (e.key === "Home" || e.key === "End") { st.at = e.key === "Home" ? 0 : n - 1; const x = st.slides[st.at]; m._say(`Slide ${st.at + 1}. ${x.title || ""}.`); return; }
+            m._soft(); return;
+        }
+        if (e.key === "F5") { this.startShow(st, m, e.shiftKey ? st.cur : 0); return; }
+        if (e.key === "F6") {
+            st.pane = st.pane === "list" ? "slide" : "list"; st.obj = -1;
+            m._say(st.pane === "slide" ? `Slide ${st.cur + 1}. Tab moves to the boxes on it.` : `Slide list. ${this.slideLine(st, st.cur)}`); return;
+        }
+        if (ctrl && !e.altKey && !e.shiftKey && k === "KeyM") {
+            st.slides.splice(st.cur + 1, 0, { title: "", body: "", isNew: true });
+            st.undo.push({ t: "add", i: st.cur + 1 });
+            st.cur++; st.obj = -1;
+            m._say(`New slide. Slide ${st.cur + 1}, Title and Content, ${st.cur + 1} of ${st.slides.length}.`); return;
+        }
+        if (ctrl && !e.altKey && !e.shiftKey && k === "KeyZ") {
+            const u = st.undo.pop();
+            if (!u) { m._say("Nothing to undo."); return; }
+            if (u.t === "add") { st.slides.splice(u.i, 1); st.cur = Math.min(st.cur, st.slides.length - 1); m._say(`Undo new slide. ${this.slideLine(st, st.cur)}`); }
+            else if (u.t === "del") { st.slides.splice(u.i, 0, u.x); st.cur = u.i; m._say(`Undo delete. ${this.slideLine(st, st.cur)}`); }
+            else if (u.t === "text") { st.slides[u.i][u.o] = u.v; m._say(`Undo typing.`); }
+            return;
+        }
+        if (st.pane === "list") {
+            const vert = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
+            if (vert || e.key === "Home" || e.key === "End") {
+                const b = st.cur;
+                st.cur = vert ? Math.max(0, Math.min(n - 1, st.cur + vert)) : (e.key === "Home" ? 0 : n - 1);
+                if (b === st.cur && vert) m._soft();
+                m._say(this.slideLine(st, st.cur)); return;
+            }
+            if (e.key === "Delete" || e.key === "Backspace") {
+                if (n <= 1) { m._soft(); return; }
+                const x = st.slides.splice(st.cur, 1)[0];
+                st.undo.push({ t: "del", i: st.cur, x: x }); st.last = "delete";
+                st.cur = Math.min(st.cur, st.slides.length - 1);
+                m._say(`Slide deleted. ${this.slideLine(st, st.cur)}`); return;
+            }
+            if (e.key === "Enter") { st.pane = "slide"; st.obj = -1; m._say(`Slide ${st.cur + 1}. Tab moves to the boxes on it.`); return; }
+            if (e.key === "Tab") { m._say("In the slide list, Up and Down move through the slides. F6 goes to the slide itself."); return; }
+            m._soft(); return;
+        }
+        // ---- the slide: Tab through the boxes, type to fill one
+        if (e.key === "Tab") {
+            st.obj = (st.obj + (e.shiftKey ? -1 : 1) + 2 + (st.obj === -1 && e.shiftKey ? 1 : 0)) % 2;
+            const o = this.OBJ[st.obj], v = st.slides[st.cur][o];
+            m._say(`${this.objName(o)} placeholder, ${v ? v : "empty"}. Type to fill it.`); return;
+        }
+        const o = this.OBJ[st.obj];
+        if (o && (e.key === "Enter" || (e.key.length === 1 && !ctrl && !e.altKey))) {
+            st.editing = o;
+            const start = e.key === "Enter" ? (st.slides[st.cur][o] || "") : (st.slides[st.cur][o] ? st.slides[st.cur][o] : "") + "";
+            m._oneField(true, `${this.objName(o)} placeholder`, e.key === "Enter" ? start : e.key, false);
+            if (e.key !== "Enter" && st.slides[st.cur][o]) { /* typing replaces a selected box's text, as in PowerPoint */ }
+            return;
+        }
+        if (e.key === "Delete" && o) { st.undo.push({ t: "text", i: st.cur, o: o, v: st.slides[st.cur][o] }); st.slides[st.cur][o] = ""; m._say(`${this.objName(o)} placeholder, empty.`); return; }
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") { m._say(st.obj === -1 ? "Tab moves to the boxes on the slide. F6 goes back to the slide list." : `${this.objName(o)} placeholder.`); return; }
+        m._soft();
+    }
+};
+
 Object.assign(KC.mission.safari, {
     ROOM_FIELDS: ["to", "subject", "body"],
 
@@ -1733,6 +1898,11 @@ Object.assign(KC.mission.safari, {
     R.gmail.exam = [
         T("gmail", 4, { ok: "Deleted." }),
         T("gmail", 6, { ok: "Sent mail." })
+    ];
+    R.ppt.examIntro = "The parade briefing, in PowerPoint.";
+    R.ppt.exam = [
+        T("ppt", 4, { ok: "The slide show." }),
+        T("ppt", 7, { say: "Leave the slide show.", ok: "Back to editing." })
     ];
     R.nav.exam = [
         T("nav", 3, { say: "Jump to the heading Order a meal.", ok: "The order form." }),
