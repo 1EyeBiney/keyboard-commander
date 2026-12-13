@@ -82,7 +82,7 @@ GAME_DATA.safari = {
           blurb: "Quick keys on a web page in browse mode, and the browser's own commands." },
         { id: "core",    name: "Snippy's Core", host: "Snippy", topics: ["core"], rooms: [],
           blurb: "Your screen reader's own commands, for NVDA, JAWS or Narrator." },
-        { id: "windows", name: "Windows and general", host: "Junie", topics: ["systems"], rooms: [],
+        { id: "windows", name: "Windows and general", host: "Junie", topics: ["systems"], rooms: ["room_files"],
           blurb: "Files and folders, the time and date, and the keys you use everywhere." }
     ],
     platforms: [
@@ -607,7 +607,7 @@ KC.mission.safari = {
 
     onKey: function(e) {
         if (["Control", "Shift", "Alt", "Meta"].indexOf(e.key) !== -1) return;
-        if (e.key === "Escape") return;                    // the ACTIVE_TYPING router
+        if (e.key === "Escape" && !(this.wantsKey && this.wantsKey(e))) return;   // the ACTIVE_TYPING router (a room may want it)
         if (this.state === "COMPLETE") {
             e.preventDefault();
             if (e.repeat) return;
@@ -1725,6 +1725,7 @@ Object.assign(KC.hub, {
         watch: "A four-line log with a list of orders, including Control F to find a word: type the word, then Enter. On Steady or Sharp the whole watch has a time limit.",
         room_comms: "A practice room: a pretend Outlook inbox that the game reads aloud. Up and Down move through the messages, Enter reads one, Delete deletes it and Control Z brings it back. Control R replies, Control Shift R replies to everyone, Control F forwards, and Control Shift M writes a new message; in Outlook Control N does too, but in a browser Control N opens a new window, so the room uses Control Shift M. In a message, Tab and Shift Tab move between the To, Subject and Message fields, which are real edit fields your screen reader reads, and Control Enter sends. Control 2 opens the calendar and Control 1 goes back to mail. Junie gives one job at a time. There is no clock; clear the room by doing every job with no hints. In the fields, Slash, Backslash and Equals type as usual.",
         room_cargo: "A practice room: a pretend Excel sheet, 8 columns and 12 rows, with the ship's cargo in the top corner. Each cell is read as its name and what is in it, such as C3, 64. Arrows move one cell, Control and an arrow jump to the edge of the data, Control Home goes to A1 and Control End to the last cell with data. Control G goes to a cell by name. Type a number and press Enter to put it in a cell. Shift Spacebar selects a row, Control Spacebar a column. Control Shift 4 formats as dollars, Control Shift 5 as a percentage, Control Semicolon types today's date, Alt Equals adds up the numbers above, then Enter puts in the total. Delete clears a cell and Control Z undoes. While you type in a cell, Slash, Backslash and Equals type as usual.",
+        room_files: "A practice room: the Captain's Documents folder in a pretend File Explorer, read aloud. Up and Down move and select, Home and End go to the first and last file, and a letter jumps to the next name that starts with it. Enter opens a folder or file, Backspace goes back. Spacebar selects the file you are on, Control and an arrow move without selecting, Control Spacebar adds or removes one file, Shift and an arrow select a run, Control A selects everything. Control C copies, Control X cuts, Control V pastes, Delete sends to the Recycle Bin and Control Z undoes. F2 renames, in a real edit field with the name selected: type the new name, Enter saves, Escape cancels. On some laptops F2 needs the Fn key.",
         room_nav: "A practice room: the Galley's web page in browse mode, read line by line, as your screen reader shows a real page. Down and Up Arrow read the next and previous line. The quick keys jump, and with Shift they jump backwards: H headings, 1 to 6 headings at that level, B buttons, E edit boxes, X checkboxes, C combo boxes, F form fields, T tables, G graphics, and for the screen reader you chose, D or R landmarks, R or A radio buttons, K links and P paragraphs. Tab moves through links and controls. On the edit box, Enter starts typing and Enter again finishes; on a real page your screen reader switches to focus mode there. Spacebar ticks a checkbox or chooses a radio button, Enter presses a button."
     },
 

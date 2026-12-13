@@ -204,3 +204,7 @@ body:has(#input-trap:focus) {
     resize: none;
 }
 #safari-room[hidden] { display: none; }
+/* v3.108.0: the rename field in the Ship's files room */
+#safari-rename { display: block; width: min(90%, 900px); margin: 1rem auto 0; font-size: calc(1.6rem * var(--font-scale, 1)); }
+#safari-rename input { display: block; width: 100%; font: inherit; background: transparent; color: inherit; border: 2px solid currentColor; padding: 0.3em; }
+#safari-rename[hidden] { display: none; }

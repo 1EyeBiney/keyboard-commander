@@ -69,7 +69,9 @@ KC.input = {
         }
 
         // --- BROWSER DEFAULTS WHITELIST ---
-        if (["F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12"].includes(e.key) || 
+        // v3.108.0: a Shortcut Safari practice room may need F2 (rename) or Escape (cancel the rename).
+        const roomWants = safari && KC.mission.safari && KC.mission.safari.wantsKey && KC.mission.safari.wantsKey(e);
+        if ((["F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12"].includes(e.key) && !roomWants) || 
             (e.ctrlKey && e.key.toLowerCase() === "r" && !safari)) {
             return;
         }
@@ -197,7 +199,7 @@ KC.input = {
 
         // --- ACTIVE TYPING ROUTER ---
         if (KC.state.status === "ACTIVE_TYPING") {
-            if (e.key === "Escape") {
+            if (e.key === "Escape" && !roomWants) {
                 e.preventDefault();
                 // v3.41: Full S6 killswitch — audio cleaned up before Hub transition.
                 if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro();

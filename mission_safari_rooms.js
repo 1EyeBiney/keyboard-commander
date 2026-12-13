@@ -1,4 +1,4 @@
-/* mission_safari_rooms.js - v0.1.0 (game v3.103.0)
+/* mission_safari_rooms.js - v0.2.0 (game v3.108.0)
  *
  * Shortcut Safari practice rooms: small pretend versions of real programs,
  * read aloud by the game, where Junie gives one job at a time and you use
@@ -620,6 +620,283 @@ GAME_DATA.safari.rooms = {
     }
 };
 
+
+/* -------------------------------------------------------------------------
+ *  Ship's files (v3.108.0): File Explorer, for the Windows and general
+ *  station. A pretend Documents folder, read aloud. Arrows move and select,
+ *  Control and an arrow move without selecting, Control Spacebar adds one,
+ *  Shift and an arrow select a run, Control A selects all, Enter opens,
+ *  Backspace goes back, a letter jumps by name, Control C, X and V copy,
+ *  cut and paste, Delete sends to the Recycle Bin, Control Z undoes, and
+ *  F2 renames in a real edit field (Enter saves, Escape cancels).
+ * ------------------------------------------------------------------------- */
+GAME_DATA.safari.levels.push(
+    { id: "room_files", n: 8, name: "Ship's files", detail: "a File Explorer practice room", room: "files" }
+);
+
+GAME_DATA.safari.rooms.files = {
+    name: "Ship's files",
+    intro: "Junie: Ship's files. The Captain's Documents folder, in File Explorer. He calls it organised. Up and Down move through the files, Enter opens a folder, Backspace goes back. I give you one job at a time.",
+    KINDS: { folder: "File folder", word: "Word document", excel: "Excel sheet", text: "Text document" },
+    start: [
+        { id: "logs", name: "Captain's logs", kind: "folder", parent: "root" },
+        { id: "parade", name: "Parade", kind: "folder", parent: "root" },
+        { id: "recipes", name: "Recipes", kind: "folder", parent: "root" },
+        { id: "cargo", name: "cargo manifest", kind: "excel", parent: "root" },
+        { id: "speech", name: "parade speech", kind: "word", parent: "root" },
+        { id: "song", name: "song lyrics", kind: "word", parent: "root" },
+        { id: "untitled", name: "untitled 7", kind: "text", parent: "root" },
+        { id: "log1", name: "log 1", kind: "text", parent: "logs" },
+        { id: "log2", name: "log 2", kind: "text", parent: "logs" },
+        { id: "log3", name: "log 3", kind: "text", parent: "logs" },
+        { id: "waffles", name: "space waffles", kind: "word", parent: "recipes" }
+    ],
+    OPEN: {
+        cargo: "The cargo manifest opens in Excel. It is the Cargo manifest room's job, so I close it again.",
+        speech: "The parade speech opens in Word. It begins: I. It is all about I. I close it again.",
+        song: "Amelia's song lyrics open in Word. Verse 1 of 40. I close it again, quickly.",
+        untitled: "Untitled 7 opens in Notepad. It is empty. I close it again.",
+        log1: "Captain's log 1: Today I was brave. I close it again.",
+        log2: "Captain's log 2: Today I was braver. I close it again.",
+        log3: "Captain's log 3: Junie did something. I was there. I close it again.",
+        waffles: "Space waffles: step 1, find Doctor Barb's waffle iron. I close it again."
+    },
+    tasks: [
+        { say: "Find the file parade speech.", hint: "Down Arrow until you hear parade speech. Or press P, for a name that starts with P.",
+          check: (st, m) => { const x = m.room.cur(st); return !!x && x.id === "speech"; }, ok: "That's the one." },
+        { say: "Rename it to: parade speech final.", hint: "F2 starts renaming, with the name selected, so typing replaces it. Type parade speech final, then Enter. On a laptop you may need the Fn key with F2.",
+          check: st => st.items.some(x => x.id === "speech" && x.name.toLowerCase().replace(/\s+/g, " ").trim() === "parade speech final") && !st.renaming, ok: "Final. The Captain will change it four more times." },
+        { say: "Open the folder Captain's logs.", hint: "Find Captain's logs with Up and Down, then Enter.",
+          check: st => st.cwd === "logs", ok: "Three logs. All about him." },
+        { say: "Select all three logs.", hint: "Control A selects everything in the folder.",
+          check: st => st.cwd === "logs" && ["log1", "log2", "log3"].every(id => st.sel.indexOf(id) !== -1), ok: "All three." },
+        { say: "Copy them.", hint: "Control C.",
+          check: st => st.clip && st.clip.mode === "copy" && ["log1", "log2", "log3"].every(id => st.clip.ids.indexOf(id) !== -1), ok: "Copied. The originals stay here." },
+        { say: "Go back to the Documents folder.", hint: "Backspace goes back to the last folder.",
+          check: st => st.cwd === "root", ok: "Documents." },
+        { say: "Open the Parade folder and paste the logs there. The Captain wants them read aloud at the parade.", hint: "Find Parade, Enter, then Control V.",
+          check: st => st.items.filter(x => x.parent === "parade" && /^log [123]/.test(x.name)).length >= 3, ok: "Pasted. Three logs, ready for a very long parade." },
+        { say: "Go back, and delete the file untitled 7. It is empty.", hint: "Backspace, find untitled 7, then Delete. It goes to the Recycle Bin.",
+          check: st => st.deleted.some(x => x.id === "untitled"), ok: "In the Recycle Bin." },
+        { say: "Select cargo manifest and song lyrics together, but not the file between them.", hint: "Move to cargo manifest, so it is selected. Then Control Down Arrow moves without selecting, and Control Spacebar adds song lyrics.",
+          check: st => st.sel.length === 2 && st.sel.indexOf("cargo") !== -1 && st.sel.indexOf("song") !== -1, ok: "Two files, and nothing between. Ship's files are clear." }
+    ],
+
+    make: function() {
+        return { items: this.start.map(x => Object.assign({}, x)), cwd: "root", focus: 0, sel: [], anchor: 0, clip: null,
+            deleted: [], undo: [], renaming: null, back: [], last: null, n: 0 };
+    },
+
+    list: function(st, folder) {
+        const by = (a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase(), undefined, { numeric: true });
+        const here = st.items.filter(x => x.parent === (folder || st.cwd));
+        return here.filter(x => x.kind === "folder").sort(by).concat(here.filter(x => x.kind !== "folder").sort(by));
+    },
+    cur: function(st) { return this.list(st)[st.focus] || null; },
+    folderName: function(st, id) { if (id === "root") return "Documents"; const f = st.items.find(x => x.id === id); return f ? f.name : "Documents"; },
+
+    speak: function(st, x, withSel) {
+        const L = this.list(st);
+        if (!x) return `${this.folderName(st, st.cwd)}, empty folder.`;
+        const on = st.sel.indexOf(x.id) !== -1;
+        return `${x.name}, ${this.KINDS[x.kind]}${withSel ? (on ? ", selected" : ", not selected") : ""}, ${L.indexOf(x) + 1} of ${L.length}.`;
+    },
+
+    render: function(st) {
+        const L = this.list(st);
+        const head = `${this.folderName(st, st.cwd).toUpperCase()}${st.cwd === "root" ? "" : "  (in Documents)"}\n\n`;
+        if (!L.length) return head + "  (This folder is empty.)";
+        return head + L.map((x, i) => `${i === st.focus ? ">" : " "}${st.sel.indexOf(x.id) !== -1 ? "*" : " "} ${x.name}${x.kind === "folder" ? "  [folder]" : ""}`).join("\n")
+            + (st.renaming ? "\n\n(Renaming: type the new name, Enter saves, Escape cancels.)" : "");
+    },
+
+    // Keys this room needs that the game normally leaves to the browser.
+    wants: function(e, st) { return (e.key === "F2" && !e.ctrlKey && !e.altKey) || (e.key === "Escape" && !!st.renaming); },
+    typing: function(st) { return !!st.renaming; },
+
+    open: function(st, m, folder, focusId) {
+        st.back.push(st.cwd);
+        st.cwd = folder; st.sel = [];
+        const L = this.list(st);
+        st.focus = focusId ? Math.max(0, L.findIndex(x => x.id === focusId)) : 0;
+        if (focusId) st.sel = [focusId];
+        st.anchor = st.focus;
+        const x = L[st.focus];
+        m._say(`${this.folderName(st, folder)}. ${L.length ? `${L.length} ${L.length === 1 ? "item" : "items"}. ${this.speak(st, x, !focusId)}` : "This folder is empty."}`);
+    },
+
+    renameStart: function(st, m) {
+        const x = this.cur(st);
+        if (!x) { m._soft(); m._say("Nothing to rename here."); return; }
+        st.renaming = x.id; st.sel = [x.id];
+        const box = this.field(true);
+        box.input.value = x.name;
+        box.input.focus();
+        try { box.input.setSelectionRange(0, x.name.length); } catch (err) { /* ok */ }
+    },
+    renameEnd: function(st, m, save) {
+        const x = st.items.find(i => i.id === st.renaming);
+        const box = this.field(false);
+        const v = box ? box.input.value.replace(/\s+/g, " ").trim() : "";
+        st.renaming = null;
+        if (box) box.input.value = "";
+        if (KC.els && KC.els.inputTrap) KC.els.inputTrap.focus();
+        if (!x) return;
+        if (!save || v === x.name) { m._say(`${save ? "Name unchanged" : "Rename cancelled"}. ${this.speak(st, x)}`); return; }
+        if (!v) { m._soft(); m._say(`A file needs a name. Rename cancelled. ${this.speak(st, x)}`); return; }
+        if (/[\\/:*?"<>|]/.test(v)) { m._soft(); m._say(`A file name can't contain any of these characters: backslash, slash, colon, star, question mark, quote, less than, greater than or bar. Rename cancelled.`); return; }
+        if (this.list(st).some(i => i !== x && i.name.toLowerCase() === v.toLowerCase())) { m._soft(); m._say(`There is already a file with that name here. Rename cancelled.`); return; }
+        st.undo.push({ t: "rename", id: x.id, name: x.name });
+        x.name = v;
+        const L = this.list(st); st.focus = L.indexOf(x); st.anchor = st.focus;
+        m._say(`Renamed. ${this.speak(st, x)}`);
+    },
+
+    // The rename field: one real edit field, so the screen reader reads it as you type.
+    field: function(show) {
+        let box = document.getElementById("safari-rename");
+        if (!box && !show) return null;
+        if (!box) {
+            box = document.createElement("div");
+            box.id = "safari-rename";
+            const l = document.createElement("label");
+            l.textContent = "Rename";
+            const el = document.createElement("input");
+            el.id = "safari-rename-input";
+            el.setAttribute("autocomplete", "off");
+            el.setAttribute("spellcheck", "false");
+            l.appendChild(el); box.appendChild(l);
+            (document.getElementById("game-terminal") || document.body).appendChild(box);
+        }
+        box.hidden = !show;
+        return { box: box, input: document.getElementById("safari-rename-input") };
+    },
+
+    key: function(e, st, m, inField) {
+        const ctrl = e.ctrlKey || e.metaKey, k = e.code;
+        if (st.renaming) {
+            if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); this.renameEnd(st, m, true); return; }
+            if (e.key === "Escape") { e.preventDefault(); this.renameEnd(st, m, false); return; }
+            if (!inField) { e.preventDefault(); const b = this.field(true); b.input.focus(); }
+            return;   // typing is native in the field
+        }
+        e.preventDefault();
+        const L = this.list(st), n = L.length;
+        const x = L[st.focus];
+        const moveTo = (i, mode) => {
+            if (!n) { m._say(`${this.folderName(st, st.cwd)}, empty folder.`); return; }
+            i = Math.max(0, Math.min(n - 1, i));
+            const edge = i === st.focus && (e.key !== "Home" && e.key !== "End");
+            st.focus = i;
+            if (mode === "move") { st.sel = [L[i].id]; st.anchor = i; }
+            else if (mode === "range") { const a = Math.min(st.anchor, i), b = Math.max(st.anchor, i); st.sel = L.slice(a, b + 1).map(y => y.id); }
+            if (edge) m._soft();
+            m._say(mode === "range" ? `${L[i].name}, ${st.sel.length} ${st.sel.length === 1 ? "item" : "items"} selected.` : this.speak(st, L[i], mode === "focus"));
+        };
+        if (e.key === "F2") { if (!e.repeat) this.renameStart(st, m); return; }
+        if (e.repeat && e.key.indexOf("Arrow") !== 0) return;
+        const vert = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
+        if (vert && !e.altKey) { moveTo(st.focus + vert, e.shiftKey ? "range" : ctrl ? "focus" : "move"); return; }
+        if (e.key === "ArrowUp" && e.altKey) { this.goBack(st, m, true); return; }
+        if ((e.key === "Home" || e.key === "End") && !e.altKey) { moveTo(e.key === "Home" ? 0 : n - 1, e.shiftKey ? "range" : (ctrl && !e.shiftKey) ? "focus" : "move"); return; }
+        if (ctrl && k === "Space") {
+            if (!x) { m._soft(); return; }
+            const i = st.sel.indexOf(x.id);
+            if (i === -1) st.sel.push(x.id); else st.sel.splice(i, 1);
+            st.anchor = st.focus;
+            m._say(`${x.name}, ${i === -1 ? "selected" : "not selected"}. ${st.sel.length} ${st.sel.length === 1 ? "item" : "items"} selected.`);
+            return;
+        }
+        if (k === "Space" && !ctrl && !e.altKey) {
+            if (!x) { m._soft(); return; }
+            if (st.sel.indexOf(x.id) === -1) st.sel.push(x.id);
+            st.anchor = st.focus;
+            m._say(`${x.name}, selected.`); return;
+        }
+        if (ctrl && k === "KeyA") { st.sel = L.map(y => y.id); m._say(n ? `${n} ${n === 1 ? "item" : "items"} selected.` : "This folder is empty."); return; }
+        if (e.key === "Enter" && !ctrl && !e.altKey) {
+            if (!x) { m._soft(); return; }
+            if (x.kind === "folder") { this.open(st, m, x.id); return; }
+            m._say(this.OPEN[x.id] || `${x.name} opens. I close it again.`); return;
+        }
+        if (e.key === "Backspace" || (e.altKey && e.key === "ArrowLeft")) { this.goBack(st, m, e.key !== "Backspace"); return; }
+        if (ctrl && (k === "KeyC" || k === "KeyX")) {
+            if (!st.sel.length) { m._soft(); m._say("Nothing is selected. Spacebar selects the file you are on."); return; }
+            st.clip = { mode: k === "KeyC" ? "copy" : "cut", ids: st.sel.slice() };
+            m._say(`${k === "KeyC" ? "Copied" : "Cut"}: ${st.sel.length} ${st.sel.length === 1 ? "item" : "items"}.`); return;
+        }
+        if (ctrl && k === "KeyV") { this.paste(st, m); return; }
+        if (e.key === "Delete") {
+            if (!st.sel.length) { m._soft(); m._say("Nothing is selected."); return; }
+            const gone = st.items.filter(y => st.sel.indexOf(y.id) !== -1);
+            st.items = st.items.filter(y => st.sel.indexOf(y.id) === -1);
+            gone.forEach(y => st.deleted.push(y));
+            st.undo.push({ t: "delete", list: gone });
+            st.sel = []; st.last = "delete";
+            const L2 = this.list(st); st.focus = Math.min(st.focus, Math.max(0, L2.length - 1));
+            if (L2[st.focus]) st.sel = [L2[st.focus].id];
+            m._say(`${gone.length === 1 ? gone[0].name : gone.length + " items"} moved to the Recycle Bin. ${L2.length ? this.speak(st, L2[st.focus]) : "This folder is empty."}`); return;
+        }
+        if (ctrl && k === "KeyZ") { this.undoOne(st, m); return; }
+        if (!ctrl && !e.altKey && /^Key[A-Z]$|^Digit[0-9]$/.test(k)) {
+            // Type a letter to jump to the next name that starts with it.
+            const ch = e.key.toLowerCase();
+            for (let s = 1; s <= n; s++) { const i = (st.focus + s) % n; if (L[i].name.toLowerCase().indexOf(ch) === 0) { moveTo(i, "move"); return; } }
+            m._soft(); return;
+        }
+        if (e.key === "Tab") { m._say("In File Explorer, Tab moves between the address bar, the folder tree and the file list. Here we stay in the file list."); return; }
+        m._soft();
+    },
+
+    goBack: function(st, m, up) {
+        if (st.cwd === "root") { m._soft(); m._say(up ? "Documents is the top folder here." : "Already in Documents, the top folder here."); return; }
+        const from = st.cwd, parent = (st.items.find(y => y.id === from) || {}).parent || "root";
+        st.cwd = parent; st.sel = [];
+        const L = this.list(st);
+        st.focus = Math.max(0, L.findIndex(y => y.id === from)); st.anchor = st.focus;
+        if (L[st.focus]) st.sel = [L[st.focus].id];
+        m._say(`${this.folderName(st, parent)}. ${L.length ? this.speak(st, L[st.focus]) : ""}`);
+    },
+
+    paste: function(st, m) {
+        if (!st.clip || !st.clip.ids.length) { m._soft(); m._say("Nothing to paste. Copy or cut first."); return; }
+        const src = st.items.filter(y => st.clip.ids.indexOf(y.id) !== -1);
+        if (!src.length) { m._soft(); m._say("Those files are gone."); return; }
+        if (src.some(y => y.id === st.cwd)) { m._soft(); m._say("A folder can't go inside itself."); return; }
+        const made = [];
+        if (st.clip.mode === "cut") {
+            src.forEach(y => { made.push({ id: y.id, parent: y.parent }); y.parent = st.cwd; });
+            st.undo.push({ t: "move", list: made });
+            st.clip = null;
+        } else {
+            src.forEach(y => {
+                let name = y.name;
+                const taken = nm => this.list(st).some(z => z.name.toLowerCase() === nm.toLowerCase());
+                if (taken(name)) { name = `${y.name} - Copy`; let c = 2; while (taken(name)) name = `${y.name} - Copy (${c++})`; }
+                const nw = Object.assign({}, y, { id: `${y.id}_c${++st.n}`, name: name, parent: st.cwd });
+                st.items.push(nw); made.push(nw.id);
+                st.items.filter(z => z.parent === y.id).forEach(z => st.items.push(Object.assign({}, z, { id: `${z.id}_c${++st.n}`, parent: nw.id })));
+            });
+            st.undo.push({ t: "copy", ids: made });
+        }
+        const L = this.list(st);
+        const ids = st.clip ? made : made.map(y => y.id);
+        st.sel = ids.slice();
+        st.focus = Math.max(0, L.findIndex(y => y.id === ids[0])); st.anchor = st.focus;
+        m._say(`Pasted ${src.length} ${src.length === 1 ? "item" : "items"} into ${this.folderName(st, st.cwd)}.`);
+    },
+
+    undoOne: function(st, m) {
+        const u = st.undo.pop();
+        if (!u) { m._soft(); m._say("Nothing to undo."); return; }
+        if (u.t === "delete") { u.list.forEach(y => { st.items.push(y); st.deleted = st.deleted.filter(z => z !== y); }); m._say(`Undo delete. ${u.list.length === 1 ? u.list[0].name : u.list.length + " items"} back.`); }
+        else if (u.t === "rename") { const y = st.items.find(z => z.id === u.id); if (y) y.name = u.name; m._say(`Undo rename. ${u.name}.`); }
+        else if (u.t === "move") { u.list.forEach(r => { const y = st.items.find(z => z.id === r.id); if (y) y.parent = r.parent; }); m._say("Undo move."); }
+        else if (u.t === "copy") { st.items = st.items.filter(z => u.ids.indexOf(z.id) === -1 && u.ids.indexOf(z.parent) === -1); m._say("Undo copy. The copies are gone."); }
+        const L = this.list(st); st.focus = Math.min(st.focus, Math.max(0, L.length - 1)); st.sel = st.sel.filter(id => L.some(y => y.id === id));
+    }
+};
+
 Object.assign(KC.mission.safari, {
     ROOM_FIELDS: ["to", "subject", "body"],
 
@@ -634,6 +911,7 @@ Object.assign(KC.mission.safari, {
 
     // The compose form: To, Subject and Message, real fields with labels.
     _roomForm: function(show) {
+        if (!show) { const rb = document.getElementById("safari-rename"); if (rb && !rb.hidden) { const had = rb.contains(document.activeElement); rb.hidden = true; if (had && KC.els && KC.els.inputTrap) KC.els.inputTrap.focus(); } }
         let box = document.getElementById("safari-room");
         if (!box && !show) return null;
         if (!box) {
@@ -668,8 +946,12 @@ Object.assign(KC.mission.safari, {
     },
 
     _roomFieldFocused: function() {
-        const box = document.getElementById("safari-room");
-        return !!box && !box.hidden && box.contains(document.activeElement);
+        return ["safari-room", "safari-rename"].some(id => { const box = document.getElementById(id); return !!box && !box.hidden && box.contains(document.activeElement); });
+    },
+
+    // Keys a practice room needs that the game would otherwise leave to the browser (F2) or use itself (Escape).
+    wantsKey: function(e) {
+        return this.isActive && this.state === "ROOM" && !!this.room && !!this.rs && !!this.room.wants && this.room.wants(e, this.rs);
     },
 
     // Move to the next (dir 1), previous (-1) or a given field.
@@ -788,6 +1070,11 @@ Object.assign(KC.mission.safari, {
         T("cargo", 8, { hint: "Control G, type C7, Enter, then Alt Equals and Enter.", ok: "Totalled." })
     ];
     R.nav.examIntro = "The Galley's web page, in browse mode.";
+    R.files.examIntro = "The Captain's Documents folder, in File Explorer.";
+    R.files.exam = [
+        T("files", 1, { say: "Rename the file parade speech to: parade speech final.", hint: "Find parade speech, then F2. Type parade speech final, then Enter.", ok: "Renamed." }),
+        T("files", 7, { say: "Delete the file untitled 7.", hint: "Find untitled 7, then Delete.", ok: "In the Recycle Bin." })
+    ];
     R.nav.exam = [
         T("nav", 3, { say: "Jump to the heading Order a meal.", ok: "The order form." }),
         T("nav", 5, { ok: "Extra noodles." })
