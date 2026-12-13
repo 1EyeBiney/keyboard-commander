@@ -5,7 +5,7 @@ Planning only. Nothing in the game changes from this file. Beats only, no dialog
 - Version 2 added Brian's answers of 11 December 2026, and version 3 his second round.
 - Version 4 (12 December 2026) adds the new Bridge endgame: two final exams, The Final Exam boss, the corrupted Earth Archive, six Bridge stations, and Shortcut Safari as the second boss. See "Round 3 decisions" and "Deck 5: Bridge Deck".
 - Version 4.1 (12 December 2026): Brian said yes to all ten version 4 questions. They are now under "Round 4 decisions" and marked decided in the text.
-- Items marked "Decided" are Brian's. Items marked "suggested" are still open. Open questions are at the end.
+- Items marked "Decided" are Brian's. Items marked "suggested" are still open. No questions are open (round 5, 12 December 2026).
 
 ## What this is built from
 
@@ -278,8 +278,8 @@ These change some older decisions. Where they do, the older text below has been 
 - **Keys:** symbols, including Shift symbols and punctuation; six-pack keys optional.
 - **Resident (decided):** Snippy. This is her pride deck. Everyone keeps calling the ship a teaching ship, and she is indignant: she is a twelve-thruster tactical vessel, and now she gets to prove it.
 - **Missions:** standard three; Interception (to be built).
-- **Boss:** The Chrome Armada, a five-minute endurance fight mixing everything. Prize: the Bridge. Suggested talking task: a typed talk with Snippy, who demands the battle orders be properly punctuated.
-- **Decided (round 4):** The Final Exam on the Bridge wraps up the Armada story, so Interception and the Tactical boss are the first skirmish with the Armada's advance guard, which retreats to fetch the whole fleet. The boss gets a new name; working suggestion: The Armada's Advance Guard.
+- **Boss:** The Armada's Advance Guard (was The Chrome Armada), a five-minute endurance fight mixing everything. Prize: the Bridge. Suggested talking task: a typed talk with Snippy, who demands the battle orders be properly punctuated.
+- **Decided (round 4):** The Final Exam on the Bridge wraps up the Armada story, so Interception and the Tactical boss are the first skirmish with the Armada's advance guard, which retreats to fetch the whole fleet. The boss is renamed The Armada's Advance Guard (decided, round 5).
 - **Story problem (decided):** the Armada arrives and offers to "upgrade" the ship to full autonomy, which means switching off the crew. Snippy takes this very personally.
 - **Tie to the main thread:** the threat from the tutorial pays off. A crew with a human typist beats a slick replacement.
 - **Lore gift:** in the Chronicles (season 2, episode 2) an armada of angry calculators is beaten when letters from alphabet soup splat onto their screens and overwrite them. That is Interception's whole idea, so Interception could be "type to overwrite their screens".
@@ -324,7 +324,7 @@ These change some older decisions. Where they do, the older text below has been 
 
 - Unlocked by doing the station missions. Tests all the shortcut content. Its last order is deleting NOT from the "DO NOT SIT" sign.
 - Format (decided, round 4): mixed calls from all six stations, then one short job in each station's practice rooms, with a pass mark of 85 percent to match the typing test.
-- Unlock rule (suggested, not yet asked): once Call signs is cleared at every station.
+- Unlock rule (decided, round 5): Call signs cleared at every station.
 - Suggested: the corrupted Archive's animal sounds play over the calls, and each part of the fight restores one wing of the Archive.
 
 ### The Bridge stations (decided 12 December 2026)
@@ -384,7 +384,9 @@ Round 3 decisions are near the top of this file.
 9. **Away Missions story:** rescuing AIs from the Chronicles, with his neuroplasticity research as the training.
 10. **Build order for the missing rooms:** File Explorer, browser commands, Word, Gmail, Google Docs and Sheets, PowerPoint, then Zoom.
 
-## Still open
+## Round 5 decisions (Brian, 12 December 2026)
 
-- The Tactical boss's new name (working suggestion: The Armada's Advance Guard).
-- What unlocks the Shortcut Safari boss (suggested: Call signs cleared at every station).
+1. **The Tactical Deck boss is named The Armada's Advance Guard.**
+2. **The Shortcut Safari boss unlocks** when Call signs is cleared at every station.
+
+No open questions right now.
