@@ -4,6 +4,7 @@ Planning only. Nothing in the game changes from this file. Beats only, no dialog
 
 - Version 2 added Brian's answers of 11 December 2026, and version 3 his second round.
 - Version 4 (12 December 2026) adds the new Bridge endgame: two final exams, The Final Exam boss, the corrupted Earth Archive, six Bridge stations, and Shortcut Safari as the second boss. See "Round 3 decisions" and "Deck 5: Bridge Deck".
+- Version 4.1 (12 December 2026): Brian said yes to all ten version 4 questions. They are now under "Round 4 decisions" and marked decided in the text.
 - Items marked "Decided" are Brian's. Items marked "suggested" are still open. Open questions are at the end.
 
 ## What this is built from
@@ -27,7 +28,7 @@ Planning only. Nothing in the game changes from this file. Beats only, no dialog
 
 ## Round 3 decisions (Brian, 12 December 2026): the Bridge endgame
 
-These change some older decisions. Where they do, the older text below has been updated, and anything still in doubt is listed under "Open questions".
+These change some older decisions. Where they do, the older text below has been updated, and round 4 settled the clashes it raised.
 
 1. **Two final exams.** The typing test (Typing Certification, 25 words per minute at 85 percent) is the first. The second is Shortcut Safari, which tests all the shortcut content. Players who only want typing, or are not in SRF classes, can stop after the typing story without doing any shortcut missions.
 2. **The Final Exam** (working name, Brian's "maybe"; it ties to the ship's name, The Final Suggestion) is a boss fight that comes straight after the typing test is passed. It is played from the Captain's Chair, in waves that test every key learned so far, and it wraps up the Chrome Armada story line.
@@ -94,24 +95,27 @@ These change some older decisions. Where they do, the older text below has been 
 ### Act 3: Face the Armada and take the job (Tactical Deck, Bridge Deck)
 
 - Decided: the Chrome Armada is a glossy fleet of "smart upgrades" that wants to make the ship fully autonomous and switch the crew off. The virus made the crew look broken, which suits the Armada's sales pitch perfectly.
-- Snippy finally gets to prove she is a tactical vessel. You and Commander Keyboard type side by side for the first time against the Armada. Suggested: on the Tactical Deck this is the first skirmish, not the end of the Armada (see open questions).
+- Snippy finally gets to prove she is a tactical vessel. You and Commander Keyboard type side by side for the first time against the Armada. Decided (round 4): on the Tactical Deck this is the first skirmish with the Armada's advance guard, not the end of the Armada.
 - On the Bridge you take Commander Keyboard's typing exam: Typing Certification at 25 words per minute and 85 percent.
-- Decided: passing opens The Final Exam, a boss fight in waves using every key you have learned, played from the Captain's Chair. You sit in it, laminated "DO NOT SIT" sign and all, because it is an emergency. Suggested framing: the Armada attacks the moment you pass, and only the Captain's Chair can command the whole ship.
+- Decided: passing opens The Final Exam, a boss fight in waves using every key you have learned, played from the Captain's Chair. You sit in it, laminated "DO NOT SIT" sign and all, because it is an emergency. Suggested framing: the Armada attacks the moment you pass, and only the Captain's Chair can command the whole ship. Decided (round 4): the Armada makes its own "final suggestion", that the crew be switched off, and the waves borrow styles from earlier missions.
 - You win, the Chrome Armada story ends, and you become Keyboard Commander, which is his title turned around. Commander Keyboard hands over the job by choice and retires to the Earth Archive.
+- Decided (round 4): the credits roll here, so typing-only players get a full ending. The message about the corrupted Archive plays after the credits as a teaser.
 - Typing-only players can stop here. The typing story is complete.
 
 ### Act 4: Save the Earth Archive (Bridge Deck, the Shortcut Safari)
 
 - Decided: a message arrives. The Earth Archive is corrupted, and Commander Keyboard is trapped inside it. Amelia's Shortcut Safari is the only way to save it.
+- Decided (round 4): the corruption is the defeated Armada's parting "upgrade", pushed to the Archive on its way out.
 - Amelia finally gets to play her song. The cut scene with "Shortcut Safari" plays (Escape skips it), and the six stations around the Bridge open.
 - Each station teaches one family of shortcuts. Animal sounds from The Earth Archive turn up in the Safari missions (decided). Suggested: the corrupted animals are the joke, such as a cow that quacks or a lion that sounds like a dial-up modem, and getting the shortcuts right puts the right sound back.
 - Doing the station missions unlocks the second boss, Shortcut Safari, which tests all the shortcut content. Its last order is the chair sign: you delete NOT, and the Captain's Chair is officially yours.
 - Commander Keyboard is freed. He says he has been working on neuroplasticity for years, which leads straight into the Away Missions.
+- Decided (round 4): the Warp Jump follows the Shortcut Safari win and carries the ship off to the Away Missions.
 
 ### After the Bridge: Away Missions
 
 - Decided: they unlock only after Shortcut Safari is won. Commander Keyboard's years of neuroplasticity work introduce them.
-- Older idea, still in play: the crew takes up the cause from Chronicles season 2 and rescues AIs stuck in dull jobs. Suggested: both together, with his research as the training and the rescues as the stories (see open questions). Each Away Mission needs a listening skill.
+- Decided (round 4): the crew also takes up the cause from Chronicles season 2 and rescues AIs stuck in dull jobs. His research is the training, and the rescues are the stories. Each Away Mission needs a listening skill.
 
 ## Commander Keyboard's thread
 
@@ -141,7 +145,7 @@ These change some older decisions. Where they do, the older text below has been 
 2. **The race, on every deck:** he is already in Keyboard Commander, one of the standard three. Suggested: his taunt and result lines change deck by deck. A few new lines per deck.
 3. **Elevator cut scenes (decided):** he co-stars with Snippy and Amelia.
 4. **Typing Certification (decided):** his exam. Checkpoint certificates on the way are optional, and the 25 words per minute one opens The Final Exam.
-5. **The Earth Archive (decided, easter egg):** once you hold the certificate, he turns up there in retirement. Round 3 traps him there after The Final Exam, so how the easter egg works now is an open question.
+5. **The Earth Archive (decided, easter egg):** once you hold the certificate, he turns up there in retirement. Round 3 traps him there after The Final Exam. Decided (round 4): while trapped he turns up as a glitched extra, and the normal easter egg takes over once he is freed.
 6. **While he is trapped (suggested):** the Call Commander Keyboard row still works, but the line is full of Archive glitches and animal noises.
 
 ### His part in the cut scenes
@@ -160,7 +164,7 @@ These change some older decisions. Where they do, the older text below has been 
 - He retires to the Earth Archive with Belle, right after The Final Exam.
 - Decided (round 3): the Archive is corrupted and he is trapped inside until the player wins Shortcut Safari.
 - Suggested: after you earn the certificate, he appears in The Earth Archive as an extra (for example, he guesses the animal before you can type it, or tells Belle she is spelling it wrong). The certificate itself is triple laminated, Junie's doing.
-- Suggested: while he is trapped, the extra is a glitched version of him, mixed up with the animal sounds. After he is freed, the normal easter egg above takes over.
+- Decided (round 4): while he is trapped, the extra is a glitched version of him, mixed up with the animal sounds. After he is freed, the normal easter egg above takes over.
 
 ## The Captain (decided: Brian)
 
@@ -201,7 +205,7 @@ These change some older decisions. Where they do, the older text below has been 
   - Winning makes you Keyboard Commander. Then you get up, because the sign still says DO NOT SIT.
   - At the end of Shortcut Safari you delete NOT, and you sit back down for good.
 - Losing The Final Exam is fine: you get up, practise, and come back without retaking the typing test (decided). The chair, and its laminated sign, wait for you.
-- Where the Warp Jump and the credits go now is an open question.
+- Decided (round 4): the credits roll after The Final Exam, and the Warp Jump comes after Shortcut Safari, when the chair is officially yours.
 
 ## Elevator cut scenes: the shared shape
 
@@ -275,7 +279,7 @@ These change some older decisions. Where they do, the older text below has been 
 - **Resident (decided):** Snippy. This is her pride deck. Everyone keeps calling the ship a teaching ship, and she is indignant: she is a twelve-thruster tactical vessel, and now she gets to prove it.
 - **Missions:** standard three; Interception (to be built).
 - **Boss:** The Chrome Armada, a five-minute endurance fight mixing everything. Prize: the Bridge. Suggested talking task: a typed talk with Snippy, who demands the battle orders be properly punctuated.
-- **Clash with round 3:** The Final Exam on the Bridge now wraps up the Armada story, so a Tactical boss called The Chrome Armada would beat the Armada one deck too early. Suggested: Interception and the Tactical boss are the first skirmish with the Armada's advance guard, which retreats to fetch the whole fleet. Listed as an open question.
+- **Decided (round 4):** The Final Exam on the Bridge wraps up the Armada story, so Interception and the Tactical boss are the first skirmish with the Armada's advance guard, which retreats to fetch the whole fleet. The boss gets a new name; working suggestion: The Armada's Advance Guard.
 - **Story problem (decided):** the Armada arrives and offers to "upgrade" the ship to full autonomy, which means switching off the crew. Snippy takes this very personally.
 - **Tie to the main thread:** the threat from the tutorial pays off. A crew with a human typist beats a slick replacement.
 - **Lore gift:** in the Chronicles (season 2, episode 2) an armada of angry calculators is beaten when letters from alphabet soup splat onto their screens and overwrite them. That is Interception's whole idea, so Interception could be "type to overwrite their screens".
@@ -285,7 +289,7 @@ These change some older decisions. Where they do, the older text below has been 
 
 ### Deck 5: Bridge Deck
 
-- **Keys:** shortcuts with Control, Shift and Alt, and the navigation keys (Tab, arrows, Space, Enter, Backspace). Round 3 means they are taught after The Final Exam, at the stations, not on arrival (see open questions).
+- **Keys:** shortcuts with Control, Shift and Alt, and the navigation keys (Tab, arrows, Space, Enter, Backspace). They are taught after The Final Exam, at the stations, not on arrival. Decided (round 4): no new keys on arrival; the song scene introduces the shortcuts.
 - **Residents:** suggested Amelia (your instructor sees you graduate, then sings) and Junie at the navigation console. Snippy runs Snippy's Core. The Captain (Brian) gives his orders from wherever his excuse has put him.
 - **Hub (deck plan v1.10):** no standard three (they stay in the Arcade with every key). Typing Certification and The Final Exam first; after The Final Exam, the six stations and later the Shortcut Safari boss.
 - **Part 1, the typing finale (decided):**
@@ -301,7 +305,8 @@ These change some older decisions. Where they do, the older text below has been 
 - **Story problem:** first the Armada's last attack, then a corrupted Archive with a retired typist stuck in it.
 - **Tie to the main thread:** the Armada and the handover close the typing story. The Archive rescue gives the shortcut content its own stakes and brings Commander Keyboard back for the Away Missions.
 - **Cut scene ideas:**
-  - The elevator ride in no longer carries the song, so it needs new content (open question). Suggested: Commander Keyboard's last ride as the ship's typist, with the Armada's fleet filling the Bridge viewscreen as the doors open.
+  - Elevator ride in (decided, round 4): Commander Keyboard's last ride as the ship's typist, with no new keys, and the Armada's fleet filling the Bridge viewscreen as the doors open.
+  - Talking tasks (decided, round 4): the typing test is the gate for The Final Exam. For Shortcut Safari, the gate is a short, glitchy typed call with Commander Keyboard from inside the Archive.
   - The song scene: Amelia has been waiting the whole game for this. Junie, who has said no to the song all game, finally runs out of reasons.
 - **Commander Keyboard:** proud, then trapped, then freed (see his arc).
 - **Fits as is:** Typing Certification, the first exam. Snippy's Core, the screen reader station.
@@ -309,7 +314,7 @@ These change some older decisions. Where they do, the older text below has been 
   - Typing Certification lives in the Arcade today, and its sentences use capitals and punctuation that players don't meet until Medbay and Tactical. Checkpoint certificates would need lines limited to the keys known so far.
   - The built Shortcut Safari mission is taken apart into the stations, and its name moves to the second boss.
 
-### The Final Exam: boss ideas (suggested, not decided)
+### The Final Exam: boss ideas (decided, round 4)
 
 - **The Armada's own "final suggestion":** the fleet's last offer is that the crew be switched off for good. The ship is called The Final Suggestion, so the player's typing is the answer to it.
 - **Waves borrowed from earlier decks:** each wave uses the style of a mission the player already knows, such as Interception's lanes, Launch Codes' numbers and Shift Change's capitals, so the fight feels like a graduation.
@@ -318,7 +323,8 @@ These change some older decisions. Where they do, the older text below has been 
 ### Shortcut Safari: the second boss (decided; format open)
 
 - Unlocked by doing the station missions. Tests all the shortcut content. Its last order is deleting NOT from the "DO NOT SIT" sign.
-- Brian still needs to work out what it looks like. Suggested format: mixed calls from all six stations, then one short job in each station's practice rooms, with a pass mark of 85 percent to match the typing test.
+- Format (decided, round 4): mixed calls from all six stations, then one short job in each station's practice rooms, with a pass mark of 85 percent to match the typing test.
+- Unlock rule (suggested, not yet asked): once Call signs is cleared at every station.
 - Suggested: the corrupted Archive's animal sounds play over the calls, and each part of the fight restores one wing of the Archive.
 
 ### The Bridge stations (decided 12 December 2026)
@@ -338,7 +344,7 @@ Every station has the same shape: Field Guide (learn), Call signs (test), then p
 - **Google Calendar and Drive (suggested):** Calendar sits with Gmail in Comms; Drive goes with Docs and Sheets in Office.
 - **Uncatchable keys stay Hands off:** Windows key shortcuts, Alt+Tab, new tab and close tab, among others.
 - **Some Google keys may not reach the game:** many use Control+Alt, and two Control+Alt shortcuts failed the capture test. Each needs testing before it becomes a pressing task.
-- **Build order for the missing rooms (suggested, not decided):** File Explorer, browser commands, Word, Gmail, Google Docs and Sheets, PowerPoint, Zoom.
+- **Build order for the missing rooms (decided, round 4):** File Explorer, browser commands, Word, Gmail, Google Docs and Sheets, PowerPoint, Zoom.
 - **Hosts (suggested):** Junie calls the orders at every station except Snippy's Core, where Snippy does.
 
 ### After the Bridge: Away Missions
@@ -346,7 +352,7 @@ Every station has the same shape: Field Guide (learn), Call signs (test), then p
 - **Keys:** none new. Listening skills (neuroplasticity training, to help players improve their listening).
 - **Unlock (decided):** only after both exams, so after the Shortcut Safari boss is won.
 - **Story (decided):** freed from the Archive, Commander Keyboard says he has been working on neuroplasticity for years, and that introduces the Away Missions.
-- **Older idea, still in play:** rescue AIs stuck in dull jobs, in the spirit of the Chronicles' "Gloriously Misguided Mission to Save AI from Lives of Mundane and Drudgery". Each rescue needs one listening skill, such as picking one voice out of two (Dichotic Listening) or following very fast speech (The Overclocker). Suggested: keep both, with his research as the training and the rescues as the stories.
+- **Rescues (decided, round 4):** rescue AIs stuck in dull jobs, in the spirit of the Chronicles' "Gloriously Misguided Mission to Save AI from Lives of Mundane and Drudgery". Each rescue needs one listening skill, such as picking one voice out of two (Dichotic Listening) or following very fast speech (The Overclocker). His research is the training and the rescues are the stories.
 - **Commander Keyboard:** the Away Missions' host (suggested), reachable in the Earth Archive and through the Call row.
 
 ## Running threads to keep in every new mission
@@ -365,17 +371,20 @@ Every station has the same shape: Field Guide (learn), Call signs (test), then p
 
 Round 3 decisions are near the top of this file.
 
-## Open questions (version 4)
+## Round 4 decisions (Brian, 12 December 2026, all yes)
 
-These are clashes between round 3 and older decisions, and the suggestions Brian has not confirmed. Each has a recommendation.
+1. **Tactical Deck boss:** the first skirmish with the Armada's advance guard, under a new name. The Final Exam ends the Armada.
+2. **Credits and the Warp Jump:** credits roll after The Final Exam, then the corrupted Archive message plays as a teaser. The Warp Jump comes after Shortcut Safari.
+3. **Bridge elevator scene:** Commander Keyboard's last ride as typist, no new keys, with the Armada fleet in view as the doors open. The song scene introduces the shortcuts.
+4. **Talking tasks before the Bridge bosses:** the typing test is the gate for The Final Exam. For Shortcut Safari, a glitchy typed call with Commander Keyboard from inside the Archive.
+5. **Easter egg while he is trapped:** he turns up as a glitched extra in The Earth Archive until he is freed.
+6. **Who corrupted the Archive:** the defeated Armada's parting "upgrade".
+7. **The Final Exam:** the Armada makes its own "final suggestion" that the crew be switched off, and the waves borrow styles from earlier missions.
+8. **Shortcut Safari exam format:** mixed calls from every station, then a short job in each practice room, 85 percent to pass.
+9. **Away Missions story:** rescuing AIs from the Chronicles, with his neuroplasticity research as the training.
+10. **Build order for the missing rooms:** File Explorer, browser commands, Word, Gmail, Google Docs and Sheets, PowerPoint, then Zoom.
 
-1. **The Tactical Deck boss.** It is called The Chrome Armada and wins you the Bridge, but The Final Exam now ends the Armada story. Recommended: Interception and the Tactical boss become the first skirmish with the Armada's advance guard, which retreats to fetch the whole fleet. The boss gets a new name, such as The Armada's Advance Guard.
-2. **The Warp Jump and the credits.** They used to follow the chair. Recommended: credits roll after The Final Exam, so typing-only players get a full ending, and the corrupted Archive message plays after the credits as a teaser. The Warp Jump comes after Shortcut Safari and carries the ship off to the Away Missions.
-3. **The Bridge elevator cut scene.** It used to be Amelia's song introducing shortcuts, and the song now waits for after The Final Exam. Recommended: the ride in is Commander Keyboard's last ride as typist, with no new keys, and the Armada's fleet appears as the doors open. The shortcuts are introduced by the song scene instead.
-4. **Talking task before each boss.** The deck plan says every boss has a typed talking task first. Recommended: the typing test is the gate for The Final Exam, and for Shortcut Safari the gate is a short, glitchy typed call with Commander Keyboard from inside the Archive.
-5. **The Earth Archive easter egg.** He was going to turn up there in retirement once you hold the certificate, but now he is trapped there. Recommended: while trapped he appears as a glitched extra mixed up with the animal sounds, and after Shortcut Safari the normal easter egg takes over.
-6. **Who corrupted the Archive.** Not decided. Recommended: the defeated Armada's parting "upgrade", pushed to the Archive on its way out. The other option is a last piece of the virus.
-7. **The Armada's "final suggestion" and the boss waves.** Recommended: yes to both ideas in "The Final Exam: boss ideas", so the ship's name pays off and the waves feel like a graduation.
-8. **The Shortcut Safari exam format and unlock rule.** Brian said he needs to work this out. Suggested starting point: mixed calls from all six stations, then one short job in each practice room, 85 percent to pass, unlocked once Call signs is cleared at every station.
-9. **Away Missions framing.** Recommended: keep the Chronicles rescue idea and add Commander Keyboard's neuroplasticity research as the reason the training works.
-10. **Build order for the missing station rooms.** Recommended: File Explorer, browser commands, Word, Gmail, Google Docs and Sheets, PowerPoint, Zoom.
+## Still open
+
+- The Tactical boss's new name (working suggestion: The Armada's Advance Guard).
+- What unlocks the Shortcut Safari boss (suggested: Call signs cleared at every station).
