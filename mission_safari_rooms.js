@@ -1,4 +1,4 @@
-/* mission_safari_rooms.js - v0.4.0 (game v3.110.0)
+/* mission_safari_rooms.js - v0.5.0 (game v3.111.0)
  *
  * Shortcut Safari practice rooms: small pretend versions of real programs,
  * read aloud by the game, where Junie gives one job at a time and you use
@@ -1259,6 +1259,179 @@ GAME_DATA.safari.rooms.word = {
     }
 };
 
+
+/* -------------------------------------------------------------------------
+ *  Gmail desk (v3.111.0): Gmail, for the Comms station (Google). Gmail's
+ *  own single-key shortcuts, which need Keyboard shortcuts on in Gmail's
+ *  settings: J and K (or Down and Up) move, Enter or O opens, U goes back
+ *  to the list, R replies, A replies to all, F forwards, C writes a new
+ *  message, X selects, Shift 3 deletes, Z undoes, G then I, T or D for
+ *  the Inbox, Sent and Drafts. In a message: Tab moves between fields,
+ *  Control Shift C adds CC, Control Shift B adds BCC, Control Enter sends.
+ * ------------------------------------------------------------------------- */
+GAME_DATA.safari.levels.push(
+    { id: "room_gmail", n: 11, name: "Gmail desk", detail: "a Gmail practice room", room: "gmail" }
+);
+
+GAME_DATA.safari.rooms.gmail = {
+    name: "Gmail desk",
+    intro: "Junie: Gmail desk. The Captain's other inbox, in Gmail. He has two, so he can ignore twice as much. J and K move through the messages, or Down and Up. Enter opens one. I give you one job at a time.",
+    DRAFTS: [ { id: "d1", from: "Draft", to: "everyone", cc: [], subject: "Parade speech ideas", body: "Idea 1: me. Idea 2: also me." } ],
+    SENT: [ { id: "s1", from: "To Commander Keyboard", to: "Commander Keyboard", cc: [], subject: "My standards", body: "Mine are higher." } ],
+    tasks: [
+        { say: "Move to the message from Snippy.", hint: "J moves down the list and K moves up. Down and Up Arrow work too.",
+          check: (st, m) => st.view === "list" && st.folder === "inbox" && m.room.cur(st) && m.room.cur(st).id === "snippy", ok: "That's the one." },
+        { say: "Open it.", hint: "Enter, or O.",
+          check: st => st.view === "open" && st.open && st.open.id === "snippy", ok: "Feeding times. Tuesdays only." },
+        { say: "Reply to Snippy. Type: noted. Then send it.", hint: "R replies, in the message field. Type noted, then Control Enter.",
+          check: (st, m) => st.sent.some(x => x.mode === "reply" && x.ref === "snippy" && m._has(x.body, "noted")), ok: "Sent. Snippy will feel heard." },
+        { say: "Go back to the inbox list.", hint: "U goes back to the list.",
+          check: st => st.view === "list" && st.folder === "inbox", ok: "The inbox." },
+        { say: "Select the message from the Garbage Deck Prize Office, and delete it.", hint: "Move to it with J or K, then X selects it. Then Shift 3, the number sign, deletes.",
+          check: st => st.deleted.some(x => x.id === "spam"), ok: "Deleted. Z would bring it back. It will not." },
+        { say: "Write a new message to Amelia, with Junie on CC. Subject: song. Message: still no.", hint: "C writes a new message. Type Amelia in To. Control Shift C adds the CC field: type Junie. Tab to Subject, type song, Tab to the message, type still no. Control Enter sends.",
+          check: (st, m) => st.sent.some(x => x.mode === "new" && m._has(x.to, "amelia") && m._has(x.cc, "junie") && m._has(x.subject, "song") && m._has(x.body, "still no")), ok: "Sent, with me copied. Thank you." },
+        { say: "Go to your sent messages.", hint: "G, then T.",
+          check: st => st.view === "list" && st.folder === "sent", ok: "Sent mail. Your reply to Snippy is at the top." },
+        { say: "Go to your drafts.", hint: "G, then D.",
+          check: st => st.view === "list" && st.folder === "drafts", ok: "One draft. The Captain's speech ideas. Both of them." },
+        { say: "Back to the Inbox.", hint: "G, then I.",
+          check: st => st.view === "list" && st.folder === "inbox", ok: "The Inbox. The Gmail desk is clear." }
+    ],
+
+    make: function() {
+        const inbox = GAME_DATA.safari.rooms.comms.mail.map(x => Object.assign({ read: false, picked: false }, x));
+        for (let i = inbox.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = inbox[i]; inbox[i] = inbox[j]; inbox[j] = t; }
+        return { view: "list", folder: "inbox", lists: { inbox: inbox, sent: this.SENT.map(x => Object.assign({ read: true }, x)), drafts: this.DRAFTS.map(x => Object.assign({ read: true }, x)) },
+            sel: 0, open: null, sent: [], deleted: [], draft: null, g: 0, last: null };
+    },
+    list: function(st) { return st.lists[st.folder]; },
+    cur: function(st) { return this.list(st)[st.sel] || null; },
+    FOLDERS: { inbox: "Inbox", sent: "Sent", drafts: "Drafts" },
+
+    line: function(st) {
+        const L = this.list(st), x = L[st.sel];
+        if (!x) return `${this.FOLDERS[st.folder]} is empty.`;
+        return `${x.read ? "" : "unread, "}${x.picked ? "selected, " : ""}${x.from}, ${x.subject}, ${st.sel + 1} of ${L.length}.`;
+    },
+
+    render: function(st) {
+        if (st.view === "compose") return `${{ new: "NEW MESSAGE", reply: "REPLY", replyAll: "REPLY ALL", forward: "FORWARD" }[st.draft.mode]}\n\n(Fill in the fields below. Control Enter sends.)`;
+        if (st.view === "open") { const x = st.open; return `${x.subject.toUpperCase()}\n\nFrom: ${x.from}${x.cc.length ? `\nCC: ${x.cc.join(", ")}` : ""}\n\n${x.body}\n\n(U: back to the list)`; }
+        const L = this.list(st);
+        return `${this.FOLDERS[st.folder].toUpperCase()}\n\n` + (L.length ? L.map((x, i) => `${i === st.sel ? ">" : " "}${x.picked ? "[x]" : "[ ]"}${x.read ? " " : "*"} ${x.from}: ${x.subject}`).join("\n") : "  (empty)");
+    },
+
+    folder: function(st, m, f) {
+        st.folder = f; st.view = "list"; st.sel = 0; st.open = null;
+        const L = this.list(st);
+        m._say(`${this.FOLDERS[f]}. ${L.length ? this.line(st) : "Empty."}`);
+    },
+
+    compose: function(st, m, d) {
+        st.view = "compose"; st.draft = d;
+        const f = m._roomForm(true);
+        f.to.value = d.to; f.subject.value = d.subject; f.body.value = d.body;
+        const start = (d.mode === "new" || d.mode === "forward") ? 0 : 2;
+        m._say(`${{ new: "New message", reply: `Reply to ${d.to}`, replyAll: `Reply all, to ${d.to}`, forward: `Forward, ${d.subject}` }[d.mode]}. ${start === 0 ? "To field." : "Message field."} Tab moves between the fields. Control Enter sends.`);
+        m._later(() => { const fl = m._roomForm(true); (start === 0 ? fl.to : fl.body).focus(); }, 50);
+    },
+
+    send: function(st, m) {
+        const f = m._roomForm(true), d = st.draft;
+        d.to = f.to.value.trim(); d.cc = f.cc.value.trim(); d.bcc = f.bcc.value.trim(); d.subject = f.subject.value.trim(); d.body = f.body.value.trim();
+        if (!d.to) { m._say("Add someone in the To field first."); f.to.focus(); return; }
+        st.sent.push(Object.assign({}, d));
+        st.lists.sent.unshift({ id: "s" + st.sent.length, from: `To ${d.to}`, to: d.to, cc: d.cc ? [d.cc] : [], subject: d.subject || "(no subject)", body: d.body, read: true });
+        st.last = "send"; st.draft = null;
+        st.view = st.open ? "open" : "list";
+        m._roomForm(false);
+        m._say("Message sent.");
+    },
+
+    key: function(e, st, m, inField) {
+        const ctrl = e.ctrlKey || e.metaKey, k = e.code;
+        if (st.view === "compose") {
+            if (e.key === "Tab") { e.preventDefault(); m._roomField(e.shiftKey ? -1 : 1); return; }
+            if (ctrl && e.key === "Enter") { e.preventDefault(); this.send(st, m); return; }
+            if (ctrl && e.shiftKey && (k === "KeyC" || k === "KeyB")) {
+                e.preventDefault();
+                const f = m._roomForm(true), el = k === "KeyC" ? f.cc : f.bcc;
+                el.parentNode.hidden = false; el.focus();
+                return;
+            }
+            if (e.key === "Enter" && document.activeElement && document.activeElement.tagName === "INPUT") { e.preventDefault(); return; }
+            if (!inField) { e.preventDefault(); m._roomField(0); }
+            return;   // typing is native in the fields
+        }
+        e.preventDefault();
+        if (e.repeat && e.key.indexOf("Arrow") !== 0) return;
+        // G, then a letter: go to a folder.
+        if (st.g && Date.now() - st.g < 2000 && !ctrl && !e.altKey) {
+            st.g = 0;
+            const f = { KeyI: "inbox", KeyT: "sent", KeyD: "drafts" }[k];
+            if (f) { this.folder(st, m, f); return; }
+            if (k === "KeyC") { m._say("Contacts. Not in this room. G then I goes back to the Inbox."); return; }
+            m._soft(); return;
+        }
+        if (k === "KeyG" && !ctrl && !e.altKey && !e.shiftKey) { st.g = Date.now(); return; }
+        const L = this.list(st), x = st.view === "open" ? st.open : L[st.sel];
+        const plain = !ctrl && !e.altKey;
+        if (plain && !e.shiftKey && k === "KeyC") { this.compose(st, m, { mode: "new", to: "", subject: "", body: "" }); return; }
+        if (plain && (e.key === "#" || (e.shiftKey && k === "Digit3"))) {
+            const picked = st.view === "list" ? L.filter(y => y.picked) : [];
+            const gone = picked.length ? picked : (x ? [x] : []);
+            if (!gone.length) { m._soft(); return; }
+            gone.forEach(y => { const L2 = st.lists[st.folder], i = L2.indexOf(y); if (i !== -1) { L2.splice(i, 1); st.deleted.push(Object.assign({ at: i, f: st.folder }, y)); } y.picked = false; });
+            st.undoN = gone.length; st.last = "delete";
+            st.view = "list"; st.open = null; st.sel = Math.max(0, Math.min(st.sel, this.list(st).length - 1));
+            m._say(`${gone.length === 1 ? "Conversation" : gone.length + " conversations"} moved to Trash. ${this.line(st)}`); return;
+        }
+        if ((plain && !e.shiftKey && k === "KeyZ") || (ctrl && !e.shiftKey && k === "KeyZ")) {
+            if (!st.deleted.length || !st.undoN) { m._say("Nothing to undo."); return; }
+            for (let i = 0; i < st.undoN; i++) { const b = st.deleted.pop(); if (!b) break; st.lists[b.f].splice(Math.min(b.at, st.lists[b.f].length), 0, b); }
+            st.undoN = 0; st.view = "list";
+            m._say(`Action undone. ${this.line(st)}`); return;
+        }
+        if (st.view === "open") {
+            if (plain && !e.shiftKey && k === "KeyU") { st.view = "list"; st.open = null; m._say(`${this.FOLDERS[st.folder]}. ${this.line(st)}`); return; }
+            if (plain && !e.shiftKey && (k === "KeyR" || k === "KeyA" || k === "KeyF")) {
+                if (k === "KeyR") this.compose(st, m, { mode: "reply", ref: x.id, to: x.from, subject: `Re: ${x.subject}`, body: "" });
+                else if (k === "KeyA") this.compose(st, m, { mode: "replyAll", ref: x.id, to: [x.from].concat(x.cc).join(", "), subject: `Re: ${x.subject}`, body: "" });
+                else this.compose(st, m, { mode: "forward", ref: x.id, to: "", subject: `Fwd: ${x.subject}`, body: "" });
+                return;
+            }
+            if (e.key === "ArrowDown" || e.key === "ArrowUp" || (plain && (k === "KeyJ" || k === "KeyK"))) { m._say(`${x.subject}. From ${x.from}. ${x.body} U goes back to the list.`); return; }
+            if (plain && k === "KeyN") { m._say(x.body); return; }
+            m._soft(); return;
+        }
+        // ---- the message list
+        const n = L.length;
+        const dn = e.key === "ArrowDown" || (plain && !e.shiftKey && k === "KeyJ"), up = e.key === "ArrowUp" || (plain && !e.shiftKey && k === "KeyK");
+        if ((dn || up) && !ctrl) {
+            if (!n) { m._say(`${this.FOLDERS[st.folder]} is empty.`); return; }
+            const b = st.sel; st.sel = Math.max(0, Math.min(n - 1, st.sel + (dn ? 1 : -1)));
+            if (b === st.sel) m._soft();
+            m._say(this.line(st)); return;
+        }
+        if ((e.key === "Home" || e.key === "End") && n) { st.sel = e.key === "Home" ? 0 : n - 1; m._say(this.line(st)); return; }
+        if ((e.key === "Enter" || (plain && !e.shiftKey && k === "KeyO")) && !ctrl) {
+            if (!x) { m._soft(); return; }
+            x.read = true; st.open = x; st.view = "open";
+            m._say(`${x.subject}. From ${x.from}.${x.cc.length ? ` CC ${x.cc.join(" and ")}.` : ""} ${x.body}`); return;
+        }
+        if (plain && !e.shiftKey && k === "KeyX") {
+            if (!x) { m._soft(); return; }
+            x.picked = !x.picked; m._say(x.picked ? "Selected." : "Not selected."); return;
+        }
+        if (plain && !e.shiftKey && (k === "KeyR" || k === "KeyA" || k === "KeyF")) { m._say("Open a message first, with Enter. Then R, A or F."); return; }
+        if (plain && !e.shiftKey && k === "KeyU") { m._say(`Already in the list. ${this.line(st)}`); return; }
+        if (ctrl && !e.altKey && k === "KeyN") { m._say("In Gmail, C writes a new message."); return; }
+        if (e.key === "Tab") { m._say(`Message list. ${this.line(st)}`); return; }
+        m._soft();
+    }
+};
+
 Object.assign(KC.mission.safari, {
     ROOM_FIELDS: ["to", "subject", "body"],
 
@@ -1294,16 +1467,19 @@ Object.assign(KC.mission.safari, {
                 return el;
             };
             mk("input", "to", "To");
+            mk("input", "cc", "CC").parentNode.hidden = true;     // v3.111.0: Gmail adds these on request
+            mk("input", "bcc", "BCC").parentNode.hidden = true;
             mk("input", "subject", "Subject");
             mk("textarea", "body", "Message");
             (document.getElementById("game-terminal") || document.body).appendChild(box);
         }
-        const f = { box: box, to: document.getElementById("safari-room-to"), subject: document.getElementById("safari-room-subject"), body: document.getElementById("safari-room-body") };
+        const f = { box: box, cc: document.getElementById("safari-room-cc"), bcc: document.getElementById("safari-room-bcc"), to: document.getElementById("safari-room-to"), subject: document.getElementById("safari-room-subject"), body: document.getElementById("safari-room-body") };
         if (show) box.hidden = false;
         else if (!box.hidden) {
             const had = box.contains(document.activeElement);
             box.hidden = true;
             f.to.value = ""; f.subject.value = ""; f.body.value = "";
+            [f.cc, f.bcc].forEach(el => { if (el) { el.value = ""; el.parentNode.hidden = true; } });
             if (had && KC.els && KC.els.inputTrap) KC.els.inputTrap.focus();
         }
         return f;
@@ -1353,7 +1529,7 @@ Object.assign(KC.mission.safari, {
     // Move to the next (dir 1), previous (-1) or a given field.
     _roomField: function(dir, index) {
         const f = this._roomForm(true);
-        const list = this.ROOM_FIELDS.map(id => f[id]);
+        const list = ["to", "cc", "bcc", "subject", "body"].map(id => f[id]).filter(el => el && !el.parentNode.hidden);
         let i = list.indexOf(document.activeElement);
         if (index !== undefined) i = index;
         else if (i === -1) i = 0;
@@ -1482,6 +1658,11 @@ Object.assign(KC.mission.safari, {
     R.word.exam = [
         T("word", 0, { ok: "Heading 1." }),
         T("word", 3, { ok: "Bold." })
+    ];
+    R.gmail.examIntro = "The Captain's Gmail.";
+    R.gmail.exam = [
+        T("gmail", 4, { ok: "Deleted." }),
+        T("gmail", 6, { ok: "Sent mail." })
     ];
     R.nav.exam = [
         T("nav", 3, { say: "Jump to the heading Order a meal.", ok: "The order form." }),
