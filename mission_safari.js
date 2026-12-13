@@ -77,7 +77,7 @@ GAME_DATA.safari = {
         { id: "office",  name: "Office", host: "Junie", blurb: "Word, Excel and a little PowerPoint, or Google Docs, Sheets and Slides.",
           platforms: { ms: { topics: ["word", "excel", "ppt"], rooms: ["room_word", "room_cargo", "room_ppt"] }, google: { topics: ["gdocs"], rooms: ["room_gdoc", "room_gsheet"] } } },
         { id: "comms",   name: "Comms", host: "Junie", blurb: "Mail, calendars and Zoom, in Outlook or Gmail and Google Calendar.",
-          platforms: { ms: { topics: ["comms", "zoom"], rooms: ["room_comms"] }, google: { topics: ["gmail", "gcal", "zoom"], rooms: ["room_gmail"] } } },
+          platforms: { ms: { topics: ["comms", "zoom"], rooms: ["room_comms", "room_zoom"] }, google: { topics: ["gmail", "gcal", "zoom"], rooms: ["room_gmail", "room_zoom"] } } },
         { id: "web",     name: "Web Browsing", host: "Junie", topics: ["nav", "browser"], rooms: ["room_nav", "room_browser"],
           blurb: "Quick keys on a web page in browse mode, and the browser's own commands." },
         { id: "core",    name: "Snippy's Core", host: "Snippy", topics: ["core"], rooms: [],
@@ -201,7 +201,11 @@ GAME_DATA.safari = {
         ["gdocs", "Ctrl+Shift+Digit4", "Sheets: format as currency"], ["gdocs", "Ctrl+Shift+Digit5", "Sheets: format as a percentage"],
         ["gdocs", "Ctrl+Semicolon", "Sheets: type today's date"], ["gdocs", "Shift+Space", "Sheets: select the row"],
         ["gdocs", "Ctrl+Space", "Sheets: select the column"], ["gdocs", "Ctrl+Home", "Sheets: go to cell A1"],
-        ["gdocs", "Ctrl+KeyM", "Slides: add a new slide"], ["gdocs", "Ctrl+KeyD", "Slides: duplicate the slide"]
+        ["gdocs", "Ctrl+KeyM", "Slides: add a new slide"], ["gdocs", "Ctrl+KeyD", "Slides: duplicate the slide"],
+        // v3.114.0: Zoom's Alt keys reach the game, so they are pressed now (Meeting room).
+        ["zoom", "Alt+KeyA", "mute or unmute"], ["zoom", "Alt+KeyV", "turn video on or off"], ["zoom", "Alt+KeyS", "share the screen"],
+        ["zoom", "Alt+KeyY", "raise or lower your hand"], ["zoom", "Alt+KeyH", "open the chat"], ["zoom", "Alt+KeyU", "open the participants list"],
+        ["zoom", "Alt+KeyR", "start or stop recording"]
     ],
 
     // Hands off: never pressed. [stop, keys as spoken, action, screen reader or null].
@@ -241,9 +245,6 @@ GAME_DATA.safari = {
         ["gdocs", "Alt, then G, then F", "Drive: switch to folder view"], ["gdocs", "Alt A", "Drive: open the actions menu"],
         ["gdocs", "Alt N", "Drive: open the create menu"], ["gdocs", "Control Alt Z", "Docs: turn on screen reader support"],
         ["gdocs", "Alt F", "Docs: open the File menu"],
-        ["zoom", "Alt A", "mute or unmute"], ["zoom", "Alt V", "turn video on or off"], ["zoom", "Alt S", "share the screen"],
-        ["zoom", "Alt Y", "raise or lower your hand"], ["zoom", "Alt H", "open the chat"], ["zoom", "Alt U", "open the participants list"],
-        ["zoom", "Alt R", "start or stop recording"],
         // v3.107.0 additions: never reach the game, or not tested.
         ["word", "Control K", "insert a link"], ["word", "Shift F7", "open the thesaurus"],
         ["browser", "F5", "reload the page"], ["browser", "Control Shift T", "reopen the tab you just closed"],
@@ -1732,6 +1733,7 @@ Object.assign(KC.hub, {
         room_gdoc: "A practice room: the parade speech in Google Docs, in a real edit field. In real Docs, turn on screen reader support first with Control Alt Z. Control Alt 1 and 2 make headings. Alignment keys have Shift: Control Shift L, E, R and J. Select words, then Control B or Control I. Control Shift C counts the words, Control Enter starts a new page.",
         room_gsheet: "A practice room: the cargo manifest in Google Sheets. Arrows move, Control and an arrow jump to the edge of the data, Control Home and Control End. Type a number and Enter. Shift Spacebar selects a row, Control Spacebar a column. Control Shift 4 formats as currency, Control Shift 5 as a percentage, Control Semicolon types today's date. Sheets has no Go to key.",
         room_ppt: "A practice room, the basics of PowerPoint: the Captain's parade briefing, four slides. In the slide list, Up and Down move through the slides, Control M adds a new slide after the one you are on, and Delete deletes one. F6 moves between the slide list and the slide itself. On the slide, Tab moves through the boxes, such as the title; type to fill one, and Escape finishes. F5 starts the slide show from the first slide, Shift F5 from the slide you are on. In the show, Spacebar goes forward, Backspace goes back, Escape ends it. On some laptops F5 and F6 need the Fn key.",
+        room_zoom: "A practice room: the Captain's parade meeting on Zoom. The Zoom keys all start with Alt. Alt A mutes and unmutes, Alt V turns video on or off, Alt Y raises or lowers your hand, Alt S shares the screen. Alt H opens the chat, a real edit field: type, Enter sends, Escape closes it. Alt U opens the participants list: Up and Down move through it. In a real meeting these keys work while the Zoom window has focus.",
         room_nav: "A practice room: the Galley's web page in browse mode, read line by line, as your screen reader shows a real page. Down and Up Arrow read the next and previous line. The quick keys jump, and with Shift they jump backwards: H headings, 1 to 6 headings at that level, B buttons, E edit boxes, X checkboxes, C combo boxes, F form fields, T tables, G graphics, and for the screen reader you chose, D or R landmarks, R or A radio buttons, K links and P paragraphs. Tab moves through links and controls. On the edit box, Enter starts typing and Enter again finishes; on a real page your screen reader switches to focus mode there. Spacebar ticks a checkbox or chooses a radio button, Enter presses a button."
     },
 

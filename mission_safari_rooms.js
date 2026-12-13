@@ -1,4 +1,4 @@
-/* mission_safari_rooms.js - v0.7.0 (game v3.113.0)
+/* mission_safari_rooms.js - v0.8.0 (game v3.114.0)
  *
  * Shortcut Safari practice rooms: small pretend versions of real programs,
  * read aloud by the game, where Junie gives one job at a time and you use
@@ -1667,6 +1667,110 @@ GAME_DATA.safari.rooms.ppt = {
     }
 };
 
+
+/* -------------------------------------------------------------------------
+ *  Meeting room (v3.114.0): Zoom, for the Comms station (both platforms).
+ *  The Captain's parade meeting. Alt A mute, Alt V video, Alt Y hand,
+ *  Alt H chat (a real edit field: Enter sends, Escape closes), Alt U the
+ *  participants list (Up and Down), Alt S share the screen, Alt R record.
+ *  Alt S and Alt H passed the capture test; the other Alt letters are the
+ *  same kind of key and are not browser shortcuts.
+ * ------------------------------------------------------------------------- */
+GAME_DATA.safari.levels.push(
+    { id: "room_zoom", n: 15, name: "Meeting room", detail: "a Zoom practice room", room: "zoom" }
+);
+
+GAME_DATA.safari.rooms.zoom = {
+    name: "Meeting room",
+    intro: "Junie: Meeting room. The Captain's parade meeting, on Zoom. You joined muted, with your video off, which is wise. The Zoom keys all start with Alt. I give you one job at a time.",
+    PEOPLE: ["The Captain, host", "Lieutenant Junie", "Amelia", "Snippy", "Doctor Barb", "You"],
+    tasks: [
+        { say: "Unmute yourself. The Captain wants to hear you.", hint: "Alt A mutes and unmutes.",
+          check: st => !st.muted, ok: "The Captain: Cadet? Is that you? Never mind." },
+        { say: "Mute again. The Captain is starting his speech.", hint: "Alt A again.",
+          check: st => st.muted && st.mutes >= 2, ok: "Muted. The speech has begun. It has nine parts." },
+        { say: "Turn your video on.", hint: "Alt V.",
+          check: st => st.video, ok: "Video on. Try to look interested." },
+        { say: "Raise your hand. You have a question.", hint: "Alt Y raises and lowers your hand.",
+          check: st => st.hand, ok: "Hand raised. The Captain pretends not to see it." },
+        { say: "Open the chat.", hint: "Alt H.",
+          check: st => st.chat, ok: "The chat. Type a message and press Enter to send it." },
+        { say: "Send in the chat: what time is the parade.", hint: "Type what time is the parade, then Enter.",
+          check: (st, m) => st.said.some(t => m._has(t, "time parade")), ok: "Amelia, in the chat: noon. Junie, in the chat: always noon." },
+        { say: "Open the participants list, and find Amelia.", hint: "Alt U opens it. Then Down Arrow to Amelia. If you are in the chat, Escape closes it first.",
+          check: st => st.parts && st.pSel !== -1 && /Amelia/.test(st.people[st.pSel]), ok: "Amelia. She is humming." },
+        { say: "Lower your hand. Your question was answered in the chat.", hint: "Alt Y.",
+          check: st => !st.hand && st.hands >= 2, ok: "Hand down." },
+        { say: "Share your screen. The Captain wants to see the parade route.", hint: "Alt S.",
+          check: st => st.sharing, ok: "Sharing. The parade route is a circle. The Meeting room is clear." }
+    ],
+
+    make: function() {
+        return { muted: true, mutes: 0, video: false, hand: false, hands: 0, chat: false, said: [], parts: false, pSel: -1,
+            people: this.PEOPLE.slice(), sharing: false, rec: false, last: null };
+    },
+
+    render: function(st) {
+        const on = (b, y, n) => b ? y : n;
+        return `ZOOM — THE CAPTAIN'S PARADE MEETING\n\n` +
+            `  Microphone: ${on(st.muted, "muted", "on")}    Video: ${on(st.video, "on", "off")}    Hand: ${on(st.hand, "raised", "down")}    Sharing: ${on(st.sharing, "yes", "no")}${st.rec ? "    RECORDING" : ""}\n` +
+            (st.parts ? "\nPARTICIPANTS\n" + st.people.map((p, i) => `${i === st.pSel ? "> " : "  "}${p}`).join("\n") + "\n" : "") +
+            (st.chat ? "\nCHAT\n" + (st.said.length ? st.said.map(t => `  You: ${t}`).join("\n") : "  (no messages yet)") + "\n" : "");
+    },
+
+    wants: function(e, st) { return e.key === "Escape" && (st.chat || st.parts); },
+    typing: function(st) { return st.chat && KC.mission.safari._roomFieldFocused(); },
+
+    key: function(e, st, m, inField) {
+        const k = e.code, alt = e.altKey && !e.ctrlKey && !e.metaKey;
+        const cmd = alt && !e.shiftKey ? { KeyA: "mute", KeyV: "video", KeyY: "hand", KeyH: "chat", KeyU: "parts", KeyS: "share", KeyR: "rec" }[k] : null;
+        if (st.chat && inField && !cmd) {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                const v = m._oneFieldValue().replace(/\s+/g, " ").trim();
+                if (!v) { m._soft(); return; }
+                st.said.push(v); m._oneField(true, "Chat message to everyone", "", false);
+                m._say(`Sent: ${v}.`); return;
+            }
+            if (e.key === "Escape") { e.preventDefault(); st.chat = false; m._oneField(false); m._say("Chat closed."); return; }
+            return;   // typing is native in the chat box
+        }
+        e.preventDefault();
+        if (e.repeat) return;
+        if (cmd === "mute") { st.muted = !st.muted; st.mutes++; m._say(st.muted ? "Muted." : "Unmuted."); return; }
+        if (cmd === "video") { st.video = !st.video; m._say(st.video ? "Video on." : "Video off."); return; }
+        if (cmd === "hand") { st.hand = !st.hand; st.hands++; m._say(st.hand ? "Hand raised." : "Hand lowered."); return; }
+        if (cmd === "share") { st.sharing = !st.sharing; m._say(st.sharing ? "You are sharing your screen." : "Sharing stopped."); return; }
+        if (cmd === "rec") { m._say("Only the host can record. The Captain records everything already."); return; }
+        if (cmd === "chat") {
+            st.chat = !st.chat;
+            if (st.chat) { m._oneField(true, "Chat message to everyone", "", false); m._say(`Chat. ${st.said.length} messages. Type a message, Enter sends.`); }
+            else { m._oneField(false); m._say("Chat closed."); }
+            return;
+        }
+        if (cmd === "parts") {
+            st.parts = !st.parts;
+            if (st.parts) { if (st.chat) { st.chat = false; m._oneField(false); } st.pSel = -1; m._say(`Participants, ${st.people.length}. Up and Down move through the list.`); }
+            else m._say("Participants closed.");
+            return;
+        }
+        if (e.key === "Escape") {
+            if (st.parts) { st.parts = false; m._say("Participants closed."); return; }
+            if (st.chat) { st.chat = false; m._oneField(false); m._say("Chat closed."); return; }
+        }
+        if (st.parts && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+            const n = st.people.length;
+            st.pSel = st.pSel === -1 ? (e.key === "ArrowDown" ? 0 : n - 1) : Math.max(0, Math.min(n - 1, st.pSel + (e.key === "ArrowDown" ? 1 : -1)));
+            const p = st.people[st.pSel];
+            m._say(`${p}${p === "You" ? `, ${st.muted ? "muted" : "unmuted"}${st.hand ? ", hand raised" : ""}` : /Captain/.test(p) ? ", unmuted, talking" : ", muted"}, ${st.pSel + 1} of ${n}.`);
+            return;
+        }
+        if (st.chat && !inField) { m._oneField(true); return; }
+        if (e.key === "Tab") { m._say("In Zoom, Tab moves through the meeting controls. Here the Alt keys do everything."); return; }
+        m._soft();
+    }
+};
+
 Object.assign(KC.mission.safari, {
     ROOM_FIELDS: ["to", "subject", "body"],
 
@@ -1903,6 +2007,11 @@ Object.assign(KC.mission.safari, {
     R.ppt.exam = [
         T("ppt", 4, { ok: "The slide show." }),
         T("ppt", 7, { say: "Leave the slide show.", ok: "Back to editing." })
+    ];
+    R.zoom.examIntro = "The Captain's parade meeting, on Zoom.";
+    R.zoom.exam = [
+        T("zoom", 0, { ok: "Unmuted." }),
+        T("zoom", 3, { ok: "Hand raised." })
     ];
     R.nav.exam = [
         T("nav", 3, { say: "Jump to the heading Order a meal.", ok: "The order form." }),
