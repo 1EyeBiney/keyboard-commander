@@ -1,4 +1,4 @@
-/* mission_safari_rooms.js - v0.2.0 (game v3.108.0)
+/* mission_safari_rooms.js - v0.3.0 (game v3.109.0)
  *
  * Shortcut Safari practice rooms: small pretend versions of real programs,
  * read aloud by the game, where Junie gives one job at a time and you use
@@ -622,7 +622,7 @@ GAME_DATA.safari.rooms = {
 
 
 /* -------------------------------------------------------------------------
- *  Ship's files (v3.108.0): File Explorer, for the Windows and general
+ *  Ship's files (v3.109.0): File Explorer, for the Windows and general
  *  station. A pretend Documents folder, read aloud. Arrows move and select,
  *  Control and an arrow move without selecting, Control Spacebar adds one,
  *  Shift and an arrow select a run, Control A selects all, Enter opens,
@@ -897,6 +897,172 @@ GAME_DATA.safari.rooms.files = {
     }
 };
 
+
+/* -------------------------------------------------------------------------
+ *  Browser bay (v3.109.0): the browser's own commands, for the Web Browsing
+ *  station. A pretend browser with an address bar and a find bar (real edit
+ *  fields), bookmarks, the bookmarks bar, history and downloads. Control L
+ *  (or F6) goes to the address bar, Control E searches from it, Control F
+ *  finds on the page, Control D bookmarks, Control Shift B shows the
+ *  bookmarks bar, Control H history, Control J downloads, F5 reloads.
+ *  History and downloads open in a tab in a real browser and Control W
+ *  closes it; the game can't hear Control W, so here Escape closes them.
+ * ------------------------------------------------------------------------- */
+GAME_DATA.safari.levels.push(
+    { id: "room_browser", n: 9, name: "Browser bay", detail: "a web browser practice room", room: "browser" }
+);
+
+GAME_DATA.safari.rooms.browser = {
+    name: "Browser bay",
+    intro: "Junie: Browser bay. The ship's web browser, open on the Bridge home page. The page reads line by line with Up and Down. I give you one job at a time.",
+    SITES: {
+        home: { url: "bridge.ship", title: "Bridge home page", lines: ["Bridge home page, heading level 1", "Welcome aboard. The Captain is on a break.", "Today: a parade on Deck 3, at noon."] },
+        galley: { url: "galley.ship", title: "The Galley", lines: ["The Galley, heading level 1", "Today's menu: space noodles, or noodles from space.", "Extra noodles cost nothing. Noodles are free on this ship.", "Order a meal from the galley desk."] },
+        weather: { url: "weather.space", title: "Space weather", lines: ["Space weather, heading level 1", "Solar wind: light. Bring a scarf.", "Meteor showers after the parade. The Captain has asked them to wait."] },
+        news: { url: "news.fleet", title: "Fleet news", lines: ["Fleet news, heading level 1", "Waffle iron still missing. Doctor Barb offers a reward.", "The Incinerator is on a diet."] }
+    },
+    HISTORY: [ { page: "news", when: "Today" }, { page: "weather", when: "Today" }, { page: "galley", when: "Yesterday" } ],
+    DOWNLOADS: [ { id: "song", name: "Amelia's song, verse 40, mp3" }, { id: "map", name: "parade map, pdf" }, { id: "menu", name: "galley menu, pdf" } ],
+    tasks: [
+        { say: "Go to the address bar.", hint: "Control L. F6 and Alt D work too in a real browser.",
+          check: st => st.focus === "address", ok: "The address bar." },
+        { say: "Type galley dot ship, and press Enter.", hint: "Type galley, a period, then ship. Then Enter.",
+          check: st => st.page === "galley", ok: "The Galley. It smells of noodles, even through the screen." },
+        { say: "Bookmark this page.", hint: "Control D.",
+          check: st => st.marks.indexOf("galley") !== -1, ok: "Bookmarked. Noodles, forever." },
+        { say: "Show the bookmarks bar.", hint: "Control Shift B shows or hides it.",
+          check: st => st.bar, ok: "There it is, under the address bar." },
+        { say: "Find the word free on this page.", hint: "Control F opens the find bar. Type free, then Enter.",
+          check: (st, m) => st.found && m._has(st.found, "free"), ok: "Noodles are free. The Captain will be furious." },
+        { say: "Search the web for waffle irons, from the address bar.", hint: "Control E puts you in the address bar, ready to search. Type waffle irons, then Enter.",
+          check: (st, m) => st.page === "search" && m._has(st.query, "waffle irons"), ok: "Search results. None of them are Doctor Barb's." },
+        { say: "Open your history, and go back to the Space weather page.", hint: "Control H opens the history. Up and Down to Space weather, then Enter.",
+          check: st => st.page === "weather" && st.via === "history", ok: "Space weather. Bring a scarf." },
+        { say: "Open your downloads, and find the parade map.", hint: "Control J opens the downloads. Down Arrow to parade map.",
+          check: st => st.view === "downloads" && st.dl[st.dlSel] && st.dl[st.dlSel].id === "map", ok: "The parade map. It is a circle." },
+        { say: "Close the downloads, then reload the page.", hint: "Escape closes the downloads here. In a real browser they open in a tab, and Control W closes it. Then F5 reloads.",
+          check: st => st.view === "page" && st.reloads > 0, ok: "Reloaded. The solar wind is still light. Browser bay is clear." }
+    ],
+
+    make: function() {
+        return { page: "home", view: "page", focus: "page", line: -1, marks: [], bar: false, found: "", query: "", via: "",
+            hist: this.HISTORY.slice(), hSel: -1, dl: this.DOWNLOADS.slice(), dlSel: -1, reloads: 0, findAt: 0, last: null };
+    },
+    title: function(st) { return st.page === "search" ? `Search results for ${st.query}` : this.SITES[st.page].title; },
+    lines: function(st) { return st.page === "search" ? [`Search results for ${st.query}, heading level 1`, `About 4 results. A waffle iron, slightly used. A waffle iron, very used. Doctor Barb's lost waffle iron, not found.`] : this.SITES[st.page].lines; },
+    url: function(st) { return st.page === "search" ? `search.ship, ${st.query}` : this.SITES[st.page].url; },
+
+    render: function(st) {
+        const bar = st.bar ? "\n[Bookmarks bar: " + (st.marks.length ? st.marks.map(id => this.SITES[id].title).join(" | ") : "empty") + "]" : "";
+        const head = `ADDRESS: ${this.url(st)}${bar}\n\n`;
+        if (st.view === "history") return head + "HISTORY\n\n" + st.hist.map((h, i) => `${i === st.hSel ? "> " : "  "}${h.when}: ${this.SITES[h.page].title}`).join("\n");
+        if (st.view === "downloads") return head + "DOWNLOADS\n\n" + st.dl.map((d, i) => `${i === st.dlSel ? "> " : "  "}${d.name}`).join("\n");
+        return head + this.title(st).toUpperCase() + "\n\n" + this.lines(st).map((l, i) => `${i === st.line ? "> " : "  "}${l}`).join("\n");
+    },
+
+    wants: function(e, st) {
+        if ((e.key === "F5" || e.key === "F6") && !e.ctrlKey && !e.altKey) return true;
+        return e.key === "Escape" && (st.view !== "page" || st.focus !== "page");
+    },
+    typing: function(st) { return st.focus !== "page"; },
+
+    load: function(st, m, page, via) {
+        st.page = page; st.view = "page"; st.focus = "page"; st.line = -1; st.via = via || ""; st.found = "";
+        m._oneField(false);
+        m._say(`${this.title(st)}. ${this.lines(st)[1] || ""}`);
+    },
+    go: function(st, m, text) {
+        const t = String(text || "").toLowerCase().replace(/\s+dot\s+/g, ".").replace(/\s+/g, " ").trim();
+        if (!t) { m._soft(); return; }
+        // Lenient: galley.ship, galley dot ship, www.galley.ship/ and galley ship all go there.
+        const bare = x => x.replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/[^a-z0-9]/g, "");
+        const hit = Object.keys(this.SITES).find(id => bare(t) === bare(this.SITES[id].url));
+        if (hit) { this.load(st, m, hit); return; }
+        st.query = String(text).replace(/\s+/g, " ").trim();
+        this.load(st, m, "search");
+    },
+    address: function(st, m, search) {
+        st.view = "page"; st.focus = "address"; st.search = !!search;
+        m._oneField(true, "Address and search bar", search ? "" : this.url(st), !search);
+        if (search) m._say("Address and search bar. Type your search, then Enter.");
+    },
+    find: function(st, m) {
+        st.view = "page"; st.focus = "find"; st.findAt = 0;
+        m._oneField(true, "Find on page", st.found || "", true);
+    },
+    doFind: function(st, m, text) {
+        const w = String(text || "").trim().toLowerCase();
+        if (!w) { m._soft(); return; }
+        const hits = this.lines(st).map((l, i) => l.toLowerCase().indexOf(w) !== -1 ? i : -1).filter(i => i !== -1);
+        if (!hits.length) { st.found = ""; m._soft(); m._say(`No results for ${text}.`); return; }
+        st.findAt = st.found === text ? (st.findAt + 1) % hits.length : 0;
+        st.found = text; st.line = hits[st.findAt];
+        m._say(`${st.findAt + 1} of ${hits.length}. ${this.lines(st)[st.line]}`);
+    },
+
+    key: function(e, st, m, inField) {
+        const ctrl = e.ctrlKey || e.metaKey, k = e.code;
+        // Browser commands work from anywhere, even in a field.
+        const cmd = (ctrl && !e.altKey) ? (e.shiftKey ? { KeyB: "bar" } : { KeyL: "address", KeyE: "search", KeyF: "find", KeyD: "mark", KeyH: "history", KeyJ: "downloads" })[k] : null;
+        const fkey = !ctrl && !e.altKey && (e.key === "F5" || e.key === "F6") ? e.key : null;
+        if (st.focus !== "page" && !cmd && !fkey) {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                const v = m._oneFieldValue();
+                if (st.focus === "address") this.go(st, m, v); else this.doFind(st, m, v);
+                return;
+            }
+            if (e.key === "Escape" || e.key === "Tab") {
+                e.preventDefault();
+                const was = st.focus; st.focus = "page"; m._oneField(false);
+                m._say(was === "find" ? `Find bar closed. ${this.title(st)}.` : `${this.title(st)}, page.`);
+                return;
+            }
+            if (!inField) { e.preventDefault(); m._oneField(true); }
+            return;   // typing is native in the field
+        }
+        e.preventDefault();
+        if (e.repeat && e.key.indexOf("Arrow") !== 0) return;
+        if (cmd === "address" || fkey === "F6") { this.address(st, m, false); return; }
+        if (cmd === "search") { this.address(st, m, true); return; }
+        if (cmd === "find") { if (st.view !== "page") { m._say("Find works on a web page. Escape goes back to it here."); return; } this.find(st, m); return; }
+        if (cmd === "mark") {
+            if (st.page === "search" || st.view !== "page") { m._say("Nothing to bookmark here. Go to a page first."); return; }
+            if (st.marks.indexOf(st.page) !== -1) { m._say(`${this.title(st)} is already bookmarked.`); return; }
+            st.marks.push(st.page); m._say(`Bookmark added: ${this.title(st)}.`); return;
+        }
+        if (cmd === "bar") { st.bar = !st.bar; m._say(st.bar ? `Bookmarks bar shown. ${st.marks.length ? st.marks.map(id => this.SITES[id].title).join(", ") : "No bookmarks yet"}.` : "Bookmarks bar hidden."); return; }
+        if (cmd === "history") { st.view = "history"; st.focus = "page"; m._oneField(false); st.hSel = -1; m._say(`History. ${st.hist.length} pages. Up and Down move, Enter opens one.`); return; }
+        if (cmd === "downloads") { st.view = "downloads"; st.focus = "page"; m._oneField(false); st.dlSel = -1; m._say(`Downloads. ${st.dl.length} files. Up and Down move through them.`); return; }
+        if (fkey === "F5") {
+            if (st.view !== "page") { m._say("Reload works on a web page. Escape goes back to it here."); return; }
+            st.reloads++; st.line = -1; m._say(`Reloaded. ${this.title(st)}.`); return;
+        }
+        if (e.key === "Escape") { st.view = "page"; m._say(`${this.title(st)}.`); return; }
+        const vert = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
+        if (st.view === "history" || st.view === "downloads") {
+            const list = st.view === "history" ? st.hist : st.dl, key = st.view === "history" ? "hSel" : "dlSel";
+            if (vert) {
+                st[key] = st[key] === -1 ? (vert > 0 ? 0 : list.length - 1) : Math.max(0, Math.min(list.length - 1, st[key] + vert));
+                const x = list[st[key]];
+                m._say(`${st.view === "history" ? `${this.SITES[x.page].title}, ${this.SITES[x.page].url}, ${x.when}` : x.name}, ${st[key] + 1} of ${list.length}.`); return;
+            }
+            if (e.key === "Enter" && st[key] !== -1) {
+                if (st.view === "history") { this.load(st, m, st.hist[st.hSel].page, "history"); return; }
+                m._say(`${st.dl[st.dlSel].name} opens. I close it again.`); return;
+            }
+            m._soft(); return;
+        }
+        if (vert && !ctrl) {
+            const L = this.lines(st), i = st.line + vert;
+            if (i < 0 || i >= L.length) { m._soft(); m._say(i < 0 ? "Top of the page." : "Bottom of the page."); return; }
+            st.line = i; m._say(L[i]); return;
+        }
+        if (e.key === "Tab") { m._say("On a real page Tab moves through the links. This page has none. Control L goes to the address bar."); return; }
+        m._soft();
+    }
+};
+
 Object.assign(KC.mission.safari, {
     ROOM_FIELDS: ["to", "subject", "body"],
 
@@ -911,6 +1077,7 @@ Object.assign(KC.mission.safari, {
 
     // The compose form: To, Subject and Message, real fields with labels.
     _roomForm: function(show) {
+        if (!show) this._oneField(false);
         if (!show) { const rb = document.getElementById("safari-rename"); if (rb && !rb.hidden) { const had = rb.contains(document.activeElement); rb.hidden = true; if (had && KC.els && KC.els.inputTrap) KC.els.inputTrap.focus(); } }
         let box = document.getElementById("safari-room");
         if (!box && !show) return null;
@@ -945,8 +1112,40 @@ Object.assign(KC.mission.safari, {
         return f;
     },
 
+    // One labelled edit field for a room (the browser's address bar or find bar).
+    // show false hides it; a label and value fill it; selectAll selects the text.
+    _oneField: function(show, label, value, selectAll) {
+        let box = document.getElementById("safari-field");
+        if (!box && !show) return;
+        if (!box) {
+            box = document.createElement("div");
+            box.id = "safari-field";
+            const l = document.createElement("label");
+            const sp = document.createElement("span"); sp.id = "safari-field-label";
+            const el = document.createElement("input");
+            el.id = "safari-field-input";
+            el.setAttribute("autocomplete", "off");
+            el.setAttribute("spellcheck", "false");
+            l.appendChild(sp); l.appendChild(el); box.appendChild(l);
+            (document.getElementById("game-terminal") || document.body).appendChild(box);
+        }
+        const el = document.getElementById("safari-field-input");
+        if (!show) {
+            if (box.hidden) return;
+            const had = box.contains(document.activeElement);
+            box.hidden = true; el.value = "";
+            if (had && KC.els && KC.els.inputTrap) KC.els.inputTrap.focus();
+            return;
+        }
+        if (label !== undefined) { document.getElementById("safari-field-label").textContent = label; el.value = value || ""; }
+        box.hidden = false;
+        el.focus();
+        try { if (selectAll) el.setSelectionRange(0, el.value.length); else el.setSelectionRange(el.value.length, el.value.length); } catch (err) { /* ok */ }
+    },
+    _oneFieldValue: function() { const el = document.getElementById("safari-field-input"); return el ? el.value : ""; },
+
     _roomFieldFocused: function() {
-        return ["safari-room", "safari-rename"].some(id => { const box = document.getElementById(id); return !!box && !box.hidden && box.contains(document.activeElement); });
+        return ["safari-room", "safari-rename", "safari-field"].some(id => { const box = document.getElementById(id); return !!box && !box.hidden && box.contains(document.activeElement); });
     },
 
     // Keys a practice room needs that the game would otherwise leave to the browser (F2) or use itself (Escape).
@@ -1074,6 +1273,11 @@ Object.assign(KC.mission.safari, {
     R.files.exam = [
         T("files", 1, { say: "Rename the file parade speech to: parade speech final.", hint: "Find parade speech, then F2. Type parade speech final, then Enter.", ok: "Renamed." }),
         T("files", 7, { say: "Delete the file untitled 7.", hint: "Find untitled 7, then Delete.", ok: "In the Recycle Bin." })
+    ];
+    R.browser.examIntro = "The ship's web browser.";
+    R.browser.exam = [
+        T("browser", 1, { say: "Go to galley dot ship. Start in the address bar.", hint: "Control L, type galley, a period, ship, then Enter.", ok: "The Galley." }),
+        T("browser", 4, { ok: "Found." })
     ];
     R.nav.exam = [
         T("nav", 3, { say: "Jump to the heading Order a meal.", ok: "The order form." }),

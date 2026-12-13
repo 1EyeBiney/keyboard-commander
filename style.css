@@ -208,3 +208,8 @@ body:has(#input-trap:focus) {
 #safari-rename { display: block; width: min(90%, 900px); margin: 1rem auto 0; font-size: calc(1.6rem * var(--font-scale, 1)); }
 #safari-rename input { display: block; width: 100%; font: inherit; background: transparent; color: inherit; border: 2px solid currentColor; padding: 0.3em; }
 #safari-rename[hidden] { display: none; }
+/* v3.109.0: the address bar or find bar in Browser bay */
+#safari-field { display: block; width: min(90%, 900px); margin: 1rem auto 0; font-size: calc(1.6rem * var(--font-scale, 1)); }
+#safari-field label span { display: block; }
+#safari-field input { display: block; width: 100%; font: inherit; background: transparent; color: inherit; border: 2px solid currentColor; padding: 0.3em; }
+#safari-field[hidden] { display: none; }
