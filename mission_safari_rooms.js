@@ -1,4 +1,4 @@
-/* mission_safari_rooms.js - v0.5.0 (game v3.111.0)
+/* mission_safari_rooms.js - v0.6.0 (game v3.112.0)
  *
  * Shortcut Safari practice rooms: small pretend versions of real programs,
  * read aloud by the game, where Junie gives one job at a time and you use
@@ -1081,7 +1081,14 @@ GAME_DATA.safari.rooms.word = {
     name: "Speech writer",
     intro: "Junie: Speech writer. The Captain's parade speech, in Word. He wrote it himself, which explains a lot. It is five lines. Your screen reader reads it as you move. I give you one job at a time.",
     TEXT: ["Parade speech", "By the Captain", "Crew of the ship, today we celebrate me.", "I have been brave. I have been braver.", "Thank you, and you are welcome."],
+    LABEL: "Parade speech, Word document",
+    HEAD: "PARADE SPEECH.DOCX",
     STYLE: { normal: "normal", h1: "heading 1", h2: "heading 2", h3: "heading 3" },
+    // Which keys do what; Google Docs swaps these.
+    alignKey: (e, ctrl) => ctrl && !e.altKey && !e.shiftKey ? { KeyE: "center", KeyL: "left", KeyR: "right", KeyJ: "justify" }[e.code] : null,
+    bulletKey: (e, ctrl) => ctrl && e.shiftKey && !e.altKey && e.code === "KeyL",
+    trackKey: (e, ctrl) => ctrl && e.shiftKey && !e.altKey && e.code === "KeyE",
+    countKey: () => false,
     ALIGN: { left: "left aligned", center: "centered", right: "right aligned", justify: "justified" },
     tasks: [
         { say: "The first line, Parade speech, should be a heading level 1.", hint: "On the first line, Control Alt 1.",
@@ -1108,6 +1115,7 @@ GAME_DATA.safari.rooms.word = {
         const st = { para: this.TEXT.map(() => ({ style: "normal", align: "left", bullet: false, page: false })), bold: [], italic: [], track: false,
             undo: [], saved: false, last: null };
         const el = this.doc(true);
+        el.setAttribute("aria-label", this.LABEL);
         el.value = this.TEXT.join("\n");
         st.prev = el.value;
         el.setSelectionRange(0, 0);
@@ -1128,7 +1136,7 @@ GAME_DATA.safari.rooms.word = {
             el.setAttribute("rows", "7");
             el.setAttribute("wrap", "off");
             (document.getElementById("game-terminal") || document.body).appendChild(el);
-            el.addEventListener("input", () => { const m = KC.mission.safari; if (m.room === this && m.rs) { this.sync(m.rs); m._roomCheckSoon(); m._render(); } });
+            el.addEventListener("input", () => { const m = KC.mission.safari; if (m.room && m.room.sync && m.rs && m.state === "ROOM") { m.room.sync(m.rs); m._roomCheckSoon(); m._render(); } });
         }
         if (show) el.hidden = false;
         return el;
@@ -1152,7 +1160,7 @@ GAME_DATA.safari.rooms.word = {
     render: function(st) {
         const L = this.lines(st);
         const mark = t => { let out = t; st.bold.forEach(w => { out = out.replace(new RegExp(`\\b(${w})\\b`, "i"), "**$1**"); }); st.italic.forEach(w => { out = out.replace(new RegExp(`\\b(${w})\\b`, "i"), "_$1_"); }); return out; };
-        return `PARADE SPEECH.DOCX${st.track ? "  (Track changes on)" : ""}\n\n` + L.map((t, i) => {
+        return `${this.HEAD}${st.track ? "  (Track changes on)" : ""}\n\n` + L.map((t, i) => {
             const p = st.para[i] || {};
             const tags = [p.style !== "normal" ? this.STYLE[p.style] : "", p.align !== "left" ? this.ALIGN[p.align] : ""].filter(Boolean).join(", ");
             return `${p.page ? "----- page break -----\n" : ""}${p.bullet ? "• " : ""}${mark(t)}${tags ? `   [${tags}]` : ""}`;
@@ -1186,14 +1194,15 @@ GAME_DATA.safari.rooms.word = {
         // ---- paragraph settings
         const head = ctrl && e.altKey && /^Digit[123]$/.test(k) ? "h" + k.slice(5) : null;
         if (head) { pre(); this.fmt(st, m, this.selLines(el), "style", head, false); m._say(this.STYLE[head]); return; }
-        if (ctrl && !e.altKey && !e.shiftKey && ["KeyE", "KeyL", "KeyR", "KeyJ"].indexOf(k) !== -1) {
+        const a = this.alignKey(e, ctrl);
+        if (a) {
             pre();
-            const a = { KeyE: "center", KeyL: "left", KeyR: "right", KeyJ: "justify" }[k];
             const on = this.fmt(st, m, this.selLines(el), "align", a, a !== "left");
             m._say(on ? this.ALIGN[a] : this.ALIGN.left); return;
         }
-        if (ctrl && e.shiftKey && !e.altKey && k === "KeyL") { pre(); const on = this.fmt(st, m, this.selLines(el), "bullet", true, true); m._say(on ? "Bulleted list" : "Bulleted list off"); return; }
-        if (ctrl && e.shiftKey && !e.altKey && k === "KeyE") { pre(); st.track = !st.track; st.undo.push({ t: "track" }); m._say(st.track ? "Track changes on" : "Track changes off"); return; }
+        if (this.countKey(e, ctrl)) { pre(); st.counted = true; const n = el.value.split(/\s+/).filter(Boolean).length; m._say(`Word count: ${n} words, ${el.value.split("\n").length} lines.`); return; }
+        if (this.bulletKey(e, ctrl)) { pre(); const on = this.fmt(st, m, this.selLines(el), "bullet", true, true); m._say(on ? "Bulleted list" : "Bulleted list off"); return; }
+        if (this.trackKey(e, ctrl)) { pre(); st.track = !st.track; st.undo.push({ t: "track" }); m._say(st.track ? "Track changes on" : "Track changes off"); return; }
         // ---- character formatting on the selected words
         if (ctrl && !e.altKey && !e.shiftKey && (k === "KeyB" || k === "KeyI")) {
             pre();
@@ -1431,6 +1440,67 @@ GAME_DATA.safari.rooms.gmail = {
         m._soft();
     }
 };
+
+
+/* -------------------------------------------------------------------------
+ *  Google Docs and Google Sheets rooms (v3.112.0), for the Office station
+ *  (Google). They share the Word and Excel rooms' workings with Google's
+ *  keys: in Docs, Control Shift L, E, R and J align, Control Shift C
+ *  counts the words; Sheets has no Go to key and no one-key AutoSum.
+ * ------------------------------------------------------------------------- */
+GAME_DATA.safari.levels.push(
+    { id: "room_gdoc", n: 12, name: "Docs desk", detail: "a Google Docs practice room", room: "gdoc" },
+    { id: "room_gsheet", n: 13, name: "Sheets desk", detail: "a Google Sheets practice room", room: "gsheet" }
+);
+(function() {
+    const R = GAME_DATA.safari.rooms, W = R.word, C = R.cargo;
+    R.gdoc = Object.assign(Object.create(W), {
+        name: "Docs desk",
+        intro: "Junie: Docs desk. The Captain's parade speech again, in Google Docs this time. He shares it with everyone. It is five lines, and your screen reader reads it as you move. In real Google Docs, turn on screen reader support first, with Control Alt Z. One job at a time.",
+        LABEL: "Parade speech, Google Docs",
+        HEAD: "PARADE SPEECH — GOOGLE DOCS",
+        alignKey: (e, ctrl) => ctrl && e.shiftKey && !e.altKey ? { KeyE: "center", KeyL: "left", KeyR: "right", KeyJ: "justify" }[e.code] : null,
+        bulletKey: () => false,
+        trackKey: () => false,
+        countKey: (e, ctrl) => ctrl && e.shiftKey && !e.altKey && e.code === "KeyC",
+        tasks: [
+            W.tasks[0],
+            Object.assign({}, W.tasks[1], { hint: "Control Shift E. In Google Docs, alignment keys have Shift." }),
+            W.tasks[2],
+            W.tasks[3],
+            { say: "Align the last line, Thank you, to the right.", hint: "Go to the last line, then Control Shift R.",
+              check: (st, m) => m.room.attr(st, "thank you").align === "right", ok: "Right aligned. The Captain likes to end on the right." },
+            W.tasks[4],
+            { say: "How many words is the speech? Check the word count.", hint: "Control Shift C.",
+              check: st => !!st.counted, ok: "Not many. The Captain says each one is precious." },
+            Object.assign({}, W.tasks[6], { hint: "Control End, then Control Enter, as in Word." }),
+            Object.assign({}, W.tasks[7], { ok: "Encore. The Docs desk is clear." })
+        ]
+    });
+    R.gsheet = Object.assign(Object.create(C), {
+        name: "Sheets desk",
+        intro: "Junie: Sheets desk. The cargo manifest, in Google Sheets. The Captain says it is the same as Excel. It mostly is. Arrows move from cell to cell, and I read each one. One job at a time.",
+        tasks: [
+            C.tasks[0], C.tasks[1], C.tasks[2], C.tasks[3], C.tasks[4],
+            { say: "Select the whole row of confetti cannons, row 4.", hint: "Shift Spacebar selects the row you are on.",
+              check: st => st.selRow === 3, ok: "Row 4. Every confetti cannon." },
+            C.tasks[5],
+            Object.assign({}, C.tasks[6], { say: "Format it as currency.", ok: "Currency. The Captain still will not pay." }),
+            { say: "Go to cell F1 and put today's date in it.", hint: "Control Home, then Right Arrow five times to F1. Then Control Semicolon. Sheets has no Go to key.",
+              check: st => st.cells[0][5].date === true, ok: "Dated. The Sheets desk is clear." }
+        ],
+        key: function(e, st, m, inField) {
+            const ctrl = e.ctrlKey || e.metaKey;
+            if (!st.edit && ctrl && !e.altKey && !e.shiftKey && e.code === "KeyG") { e.preventDefault(); m._soft(); m._say("Google Sheets has no Go to key. Use the arrows, Control and an arrow, or Control Home."); return; }
+            if (!st.edit && e.altKey && !ctrl && e.code === "Equal") { e.preventDefault(); m._soft(); m._say("In Google Sheets AutoSum is Alt Shift Equals, or type equals SUM. Not needed here."); return; }
+            return C.key.call(this, e, st, m, inField);
+        }
+    });
+    R.gdoc.examIntro = "The parade speech, in Google Docs.";
+    R.gdoc.exam = [ Object.assign({}, R.gdoc.tasks[1], { say: "Centre the first line, Parade speech." }), R.gdoc.tasks[6] ];
+    R.gsheet.examIntro = "The cargo manifest, in Google Sheets.";
+    R.gsheet.exam = [ Object.assign({}, C.tasks[0], { ok: "A1." }), R.gsheet.tasks[5] ];
+})();
 
 Object.assign(KC.mission.safari, {
     ROOM_FIELDS: ["to", "subject", "body"],
