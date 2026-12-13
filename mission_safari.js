@@ -49,21 +49,50 @@ GAME_DATA.safari = {
         { id: "guide",  n: 1, name: "Field Guide",      detail: "Junie tells you the keys, then checks you remember" },
         { id: "calls",  n: 2, name: "Call signs",       detail: "press the shortcut Junie calls" },
         { id: "orders", n: 3, name: "Captain's Orders", detail: "real edits on one line" },
-        { id: "watch",  n: 4, name: "Full watch",       detail: "a whole log, ending at the Captain's Chair" }
+        { id: "watch",  n: 4, name: "Full watch",       detail: "a whole four-line log" }
     ],
+    // Topics. Since v3.107.0 each belongs to a Bridge station (stations, below).
     stops: [
-        { id: "all",     name: "All stops" },
-        { id: "log",     name: "Captain's Log",  detail: "text, selecting, editing and Word" },
-        { id: "nav",     name: "Navigation",     detail: "web browsing and quick keys" },
-        { id: "systems", name: "Ship Systems",   detail: "Windows and files" },
-        { id: "comms",   name: "Comms",          detail: "Outlook mail and calendar", say: "Comms, in Outlook" },
-        { id: "excel",   name: "Cargo Manifest", detail: "Excel", say: "Cargo Manifest, in Excel" },
-        { id: "brief",   name: "Briefing Room",  detail: "PowerPoint and PDFs" },
-        { id: "fleet",   name: "Fleet Call",     detail: "Gmail, Google Calendar, Drive and Zoom" },
-        // Its own mission since v3.106.0 (own: true keeps it off Shortcut Safari's Stop row).
-        { id: "core",    name: "Snippy's Core",  detail: "screen reader commands, Hands off only", own: true }
+        { id: "all",     name: "All topics" },
+        { id: "log",     name: "Text editing",  detail: "moving, selecting and editing, the same in an edit box, Notepad and Word" },
+        { id: "word",    name: "Word",          detail: "formatting and Word's own keys" },
+        { id: "excel",   name: "Excel",         detail: "cells, ranges and formats" },
+        { id: "ppt",     name: "PowerPoint",    detail: "the basics" },
+        { id: "gdocs",   name: "Google Docs, Sheets and Slides", say: "Google Workspace", detail: "and Google Drive" },
+        { id: "comms",   name: "Outlook",       detail: "mail and calendar" },
+        { id: "gmail",   name: "Gmail",         detail: "including the two-key shortcuts, such as G then I" },
+        { id: "gcal",    name: "Google Calendar" },
+        { id: "zoom",    name: "Zoom",          detail: "meetings" },
+        { id: "nav",     name: "Web page",      detail: "quick keys in browse mode" },
+        { id: "browser", name: "Browser",       detail: "bookmarks, history, find and the address bar" },
+        { id: "systems", name: "Windows",       detail: "files, folders, time and common keys" },
+        { id: "core",    name: "Snippy's Core", detail: "screen reader commands, Hands off only", own: true }
+    ],
+    // The six Bridge stations (story outline v4, deck plan v1.10). Each is its own
+    // mission: Field Guide, Call signs, then its practice rooms. Office and Comms
+    // have a Platform row; each platform has its own topics, rooms and progress.
+    stations: [
+        { id: "edit",    name: "Text Editing and Navigation", host: "Junie", topics: ["log"], rooms: ["orders", "watch"],
+          blurb: "Moving, selecting and editing text: the keys that work the same in an edit box, Notepad and Word." },
+        { id: "office",  name: "Office", host: "Junie", blurb: "Word, Excel and a little PowerPoint, or Google Docs, Sheets and Slides.",
+          platforms: { ms: { topics: ["word", "excel", "ppt"], rooms: ["room_cargo"] }, google: { topics: ["gdocs"], rooms: [] } } },
+        { id: "comms",   name: "Comms", host: "Junie", blurb: "Mail, calendars and Zoom, in Outlook or Gmail and Google Calendar.",
+          platforms: { ms: { topics: ["comms", "zoom"], rooms: ["room_comms"] }, google: { topics: ["gmail", "gcal", "zoom"], rooms: [] } } },
+        { id: "web",     name: "Web Browsing", host: "Junie", topics: ["nav", "browser"], rooms: ["room_nav"],
+          blurb: "Quick keys on a web page in browse mode, and the browser's own commands." },
+        { id: "core",    name: "Snippy's Core", host: "Snippy", topics: ["core"], rooms: [],
+          blurb: "Your screen reader's own commands, for NVDA, JAWS or Narrator." },
+        { id: "windows", name: "Windows and general", host: "Junie", topics: ["systems"], rooms: [],
+          blurb: "Files and folders, the time and date, and the keys you use everywhere." }
+    ],
+    platforms: [
+        { id: "ms",     name: "Microsoft" },
+        { id: "google", name: "Google" }
     ],
     // Snippy's Core, the screen reader mission (v3.106.0): the same engine, stop "core".
+    examLevels: [
+        { id: "exam", n: 1, name: "Shortcut Safari", detail: "the exam: every station, 85 percent to pass" }
+    ],
     coreLevels: [
         { id: "guide", n: 1, name: "Field Guide", detail: "Snippy teaches the commands, then checks you remember" },
         { id: "calls", n: 2, name: "Quiz",        detail: "choose the right keys from three" }
@@ -90,11 +119,11 @@ GAME_DATA.safari = {
         // Captain's Log: text reading, selecting, editing, Word
         ["log", "Ctrl+KeyC", "copy"], ["log", "Ctrl+KeyX", "cut"], ["log", "Ctrl+KeyV", "paste"],
         ["log", "Ctrl+KeyA", "select all"], ["log", "Ctrl+KeyZ", "undo"], ["log", "Ctrl+KeyY", "redo"],
-        ["log", "Ctrl+KeyS", "save"], ["log", "Ctrl+KeyB", "bold"], ["log", "Ctrl+KeyI", "italic"],
-        ["log", "Ctrl+KeyL", "align left"], ["log", "Ctrl+KeyE", "centre the text"], ["log", "Ctrl+KeyJ", "justify"],
-        ["log", "Ctrl+KeyR", "align right"], ["log", "Ctrl+Alt+Digit1", "heading level 1"],
-        ["log", "Ctrl+Alt+Digit2", "heading level 2"], ["log", "Ctrl+Alt+Digit3", "heading level 3"],
-        ["log", "Ctrl+Shift+KeyE", "track changes on or off"], ["log", "Ctrl+KeyF", "find text"],
+        ["log", "Ctrl+KeyS", "save"], ["word", "Ctrl+KeyB", "bold"], ["word", "Ctrl+KeyI", "italic"],
+        ["word", "Ctrl+KeyL", "align left"], ["word", "Ctrl+KeyE", "centre the text"], ["word", "Ctrl+KeyJ", "justify"],
+        ["word", "Ctrl+KeyR", "align right"], ["word", "Ctrl+Alt+Digit1", "heading level 1"],
+        ["word", "Ctrl+Alt+Digit2", "heading level 2"], ["word", "Ctrl+Alt+Digit3", "heading level 3"],
+        ["word", "Ctrl+Shift+KeyE", "track changes on or off"], ["log", "Ctrl+KeyF", "find text"],
         ["log", "Ctrl+ArrowRight", "next word"], ["log", "Ctrl+ArrowLeft", "previous word"],
         ["log", "Ctrl+ArrowDown", "next paragraph"], ["log", "Ctrl+ArrowUp", "previous paragraph"],
         ["log", "Home", "start of the line"], ["log", "End", "end of the line"],
@@ -118,7 +147,7 @@ GAME_DATA.safari = {
         ["nav", "Tab", "next link"], ["nav", "Shift+Tab", "previous link"],
         ["nav", "Ctrl+Home", "top of the page"], ["nav", "Ctrl+End", "bottom of the page"],
         ["nav", "Ctrl+KeyF", "find text", "jaws"],
-        ["nav", "Ctrl+KeyD", "add a bookmark"], ["nav", "Ctrl+KeyH", "open history"], ["nav", "Ctrl+KeyJ", "open downloads"],
+        ["browser", "Ctrl+KeyD", "add a bookmark"], ["browser", "Ctrl+KeyH", "open history"], ["browser", "Ctrl+KeyJ", "open downloads"],
         // Ship Systems: Windows and files
         ["systems", "ArrowDown", "next file or folder"], ["systems", "Space", "select the first file"],
         ["systems", "Shift+ArrowDown", "select files in a row"], ["systems", "Ctrl+Space", "select files one at a time"],
@@ -144,36 +173,50 @@ GAME_DATA.safari = {
         ["excel", "Ctrl+Shift+Digit5", "format as a percentage"], ["excel", "Ctrl+Semicolon", "type today's date"],
         ["excel", "Ctrl+Shift+KeyL", "turn filtering on or off"], ["excel", "Alt+Equal", "AutoSum"],
         // Briefing Room: PowerPoint and PDFs
-        ["brief", "Ctrl+KeyM", "PowerPoint: a new slide like this one"], ["brief", "Space", "PowerPoint slide show: next slide"],
-        ["brief", "Backspace", "PowerPoint slide show: previous slide"], ["brief", "Tab", "PowerPoint: next object on the slide"],
-        ["brief", "Ctrl+Home", "PDF: start of the document"], ["brief", "Ctrl+End", "PDF: end of the document"],
-        ["brief", "Ctrl+Shift+Digit5", "PDF: change the reading order"],
+        ["ppt", "Ctrl+KeyM", "a new slide like this one"], ["ppt", "Space", "in a slide show, the next slide"],
+        ["ppt", "Backspace", "in a slide show, the previous slide"], ["ppt", "Tab", "next object on the slide"],
         // Fleet Call: Gmail and Google Calendar. "A B" = A, then B. "A|B" = A or B.
-        ["fleet", "KeyC", "Gmail: write a new message"], ["fleet", "KeyX", "Gmail: select a message"],
-        ["fleet", "KeyN", "Gmail: go to the message body"], ["fleet", "Shift+Digit3", "Gmail: delete the selected messages"],
-        ["fleet", "Ctrl+Shift+KeyC", "Gmail: add the CC field"], ["fleet", "Ctrl+Shift+KeyB", "Gmail: add the BCC field"],
-        ["fleet", "Ctrl+Enter", "Gmail: send the message"], ["fleet", "KeyG KeyI", "Gmail: go to the Inbox"],
-        ["fleet", "KeyG KeyT", "Gmail: go to sent messages"], ["fleet", "KeyG KeyD", "Gmail: go to drafts"],
-        ["fleet", "KeyG KeyC", "Gmail: go to contacts"],
-        ["fleet", "KeyT", "Calendar: go to today"], ["fleet", "KeyA", "Calendar: agenda view"], ["fleet", "KeyG", "Calendar: go to a date"],
-        ["fleet", "KeyC", "Calendar: create an event"], ["fleet", "Ctrl+KeyS", "Calendar: save the event"], ["fleet", "KeyE", "Calendar: edit the event"],
-        ["fleet", "KeyD", "Calendar: day view"], ["fleet", "KeyW", "Calendar: week view"], ["fleet", "KeyM", "Calendar: month view"],
-        ["fleet", "KeyP|KeyK", "Calendar: previous period"], ["fleet", "KeyN|KeyJ", "Calendar: next period"]
+        ["gmail", "KeyC", "write a new message"], ["gmail", "KeyX", "select a message"],
+        ["gmail", "KeyN", "go to the message body"], ["gmail", "Shift+Digit3", "delete the selected messages"],
+        ["gmail", "Ctrl+Shift+KeyC", "add the CC field"], ["gmail", "Ctrl+Shift+KeyB", "add the BCC field"],
+        ["gmail", "Ctrl+Enter", "send the message"], ["gmail", "KeyG KeyI", "go to the Inbox"],
+        ["gmail", "KeyG KeyT", "go to sent messages"], ["gmail", "KeyG KeyD", "go to drafts"],
+        ["gmail", "KeyG KeyC", "go to contacts"],
+        ["gcal", "KeyT", "go to today"], ["gcal", "KeyA", "agenda view"], ["gcal", "KeyG", "go to a date"],
+        ["gcal", "KeyC", "create an event"], ["gcal", "Ctrl+KeyS", "save the event"], ["gcal", "KeyE", "edit the event"],
+        ["gcal", "KeyD", "day view"], ["gcal", "KeyW", "week view"], ["gcal", "KeyM", "month view"],
+        ["gcal", "KeyP|KeyK", "previous period"], ["gcal", "KeyN|KeyJ", "next period"],
+        // v3.107.0 additions. All caught in Brian's capture test (12 December 2026).
+        ["word", "Ctrl+Enter", "start a new page"], ["word", "Ctrl+Shift+KeyL", "start a bulleted list"],
+        ["browser", "Ctrl+KeyL", "move to the address bar"], ["browser", "Ctrl+KeyF", "find on the page"],
+        ["browser", "Ctrl+Shift+KeyB", "show or hide the bookmarks bar"], ["browser", "Ctrl+KeyE", "search from the address bar"],
+        ["systems", "Enter", "open the file or folder"], ["systems", "Delete", "move the file to the Recycle Bin"],
+        ["systems", "Backspace", "go back to the last folder"],
+        ["gdocs", "Ctrl+KeyB", "Docs: bold"], ["gdocs", "Ctrl+KeyI", "Docs: italic"],
+        ["gdocs", "Ctrl+Alt+Digit1", "Docs: heading level 1"], ["gdocs", "Ctrl+Alt+Digit2", "Docs: heading level 2"],
+        ["gdocs", "Ctrl+Shift+KeyL", "Docs: align left"], ["gdocs", "Ctrl+Shift+KeyE", "Docs: centre the text"],
+        ["gdocs", "Ctrl+Shift+KeyR", "Docs: align right"], ["gdocs", "Ctrl+Enter", "Docs: start a new page"],
+        ["gdocs", "Ctrl+Shift+KeyC", "Docs: count the words"], ["gdocs", "Ctrl+KeyH", "Docs: find and replace"],
+        ["gdocs", "Ctrl+Shift+KeyV", "Docs: paste without formatting"],
+        ["gdocs", "Ctrl+Shift+Digit4", "Sheets: format as currency"], ["gdocs", "Ctrl+Shift+Digit5", "Sheets: format as a percentage"],
+        ["gdocs", "Ctrl+Semicolon", "Sheets: type today's date"], ["gdocs", "Shift+Space", "Sheets: select the row"],
+        ["gdocs", "Ctrl+Space", "Sheets: select the column"], ["gdocs", "Ctrl+Home", "Sheets: go to cell A1"],
+        ["gdocs", "Ctrl+KeyM", "Slides: add a new slide"], ["gdocs", "Ctrl+KeyD", "Slides: duplicate the slide"]
     ],
 
     // Hands off: never pressed. [stop, keys as spoken, action, screen reader or null].
     handsOff: [
-        ["log", "Control U", "turn underline on or off"], ["log", "F7", "check the spelling in Word"],
-        ["log", "F12", "open Save As in Word"], ["log", "Control Shift N", "apply the normal style in Word"],
-        ["log", "Alt, then H, then E", "clear the formatting in Word"], ["log", "Alt, then R, then W", "count the words in Word"],
+        ["word", "Control U", "turn underline on or off"], ["word", "F7", "check the spelling in Word"],
+        ["word", "F12", "open Save As in Word"], ["word", "Control Shift N", "apply the normal style in Word"],
+        ["word", "Alt, then H, then E", "clear the formatting in Word"], ["word", "Alt, then R, then W", "count the words in Word"],
         ["log", "Insert F", "hear the formatting of the text"], ["log", "Alt Down Arrow", "read the next sentence", "nvda"],
         ["log", "Alt Down Arrow", "read the next sentence", "narrator"], ["log", "Insert N", "read the next sentence", "jaws"],
         ["log", "Insert Down Arrow", "read everything from here, say all"],
-        ["nav", "Alt D", "move to the address bar"], ["nav", "Control T", "open a new tab"],
-        ["nav", "Control Tab", "move to the next tab"], ["nav", "Control W", "close the tab"],
-        ["nav", "Alt F4", "close the browser"], ["nav", "Alt Left Arrow", "go back a page"],
-        ["nav", "Alt Right Arrow", "go forward a page"], ["nav", "Control Shift Delete", "clear the browsing history"],
-        ["nav", "Alt F", "open the browser menu"], ["nav", "Insert F6", "list the headings", "jaws"],
+        ["browser", "Alt D", "move to the address bar"], ["browser", "Control T", "open a new tab"],
+        ["browser", "Control Tab", "move to the next tab"], ["browser", "Control W", "close the tab"],
+        ["browser", "Alt F4", "close the browser"], ["browser", "Alt Left Arrow", "go back a page"],
+        ["browser", "Alt Right Arrow", "go forward a page"], ["browser", "Control Shift Delete", "clear the browsing history"],
+        ["browser", "Alt F", "open the browser menu"], ["nav", "Insert F6", "list the headings", "jaws"],
         ["nav", "Insert F6", "list the headings", "narrator"], ["nav", "Insert F7", "list the links", "jaws"],
         ["nav", "Insert F7", "open the elements list", "nvda"], ["nav", "Insert F5", "list the form fields", "jaws"],
         ["nav", "Insert Spacebar", "switch browse mode on or off", "nvda"], ["nav", "Insert Z", "switch the virtual cursor on or off", "jaws"],
@@ -192,16 +235,30 @@ GAME_DATA.safari = {
         ["excel", "Alt, then H, then O, then I", "autofit the column width"], ["excel", "Alt, then N, then V", "create a pivot table"],
         ["excel", "Insert Shift 1", "create monitor cell 1", "jaws"], ["excel", "Alt Shift 1", "read monitor cell 1", "jaws"],
         ["excel", "Control Shift S", "list the worksheets", "jaws"],
-        ["brief", "F5", "PowerPoint: start the slide show from the first slide"], ["brief", "Shift F5", "PowerPoint: start the slide show from this slide"],
-        ["brief", "Escape", "PowerPoint: leave the slide show"], ["brief", "F6", "PowerPoint: switch between panes"],
-        ["brief", "Alt, then H, then I", "PowerPoint: add a slide of a different type"], ["brief", "Insert Tab", "PowerPoint: hear the selected object"],
-        ["brief", "Control Page Down", "PDF: go to the next page"], ["brief", "Control Shift N", "PDF: go to a page"],
-        ["fleet", "Alt, then G, then F", "Google Drive: switch to folder view"], ["fleet", "Alt A", "Google Drive: open the actions menu"],
-        ["fleet", "Alt N", "Google Drive: open the create menu"], ["fleet", "Control Alt Z", "Google Docs: turn on screen reader support"],
-        ["fleet", "Alt F", "Google Docs: open the File menu"],
-        ["fleet", "Alt A", "Zoom: mute or unmute"], ["fleet", "Alt V", "Zoom: turn video on or off"], ["fleet", "Alt S", "Zoom: share the screen"],
-        ["fleet", "Alt Y", "Zoom: raise or lower your hand"], ["fleet", "Alt H", "Zoom: open the chat"], ["fleet", "Alt U", "Zoom: open the participants list"],
-        ["fleet", "Alt R", "Zoom: start or stop recording"],
+        ["ppt", "F5", "start the slide show from the first slide"], ["ppt", "Shift F5", "start the slide show from this slide"],
+        ["ppt", "Escape", "leave the slide show"], ["ppt", "F6", "switch between panes"],
+        ["ppt", "Alt, then H, then I", "add a slide of a different type"], ["ppt", "Insert Tab", "hear the selected object"],
+        ["gdocs", "Alt, then G, then F", "Drive: switch to folder view"], ["gdocs", "Alt A", "Drive: open the actions menu"],
+        ["gdocs", "Alt N", "Drive: open the create menu"], ["gdocs", "Control Alt Z", "Docs: turn on screen reader support"],
+        ["gdocs", "Alt F", "Docs: open the File menu"],
+        ["zoom", "Alt A", "mute or unmute"], ["zoom", "Alt V", "turn video on or off"], ["zoom", "Alt S", "share the screen"],
+        ["zoom", "Alt Y", "raise or lower your hand"], ["zoom", "Alt H", "open the chat"], ["zoom", "Alt U", "open the participants list"],
+        ["zoom", "Alt R", "start or stop recording"],
+        // v3.107.0 additions: never reach the game, or not tested.
+        ["word", "Control K", "insert a link"], ["word", "Shift F7", "open the thesaurus"],
+        ["browser", "F5", "reload the page"], ["browser", "Control Shift T", "reopen the tab you just closed"],
+        ["browser", "Control N", "open a new window"], ["browser", "Control P", "print the page"],
+        ["browser", "Control Plus", "zoom in"], ["browser", "Control Minus", "zoom out"], ["browser", "Control 0", "reset the zoom"],
+        ["browser", "F6", "move between the page and the address bar"], ["browser", "Control Shift O", "open the bookmark manager"],
+        ["systems", "Windows E", "open File Explorer"], ["systems", "F2", "rename the file"], ["systems", "Alt Up Arrow", "go up one folder"],
+        ["systems", "Alt Enter", "open the file's properties"], ["systems", "Windows I", "open Settings"], ["systems", "Windows R", "open the Run box"],
+        ["systems", "Windows X", "open the quick link menu"], ["systems", "Control Shift Escape", "open Task Manager"], ["systems", "Windows L", "lock the computer"],
+        ["systems", "Insert F12", "hear the time", "nvda"], ["systems", "Insert F12", "hear the time", "jaws"],
+        ["systems", "Insert F12, twice quickly", "hear the date", "nvda"], ["systems", "Insert F12, twice quickly", "hear the date", "jaws"],
+        ["gdocs", "Control U", "Docs: underline"], ["gdocs", "Control Shift 7", "Docs: start a numbered list"],
+        ["gdocs", "Control Shift 8", "Docs: start a bulleted list"], ["gdocs", "Control K", "Docs: insert a link"],
+        ["gdocs", "Control Alt M", "Docs: add a comment"], ["gdocs", "Alt Slash", "Docs: search the menus"],
+        ["gdocs", "Control Alt X", "Docs: check the spelling and grammar"], ["gdocs", "Control F5", "Slides: start presenting"],
         ["core", "Insert T", "hear the title of the window", "nvda"], ["core", "Control Alt N", "start NVDA", "nvda"],
         ["core", "Insert Q", "quit NVDA", "nvda"], ["core", "Insert N", "open the NVDA menu", "nvda"],
         ["core", "Insert 4", "switch speaking of command keys on or off", "nvda"],
@@ -363,17 +420,57 @@ KC.mission.safari = {
         BracketLeft: "Left Bracket", BracketRight: "Right Bracket", Backquote: "Back tick", PageUp: "Page Up", PageDown: "Page Down",
         Insert: "Insert", ContextMenu: "Applications key" },
 
+    EXAM_CALLS: 30,
+    EXAM_PASS: 85,
+    REWARD_EXAM: 50,
+
+    /* ---------------- stations ---------------- */
+    station: function(id) { return GAME_DATA.safari.stations.find(x => x.id === id) || GAME_DATA.safari.stations[0]; },
+    // Topics and rooms of a station, for the platform chosen.
+    stationPart: function(id, platform) {
+        const st = this.station(id);
+        if (!st.platforms) return { topics: st.topics, rooms: st.rooms };
+        return st.platforms[platform] || st.platforms.ms;
+    },
+    recordId: function(cfg) {
+        if (cfg.exam) return "D05-SAFARI-EXAM";
+        if (cfg.station === "core") return "D05-CORE";
+        return "D05-ST-" + cfg.station.toUpperCase();
+    },
+    // Levels of a station: Field Guide, Call signs, then its practice rooms, numbered.
+    levelsFor: function(cfg) {
+        const d = GAME_DATA.safari;
+        if (cfg.exam) return d.examLevels;
+        if (cfg.station === "core") return d.coreLevels;
+        const part = this.stationPart(cfg.station, cfg.platform);
+        const ids = ["guide", "calls"].concat(part.rooms);
+        return ids.map(id => d.levels.find(l => l.id === id)).filter(Boolean).map((L, i) => Object.assign({}, L, { n: i + 1 }));
+    },
+    // Every topic of every station (for the exam), for one platform.
+    allTopics: function(platform) {
+        const out = [];
+        GAME_DATA.safari.stations.forEach(st => this.stationPart(st.id, platform).topics.forEach(t => { if (out.indexOf(t) === -1) out.push(t); }));
+        return out;
+    },
+    _title: function() { return this.cfg && this.cfg.exam ? "Shortcut Safari" : this.station(this.cfg ? this.cfg.station : "edit").name; },
+    _clearKey: function(lv) { const st = this.station(this.cfg.station); return st.platforms && !this.cfg.exam ? `${lv}:${this.cfg.platform}` : lv; },
+
     /* ---------------- lifecycle ---------------- */
     init: function(cfg) {
         this.stop();
         this.isActive = true;
-        this.cfg = Object.assign({ level: "calls", stop: "all", handsOff: "mixed", reader: "nvda", pace: "steady", round: 20, core: false }, cfg || {});
-        const d = GAME_DATA.safari;
-        // Snippy's Core is its own mission: stop "core" only, its own record.
+        this.cfg = Object.assign({ level: "calls", stop: "all", handsOff: "mixed", reader: "nvda", pace: "steady", round: 20,
+            station: "edit", platform: "ms", exam: false }, cfg || {});
+        // v3.107.0: each Bridge station is its own mission; Snippy's Core is the "core" station;
+        // exam is the Shortcut Safari boss, across every station.
+        this.cfg.core = !this.cfg.exam && this.cfg.station === "core";
         if (this.cfg.core) { this.cfg.stop = "core"; this.cfg.handsOff = "mixed"; }
-        this.id = this.cfg.core ? "D05-CORE" : "D05-SAFARI";
-        const levels = this.cfg.core ? d.coreLevels : d.levels;
+        if (this.cfg.exam) { this.cfg.stop = "all"; this.cfg.handsOff = "mixed"; this.cfg.round = this.EXAM_CALLS; }
+        const d = GAME_DATA.safari;
+        this.id = this.recordId(this.cfg);
+        const levels = this.levelsFor(this.cfg);
         this.level = levels.find(l => l.id === this.cfg.level) || levels[0];
+        this.exam = this.cfg.exam ? { phase: -1, pts: 0, total: 0 } : null;
         this.pace = d.paces.find(p => p.id === this.cfg.pace) || d.paces[1];
         this.practice = this.pace.callMs === 0;
         this.calls = 0; this.right = 0; this.firstTry = 0; this.misses = 0;
@@ -384,7 +481,7 @@ KC.mission.safari = {
         this.cur = null;
         this.startedAt = performance.now();
         this.state = "IDLE";
-        if (KC.els && KC.els.statusBar) KC.els.statusBar.textContent = this.cfg.core ? "Snippy's Core" : "Shortcut Safari";
+        if (KC.els && KC.els.statusBar) KC.els.statusBar.textContent = this.cfg.exam ? "Shortcut Safari" : this.station(this.cfg.station).name;
     },
 
     start: function() {
@@ -393,9 +490,12 @@ KC.mission.safari = {
         this._newToken();
         const rec = this._getRecord();
         const first = rec.history.length === 0;
-        const amelia = this.cfg.core ? "" : (first || Math.random() < 0.3)
-            ? " Amelia: Shall I sing Shortcut Safari? I wrote it in my spare time. Junie: No." : "";
-        if (this.level.room) {
+        // Amelia sang her song in the cut scene before the stations opened. She would like an encore.
+        const amelia = (this.cfg.core || this.cfg.exam) ? "" : (first || Math.random() < 0.25)
+            ? " Amelia: Shall I sing Shortcut Safari again? Junie: No." : "";
+        if (this.exam) {
+            this._examStart(first);
+        } else if (this.level.room) {
             this._roomStart(amelia);
         } else if (this.level.id === "guide") {
             this._guideStart(first, amelia);
@@ -417,7 +517,7 @@ KC.mission.safari = {
             this.clip = "";
             const open = this.level.id === "orders"
                 ? `Junie: Captain's orders. He will not edit them himself. Moving and selecting keys work as in Notepad, and your screen reader reads the line. Slash repeats the order, Backslash gives a hint.${amelia}`
-                : `Junie: Full watch. A whole log, then one more job at the Captain's Chair.${this.practice ? "" : ` You have ${Math.round(this.pace.logMs / 60000)} minutes.`}${amelia}`;
+                : `Junie: Full watch. A whole log, four lines.${this.practice ? "" : ` You have ${Math.round(this.pace.logMs / 60000)} minutes.`}${amelia}`;
             this._say(open);
             if (this.level.id === "watch" && !this.practice) this.logDeadline = performance.now() + this._estMs(open) + this.pace.logMs;
             this._later(() => this._startDoc(), this._estMs(open));
@@ -449,7 +549,8 @@ KC.mission.safari = {
     },
 
     escape: function() {
-        const progress = this.state === "ROOM" ? this.done > 0 :
+        const progress = this.exam ? (this.exam.phase > 0 || this.right + this.misses > 0) :
+            this.state === "ROOM" ? this.done > 0 :
             this.state === "GUIDE" ? (this.gIdx > 0 || this.right + this.misses > 0) :
             this.state === "CALLS" ? (this.right + this.misses > 0) : (this.state === "ORDERS" ? this.done + this.byJunie > 0 : false);
         if (progress) { KC.state.status = "ACTIVE_TYPING"; this._finish("ended"); return; }
@@ -526,8 +627,9 @@ KC.mission.safari = {
      *  Level 1: Call signs
      * ==================================================================== */
     _stopIds: function() {
-        if (this.cfg.core) return ["core"];
-        return this.cfg.stop === "all" ? GAME_DATA.safari.stops.filter(x => x.id !== "all" && !x.own).map(x => x.id) : [this.cfg.stop];
+        if (this.cfg.exam) return this.allTopics(this.cfg.platform);
+        const topics = this.stationPart(this.cfg.station, this.cfg.platform).topics;
+        return this.cfg.stop === "all" || topics.indexOf(this.cfg.stop) === -1 ? topics.slice() : [this.cfg.stop];
     },
 
     _buildDeck: function() {
@@ -559,7 +661,10 @@ KC.mission.safari = {
 
     _nextCall: function() {
         if (this.state !== "CALLS") return;
-        if (this.calls >= this.deck.length) { this._finish("complete"); return; }
+        if (this.calls >= this.deck.length) {
+            if (this.exam) { this.cur = null; this._examNext(); return; }
+            this._finish("complete"); return;
+        }
         const it = this.deck[this.calls];
         this.calls++;
         this.cur = { it: it, misses: 0, clockAt: 0, ticks: 0 };
@@ -656,6 +761,7 @@ KC.mission.safari = {
         this.right++;
         this.times.push((performance.now() - c.askedAt) / 1000);
         this._tone(660, 0, 0.08, this.VOL_RIGHT); this._tone(880, 0.08, 0.1, this.VOL_RIGHT);
+        if (this.exam && this.right % 6 === 0) this._animal(true);   // the corrupted Archive stirs
         this.cur = null;
         this._say(text);
         this._later(() => this._nextCall(), 700 + Math.min(1500, 45 * text.length));
@@ -722,8 +828,13 @@ KC.mission.safari = {
         systems: "It works anywhere in Windows.",
         comms: "Try it for real in Outlook.",
         excel: "Try it for real in an Excel sheet.",
-        brief: "Try it for real in a slide deck or a PDF.",
-        fleet: "Try it for real in your browser, on that site.",
+        word: "Try it for real in a Word document.",
+        ppt: "Try it for real in a PowerPoint deck.",
+        gdocs: "Try it for real in Google Docs, Sheets or Slides, in your browser.",
+        gmail: "Try it for real in Gmail, in your browser, with keyboard shortcuts turned on in Gmail's settings.",
+        gcal: "Try it for real in Google Calendar, in your browser.",
+        zoom: "Try it for real in your next Zoom meeting.",
+        browser: "Try it for real in Chrome, Edge or Firefox.",
         core: "Try it for real later, outside the game, in any window."
     },
 
@@ -923,7 +1034,7 @@ KC.mission.safari = {
     },
 
     guideAllDone: function(g, cfg) {
-        const ids = cfg.core ? ["core"] : GAME_DATA.safari.stops.filter(x => x.id !== "all" && !x.own).map(x => x.id);
+        const ids = this.stationPart(cfg.station, cfg.platform).topics;
         return ids.every(s => { const n = this.guideBatches(s, cfg).length; return !n || (g[`${s}:${cfg.reader}`] || 0) >= n; });
     },
 
@@ -939,8 +1050,8 @@ KC.mission.safari = {
             return out.map(o => ({ name: "", text: o.line, tasks: o.tasks, multi: false }));
         }
         const log = d.logs[Math.floor(Math.random() * d.logs.length)];
-        return [{ name: log.name, text: log.text, tasks: log.tasks, multi: true },
-                { name: d.chairSign.name, text: d.chairSign.text, tasks: d.chairSign.tasks, multi: true, chair: true }];
+        // Since v3.107.0 the chair sign is the last order of the Shortcut Safari exam, not of Full watch.
+        return [{ name: log.name, text: log.text, tasks: log.tasks, multi: true }];
     },
 
     _edit: function() {
@@ -1009,7 +1120,7 @@ KC.mission.safari = {
         const text = `${lead ? lead + " " : ""}${t.say}`;
         this.task.text = t.say;
         this._say(text);
-        if (!this.practice && this.level.id === "orders") this.task.clockAt = performance.now() + this._estMs(text) + this.pace.orderMs;
+        if (!this.practice && (this.level.id === "orders" || this.exam)) this.task.clockAt = performance.now() + this._estMs(text) + this.pace.orderMs;
         this._render();
         this._checkSoon();
     },
@@ -1018,11 +1129,15 @@ KC.mission.safari = {
         this.task = null;
         this.qIndex++;
         if (this.doc && this.doc.chair) {
-            this._say("Commander Keyboard: Hmph. Do sit, it says. Well. Go on, then. It suits you. Junie: The chair is yours, Cadet. Mind the lamination.");
-            this._later(() => this._finish("complete"), 7000);
+            this._examTally();
+            this._say("Junie: DO SIT. It says so now, and I laminated it myself. The chair is yours, Cadet. Mind the lamination.");
+            this._later(() => this._finish("complete"), 5500);
             return;
         }
-        if (this.qIndex >= this.queue.length) { this._later(() => this._finish("complete"), 1200); return; }
+        if (this.qIndex >= this.queue.length) {
+            if (this.exam) { this._examTally(); this._later(() => this._examNext(), 1200); return; }
+            this._later(() => this._finish("complete"), 1200); return;
+        }
         this._later(() => this._startDoc(), 1500);
     },
 
@@ -1230,6 +1345,102 @@ KC.mission.safari = {
     },
 
     /* ====================================================================
+     *  The Shortcut Safari exam (v3.107.0): the second Bridge boss.
+     *  The Earth Archive is corrupted and Commander Keyboard is trapped in
+     *  it. Part 1: calls from every station. Part 2: one Captain's order.
+     *  Part 3: a short job in each practice room. Part 4: the chair sign.
+     *  Pass: 85 percent of everything right, first time and without help.
+     *  Each part restores a wing of the Archive, with its animal.
+     * ==================================================================== */
+    ANIMALS: ["level_1/sfx_animal_cat", "level_1/sfx_animal_cow", "level_1/sfx_animal_dog", "level_1/sfx_animal_owl",
+        "level_1/sfx_animal_hen", "level_1/sfx_animal_pig", "level_2/sfx_animal_frog", "level_2/sfx_animal_goat",
+        "level_2/sfx_animal_duck", "level_2/sfx_animal_wolf", "level_2/sfx_animal_seal", "level_3/sfx_animal_horse",
+        "level_3/sfx_animal_goose", "level_3/sfx_animal_eagle"],
+    WINGS: ["the Mammal Wing", "the Bird Aviary", "the Farmyard", "the Night Gallery"],
+
+    // An Earth Archive animal, quietly; glitch makes it slow and low, as if still corrupted.
+    _animal: function(glitch) {
+        try {
+            const a = new Audio(`audio/mg_archive/${this.ANIMALS[Math.floor(Math.random() * this.ANIMALS.length)]}.mp3`);
+            a.volume = glitch ? 0.18 : 0.3;
+            if (glitch) { a.playbackRate = 0.6; a.preservesPitch = false; }
+            a.play().catch(() => {});
+        } catch (err) { /* no audio */ }
+    },
+
+    _examStart: function(first) {
+        const open = first
+            ? "Junie: Shortcut Safari. The Earth Archive is corrupted, and Commander Keyboard is trapped inside it. Amelia's song is the way in. Every shortcut you know mends a piece of it. First, calls from every station; then one of the Captain's orders; then a short job in each practice room; and last, the sign on the Captain's Chair. You pass with 85 percent. Slash repeats, Backslash gives a hint, but a hint costs you the point."
+            : "Junie: Shortcut Safari. The Archive is still corrupted. Calls first.";
+        this._say(open);
+        this._animal(true);
+        this.exam.phase = -1;
+        this._later(() => this._examNext(), this._estMs(open));
+    },
+
+    // Move to the next part of the exam.
+    _examNext: function() {
+        const ex = this.exam;
+        if (!ex || !this.isActive) return;
+        const was = ex.phase;
+        if (was === 0) { ex.pts += this.firstTry; ex.total += this.calls; }
+        ex.phase++;
+        const wingName = this.WINGS[was % this.WINGS.length] || "";
+        const wing = was >= 0 ? `${wingName.charAt(0).toUpperCase()}${wingName.slice(1)} is restored. ` : "";
+        if (was >= 0) this._animal(false);
+        const say = (t, fn) => { this._say(t); this._later(fn, this._estMs(t)); };
+        if (ex.phase === 0) {
+            this.state = "CALLS";
+            this.deck = this._buildDeck();
+            this._nextCall();
+        } else if (ex.phase === 1) {
+            this.state = "ORDERS"; this.clip = "";
+            const d = GAME_DATA.safari, o = d.orders[Math.floor(Math.random() * d.orders.length)];
+            this.queue = [{ name: "", text: o.line, tasks: o.tasks, multi: false }];
+            this.qIndex = 0;
+            this._exSnap = { d: this.done, j: this.byJunie };
+            say(`${wing}Junie: Part 2. One of the Captain's orders, in an edit box.`, () => this._startDoc());
+        } else if (ex.phase === 2) {
+            const rooms = this.stationRoomsAll();
+            this.exRooms = rooms.slice();
+            say(`${wing}Junie: Part 3. A short job in each practice room: ${rooms.map(r => GAME_DATA.safari.rooms[r].name).join(", ")}.`, () => this._examRoom());
+        } else if (ex.phase === 3) {
+            this.state = "ORDERS"; this.clip = "";
+            const c = GAME_DATA.safari.chairSign;
+            this.queue = [{ name: c.name, text: c.text, tasks: c.tasks, multi: true, chair: true }];
+            this.qIndex = 0;
+            this._exSnap = { d: this.done, j: this.byJunie };
+            say(`${wing}Junie: Last part. The sign on the Captain's Chair.`, () => this._startDoc());
+        }
+    },
+
+    // Points for the edit box parts: orders done by you count, Junie's don't.
+    _examTally: function() {
+        if (!this.exam || !this._exSnap) return;
+        const d = this.done - this._exSnap.d, j = this.byJunie - this._exSnap.j;
+        this.exam.pts += d; this.exam.total += d + j;
+        this._exSnap = null;
+    },
+
+    // Practice rooms for the exam: every station's rooms for the platform.
+    stationRoomsAll: function() {
+        const out = [];
+        GAME_DATA.safari.stations.forEach(st => this.stationPart(st.id, this.cfg.platform).rooms.forEach(r => {
+            const L = GAME_DATA.safari.levels.find(l => l.id === r);
+            if (L && L.room && GAME_DATA.safari.rooms[L.room] && GAME_DATA.safari.rooms[L.room].exam) out.push(L.room);
+        }));
+        return out;
+    },
+
+    _examRoom: function() {
+        if (!this.exam || !this.isActive) return;
+        const id = this.exRooms.shift();
+        if (!id) { this._roomForm(false); this._examNext(); return; }
+        const R = GAME_DATA.safari.rooms[id];
+        this._roomStart("", id, R.exam, `Junie: ${R.name}. ${R.examIntro || ""}`);
+    },
+
+    /* ====================================================================
      *  Results
      * ==================================================================== */
     _finish: function(why) {
@@ -1245,8 +1456,21 @@ KC.mission.safari = {
         let clear = false, acc = 0, lines = [], verdict;
         const mins = Math.round((performance.now() - this.startedAt) / 6000) / 10;
         let guide = null, batchBonus = 0;
-        if (this.level.room) {
-            const total = this.room.tasks.length;
+        if (this.exam) {
+            const ex = this.exam;
+            if (ex.phase === 0) { ex.pts += this.firstTry; ex.total += this.calls; ex.phase = 0.5; }
+            this._examTally();
+            if (this.state === "ROOM" || this.rTasks) { /* rooms are counted as they go */ }
+            acc = ex.total ? Math.floor(ex.pts / ex.total * 100) : 0;
+            clear = why === "complete" && acc >= this.EXAM_PASS;
+            lines.push(`${why === "complete" ? "Shortcut Safari complete." : "You ended the exam."} ${ex.pts} of ${ex.total} right, first time and without help: ${acc} percent. The pass mark is ${this.EXAM_PASS}.`);
+            lines.push(`Calls: ${this.firstTry} of ${this.calls} right first time.${this.hoTotal ? ` Hands off questions: ${this.hoRight} of ${this.hoTotal}.` : ""} Hints: ${this.hints || 0}.`);
+            lines.push(`Time: ${mins} minutes.`);
+            verdict = clear
+                ? "The Earth Archive is restored. Commander Keyboard: Free! Thank you, Cadet. While I was in there, I kept working on something. Years of it. Neuroplasticity: training your ears to do more. The Away Missions are open."
+                : (why === "complete" ? "Junie: Not yet. The Archive is still corrupted, and Commander Keyboard is still inside. Practise at the stations, then try again." : "Junie: The Archive will wait. Commander Keyboard says he is fine. He is not fine.");
+        } else if (this.level.room) {
+            const total = this.rTasks.length;
             acc = Math.floor(this.done / total * 100);
             clear = why === "complete" && this.hints === 0;
             lines.push(`${why === "complete" ? `${this.room.name} complete.` : "You ended the round."} ${this.done} of ${total} jobs done.`);
@@ -1263,7 +1487,7 @@ KC.mission.safari = {
             lines.push(this.calls ? `Quiz: ${this.right} right without help, ${this.misses} ${this.misses === 1 ? "miss" : "misses"}.` : "The quiz did not start.");
             const nx = done ? (() => { const nextG = guide; const stops = this._stopIds();
                 for (let i = 0; i < stops.length; i++) { const n = this.guideBatches(stops[i]).length; const d0 = nextG[this._guideKeyOf(stops[i])] || 0; if (n && d0 < n) return `Next time: ${this._stopSay(stops[i])}, batch ${d0 + 1} of ${n}.`; }
-                return "Every batch on this Stop is learned. Next time is review, or try Level 2, Call signs."; })() : "";
+                return "Every batch here is learned. Next time is review, or try Level 2, Call signs."; })() : "";
             if (nx) lines.push(nx);
             verdict = done ? (g.fresh ? (this.cfg.core ? "Snippy: Stored in my core. Snippy never forgets. Snippy sometimes misplaces." : "Junie: Logged in the field guide. Laminated, obviously.") : "Junie: Good review. Still sharp.") : "Junie: The guide waits for you.";
         } else if (lv === "calls") {
@@ -1292,24 +1516,28 @@ KC.mission.safari = {
         const top = Object.keys(this.missMap).filter(k => k.indexOf("order:") !== 0).sort((a, b) => this.missMap[b] - this.missMap[a]).slice(0, 3);
         if (lv === "calls" || lv === "guide") lines.push(`Missed most: ${top.length ? top.map(k => { const it = (lv === "guide" ? this.gItems : this.deck).find(x => x.id === k); return it ? `${it.action}, ${it.type === "press" ? this.speakKeys(it.keys) : it.keys}` : k; }).join("; ") : "none"}.`);
         lines.push(verdict);
-        if (prev && prev.level === lv && lv !== "guide" && !this.level.room) {
+        if (prev && prev.level === lv && lv !== "guide" && !this.level.room && !this.exam) {
             const da = acc - (prev.acc || 0);
             lines.push(`Since your last round on this level: ${da === 0 ? "the same" : `${da > 0 ? "up" : "down"} ${Math.abs(da)} percent`}.`);
         } else lines.push("Round saved. Open History on the setup screen to hear your rounds.");
-        const firstClear = clear && !rec.cleared[lv];
-        const blocks = (lv === "calls" || lv === "guide" ? this.right : this.done) + batchBonus + (firstClear ? this.REWARD_FIRST_CLEAR : 0);
+        const firstClear = clear && !rec.cleared[this._clearKey(lv)];
+        const firstBonus = firstClear ? (this.exam ? this.REWARD_EXAM : this.REWARD_FIRST_CLEAR) : 0;
+        const blocks = (this.exam ? this.exam.pts : (lv === "calls" || lv === "guide" ? this.right : this.done)) + batchBonus + firstBonus;
         this._payReward(blocks);
         const extras = [];
         if (batchBonus) extras.push(`${batchBonus} for a new batch`);
-        if (firstClear) extras.push(lv === "guide" ? `${this.REWARD_FIRST_CLEAR} for learning every batch on every stop` : `${this.REWARD_FIRST_CLEAR} for clearing this level the first time`);
+        if (firstClear) extras.push(this.exam ? `${this.REWARD_EXAM} for passing Shortcut Safari` : lv === "guide" ? `${this.REWARD_FIRST_CLEAR} for learning every batch at this station` : `${this.REWARD_FIRST_CLEAR} for clearing this level the first time`);
         lines.push(blocks > 0 ? `Earned ${blocks} Data Blocks${extras.length ? `, including ${extras.join(" and ")}` : ""}.` : "No Data Blocks this time.");
         lines.push(KC.RESULTS_EXIT_LINE);
         this._record({ date: new Date().toISOString(), level: lv, stop: this.cfg.stop, pace: this.pace.id,
-            right: lv === "calls" || lv === "guide" ? this.right : this.done, total: lv === "calls" || lv === "guide" ? this.calls : this.tasksTotal,
+            right: this.exam ? this.exam.pts : lv === "calls" || lv === "guide" ? this.right : this.done,
+            total: this.exam ? this.exam.total : lv === "calls" || lv === "guide" ? this.calls : this.tasksTotal, platform: this.cfg.platform,
             acc: acc, keys: this.keys, par: this.par, clear: clear, hints: this.level.room ? this.hints : undefined,
             gStop: lv === "guide" ? this.g.stop : undefined, gBatch: lv === "guide" ? this.g.b + 1 : undefined, gDone: lv === "guide" ? why === "complete" : undefined }, clear, missed, guide);
         this.resultLines = this.cfg.core ? lines.map(l => l.replace(/Junie:/g, "Snippy:")) : lines;
         this.resultIndex = 0;
+        // An Earth Archive animal for a cleared level or a finished batch: one more piece of the Archive mended.
+        if (clear || batchBonus) this._later(() => this._animal(false), 400);
         const summary = `${lines[0]} ${verdict} Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`;
         this._renderResults();
         this._later(() => {
@@ -1323,7 +1551,7 @@ KC.mission.safari = {
     _renderResults: function() {
         if (!KC.els || !KC.els.displayText || !this.resultLines) return;
         const body = this.resultLines.map((l, i) => (i === this.resultIndex ? "> " : "  ") + l).join("\n");
-        KC.els.displayText.textContent = `${this.cfg && this.cfg.core ? "SNIPPY'S CORE" : "SHORTCUT SAFARI"} — RESULTS\n\n${body}\n\n[Up/Down: Review Report]`;
+        KC.els.displayText.textContent = `${this._title().toUpperCase()} — RESULTS\n\n${body}\n\n[Up/Down: Review Report]`;
     },
 
     _reviewResults: function(dir) {
@@ -1359,7 +1587,7 @@ KC.mission.safari = {
         p.mission_records = p.mission_records || {};
         const rec = this._getRecord();
         const cleared = Object.assign({}, rec.cleared);
-        if (clear) cleared[this.level.id] = true;
+        if (clear) cleared[this._clearKey(this.level.id)] = true;
         p.mission_records[this.id] = { history: rec.history.concat([entry]).slice(-this.RECENT_MAX), cleared: cleared, missed: missed, guide: guide || rec.guide, rounds: rec.rounds + 1 };
         if (KC.core && KC.core.saveProgress) KC.core.saveProgress();
     },
@@ -1367,14 +1595,15 @@ KC.mission.safari = {
     /* ---------------- screen ---------------- */
     _render: function() {
         if (!KC.els || !KC.els.displayText) return;
-        const head = `${this.cfg.core ? "SNIPPY'S CORE" : "SHORTCUT SAFARI"} — LEVEL ${this.level.n}: ${this.level.name.toUpperCase()}${this.practice && this.level.id !== "guide" ? " (PRACTICE)" : ""}`;
+        const head = this.exam ? `SHORTCUT SAFARI — PART ${Math.max(0, Math.floor(this.exam.phase)) + 1} OF 4`
+            : `${this._title().toUpperCase()} — LEVEL ${this.level.n}: ${this.level.name.toUpperCase()}${this.practice && this.level.id !== "guide" ? " (PRACTICE)" : ""}`;
         if (this.state === "CALLS" && this.cur) {
             const it = this.cur.it;
             let body = `${this._stopName(it.stop).toUpperCase()}\n\n${it.type === "press" ? it.action.toUpperCase() : "HANDS OFF: WHICH KEYS " + it.action.toUpperCase() + "?"}`;
             if (it.type === "hands") body += "\n\n" + this.cur.choices.map((c, i) => (i === this.cur.choice ? "> " : "  ") + c).join("\n");
             KC.els.displayText.textContent = `${head}\n\nCall ${this.calls} of ${this.deck.length}   Right: ${this.right}   Misses: ${this.misses}\n\n${body}\n\n[Press the shortcut | Slash: repeat | Backslash: hint | Equals: score | Escape: end]`;
         } else if (this.state === "ROOM" && this.rs) {
-            KC.els.displayText.textContent = `SHORTCUT SAFARI — LEVEL ${this.level.n}: ${this.level.name.toUpperCase()}\n\n${this.task ? "JOB: " + this.task.t.say : ""}\n\n${this.room.render(this.rs)}\n\n[Program keys | Slash: repeat | Backslash: hint | Equals: status | Escape: end]`;
+            KC.els.displayText.textContent = `${head}${this.exam ? ": " + this.room.name.toUpperCase() : ""}\n\n${this.task ? "JOB: " + this.task.t.say : ""}\n\n${this.room.render(this.rs)}\n\n[Program keys | Slash: repeat | Backslash: hint | Equals: status | Escape: end]`;
         } else if (this.state === "GUIDE" && this.cur) {
             const it = this.cur.it, sp = this._split(it.action);
             const top = this.gPhase === "teach" ? `LEARNING ${this.gIdx + 1} OF ${this.gItems.length}` : `QUIZ: ${this.gQueue.length + 1} TO GO   Right: ${this.right}   Misses: ${this.misses}`;
@@ -1431,25 +1660,54 @@ KC.mission.safari = {
 
 /* =========================================================================
  *  4. SETUP SCREEN — KC.hub (status SAFARI_SETUP)
- *  Rows: How to play, Level, Stop, Hands off, Screen reader, Pace, Round
- *  size, History, Start mission. Saved in profile.settings.safari.
+ *  One screen for every Bridge station and for the Shortcut Safari exam.
+ *  sfMode is a station id (edit, office, comms, web, core, windows) or
+ *  "exam". Rows depend on the mode (Platform only for Office and Comms,
+ *  Topic only where a station has more than one). Saved per mode in
+ *  profile.settings: safari_st_<station>, safari_core, safari_exam.
  * ========================================================================= */
 Object.assign(KC.hub, {
     sfIndex: 0,
-    sfRows: ["howto", "level", "stop", "handsOff", "reader", "pace", "round", "history", "start"],
-    SF_ROWS: ["howto", "level", "stop", "handsOff", "reader", "pace", "round", "history", "start"],
-    CORE_ROWS: ["howto", "level", "reader", "pace", "round", "history", "start"],
-    sfMode: "safari",          // "safari" or "core" (Snippy's Core, the screen reader mission)
-    sfIntroId: "D05-SAFARI",
-    sfCore: function() { return this.sfMode === "core"; },
-    sfTitle: function() { return this.sfCore() ? "Snippy's Core" : "Shortcut Safari"; },
-    sfLevels: function() { return this.sfCore() ? GAME_DATA.safari.coreLevels : GAME_DATA.safari.levels; },
+    sfRows: ["howto", "start"],
+    sfMode: "edit",
+    sfIntroId: "D05-ST-EDIT",
     sfPage: null,
     sfPageIndex: 0,
 
+    sfExam: function() { return this.sfMode === "exam"; },
+    sfCore: function() { return this.sfMode === "core"; },
+    sfStation: function() { return KC.mission.safari.station(this.sfExam() ? "edit" : this.sfMode); },
+    sfTitle: function() { return this.sfExam() ? "Shortcut Safari" : this.sfStation().name; },
+    sfCfg: function() { const s = this.sfSettings(); return Object.assign({}, s, { station: this.sfExam() ? "edit" : this.sfMode, exam: this.sfExam() }); },
+    sfLevels: function() { return KC.mission.safari.levelsFor(this.sfCfg()); },
+    sfTopics: function() { const s = this.sfSettings(); return KC.mission.safari.stationPart(this.sfMode, s.platform).topics; },
+
+    // Shortcut Safari unlocks once Call signs (Snippy's Quiz) is cleared at every station,
+    // on either platform. Test callsigns (BRIAN, or any with "bot") skip the lock.
+    sfExamMissing: function() {
+        const p = KC.state && KC.state.profile, recs = (p && p.mission_records) || {};
+        const cs = ((p && p.name) || "").toString();
+        if (cs.toUpperCase() === "BRIAN" || cs.toLowerCase().includes("bot")) return [];
+        return GAME_DATA.safari.stations.filter(st => {
+            const c = (recs[KC.mission.safari.recordId({ station: st.id, exam: false })] || {}).cleared || {};
+            return !(c.calls || c["calls:ms"] || c["calls:google"]);
+        }).map(st => st.name);
+    },
+
+    sfRowList: function() {
+        if (this.sfExam()) return ["howto", "platform", "reader", "pace", "history", "start"];
+        if (this.sfCore()) return ["howto", "level", "reader", "pace", "round", "history", "start"];
+        const rows = ["howto", "level"];
+        if (this.sfStation().platforms) rows.push("platform");
+        if (this.sfTopics().length > 1) rows.push("stop");
+        return rows.concat(["handsOff", "reader", "pace", "round", "history", "start"]);
+    },
+
     sfIntroText: function() {
+        if (this.sfExam()) return "Shortcut Safari, the exam. Junie here. The Earth Archive is corrupted, and Commander Keyboard is trapped inside it. Amelia's song showed the way in: every shortcut from every station. Pass with 85 percent and the Archive is yours to save. New here? Choose How to play, the first row.";
         if (this.sfCore()) return "Snippy's Core, on the Bridge. Snippy here. This is where I keep every screen reader command, filed by screen reader. NVDA, JAWS or Narrator, choose yours on the Screen reader row. The game cannot hear these keys, so I teach them, I quiz you, and you try them for real later. New here? Choose How to play, the first row.";
-        return "Shortcut Safari, on the Bridge. Lieutenant Junie here, at the navigation console. The Captain gives the orders, and he will not edit them himself. He always has an excuse. I have no hands, so you press the keys. Amelia wants to sing her song about it. She will not. New here? Choose How to play, the first row.";
+        const st = this.sfStation();
+        return `${st.name}, a Bridge station. Lieutenant Junie here. ${st.blurb} I have no hands, so you press the keys. New here? Choose How to play, the first row.`;
     },
 
     sfHowtoCore: [
@@ -1462,48 +1720,75 @@ Object.assign(KC.hub, {
         "Your results. Answers right, accuracy and the commands you missed most. You earn 1 Data Block for each right answer, 5 for each new Field Guide batch, and 20 the first time you clear a level: every batch for your screen reader on Level 1, or 85 percent on the Quiz on Steady or Sharp. Each round is saved in History, row 6."
     ],
 
-    sfHowto: [
-        "The goal. Practise the shortcuts from the Screen Reader Fundamentals course: copy and paste, moving and selecting text, web quick keys, files, Outlook, Excel, PowerPoint and PDFs, Gmail and Zoom. Start with Level 1, the Field Guide, which tells you the keys.",
-        "Level 1, Field Guide. Junie teaches one batch of up to 5 shortcuts from one stop. For each one she says the action and the keys, for example: Captain's Log: copy. Control C. Press it now. Hold the keys together. Then a short quiz: she says only the action, you press the keys. A miss tells you the keys, and that one comes back later. Each shortcut has to be right twice without help. There is no clock. Each finished batch is saved, and the Stop row says how many you have learned.",
-        "Level 2, Call signs. Junie names a stop and an action, for example: Captain's Log, copy. Press the shortcut. A right answer chimes and the next call comes. A wrong one makes a low tone and tells you what you pressed. After two misses on one call, Junie tells you the keys.",
-        "Stops, row 3. Captain's Log is text, selecting, editing and Word. Navigation is web browsing, including quick keys such as H for the next heading; those work on a real web page in browse mode. Ship Systems is Windows and files. Comms is Outlook. Cargo Manifest is Excel. Briefing Room is PowerPoint and PDFs. Fleet Call is Gmail, Google Calendar, Drive and Zoom; some Gmail keys are two keys one after the other, such as G, then I, for the Inbox. Your screen reader's own commands have their own mission, Snippy's Core. The same keys can mean different things in different places, so listen for the stop.",
-        "Hands off. Some shortcuts belong to the browser, Windows, another program or your screen reader, and pressing them here would close the game or the window. For those, Junie asks which keys do something, and you choose from three answers with Up and Down, then Enter. Never press them. The Hands off row turns these on or off.",
-        "Screen reader, row 5. Choose NVDA, JAWS or Narrator, so the questions and quick keys match the one you use. The Field Guide keeps your progress for each screen reader.",
-        "Level 3, Captain's Orders. An edit box holds one of the Captain's orders. Junie asks for one change at a time: go to the end, select a word, cut it, paste it, undo. Your screen reader reads the line as you move, just like in Notepad. Any way that works is fine, but the report compares your keys with Junie's par. Typing letters is switched off here.",
-        "Level 4, Full watch. A four-line log with a list of orders, including Control F to find a word: type the word, then Enter. The last job is the sign on the Captain's Chair.",
-        "Level 5, Comms desk. A practice room: a pretend Outlook inbox that the game reads aloud. Up and Down move through the messages, Enter reads one, Delete deletes it and Control Z brings it back. Control R replies, Control Shift R replies to everyone, Control F forwards, and Control Shift M writes a new message; in Outlook Control N does too, but in a browser Control N opens a new window, so the room uses Control Shift M. In a message, Tab and Shift Tab move between the To, Subject and Message fields, which are real edit fields your screen reader reads, and Control Enter sends. Control 2 opens the calendar and Control 1 goes back to mail. Junie gives one job at a time. There is no clock; clear the room by doing every job with no hints. In the fields, Slash, Backslash and Equals type as usual.",
-        "Level 6, Cargo manifest. A practice room: a pretend Excel sheet, 8 columns and 12 rows, with the ship's cargo in the top corner. Each cell is read as its name and what is in it, such as C3, 64. Arrows move one cell, Control and an arrow jump to the edge of the data, Control Home goes to A1 and Control End to the last cell with data. Control G goes to a cell by name. Type a number and press Enter to put it in a cell. Shift Spacebar selects a row, Control Spacebar a column. Control Shift 4 formats as dollars, Control Shift 5 as a percentage, Control Semicolon types today's date, Alt Equals adds up the numbers above, then Enter puts in the total. Delete clears a cell and Control Z undoes. While you type in a cell, Slash, Backslash and Equals type as usual.",
-        "Level 7, Navigation page. A practice room: the Galley's web page in browse mode, read line by line, as your screen reader shows a real page. Down and Up Arrow read the next and previous line. The quick keys jump, and with Shift they jump backwards: H headings, 1 to 6 headings at that level, B buttons, E edit boxes, X checkboxes, C combo boxes, F form fields, T tables, G graphics, and for the screen reader you chose, D or R landmarks, R or A radio buttons, K links and P paragraphs. Tab moves through links and controls. On the edit box, Enter starts typing and Enter again finishes; on a real page your screen reader switches to focus mode there. Spacebar ticks a checkbox or chooses a radio button, Enter presses a button.",
-        "Keys during a round. Slash repeats the call or the order. Backslash gives a hint, or the keys in the Field Guide. Equals gives the score. Escape ends the round. Pressing Control on its own stops your screen reader talking, so hear the whole call first. Tab and Shift Tab are shortcuts here, so they never repeat anything.",
-        "Pace, row 6. The Field Guide has no clock. Practice has no clock either. Steady gives 8 seconds a call and 30 seconds an order. Sharp gives 4 and 15. On Level 4 the whole watch has 4 minutes on Steady and 2 on Sharp. A soft tick sounds in the last 3 seconds of a call or order. If time runs out, Junie does the order for you and the round goes on.",
-        "Your results. Calls right, accuracy, average time, Hands off answers, keys against par and the shortcuts you missed most, which come up more often next time. You earn 1 Data Block for each right call, quiz answer or order, 5 for each new Field Guide batch, and 20 more the first time you clear a level: every batch on every stop for Level 1, 85 percent on Level 2, or every order done yourself on Levels 3 and 4, on Steady or Sharp. Each round is saved in History, row 8."
-    ],
+    HOWTO_ROOMS: {
+        orders: "An edit box holds one of the Captain's orders. Junie asks for one change at a time: go to the end, select a word, cut it, paste it, undo. Your screen reader reads the line as you move, just like in Notepad. Any way that works is fine, but the report compares your keys with Junie's par. Typing letters is switched off here.",
+        watch: "A four-line log with a list of orders, including Control F to find a word: type the word, then Enter. On Steady or Sharp the whole watch has a time limit.",
+        room_comms: "A practice room: a pretend Outlook inbox that the game reads aloud. Up and Down move through the messages, Enter reads one, Delete deletes it and Control Z brings it back. Control R replies, Control Shift R replies to everyone, Control F forwards, and Control Shift M writes a new message; in Outlook Control N does too, but in a browser Control N opens a new window, so the room uses Control Shift M. In a message, Tab and Shift Tab move between the To, Subject and Message fields, which are real edit fields your screen reader reads, and Control Enter sends. Control 2 opens the calendar and Control 1 goes back to mail. Junie gives one job at a time. There is no clock; clear the room by doing every job with no hints. In the fields, Slash, Backslash and Equals type as usual.",
+        room_cargo: "A practice room: a pretend Excel sheet, 8 columns and 12 rows, with the ship's cargo in the top corner. Each cell is read as its name and what is in it, such as C3, 64. Arrows move one cell, Control and an arrow jump to the edge of the data, Control Home goes to A1 and Control End to the last cell with data. Control G goes to a cell by name. Type a number and press Enter to put it in a cell. Shift Spacebar selects a row, Control Spacebar a column. Control Shift 4 formats as dollars, Control Shift 5 as a percentage, Control Semicolon types today's date, Alt Equals adds up the numbers above, then Enter puts in the total. Delete clears a cell and Control Z undoes. While you type in a cell, Slash, Backslash and Equals type as usual.",
+        room_nav: "A practice room: the Galley's web page in browse mode, read line by line, as your screen reader shows a real page. Down and Up Arrow read the next and previous line. The quick keys jump, and with Shift they jump backwards: H headings, 1 to 6 headings at that level, B buttons, E edit boxes, X checkboxes, C combo boxes, F form fields, T tables, G graphics, and for the screen reader you chose, D or R landmarks, R or A radio buttons, K links and P paragraphs. Tab moves through links and controls. On the edit box, Enter starts typing and Enter again finishes; on a real page your screen reader switches to focus mode there. Spacebar ticks a checkbox or chooses a radio button, Enter presses a button."
+    },
+
+    sfHowtoFor: function() {
+        if (this.sfCore()) return this.sfHowtoCore;
+        if (this.sfExam()) return [
+            "The story. The Earth Archive is corrupted and Commander Keyboard is trapped inside it. Shortcut Safari is the way to save it: every shortcut from every Bridge station, in one exam. Practise at the stations first.",
+            "Part 1, calls. 30 calls from every station, for your platform and screen reader: press the shortcut, or choose the keys from three for the Hands off ones. Each call counts once, right first time.",
+            "Part 2, one of the Captain's orders, in a real edit box, as at the Text Editing station.",
+            "Part 3, a short job in each practice room: two jobs in each.",
+            "Part 4, the sign on the Captain's Chair: delete the word NOT.",
+            "Unlocking. Shortcut Safari opens once you have cleared Call signs at every station, or the Quiz at Snippy's Core: 85 percent on Steady or Sharp. Either platform counts for Office and Comms.",
+            "Passing. 85 percent of everything, right first time and without help. A hint with Backslash costs that point, and an order Junie does for you when time runs out doesn't count. Escape ends the exam.",
+            "Rows. Platform, Microsoft or Google, chooses the Office and Comms parts. Screen reader chooses the Hands off questions and quick keys. Pace sets the clock for calls and orders; the practice rooms have no clock.",
+            "Your results. Your score, the calls and the time. You earn 1 Data Block for each point, and 50 the first time you pass. Each run is saved in History."
+        ];
+        const st = this.sfStation(), lv = this.sfLevels();
+        const out = [
+            `The goal. ${st.blurb} Start with Level 1, the Field Guide, which tells you the keys. When you know them, Call signs tests you, then the practice rooms put them to work.`,
+            "Level 1, Field Guide. Junie teaches one batch of up to 5 shortcuts. For each one she says the action and the keys, for example: Text editing: copy. Control C. Press it now. Hold the keys together. Then a short quiz: she says only the action, you press the keys. A miss tells you the keys, and that one comes back later. Each shortcut has to be right twice without help. There is no clock. Each finished batch is saved, and the Topic or Level row says how many you have learned.",
+            "Level 2, Call signs. Junie names a topic and an action, for example: Text editing, copy. Press the shortcut. A right answer chimes and the next call comes. A wrong one makes a low tone and tells you what you pressed. After two misses on one call, Junie tells you the keys."
+        ];
+        if (st.platforms) out.push("Platform. Microsoft or Google. Each platform has its own shortcuts, practice rooms and saved progress, so you can learn both.");
+        out.push("Hands off. Some shortcuts belong to the browser, Windows, another program or your screen reader, and pressing them here would close the game or the window. For those, Junie asks which keys do something, and you choose from three answers with Up and Down, then Enter. Never press them. The Hands off row turns these on or off.");
+        out.push("Screen reader. Choose NVDA, JAWS or Narrator, so the questions and quick keys match the one you use. The Field Guide keeps your progress for each screen reader.");
+        lv.filter(L => this.HOWTO_ROOMS[L.id]).forEach(L => out.push(`Level ${L.n}, ${L.name}. ${this.HOWTO_ROOMS[L.id]}`));
+        out.push("Keys during a round. Slash repeats the call or the order. Backslash gives a hint, or the keys in the Field Guide. Equals gives the score. Escape ends the round. Pressing Control on its own stops your screen reader talking, so hear the whole call first.");
+        out.push("Pace. The Field Guide and the practice rooms have no clock. On Practice nothing does. Steady gives 8 seconds a call and 30 seconds an order; Sharp gives 4 and 15. A soft tick sounds in the last 3 seconds.");
+        out.push("Your results. Calls right, accuracy, Hands off answers, keys against par and the shortcuts you missed most, which come up more often next time. You earn 1 Data Block for each right call, quiz answer, order or job, 5 for each new Field Guide batch, and 20 the first time you clear a level. Each round is saved in History. The stations are practice for Shortcut Safari, the exam.");
+        return out;
+    },
 
     sfSettings: function() {
-        const core = this.sfCore();
-        const d = core ? { level: "guide", reader: "nvda", pace: "steady", round: 10 }
-            : { level: "guide", stop: "all", handsOff: "mixed", reader: "nvda", pace: "steady", round: 20 };
-        const key = core ? "safari_core" : "safari";
+        const mode = this.sfMode;
+        const d = mode === "exam" ? { reader: "nvda", pace: "steady", platform: "ms" }
+            : mode === "core" ? { level: "guide", reader: "nvda", pace: "steady", round: 10 }
+            : { level: "guide", stop: "all", handsOff: "mixed", reader: "nvda", pace: "steady", round: 20, platform: "ms" };
+        const key = mode === "exam" ? "safari_exam" : mode === "core" ? "safari_core" : "safari_st_" + mode;
         const p = KC.state && KC.state.profile;
-        if (!p) return Object.assign({}, d);
-        p.settings = p.settings || {};
-        p.settings[key] = p.settings[key] || {};
-        const s = p.settings[key];
+        let s;
+        if (!p) { s = this._sfTmp = this._sfTmp || Object.assign({}, d); }
+        else {
+            p.settings = p.settings || {};
+            // A screen reader chosen earlier carries over to a new station.
+            if (!p.settings[key] && p.settings.safari && p.settings.safari.reader) d.reader = p.settings.safari.reader;
+            p.settings[key] = p.settings[key] || {};
+            s = p.settings[key];
+        }
         Object.keys(d).forEach(k => { if (s[k] === undefined) s[k] = d[k]; });
-        if (!core && s.stop === "core") s.stop = "all";     // Snippy's Core left this list in v3.106.0
-        if (!this.sfLevels().some(x => x.id === s.level)) s.level = d.level;
+        if (mode !== "exam") {
+            const lv = KC.mission.safari.levelsFor(Object.assign({}, s, { station: mode, exam: false }));
+            if (!lv.some(x => x.id === s.level)) s.level = "guide";
+            if (mode !== "core" && s.stop !== "all" && KC.mission.safari.stationPart(mode, s.platform).topics.indexOf(s.stop) === -1) s.stop = "all";
+        }
         return s;
     },
 
-    // mode: "safari" or "core"; left out on a replay, which keeps the mode.
+    // mode: a station id or "exam"; left out on a replay, which keeps the mode.
     enterSafariSetup: function(replay = false, mode) {
         if (KC.mission.safari.isActive) KC.mission.safari.stop();
         if (mode) this.sfMode = mode;
-        const core = this.sfCore();
-        this.sfRows = core ? this.CORE_ROWS : this.SF_ROWS;
-        this.sfIntroId = core ? "D05-CORE" : "D05-SAFARI";
+        this.sfIntroId = KC.mission.safari.recordId(this.sfCfg());
         KC.mission.safari.id = this.sfIntroId;
-        KC.mission.safari.cfg = Object.assign({}, KC.mission.safari.cfg || {}, { core: core });
+        KC.mission.safari.cfg = this.sfCfg();
         KC.state.status = "SAFARI_SETUP";
         if (KC.input && KC.input.flush) KC.input.flush();
         this.sfPage = null;
@@ -1515,6 +1800,15 @@ Object.assign(KC.hub, {
 
     sfPos: function(list, v) { const i = list.indexOf(v); return `${(i === -1 ? 0 : i) + 1} of ${list.length}`; },
 
+    // "3 of 7 batches learned" for some topics.
+    sfLearned: function(ids) {
+        const s = this.sfSettings(), m = KC.mission.safari, g = m._getRecord().guide;
+        const cfg = { reader: s.reader, handsOff: this.sfCore() ? "mixed" : s.handsOff };
+        let tot = 0, dn = 0;
+        ids.forEach(id => { const n = m.guideBatches(id, cfg).length; tot += n; dn += Math.min(n, g[`${id}:${s.reader}`] || 0); });
+        return `, ${dn} of ${tot} batches learned`;
+    },
+
     sfRowText: function(row, spoken) {
         const s = this.sfSettings(), d = GAME_DATA.safari;
         const pos = (txt) => spoken ? `, ${txt}` : "";
@@ -1522,28 +1816,22 @@ Object.assign(KC.hub, {
             case "howto": return KC.setupHelp ? KC.setupHelp.HOWTO_ROW : "How to play";
             case "level": {
                 const lv = this.sfLevels(), L = lv.find(x => x.id === s.level) || lv[0];
-                let learned = "";
-                if (this.sfCore() && L.id === "guide") {
-                    const m = KC.mission.safari, n = m.guideBatches("core", { reader: s.reader, handsOff: "mixed" }).length;
-                    learned = `, ${Math.min(n, m._getRecord().guide[`core:${s.reader}`] || 0)} of ${n} batches learned`;
-                }
+                const learned = L.id === "guide" && (this.sfCore() || this.sfTopics().length === 1) ? this.sfLearned(this.sfTopics()) : "";
                 return `Level ${L.n}: ${L.name}, ${L.detail}${learned}${pos(this.sfPos(lv.map(x => x.id), L.id))}`; }
-            case "stop": { const stops = d.stops.filter(x => !x.own), S = stops.find(x => x.id === s.stop) || stops[0]; 
-                let learned = "";
-                if (s.level === "guide") {
-                    const m = KC.mission.safari, g = m._getRecord().guide, cfg = { reader: s.reader, handsOff: s.handsOff };
-                    const ids = S.id === "all" ? stops.filter(x => x.id !== "all").map(x => x.id) : [S.id];
-                    let tot = 0, dn = 0;
-                    ids.forEach(id => { const n = m.guideBatches(id, cfg).length; tot += n; dn += Math.min(n, g[`${id}:${s.reader}`] || 0); });
-                    learned = `, ${dn} of ${tot} batches learned`;
-                }
-                return `Stop, Levels 1 and 2: ${S.name}${S.detail ? `, ${S.detail}` : ""}${learned}${pos(this.sfPos(stops.map(x => x.id), S.id))}`; }
+            case "platform": { const P = d.platforms.find(x => x.id === s.platform) || d.platforms[0]; return `Platform: ${P.name}${pos(this.sfPos(d.platforms.map(x => x.id), P.id))}`; }
+            case "stop": {
+                const ids = ["all"].concat(this.sfTopics());
+                const S = d.stops.find(x => x.id === (ids.indexOf(s.stop) === -1 ? "all" : s.stop));
+                const learned = s.level === "guide" ? this.sfLearned(S.id === "all" ? this.sfTopics() : [S.id]) : "";
+                return `Topic, Levels 1 and 2: ${S.name}${S.detail ? `, ${S.detail}` : ""}${learned}${pos(this.sfPos(ids, S.id))}`; }
             case "handsOff": { const H = d.handsOffModes.find(x => x.id === s.handsOff) || d.handsOffModes[0]; return `Hands off questions, Levels 1 and 2: ${H.name}${pos(this.sfPos(d.handsOffModes.map(x => x.id), H.id))}`; }
             case "reader": { const R = d.readers.find(x => x.id === s.reader) || d.readers[0]; return `Screen reader: ${R.name}${pos(this.sfPos(d.readers.map(x => x.id), R.id))}`; }
             case "pace": { const P = d.paces.find(x => x.id === s.pace) || d.paces[1]; return `Pace: ${this.sfCore() ? ({ practice: "Practice, no clock", steady: "Steady, 16 seconds a question", sharp: "Sharp, 8 seconds a question" })[P.id] : P.name}${pos(this.sfPos(d.paces.map(x => x.id), P.id))}`; }
             case "round": return `${this.sfCore() ? "Questions per round, Quiz" : "Calls per round, Level 2"}: ${s.round}${pos(this.sfPos(d.roundSizes, s.round))}`;
             case "history": { const n = KC.mission.safari._getRecord().history.length; return n ? `History: ${n} ${n === 1 ? "round" : "rounds"} saved, press Enter to review` : "History: no rounds saved yet"; }
-            case "start": return this.startRowLabel(this.sfTitle());
+            case "start": {
+                const miss = this.sfExam() ? this.sfExamMissing() : [];
+                return miss.length ? `Start mission: locked. Clear Call signs at every station first. Still to clear: ${miss.join(", ")}` : this.startRowLabel(this.sfTitle()); }
         }
         return "";
     },
@@ -1554,14 +1842,16 @@ Object.assign(KC.hub, {
     },
 
     renderSafariSetup: function(isEntering = false) {
+        this.sfRows = this.sfRowList();
         const rows = this.sfRows, n = rows.length;
         this.sfIndex = ((this.sfIndex % n) + n) % n;
-        let content = this.sfCore() ? "SNIPPY'S CORE — BRIDGE DECK, SNIPPY\n\nLearn your screen reader's own commands.\n\n"
-            : "SHORTCUT SAFARI — BRIDGE DECK, LIEUTENANT JUNIE\n\nPress the shortcut Junie calls, then fix the Captain's orders.\n\n";
+        const st = this.sfStation();
+        let content = this.sfExam() ? "SHORTCUT SAFARI — THE EXAM, BRIDGE DECK\n\nSave the Earth Archive: every shortcut from every station.\n\n"
+            : `${st.name.toUpperCase()} — BRIDGE STATION, ${st.host === "Snippy" ? "SNIPPY" : "LIEUTENANT JUNIE"}\n\n${st.blurb}\n\n`;
         rows.forEach((row, i) => { content += `${i === this.sfIndex ? "> " : "  "}${this.sfRowText(row, false)}\n`; });
         content += "\n[Up/Down: row | Left/Right: change | Enter: start | Escape: return to the deck hub]";
         KC.els.displayText.textContent = content;
-        const row = rows[this.sfIndex] === "start"
+        const row = rows[this.sfIndex] === "start" && !(this.sfExam() && this.sfExamMissing().length)
             ? this.startRowSpeech(this.sfTitle(), this.sfIndex + 1, n)
             : `${this.sfRowText(rows[this.sfIndex], true)}, row ${this.sfIndex + 1} of ${n}.`;
         const lead = isEntering ? `${this.sfTitle()} setup. Up and Down choose a row, Left and Right change it, Enter starts. Press X to hear the mission instructions. ` : "";
@@ -1576,7 +1866,8 @@ Object.assign(KC.hub, {
         const row = this.sfRows[this.sfIndex], s = this.sfSettings(), d = GAME_DATA.safari;
         const step = (list, v) => { const i = list.indexOf(v); return list[Math.max(0, Math.min(list.length - 1, (i === -1 ? 0 : i) + dir))]; };
         if (row === "level") s.level = step(this.sfLevels().map(x => x.id), s.level);
-        else if (row === "stop") s.stop = step(d.stops.filter(x => !x.own).map(x => x.id), s.stop);
+        else if (row === "platform") { s.platform = step(d.platforms.map(x => x.id), s.platform); this.sfSettings(); }
+        else if (row === "stop") s.stop = step(["all"].concat(this.sfTopics()), s.stop);
         else if (row === "handsOff") s.handsOff = step(d.handsOffModes.map(x => x.id), s.handsOff);
         else if (row === "reader") s.reader = step(d.readers.map(x => x.id), s.reader);
         else if (row === "pace") s.pace = step(d.paces.map(x => x.id), s.pace);
@@ -1587,14 +1878,18 @@ Object.assign(KC.hub, {
     },
 
     sfHistoryLines: function() {
-        const d = GAME_DATA.safari;
+        const plat = id => { const P = GAME_DATA.safari.platforms.find(x => x.id === id); return P ? P.name : ""; };
         return KC.mission.safari._getRecord().history.slice().reverse().map(h => {
             const dt = new Date(h.date);
             const when = isNaN(dt.getTime()) ? "" : dt.toLocaleDateString(undefined, { month: "long", day: "numeric" }) + ", ";
-            const L = this.sfLevels().find(l => l.id === h.level) || { name: "Round", id: "" };
-            const what = L.room ? `${h.right} of ${h.total} jobs done, ${h.hints || 0} ${h.hints === 1 ? "hint" : "hints"}` : L.id === "guide" ? `${KC.mission.safari._stopName(h.gStop) || "a stop"}, batch ${h.gBatch || 1}${h.gDone ? " learned" : " not finished"}, ${h.right} quiz answers right without help` :
+            const all = KC.mission.safari.levelsFor(Object.assign({}, this.sfCfg(), { platform: h.platform || "ms" }));
+            const L = all.find(l => l.id === h.level) || GAME_DATA.safari.levels.find(l => l.id === h.level) || { name: "Round", id: "" };
+            const what = L.id === "exam" ? `${h.right} of ${h.total}, ${h.acc} percent, ${h.clear ? "passed" : "not passed"}` :
+                L.room ? `${h.right} of ${h.total} jobs done, ${h.hints || 0} ${h.hints === 1 ? "hint" : "hints"}` :
+                L.id === "guide" ? `${KC.mission.safari._stopName(h.gStop) || "a topic"}, batch ${h.gBatch || 1}${h.gDone ? " learned" : " not finished"}, ${h.right} quiz answers right without help` :
                 L.id === "calls" ? `${h.right} of ${h.total} ${this.sfCore() ? "answers" : "calls"} right, ${h.acc} percent` : `${h.right} of ${h.total} orders done yourself, ${h.keys} keys, par ${h.par}`;
-            return `${when}${L.name}${L.id === "guide" || L.room ? "" : `, ${h.pace}`}: ${what}${h.clear ? ", cleared" : ""}.`;
+            const p = this.sfStation().platforms || this.sfExam() ? `, ${plat(h.platform || "ms")}` : "";
+            return `${when}${L.name}${p}${L.id === "guide" || L.room ? "" : `, ${h.pace}`}: ${what}${h.clear && L.id !== "exam" ? ", cleared" : ""}.`;
         });
     },
 
@@ -1620,13 +1915,13 @@ Object.assign(KC.hub, {
         const row = this.sfRows[this.sfIndex];
         if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro();
         if (KC.setupHelp) KC.setupHelp.textHoldUntil = 0;
-        if (row === "howto") { KC.setupHelp.openGuide(this.sfTitle().toUpperCase(), this.sfCore() ? this.sfHowtoCore : this.sfHowto, () => this.renderSafariSetup(false)); return; }
+        if (row === "howto") { KC.setupHelp.openGuide(this.sfTitle().toUpperCase(), this.sfHowtoFor(), () => this.renderSafariSetup(false)); return; }
         if (row === "history") { this.openSafariHistory(); return; }
-        const s = this.sfSettings();
+        if (this.sfExam() && this.sfExamMissing().length) { KC.mission.safari._say(`Locked. ${this.sfExamMissing().length} stations still need Call signs cleared: ${this.sfExamMissing().join(", ")}.`); return; }
         KC.state.status = "ACTIVE_TYPING";
         KC.mission.activeHandler = KC.handlers.safari;
         if (KC.input && KC.input.flush) KC.input.flush();
-        KC.mission.safari.init({ level: s.level, stop: s.stop, handsOff: s.handsOff, reader: s.reader, pace: s.pace, round: s.round, core: this.sfCore() });
+        KC.mission.safari.init(this.sfCfg());
         KC.mission.safari.start();
     }
 });

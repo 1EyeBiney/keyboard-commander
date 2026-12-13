@@ -263,8 +263,8 @@ KC.hub = {
         if (item.type === "typetest_mission") { this.enterTypetestSetup(); return; } // v3.73.0
         if (item.type === "shift_mission") { this.enterShiftSetup(); return; }       // v3.80.0
         if (item.type === "intercept_mission") { this.enterInterceptSetup(); return; } // v3.95.0
-        if (item.type === "safari_mission") { this.enterSafariSetup(false, "safari"); return; }     // v3.101.0
-        if (item.type === "safari_core") { this.enterSafariSetup(false, "core"); return; }          // v3.106.0
+        if (item.type === "safari_station") { this.enterSafariSetup(false, item.station); return; } // v3.107.0 Bridge stations
+        if (item.type === "safari_exam") { this.enterSafariSetup(false, "exam"); return; }          // v3.107.0 Shortcut Safari exam
         if (item.type === "shortcut_test") { if (KC.shortcutTest) KC.shortcutTest.open("arcade"); return; } // v3.100.1
         KC.mission.loadLesson(item.target_id);
     },

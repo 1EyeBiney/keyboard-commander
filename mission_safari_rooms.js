@@ -686,15 +686,18 @@ Object.assign(KC.mission.safari, {
         try { el.setSelectionRange(end, end); } catch (err) { /* some inputs refuse */ }
     },
 
-    _roomStart: function(amelia) {
-        const R = GAME_DATA.safari.rooms[this.level.room];
+    // A practice room level, or (exam) one room's short jobs with their own intro.
+    _roomStart: function(amelia, roomId, tasks, intro) {
+        const R = GAME_DATA.safari.rooms[roomId || this.level.room];
         this.room = R;
+        this.rTasks = tasks || R.tasks;
         this.rs = R.make();
         this.rIndex = 0;
-        this.hints = 0;
+        if (!this.exam) this.hints = 0;
         this.state = "ROOM";
-        this.tasksTotal = R.tasks.length;
-        const open = `${R.intro}${amelia}`;
+        if (!this.exam) this.tasksTotal = this.rTasks.length;
+        this._roomForm(false);
+        const open = intro || `${R.intro}${amelia}`;
         this._say(open);
         this._render();
         this._later(() => this._roomTask(), this._estMs(open));
@@ -702,8 +705,11 @@ Object.assign(KC.mission.safari, {
 
     _roomTask: function(lead) {
         if (this.state !== "ROOM") return;
-        const t = this.room.tasks[this.rIndex];
-        if (!t) { this._later(() => this._finish("complete"), 600); return; }
+        const t = this.rTasks[this.rIndex];
+        if (!t) {
+            if (this.exam) { this.task = null; this._later(() => this._examRoom(), 600); return; }
+            this._later(() => this._finish("complete"), 600); return;
+        }
         this.task = { t: t, text: t.say, hinted: false };
         this._say(`${lead ? lead + " " : ""}Junie: ${t.say}`);
         this._render();
@@ -719,7 +725,7 @@ Object.assign(KC.mission.safari, {
             if (!t) return;
             if (e.code === "Slash") this._say(`Junie: ${t.text}`);
             else if (e.code === "Backslash") { if (!t.hinted) { t.hinted = true; this.hints++; } this._say(typeof t.t.hint === "function" ? t.t.hint(this.cfg.reader) : t.t.hint); }
-            else this._say(`Job ${this.rIndex + 1} of ${this.room.tasks.length}. ${this.done} done, ${this.hints} ${this.hints === 1 ? "hint" : "hints"}.`);
+            else this._say(`Job ${this.rIndex + 1} of ${this.rTasks.length}. ${this.done} done, ${this.hints} ${this.hints === 1 ? "hint" : "hints"}.`);
             return;
         }
         if (!this.rs || this.state !== "ROOM") { if (!inField) e.preventDefault(); return; }
@@ -747,7 +753,8 @@ Object.assign(KC.mission.safari, {
             return;
         }
         this.task = null;
-        this.done++;
+        if (this.exam) { this.exam.total++; if (!t.hinted) this.exam.pts++; }
+        else this.done++;
         this._chime();
         this.rIndex++;
         // Let the program's own words (Sent, Deleted) finish first.
@@ -762,3 +769,27 @@ Object.assign(KC.mission.safari, {
         return this._roomFieldFocused();
     }
 });
+
+/* -------------------------------------------------------------------------
+ *  Short jobs for the Shortcut Safari exam (v3.107.0): two per room, each
+ *  from a fresh room. A hint costs the point.
+ * ------------------------------------------------------------------------- */
+(function() {
+    const R = GAME_DATA.safari.rooms;
+    const T = (room, i, over) => Object.assign({}, R[room].tasks[i], over || {});
+    R.comms.examIntro = "The Captain's inbox, in Outlook.";
+    R.comms.exam = [
+        T("comms", 1, { say: "Reply to Doctor Barb's message. Type: on its way. Then send it.", hint: "Up and Down to Doctor Barb's message, Control R, type on its way, then Control Enter.", ok: "Sent." }),
+        T("comms", 6, { ok: "The calendar." })
+    ];
+    R.cargo.examIntro = "The cargo manifest, in Excel.";
+    R.cargo.exam = [
+        T("cargo", 0, { ok: "A1." }),
+        T("cargo", 8, { hint: "Control G, type C7, Enter, then Alt Equals and Enter.", ok: "Totalled." })
+    ];
+    R.nav.examIntro = "The Galley's web page, in browse mode.";
+    R.nav.exam = [
+        T("nav", 3, { say: "Jump to the heading Order a meal.", ok: "The order form." }),
+        T("nav", 5, { ok: "Extra noodles." })
+    ];
+})();
