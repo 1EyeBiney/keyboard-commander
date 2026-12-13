@@ -1,4 +1,4 @@
-/* mission_safari_rooms.js - v0.3.0 (game v3.109.0)
+/* mission_safari_rooms.js - v0.4.0 (game v3.110.0)
  *
  * Shortcut Safari practice rooms: small pretend versions of real programs,
  * read aloud by the game, where Junie gives one job at a time and you use
@@ -622,7 +622,7 @@ GAME_DATA.safari.rooms = {
 
 
 /* -------------------------------------------------------------------------
- *  Ship's files (v3.109.0): File Explorer, for the Windows and general
+ *  Ship's files (v3.108.0): File Explorer, for the Windows and general
  *  station. A pretend Documents folder, read aloud. Arrows move and select,
  *  Control and an arrow move without selecting, Control Spacebar adds one,
  *  Shift and an arrow select a run, Control A selects all, Enter opens,
@@ -1063,6 +1063,202 @@ GAME_DATA.safari.rooms.browser = {
     }
 };
 
+
+/* -------------------------------------------------------------------------
+ *  Speech writer (v3.110.0): Word, for the Office station (Microsoft).
+ *  The Captain's parade speech in a real multi-line edit field, so moving
+ *  and selecting are your screen reader's own. The game keeps the Word
+ *  formatting: Control Alt 1, 2 and 3 headings, Control E, L, R and J
+ *  alignment, Control B and I on the selected words, Control Shift L a
+ *  bulleted list, Control Enter a new page, Control Shift E track changes,
+ *  Control S save, Control Z undoes formatting as well as typing.
+ * ------------------------------------------------------------------------- */
+GAME_DATA.safari.levels.push(
+    { id: "room_word", n: 10, name: "Speech writer", detail: "a Word practice room", room: "word" }
+);
+
+GAME_DATA.safari.rooms.word = {
+    name: "Speech writer",
+    intro: "Junie: Speech writer. The Captain's parade speech, in Word. He wrote it himself, which explains a lot. It is five lines. Your screen reader reads it as you move. I give you one job at a time.",
+    TEXT: ["Parade speech", "By the Captain", "Crew of the ship, today we celebrate me.", "I have been brave. I have been braver.", "Thank you, and you are welcome."],
+    STYLE: { normal: "normal", h1: "heading 1", h2: "heading 2", h3: "heading 3" },
+    ALIGN: { left: "left aligned", center: "centered", right: "right aligned", justify: "justified" },
+    tasks: [
+        { say: "The first line, Parade speech, should be a heading level 1.", hint: "On the first line, Control Alt 1.",
+          check: (st, m) => m.room.attr(st, "parade speech").style === "h1", ok: "Heading 1. The Captain will want it bigger." },
+        { say: "Centre it.", hint: "Control E.",
+          check: (st, m) => m.room.attr(st, "parade speech").align === "center", ok: "Centred." },
+        { say: "Make the next line, By the Captain, a heading level 2.", hint: "Down Arrow to By the Captain, then Control Alt 2.",
+          check: (st, m) => m.room.attr(st, "by the captain").style === "h2", ok: "Heading 2." },
+        { say: "Make the word brave bold. Select just that word first, on the line I have been brave.", hint: "Go to the line I have been brave. Control Right Arrow three times, to brave, then Control Shift Right Arrow selects it. Then Control B.",
+          check: (st, m) => st.bold.indexOf("brave") !== -1, ok: "Bold, and brave." },
+        { say: "Make the word me italic. It is at the end of the line Crew of the ship.", hint: "Go to that line, then End. Control Shift Left Arrow selects backwards a word at a time. Select me, then Control I. The period can come too.",
+          check: st => st.italic.indexOf("me") !== -1, ok: "Italic. The Captain will read it louder." },
+        { say: "Turn the last three lines into a bulleted list.", hint: "Go to the start of Crew of the ship. Control Shift End selects to the end of the document. Then Control Shift L.",
+          check: (st, m) => ["crew of the ship", "i have been brave", "thank you"].every(t => m.room.attr(st, t).bullet), ok: "Three bullets. Very official." },
+        { say: "Go to the end of the document, and start a new page.", hint: "Control End, then Control Enter.",
+          check: (st, m) => { const i = m.room.find(st, "thank you"); return i !== -1 && st.para.some((p, j) => j > i && p.page); }, ok: "Page 2." },
+        { say: "On the new page, type: Encore.", hint: "Your cursor is already on the new page. Type Encore.",
+          check: (st, m) => { const L = m.room.lines(st), j = st.para.findIndex(p => p.page); return j !== -1 && L.slice(j).some(t => /encore/i.test(t)); }, ok: "Encore. Amelia will take that as an invitation." },
+        { say: "Turn on track changes, so the Captain can see what you did.", hint: "Control Shift E.",
+          check: st => st.track, ok: "Track changes on. He will see everything. The speech writer is clear." }
+    ],
+
+    make: function() {
+        const st = { para: this.TEXT.map(() => ({ style: "normal", align: "left", bullet: false, page: false })), bold: [], italic: [], track: false,
+            undo: [], saved: false, last: null };
+        const el = this.doc(true);
+        el.value = this.TEXT.join("\n");
+        st.prev = el.value;
+        el.setSelectionRange(0, 0);
+        setTimeout(() => { if (!el.hidden) el.focus(); }, 0);
+        return st;
+    },
+
+    // The document: a real textarea, separate from the Captain's Orders one.
+    doc: function(show) {
+        let el = document.getElementById("safari-doc");
+        if (!el && !show) return null;
+        if (!el) {
+            el = document.createElement("textarea");
+            el.id = "safari-doc";
+            el.setAttribute("aria-label", "Parade speech, Word document");
+            el.setAttribute("autocomplete", "off");
+            el.setAttribute("spellcheck", "false");
+            el.setAttribute("rows", "7");
+            el.setAttribute("wrap", "off");
+            (document.getElementById("game-terminal") || document.body).appendChild(el);
+            el.addEventListener("input", () => { const m = KC.mission.safari; if (m.room === this && m.rs) { this.sync(m.rs); m._roomCheckSoon(); m._render(); } });
+        }
+        if (show) el.hidden = false;
+        return el;
+    },
+
+    lines: function(st) { const el = this.doc(false); return el ? el.value.split("\n") : this.TEXT.slice(); },
+    find: function(st, text) { return this.lines(st).findIndex(t => t.toLowerCase().indexOf(text) !== -1); },
+    attr: function(st, text) { const i = this.find(st, text); return (i !== -1 && st.para[i]) || {}; },
+    words: s => String(s || "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim(),
+    lineAt: function(el, pos) { return el.value.slice(0, pos).split("\n").length - 1; },
+
+    // Keep one set of paragraph settings per line when typing adds or removes lines.
+    sync: function(st) {
+        const el = this.doc(false); if (!el) return;
+        const n = el.value.split("\n").length;
+        while (st.para.length < n) st.para.push({ style: "normal", align: "left", bullet: false, page: false });
+        if (st.para.length > n) st.para.length = n;
+        if (el.value !== st.prev) { st.undo.push({ t: "text" }); st.prev = el.value; }
+    },
+
+    render: function(st) {
+        const L = this.lines(st);
+        const mark = t => { let out = t; st.bold.forEach(w => { out = out.replace(new RegExp(`\\b(${w})\\b`, "i"), "**$1**"); }); st.italic.forEach(w => { out = out.replace(new RegExp(`\\b(${w})\\b`, "i"), "_$1_"); }); return out; };
+        return `PARADE SPEECH.DOCX${st.track ? "  (Track changes on)" : ""}\n\n` + L.map((t, i) => {
+            const p = st.para[i] || {};
+            const tags = [p.style !== "normal" ? this.STYLE[p.style] : "", p.align !== "left" ? this.ALIGN[p.align] : ""].filter(Boolean).join(", ");
+            return `${p.page ? "----- page break -----\n" : ""}${p.bullet ? "• " : ""}${mark(t)}${tags ? `   [${tags}]` : ""}`;
+        }).join("\n");
+    },
+
+    typing: function() { return false; },   // Slash, Backslash and Equals stay Junie's keys here
+
+    selLines: function(el) {
+        const a = this.lineAt(el, el.selectionStart);
+        let b = this.lineAt(el, el.selectionEnd);
+        // A selection that ends at the very start of a line doesn't include that line.
+        if (b > a && el.value[el.selectionEnd - 1] === "\n") b--;
+        const out = []; for (let i = a; i <= b; i++) out.push(i); return out;
+    },
+
+    fmt: function(st, m, list, key, value, toggle) {
+        const before = list.map(i => ({ i: i, v: Object.assign({}, st.para[i]) }));
+        const on = toggle ? st.para[list[0]][key] !== value : true;
+        list.forEach(i => { st.para[i][key] = on ? value : (key === "align" ? "left" : key === "style" ? "normal" : false); });
+        st.undo.push({ t: "para", before: before });
+        return on;
+    },
+
+    key: function(e, st, m) {
+        const el = this.doc(true);
+        if (document.activeElement !== el) { el.focus(); }
+        const ctrl = e.ctrlKey || e.metaKey, k = e.code;
+        const ss = el.selectionStart, se = el.selectionEnd, cur = this.lineAt(el, ss);
+        const pre = () => { e.preventDefault(); };
+        // ---- paragraph settings
+        const head = ctrl && e.altKey && /^Digit[123]$/.test(k) ? "h" + k.slice(5) : null;
+        if (head) { pre(); this.fmt(st, m, this.selLines(el), "style", head, false); m._say(this.STYLE[head]); return; }
+        if (ctrl && !e.altKey && !e.shiftKey && ["KeyE", "KeyL", "KeyR", "KeyJ"].indexOf(k) !== -1) {
+            pre();
+            const a = { KeyE: "center", KeyL: "left", KeyR: "right", KeyJ: "justify" }[k];
+            const on = this.fmt(st, m, this.selLines(el), "align", a, a !== "left");
+            m._say(on ? this.ALIGN[a] : this.ALIGN.left); return;
+        }
+        if (ctrl && e.shiftKey && !e.altKey && k === "KeyL") { pre(); const on = this.fmt(st, m, this.selLines(el), "bullet", true, true); m._say(on ? "Bulleted list" : "Bulleted list off"); return; }
+        if (ctrl && e.shiftKey && !e.altKey && k === "KeyE") { pre(); st.track = !st.track; st.undo.push({ t: "track" }); m._say(st.track ? "Track changes on" : "Track changes off"); return; }
+        // ---- character formatting on the selected words
+        if (ctrl && !e.altKey && !e.shiftKey && (k === "KeyB" || k === "KeyI")) {
+            pre();
+            const name = k === "KeyB" ? "bold" : "italic", w = this.words(el.value.slice(ss, se));
+            if (!w) { m._say(`${name === "bold" ? "Bold" : "Italic"} on. Nothing is selected, so only new typing would be ${name}. Select the words first.`); return; }
+            const list = st[name], i = list.indexOf(w);
+            if (i === -1) list.push(w); else list.splice(i, 1);
+            st.undo.push({ t: "char", name: name, w: w, added: i === -1 });
+            m._say(`${name === "bold" ? "Bold" : "Italic"} ${i === -1 ? "on" : "off"}`); return;
+        }
+        if (ctrl && !e.altKey && !e.shiftKey && k === "KeyS") { pre(); st.saved = true; m._say("Saved."); return; }
+        if (ctrl && !e.altKey && !e.shiftKey && k === "KeyZ") {
+            const u = st.undo[st.undo.length - 1];
+            if (u && u.t !== "text") {
+                pre(); st.undo.pop();
+                if (u.t === "para") { u.before.forEach(b => { if (st.para[b.i]) st.para[b.i] = b.v; }); m._say("Undo formatting."); }
+                else if (u.t === "char") { const list = st[u.name], i = list.indexOf(u.w); if (u.added && i !== -1) list.splice(i, 1); else if (!u.added) list.push(u.w); m._say(`Undo ${u.name}.`); }
+                else if (u.t === "track") { st.track = !st.track; m._say(`Undo. Track changes ${st.track ? "on" : "off"}.`); }
+                else if (u.t === "page") { const j = u.i; st.para.splice(j, 1); el.value = el.value.slice(0, u.pos) + el.value.slice(u.pos + 1); el.setSelectionRange(u.pos, u.pos); st.prev = el.value; m._say("Undo page break."); }
+                return;
+            }
+            if (u && u.t === "text") st.undo.pop();
+            return;   // the edit field undoes the typing itself
+        }
+        // ---- new lines and pages keep each line's settings in step
+        if (e.key === "Enter" && !e.altKey) {
+            pre();
+            const p = st.para[cur] || {};
+            el.setRangeText("\n", ss, se, "end");
+            const nw = { style: /^h/.test(p.style) ? "normal" : p.style, align: p.align, bullet: p.bullet, page: !!ctrl };
+            st.para.splice(cur + 1, 0, nw);
+            st.prev = el.value;
+            if (ctrl) { st.undo.push({ t: "page", i: cur + 1, pos: ss }); m._say(`Page ${st.para.filter((x, j) => x.page && j <= cur + 1).length + 1}.`); }
+            else st.undo.push({ t: "text" });
+            m._roomCheckSoon();
+            return;
+        }
+        if (e.key === "Backspace" && !ctrl && ss === se && ss > 0 && el.value[ss - 1] === "\n") {
+            pre();
+            el.setRangeText("", ss - 1, ss, "end");
+            const gone = st.para.splice(cur, 1)[0];
+            st.prev = el.value; st.undo.push({ t: "text" });
+            if (gone && gone.page) m._say("Page break removed.");
+            return;
+        }
+        if (e.key === "Delete" && !ctrl && ss === se && el.value[ss] === "\n") {
+            pre();
+            el.setRangeText("", ss, ss + 1, "end");
+            st.para.splice(cur + 1, 1);
+            st.prev = el.value; st.undo.push({ t: "text" });
+            return;
+        }
+        if (e.key === "Tab") { pre(); m._say("Tab would indent in Word. Not needed here."); return; }
+        if (ctrl && !e.altKey && ["KeyF", "KeyH", "KeyK", "KeyN", "KeyO", "KeyP"].indexOf(k) !== -1) { pre(); m._soft(); return; }
+        // ---- after moving up or down, say the line's style, as Word does with a screen reader
+        if ((e.key === "ArrowUp" || e.key === "ArrowDown") && !e.shiftKey && !e.altKey) {
+            setTimeout(() => {
+                const i = this.lineAt(el, el.selectionStart), p = st.para[i];
+                if (p && i !== cur) { const bits = [p.page ? "new page" : "", p.style !== "normal" ? this.STYLE[p.style] : "", p.bullet ? "bullet" : "", p.align !== "left" ? this.ALIGN[p.align] : ""].filter(Boolean); if (bits.length) m._say(bits.join(", ")); }
+            }, 30);
+        }
+        // Everything else (typing, moving, selecting) is the edit field's own.
+    }
+};
+
 Object.assign(KC.mission.safari, {
     ROOM_FIELDS: ["to", "subject", "body"],
 
@@ -1078,6 +1274,7 @@ Object.assign(KC.mission.safari, {
     // The compose form: To, Subject and Message, real fields with labels.
     _roomForm: function(show) {
         if (!show) this._oneField(false);
+        if (!show) { const d = document.getElementById("safari-doc"); if (d && !d.hidden) { const had = document.activeElement === d; d.hidden = true; d.value = ""; if (had && KC.els && KC.els.inputTrap) KC.els.inputTrap.focus(); } }
         if (!show) { const rb = document.getElementById("safari-rename"); if (rb && !rb.hidden) { const had = rb.contains(document.activeElement); rb.hidden = true; if (had && KC.els && KC.els.inputTrap) KC.els.inputTrap.focus(); } }
         let box = document.getElementById("safari-room");
         if (!box && !show) return null;
@@ -1170,6 +1367,7 @@ Object.assign(KC.mission.safari, {
     // A practice room level, or (exam) one room's short jobs with their own intro.
     _roomStart: function(amelia, roomId, tasks, intro) {
         const R = GAME_DATA.safari.rooms[roomId || this.level.room];
+        this._roomForm(false);
         this.room = R;
         this.rTasks = tasks || R.tasks;
         this.rs = R.make();
@@ -1177,7 +1375,6 @@ Object.assign(KC.mission.safari, {
         if (!this.exam) this.hints = 0;
         this.state = "ROOM";
         if (!this.exam) this.tasksTotal = this.rTasks.length;
-        this._roomForm(false);
         const open = intro || `${R.intro}${amelia}`;
         this._say(open);
         this._render();
@@ -1247,6 +1444,8 @@ Object.assign(KC.mission.safari, {
     isEditFocused: function() {
         const el = document.getElementById("safari-edit");
         if (el && !el.hidden && document.activeElement === el) return true;
+        const d = document.getElementById("safari-doc");
+        if (d && !d.hidden && document.activeElement === d) return true;
         return this._roomFieldFocused();
     }
 });
@@ -1278,6 +1477,11 @@ Object.assign(KC.mission.safari, {
     R.browser.exam = [
         T("browser", 1, { say: "Go to galley dot ship. Start in the address bar.", hint: "Control L, type galley, a period, ship, then Enter.", ok: "The Galley." }),
         T("browser", 4, { ok: "Found." })
+    ];
+    R.word.examIntro = "The Captain's parade speech, in Word.";
+    R.word.exam = [
+        T("word", 0, { ok: "Heading 1." }),
+        T("word", 3, { ok: "Bold." })
     ];
     R.nav.exam = [
         T("nav", 3, { say: "Jump to the heading Order a meal.", ok: "The order form." }),
