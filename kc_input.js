@@ -1,4 +1,4 @@
-/* kc_input.js - v3.41 */
+/* kc_input.js - v3.116 */
 
 KC.input = {
     init: function() {
@@ -6,6 +6,10 @@ KC.input = {
         if (KC.els.inputTrap) {
             KC.els.inputTrap.addEventListener('blur', (e) => this.handleFocusLoss(e));
         }
+        // v3.116.0: coming back to the tab (after F1 help, Alt+Tab, another tab)
+        // puts the keyboard back in the game and says how to carry on.
+        window.addEventListener('focus', () => this.handleReturn());
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) this.handleReturn(); });
     },
 
     flush: function() {
@@ -68,9 +72,31 @@ KC.input = {
             return;
         }
 
+        // --- PAUSED (v3.116.0) --- focus left the page mid-mission.
+        // Enter carries on where it stopped, Escape leaves the mission.
+        if (KC.state.status === "PAUSED") {
+            if (["F5", "F11", "F12"].includes(e.key) || (e.ctrlKey && e.key.toLowerCase() === "r")) return;
+            e.preventDefault();
+            if (e.key === "Enter") this.resumeFromPause();
+            else if (e.key === "Escape") {
+                this._pausedAudio = null;
+                KC.state.status = "ACTIVE_TYPING";
+                this.escapeMission();
+            }
+            else KC.core.announce("Game paused. Press Enter to resume, or Escape to leave the mission.", true);
+            return;
+        }
+
         // --- BROWSER DEFAULTS WHITELIST ---
         // v3.108.0: a Shortcut Safari practice room may need F2 (rename) or Escape (cancel the rename).
         const roomWants = safari && KC.mission.safari && KC.mission.safari.wantsKey && KC.mission.safari.wantsKey(e);
+        // --- BROWSER HELP KEYS (v3.116.0) ---
+        // F1 opens a browser help tab, F3 opens Find, F7 asks about caret
+        // browsing. Each one pulled focus out of the game, so they are blocked.
+        if (["F1", "F3", "F7"].includes(e.key) && !e.ctrlKey && !e.altKey && !roomWants) {
+            e.preventDefault();
+            return;
+        }
         if ((["F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12"].includes(e.key) && !roomWants) || 
             (e.ctrlKey && e.key.toLowerCase() === "r" && !safari)) {
             return;
@@ -201,16 +227,7 @@ KC.input = {
         if (KC.state.status === "ACTIVE_TYPING") {
             if (e.key === "Escape" && !roomWants) {
                 e.preventDefault();
-                // v3.41: Full S6 killswitch — audio cleaned up before Hub transition.
-                if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro();
-                if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
-                if (KC.core && KC.core.stopNagTimer) KC.core.stopNagTimer();
-                this.flush();
-                if (KC.mission && KC.mission.abortActiveMission) {
-                    KC.mission.abortActiveMission();
-                } else {
-                    KC.hub.enterHub();
-                }
+                this.escapeMission();
             } else {
                 KC.mission.handleInput(e);
             }
@@ -747,9 +764,58 @@ KC.input = {
         // v3.101.0: Shortcut Safari's own edit box has focus on purpose.
         if (KC.mission && KC.mission.safari && KC.mission.safari.isEditFocused && KC.mission.safari.isEditFocused()) return;
         if (KC.state.status === "ACTIVE_TYPING") {
-            KC.audio.stopActiveAudio();
+            // v3.116.0: pause the current voice line instead of throwing it
+            // away, so Enter can carry on exactly where the mission stopped.
+            this._pausedAudio = null;
+            if (KC.audio && KC.audio.activeAudio) {
+                try { KC.audio.activeAudio.pause(); this._pausedAudio = KC.audio.activeAudio; } catch (err) {}
+            }
+            if (KC.audio && KC.audio.stopTestNodes) KC.audio.stopTestNodes();
             KC.state.status = "PAUSED";
+            this._pauseAnnounced = false;
             KC.core.announce("Focus lost. Game paused.", true);
         }
+    },
+
+    // v3.41 S6 killswitch, shared by Escape in a mission and Escape while paused.
+    escapeMission: function() {
+        if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro();
+        if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
+        if (KC.core && KC.core.stopNagTimer) KC.core.stopNagTimer();
+        this.flush();
+        if (KC.mission && KC.mission.abortActiveMission) {
+            KC.mission.abortActiveMission();
+        } else {
+            KC.hub.enterHub();
+        }
+    },
+
+    // v3.116.0: the page has focus again.
+    handleReturn: function() {
+        if (document.hidden) return;
+        setTimeout(() => {
+            if (!document.hasFocus()) return;
+            const term = KC.els.gameTerminal;
+            if (!term || term.hidden !== false) return;
+            const a = document.activeElement;
+            if ((a === null || a === document.body) && KC.els.inputTrap) KC.els.inputTrap.focus();
+            if (KC.state.status === "PAUSED" && !this._pauseAnnounced) {
+                this._pauseAnnounced = true;
+                KC.core.announce("Game paused. Press Enter to resume, or Escape to leave the mission.", true);
+            }
+        }, 50);
+    },
+
+    resumeFromPause: function() {
+        KC.state.status = "ACTIVE_TYPING";
+        const aud = this._pausedAudio;
+        this._pausedAudio = null;
+        KC.core.announce("Resumed.", true);
+        if (aud && KC.audio && KC.audio.activeAudio === aud) {
+            const p = aud.play();
+            if (p && p.catch) p.catch(() => {});
+        }
+        const h = KC.mission && KC.mission.activeHandler;
+        if (h && typeof h.resume === "function") h.resume();
     }
 };
