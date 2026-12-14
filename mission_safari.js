@@ -710,6 +710,7 @@ KC.mission.safari = {
             text = this._handsText(it);
         }
         this.cur.text = text;
+        this._labelCue(it);
         this._say(text);
         this.cur.askedAt = performance.now();
         if (!this.practice) this.cur.clockAt = performance.now() + this._estMs(text) + (it.type === "hands" ? this.pace.callMs * 2 : this.pace.callMs);
@@ -878,10 +879,27 @@ KC.mission.safari = {
         return m ? { app: m[1], what: m[2] } : { app: "", what: action };
     },
     _place: function(it) { const s = this._split(it.action); return `${this._stopSay(it.stop)}${s.app ? `, in ${s.app}` : ""}`; },
-    _callText: function(it) { return `${this._place(it)}: ${this._split(it.action).what}.`; },
+    // v3.117.0: every call opens the same way: the label (Press it or Hands off), then the
+    // area (the program, or Any program), then the task.
+    _cap: function(t) { return t ? t.charAt(0).toUpperCase() + t.slice(1) : t; },
+    _label: function(it) { return it.type === "press" ? "Press it" : "Hands off"; },
+    _area: function(it) {
+        if (it.stop === "core") { const r = GAME_DATA.safari.readers.find(x => x.id === this.cfg.reader); return r ? r.name : "Screen reader"; }
+        if (it.stop === "log") return "Any program";
+        const s = this._split(it.action);
+        if (it.stop === "gdocs" && s.app) return `Google ${s.app}`;
+        return this._stopSay(it.stop);
+    },
+    // A sound to go with each label, to come later: put a file name here, such as "audio/sfx_press.mp3".
+    LABEL_SOUNDS: { press: "", hands: "" },
+    _labelCue: function(it) {
+        const f = this.LABEL_SOUNDS[it.type === "press" ? "press" : "hands"];
+        if (!f) return;
+        try { const a = new Audio(f); a.volume = 0.6; a.play().catch(() => {}); } catch (e) { }
+    },
+    _callText: function(it) { return `Press it. ${this._area(it)}. ${this._cap(this._split(it.action).what)}.`; },
     _handsText: function(it) {
-        if (this.cfg.core) return `Which keys ${this._split(it.action).what}? Up and Down hear the answers, Enter chooses.`;
-        return `Hands off. ${this._place(it)}: which keys ${this._split(it.action).what}? Up and Down hear the answers, Enter chooses.`;
+        return `Hands off. ${this._area(it)}. Which keys ${this._split(it.action).what}? Up and Down hear the answers, Enter chooses.`;
     },
 
     _guideItems: function(stop, cfg) {
@@ -961,12 +979,13 @@ KC.mission.safari = {
             this.cur = { it: it, misses: 0, teach: true, seqPos: 0, seqAlt: -1 };
             let text;
             if (it.type === "press") {
-                text = `${this._callText(it)} ${this.speakKeys(it.keys)}. Press it now.`;
+                text = `Press it. ${this._area(it)}. ${this._cap(this._split(it.action).what)}: ${this.speakKeys(it.keys)}. Press it now.`;
             } else {
                 const s = this._split(it.action);
-                text = this.cfg.core ? `To ${s.what}: ${it.keys}. Press Enter to go on.` : `Hands off. ${this._place(it)}. To ${s.what}, ${it.keys}. Never press it here. ${this.TRY[it.stop] || ""} Press Enter to go on.`;
+                text = this.cfg.core ? `Hands off. ${this._area(it)}. To ${s.what}: ${it.keys}. Press Enter to go on.` : `Hands off. ${this._area(it)}. To ${s.what}, ${it.keys}. Never press it here. ${this.TRY[it.stop] || ""} Press Enter to go on.`;
             }
             this.cur.text = text;
+            this._labelCue(it);
             this._say(text);
             this._render();
             return;
@@ -981,6 +1000,7 @@ KC.mission.safari = {
         if (it.type === "press") text = this._callText(it);
         else { this.cur.choices = this._choices(it); this.cur.choice = -1; this.hoTotal++; text = this._handsText(it); }
         this.cur.text = text;
+        this._labelCue(it);
         this._say(text);
         this._render();
     },
@@ -1659,7 +1679,8 @@ KC.mission.safari = {
             : `${this._title().toUpperCase()} — LEVEL ${this.level.n}: ${this.level.name.toUpperCase()}${this.practice && this.level.id !== "guide" ? " (PRACTICE)" : ""}`;
         if (this.state === "CALLS" && this.cur) {
             const it = this.cur.it;
-            let body = `${this._stopName(it.stop).toUpperCase()}\n\n${it.type === "press" ? it.action.toUpperCase() : "HANDS OFF: WHICH KEYS " + it.action.toUpperCase() + "?"}`;
+            const what = this._split(it.action).what;
+            let body = `${this._label(it).toUpperCase()}\n${this._area(it).toUpperCase()}\n\n${it.type === "press" ? what.toUpperCase() : "WHICH KEYS " + what.toUpperCase() + "?"}`;
             if (it.type === "hands") body += "\n\n" + this.cur.choices.map((c, i) => (i === this.cur.choice ? "> " : "  ") + c).join("\n");
             KC.els.displayText.textContent = `${head}\n\nCall ${this.calls} of ${this.deck.length}   Right: ${this.right}   Misses: ${this.misses}\n\n${body}\n\n[Press the shortcut | Slash: repeat | Backslash: hint | Equals: score | Escape: end]`;
         } else if (this.state === "ROOM" && this.rs) {
@@ -1667,7 +1688,7 @@ KC.mission.safari = {
         } else if (this.state === "GUIDE" && this.cur) {
             const it = this.cur.it, sp = this._split(it.action);
             const top = this.gPhase === "teach" ? `LEARNING ${this.gIdx + 1} OF ${this.gItems.length}` : `QUIZ: ${this.gQueue.length + 1} TO GO   Right: ${this.right}   Misses: ${this.misses}`;
-            let body = `${this._place(it).toUpperCase()}\n\n${sp.what.toUpperCase()}`;
+            let body = `${this._label(it).toUpperCase()}\n${this._area(it).toUpperCase()}\n\n${sp.what.toUpperCase()}`;
             if (this.cur.teach) body += `\n\nKEYS: ${it.type === "press" ? this.speakKeys(it.keys).toUpperCase() : it.keys.toUpperCase() + " (HANDS OFF: NEVER PRESS IT HERE)"}`;
             if (it.type === "hands" && this.cur.choices) body += "\n\n" + this.cur.choices.map((c, i) => (i === this.cur.choice ? "> " : "  ") + c).join("\n");
             KC.els.displayText.textContent = `${head}\n\n${this._stopName(this.g.stop).toUpperCase()}, BATCH ${this.g.b + 1} OF ${this.g.n}\n${top}\n\n${body}\n\n[Press the keys | Slash: repeat | Backslash: keys | Equals: progress | Escape: end]`;
@@ -1813,7 +1834,7 @@ Object.assign(KC.hub, {
         const out = [
             `The goal. ${st.blurb} Start with Level 1, the Field Guide, which tells you the keys. When you know them, Call signs tests you, then the practice rooms put them to work.`,
             "Level 1, Field Guide. Junie teaches one batch of up to 5 shortcuts. For each one she says the action and the keys, for example: Text editing: copy. Control C. Press it now. Hold the keys together. Then a short quiz: she says only the action, you press the keys. A miss tells you the keys, and that one comes back later. Each shortcut has to be right twice without help. There is no clock. Each finished batch is saved, and the Topic or Level row says how many you have learned.",
-            "Level 2, Call signs. Junie names a topic and an action, for example: Text editing, copy. Press the shortcut. A right answer chimes and the next call comes. A wrong one makes a low tone and tells you what you pressed. After two misses on one call, Junie tells you the keys. Call signs is open from the start; you don't have to finish the Field Guide first.",
+            "Level 2, Call signs. Every call opens the same way: Press it or Hands off, then the program, then the task. For example: Press it. Word. Bold. Press the shortcut. Hands off calls ask which keys do it, and you choose from three; never press those keys here. A right answer chimes and the next call comes. A wrong one makes a low tone and tells you what you pressed. After two misses on one call, Junie tells you the keys. Call signs is open from the start; you don't have to finish the Field Guide first.",
             "The Round row. A qualifying round is half of the station's shortcuts, Hands off questions included, never the same one twice. The ones you missed come first next time, then the ones you didn't get, so two rounds in a row cover the whole station. Pass with 80 percent on Steady or Sharp, where Backslash for the keys counts as a miss, and the station counts toward unlocking Shortcut Safari. A practice round is 10 calls from the Topic you choose; it doesn't count."
         ];
         if (st.platforms) out.push("Platform. Microsoft or Google. Each platform has its own shortcuts, practice rooms and saved progress, so you can learn both.");
