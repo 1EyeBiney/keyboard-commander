@@ -664,12 +664,18 @@ Amelia, played once the first time a player reaches the Garbage Deck hub after t
 >
 > **Amelia:** The first three rows are your everyday training: System Override, Keyboard Commander and Data Dump. Every round you finish earns Data Blocks.
 >
-> **Amelia:** The Earth Archive is our library of sounds from old Earth. No timer, no pressure. You listen, and you spell what you hear.
+> **Amelia:** The Earth Archive is for brand new typists, still learning where the keys are. No timer, no pressure. You hear a sound from old Earth, and you spell what you hear.
 >
-> **Amelia:** The Incinerator is this deck's boss. It stays locked until you finish the Earth Archive, Levels 1 and 2. Or until you bribe Snippy. She accepts Data Blocks.
+> **Amelia:** The Incinerator is this deck's boss. It stays locked until you've finished each of those three training missions twice, on the home row, at Medium length or longer. Or until you bribe Snippy. She accepts Data Blocks.
 >
 > **Amelia:** And if you're ever stuck, Call Commander Keyboard. He'll grumble, but he'll tell you what's left to do on this deck.
 >
 > **Amelia:** That's the tour. Press Enter, and the deck is yours.
 
 Prompt: Press Enter to start exploring, or Shift and Enter to hear Amelia again.
+
+## Snippy's settings reminder (added 16 December 2026, Brian)
+
+Played once, on the third return to a deck hub, if the player has never opened Sound and Sight Settings. Code: KC.hub.playSettingsHint in kc_hub.js.
+
+> **Snippy:** Psst. Cadet. Snippy here. Did you know the Sound and Sight Settings row changes how I sound and how I look? Music, voices, text size, colours. Change anything you like. Except me. I am already perfect.

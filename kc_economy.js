@@ -80,6 +80,13 @@ KC.economy = {
                 p.finished_counts = p.finished_counts || {};
                 const k = this._countKey(info.id, info.level);
                 p.finished_counts[k] = (p.finished_counts[k] || 0) + 1;
+                // v3.127.0 (Brian): Garbage Deck boss goal. A finish counts when the
+                // keys were a Home Row set and the length was not the shortest.
+                const mp = KC.state.missionParams || {};
+                if (/^Home Row/.test(info.keySet || "") && (mp.lengthMode || 0) >= 1) {
+                    p.home_row_clears = p.home_row_clears || {};
+                    p.home_row_clears[info.id] = (p.home_row_clears[info.id] || 0) + 1;
+                }
             }
             this._log(p, info, { result, keys, errors, acc, wpm, secs, blocks });
             if (KC.core && KC.core.saveProgress) KC.core.saveProgress();

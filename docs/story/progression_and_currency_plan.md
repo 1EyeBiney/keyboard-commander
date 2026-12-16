@@ -72,7 +72,7 @@ Every boss opens one of two ways: the deck's unique mission goal, or a bribe in 
 
 | Deck | Boss | Unique mission goal | Or a bribe of | Who takes the bribe (joke) |
 | --- | --- | --- | --- | --- |
-| Garbage | The Incinerator | The Earth Archive: finish Level 1 and Level 2 once each | 150 | Snippy charges a "processing fee" |
+| Garbage | The Incinerator | Finish System Override, Keyboard Commander and Data Dump twice each, on a Home Row key set, Medium length or longer (changed 16 December 2026, Brian: the Earth Archive is for players still learning the keys and does not open the boss) | 150 | Snippy charges a "processing fee" |
 | Crew Quarters | Lieutenant Deiter (in Crew Comms) | Acoustic Analysis: finish 3 rounds at Level 1 or above | 250 | Deiter refuses all bribes, but accepts a "donation to the security fund" |
 | Engineering | The Core (not built) | Launch Codes: finish 3 runs; and Engine Tuning: tune 1 level | 350 | V-Ger takes it "for science" and buys Fluffernaut earmuffs |
 | Medbay | The Virus (not built) | Shift Change: clear Level 1 and Level 2 | 450 | Didja bills it as a "consultation" |
@@ -88,7 +88,7 @@ Every boss opens one of two ways: the deck's unique mission goal, or a bribe in 
 
 **Bribing changes nothing else.** A bribed player can still play the unique missions later for the story and the Data Blocks.
 
-**Where the player sees all this.** A "Deck status" row on every hub says what is done and what is left on that deck. For example: "The Incinerator: locked. Talk to Snippy: done. Earth Archive Level 1: done, Level 2: not yet. Or bribe for 150 Data Blocks; you have 96." Suggested:
+**Where the player sees all this.** A "Deck status" row on every hub says what is done and what is left on that deck. For example: "The Incinerator: locked. Talk to Snippy: done. System Override: 2 of 2. Keyboard Commander: 1 of 2. Data Dump: 0 of 2. Or bribe for 150 Data Blocks; you have 96." Suggested:
 
 - Build this first as plain spoken text.
 - Later, voice it as the "Call Commander Keyboard" row, in his grumpy words.

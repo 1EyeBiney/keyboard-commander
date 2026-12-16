@@ -105,7 +105,7 @@ const GAME_DATA = {
         { label: "System Override", type: "mission", target_id: "D00-MISSION-REFLEX", params: { regionMode: 0 }, desc: "Help Snippy repair ship systems by quickly typing single letters as they are called out. Starts on the home row." },
         { label: "Keyboard Commander", type: "mission", target_id: "D00-MISSION-RACE", params: { regionMode: 0 }, desc: "Race against your rival, Commander Keyboard, by typing words as fast as you can to win. Starts on the home row." },
         { label: "Data Dump", type: "mission", target_id: "ARC-STREAM-01", params: { regionMode: 0 }, desc: "Survival mode: Type a continuous stream of characters before the system overflows. Starts on the home row." },
-        { label: "The Earth Archive", type: "archive_mission", desc: "Library mode for new typists. Snippy plays animal sounds; you spell the word. Zero time pressure." },
+        { label: "The Earth Archive", type: "archive_mission", desc: "For brand new typists still learning where the keys are. Snippy plays sounds from old Earth; you spell the word. Zero time pressure. It does not open the boss." },
         { label: "The Incinerator, deck boss", type: "incinerator_mission", desc: "The garbage chute jammed and the incinerator is overheating. Talk to Snippy, then vent the heat to win the Access Card for the Service Elevator." },
         { label: "Echo Chamber", type: "echoc", desc: "Safe zone: Practice your keyboard layout and explore menus without being scored." }
       ]

@@ -132,8 +132,28 @@ KC.hub = {
 
         // v3.126.0 (Brian): Amelia's one-time hub briefing, first time on the deck.
         if (this.playHubBriefing(this.currentDeckID())) return;
+        if (this.playSettingsHint()) return;
 
         this.renderGameMenu(true);
+    },
+
+    /* v3.127.0 (Brian): Snippy's settings reminder. Once, on the third return
+     * to a deck hub, if the player has never opened Sound and Sight Settings.
+     * Plays only when its recording exists; the menu is read after it. */
+    SETTINGS_HINT_RETURNS: 3,
+    playSettingsHint: function() {
+        const p = KC.state.profile;
+        if (!p || !p.tutorial_done || p.settings_opened || p.settings_hint_done) return false;
+        p.hub_visits = (p.hub_visits || 0) + 1;          // the first visit is arriving, the rest are returns
+        if (KC.core && KC.core.saveProgress) KC.core.saveProgress();
+        if (p.hub_visits < this.SETTINGS_HINT_RETURNS + 1) return false;
+        if (!(GAME_DATA.audio_bank || {}).snippy_settings_hint) return false;
+        p.settings_hint_done = true;
+        if (KC.core && KC.core.saveProgress) KC.core.saveProgress();
+        KC.audio.playAudio("snippy_settings_hint", "", () => {
+            if (KC.state.status === "MENU_NAV") this.renderGameMenu(true);
+        });
+        return true;
     },
 
     /* --- Hub briefings (v3.126.0, Brian 2026-12-16) ---
@@ -150,8 +170,8 @@ KC.hub = {
             lines: [
                 ["hub0_1", "Amelia: Welcome to the Garbage Deck, cadet. This is the deck hub, your home base down here. The Up and Down arrows move through the menu, and Enter picks a row."],
                 ["hub0_2", "Amelia: The first three rows are your everyday training: System Override, Keyboard Commander and Data Dump. Every round you finish earns Data Blocks."],
-                ["hub0_3", "Amelia: The Earth Archive is our library of sounds from old Earth. No timer, no pressure. You listen, and you spell what you hear."],
-                ["hub0_4", "Amelia: The Incinerator is this deck's boss. It stays locked until you finish the Earth Archive, Levels 1 and 2. Or until you bribe Snippy. She accepts Data Blocks."],
+                ["hub0_3", "Amelia: The Earth Archive is for brand new typists, still learning where the keys are. No timer, no pressure. You hear a sound from old Earth, and you spell what you hear."],
+                ["hub0_4", "Amelia: The Incinerator is this deck's boss. It stays locked until you've finished each of those three training missions twice, on the home row, at Medium length or longer. Or until you bribe Snippy. She accepts Data Blocks."],
                 ["hub0_5", "Amelia: And if you're ever stuck, Call Commander Keyboard. He'll grumble, but he'll tell you what's left to do on this deck."],
                 ["hub0_6", "Amelia: That's the tour. Press Enter, and the deck is yours."]
             ]
@@ -250,10 +270,24 @@ KC.hub = {
     bossGoalMet: function(deckID) {
         const recs = (KC.state.profile && KC.state.profile.mission_records) || {};
         const E = KC.economy;
-        if (deckID === 0) return E.finishedCount("D00-MISSION-ARCHIVE", 1) > 0 && E.finishedCount("D00-MISSION-ARCHIVE", 2) > 0;
+        if (deckID === 0) return this.HOME_ROW_GOAL.every(m => this.homeRowClears(m.id) >= this.HOME_ROW_NEEDED);
         if (deckID === 1) return ((recs["D01-MISSION-ACOUSTIC"] || {}).completions || 0) >= 3;
         return false;
     },
+    // v3.127.0 (Brian): the Garbage Deck boss opens after each standard game is
+    // finished twice on a Home Row key set, Medium length or longer. The Earth
+    // Archive no longer counts: it is for players still learning the keys.
+    HOME_ROW_GOAL: [
+        { id: "D00-MISSION-REFLEX", name: "System Override" },
+        { id: "D00-MISSION-RACE",   name: "Keyboard Commander" },
+        { id: "ARC-STREAM-01",      name: "Data Dump" }
+    ],
+    HOME_ROW_NEEDED: 2,
+    homeRowClears: function(id) {
+        const p = KC.state.profile;
+        return (p && p.home_row_clears && p.home_row_clears[id]) || 0;
+    },
+
     bossBribed: function(deckID) {
         const p = KC.state.profile;
         return !!(p && p.boss_bribes && p.boss_bribes[deckID]);
@@ -263,7 +297,7 @@ KC.hub = {
     },
     bossLockText: function(deckID) {
         const g = (GAME_DATA.deck_goals || {})[deckID] || {};
-        const goal = deckID === 0 ? "finish The Earth Archive, Level 1 and Level 2"
+        const goal = deckID === 0 ? "finish System Override, Keyboard Commander and Data Dump twice each, on the Home Row, Medium length or longer"
                    : deckID === 1 ? "finish 3 rounds of Acoustic Analysis" : "finish the special mission goal";
         return `Locked. To open it, ${goal}, or pay a bribe of ${g.bribe} Data Blocks from the Deck status row.`;
     },
@@ -1441,8 +1475,8 @@ KC.hub = {
             const r = recs["D00-INCINERATOR"] || {};
             beaten = r.access_card === true;
             talkLines.push(`Talk to Snippy in Crew Comms: ${yes(r.talked && r.talked.snippy)}.`);
-            goalLines.push(`The Earth Archive, Level 1: ${yes(E.finishedCount("D00-MISSION-ARCHIVE", 1) > 0)}.`);
-            goalLines.push(`The Earth Archive, Level 2: ${yes(E.finishedCount("D00-MISSION-ARCHIVE", 2) > 0)}.`);
+            goalLines.push("Finish each training mission twice on the Home Row, Medium length or longer.");
+            this.HOME_ROW_GOAL.forEach(m => goalLines.push(`${m.name}: ${Math.min(this.HOME_ROW_NEEDED, this.homeRowClears(m.id))} of ${this.HOME_ROW_NEEDED}.`));
         } else if (deckID === 1) {
             const r = recs["D01-COMMS"] || {};
             beaten = r.badge === true;
@@ -1613,6 +1647,7 @@ KC.hub = {
 
     // --- SETTINGS ---
     openSettingsMenu: function() {
+        if (KC.state.profile) KC.state.profile.settings_opened = true;   // v3.127.0: no settings reminder needed
         KC.state.status = "SETTINGS";
         if (KC.input && KC.input.flush) KC.input.flush();
 
