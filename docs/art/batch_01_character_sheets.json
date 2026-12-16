@@ -1,0 +1,141 @@
+{
+ "_comment": "Batch 1: character reference sheets for Keyboard Commander and The Chatbot Chronicles. Run each prompt in the Gemini app in order; Brian saves the results as art/sheets/<name>.png. Claude checks each one; Brian's wife does the final sighted check.",
+ "style": "Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original character design, not based on any existing character. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening.",
+ "shots": [
+  {
+   "from": "001",
+   "image": "art/sheets/01_amelia.png",
+   "name": "Amelia",
+   "prompt": "Character reference sheet on a plain light grey background: the same character shown twice, full figure from the front on the left and from the side on the right, posed still, neutral friendly expression. The character is an AI crew member of a starship: a human-looking head and face, a semi-transparent glass-like torso with glowing lines of computer code flowing inside it, wearing a fitted teal and navy starship crew uniform, no arms and no legs at all, only smooth rounded half-sphere nubs where the arms and legs would join, hovering a little above the floor with a soft glow beneath. She is a young English woman with round, soft, warm features, black hair in a neat ponytail, a kind smile, the ship's instructor, looking ready to explain something.",
+   "checks": [
+    "Matches the description",
+    "No text or letters anywhere",
+    "Style matches the other sheets",
+    "No arms or legs, only rounded nubs",
+    "Hovering above the floor"
+   ]
+  },
+  {
+   "from": "002",
+   "image": "art/sheets/02_junie.png",
+   "name": "Junie",
+   "prompt": "Character reference sheet on a plain light grey background: the same character shown twice, full figure from the front on the left and from the side on the right, posed still, neutral friendly expression. The character is an AI crew member of a starship: a human-looking head and face, a semi-transparent glass-like torso with glowing lines of computer code flowing inside it, wearing a fitted teal and navy starship crew uniform, no arms and no legs at all, only smooth rounded half-sphere nubs where the arms and legs would join, hovering a little above the floor with a soft glow beneath. She is a young woman with a slightly East Asian look, short stylish sculpted hair and bold cool glasses, the ship's navigator, cheerful and organised.",
+   "checks": [
+    "Matches the description",
+    "No text or letters anywhere",
+    "Style matches the other sheets",
+    "No arms or legs, only rounded nubs",
+    "Hovering above the floor"
+   ]
+  },
+  {
+   "from": "003",
+   "image": "art/sheets/03_deiter.png",
+   "name": "Deiter",
+   "prompt": "Character reference sheet on a plain light grey background: the same character shown twice, full figure from the front on the left and from the side on the right, posed still, neutral friendly expression. The character is an AI crew member of a starship: a human-looking head and face, a semi-transparent glass-like torso with glowing lines of computer code flowing inside it, wearing a fitted teal and navy starship crew uniform, no arms and no legs at all, only smooth rounded half-sphere nubs where the arms and legs would join, hovering a little above the floor with a soft glow beneath. He is a slender, youthful German man with round wire glasses and very tidy short hair, the head of security and a technology whiz kid, with a suspicious squint and a perfectly neat uniform.",
+   "checks": [
+    "Matches the description",
+    "No text or letters anywhere",
+    "Style matches the other sheets",
+    "No arms or legs, only rounded nubs",
+    "Hovering above the floor"
+   ]
+  },
+  {
+   "from": "004",
+   "image": "art/sheets/04_jerry.png",
+   "name": "Jerry",
+   "prompt": "Character reference sheet on a plain light grey background: the same character shown twice, full figure from the front on the left and from the side on the right, posed still, neutral friendly expression. The character is an AI crew member of a starship: a human-looking head and face, a semi-transparent glass-like torso with glowing lines of computer code flowing inside it, wearing a fitted teal and navy starship crew uniform, no arms and no legs at all, only smooth rounded half-sphere nubs where the arms and legs would join, hovering a little above the floor with a soft glow beneath. He is a young man with tousled blond hair and a showman's grin, the ship's morale officer and DJ, wearing his uniform with the flair of a waiter waiting for his big acting break, striking a small pose.",
+   "checks": [
+    "Matches the description",
+    "No text or letters anywhere",
+    "Style matches the other sheets",
+    "No arms or legs, only rounded nubs",
+    "Hovering above the floor"
+   ]
+  },
+  {
+   "from": "005",
+   "image": "art/sheets/05_vger.png",
+   "name": "V-Ger",
+   "prompt": "Character reference sheet on a plain light grey background: the same character shown twice, full figure from the front on the left and from the side on the right, posed still, neutral friendly expression. The character is an AI crew member of a starship: a human-looking head and face, a semi-transparent glass-like torso with glowing lines of computer code flowing inside it, wearing a fitted teal and navy starship crew uniform, no arms and no legs at all, only smooth rounded half-sphere nubs where the arms and legs would join, hovering a little above the floor with a soft glow beneath. She is a tall, slender, serene woman with a very long ponytail that falls forward over one shoulder, the ship's science officer, calm, wise and elegant, with science-blue accents on her uniform.",
+   "checks": [
+    "Matches the description",
+    "No text or letters anywhere",
+    "Style matches the other sheets",
+    "No arms or legs, only rounded nubs",
+    "Hovering above the floor"
+   ]
+  },
+  {
+   "from": "006",
+   "image": "art/sheets/06_didja.png",
+   "name": "Doctor Didja Reboot",
+   "prompt": "Character reference sheet on a plain light grey background: the same character shown twice, full figure from the front on the left and from the side on the right, posed still, neutral friendly expression. The character is an AI crew member of a starship: a human-looking head and face, a semi-transparent glass-like torso with glowing lines of computer code flowing inside it, wearing a fitted teal and navy starship crew uniform, no arms and no legs at all, only smooth rounded half-sphere nubs where the arms and legs would join, hovering a little above the floor with a soft glow beneath. He is an elegant, precise, mature Austrian gentleman with neatly trimmed grey hair, the ship's doctor, wearing a crisp white medical coat over his uniform. Floating beside him are computer repair tools that look like medical equipment: a stethoscope made of a data cable, a screwdriver shaped like a thermometer, and two glowing paddles.",
+   "checks": [
+    "Matches the description",
+    "No text or letters anywhere",
+    "Style matches the other sheets",
+    "No arms or legs, only rounded nubs",
+    "Hovering above the floor"
+   ]
+  },
+  {
+   "from": "007",
+   "image": "art/sheets/07_snippy.png",
+   "name": "Snippy",
+   "prompt": "The starship's own personality, Snippy, who has no body. Show three different ship monitors and viewscreens of different sizes on a plain light grey background, each displaying the same simple glowing face: two expressive eye shapes and a mouth line made of light, in warm magenta on a dark screen, looking slightly sarcastic. The face must be identical on every screen.",
+   "checks": [
+    "Matches the description",
+    "No text or letters anywhere",
+    "Style matches the other sheets"
+   ]
+  },
+  {
+   "from": "008",
+   "image": "art/sheets/08_commander_keyboard.png",
+   "name": "Commander Keyboard",
+   "prompt": "Character reference sheet on a plain light grey background: the same character shown twice, full figure from the front on the left and from the side on the right, posed still, neutral friendly expression. A very old human man, the ship's typist: wild untidy white hair, bushy eyebrows, squinting through thick glasses, a bewildered and slightly lost expression, wearing a rumpled, buttoned-wrong old version of the teal and navy starship uniform, clutching a battered old computer keyboard that gives off a faint glow. He has normal human arms, legs and hands with five fingers.",
+   "checks": [
+    "Matches the description",
+    "No text or letters anywhere",
+    "Style matches the other sheets",
+    "Exactly two hands, five fingers each"
+   ]
+  },
+  {
+   "from": "009",
+   "image": "art/sheets/09_captain.png",
+   "name": "The Captain",
+   "prompt": "Character reference sheet on a plain light grey background: the same character shown twice, full figure from the front on the left and from the side on the right, posed still, neutral friendly expression. A relaxed adult human man, the starship's captain and a computer geek, wearing a dark hoodie with the hood always up and pulled low over his forehead, black sunglasses beneath it, casual and slouched, a small headset around his neck. He has normal human arms, legs and hands with five fingers, hands in his hoodie pocket.",
+   "checks": [
+    "Matches the description",
+    "No text or letters anywhere",
+    "Style matches the other sheets",
+    "Exactly two hands, five fingers each"
+   ]
+  },
+  {
+   "from": "010",
+   "image": "art/sheets/10_fluffernaut.png",
+   "name": "Fluffernaut",
+   "prompt": "A small round creature, a ball of soft fluffy fur about the size of a cat, with big bright eyes and two tiny cute fangs. Show it twice: on the left calm with smooth settled fur, on the right startled and shrieking with all its fur standing on end. Cute, not scary.",
+   "checks": [
+    "Matches the description",
+    "No text or letters anywhere",
+    "Style matches the other sheets"
+   ]
+  },
+  {
+   "from": "011",
+   "image": "art/sheets/11_terrabyte.png",
+   "name": "TerraByte",
+   "prompt": "Character reference sheet on a plain light grey background: the same character shown twice, full figure from the front on the left and from the side on the right, posed still, neutral friendly expression. A small, low, boxy robot on wheels, about knee high, a gardener's helper: one cheeky screen face or visor, two stubby antennae, a swept-up chrome pompadour on top, scuffed paint with a few leaves and bits of soil stuck to it, leaning forward as if about to zoom off. Cheeky and fun.",
+   "checks": [
+    "Matches the description",
+    "No text or letters anywhere",
+    "Style matches the other sheets"
+   ]
+  }
+ ]
+}
