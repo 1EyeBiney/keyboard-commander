@@ -228,3 +228,6 @@ body:has(#input-trap:focus) {
     object-fit: contain;
 }
 #scene-image[hidden] { display: none; }
+/* v3.139.0: deck hub picture, same look as the scene picture. */
+#hub-image { display: block; max-width: min(800px, 90vw); max-height: 45vh; margin: 0 auto 1rem auto; border-radius: 8px; object-fit: contain; }
+#hub-image[hidden] { display: none; }

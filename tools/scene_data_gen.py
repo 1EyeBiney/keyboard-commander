@@ -18,6 +18,25 @@ SOUNDS = {'cs1_s1': ['lift_close'], 'cs1_s4': ['lift_up'], 'cs1_s8': ['music_cut
           'cs3_s1': ['lift_close'], 'cs3_s6': ['lift_open', 'waiting_room'],
           'cs4_s1': ['lift_close'], 'cs4_s7': ['broadcast'], 'cs4_s9': ['signal_fizzle', 'lift_open'],
           'cs5_s1': ['lift_smooth'], 'cs5_s3': ['intercom'], 'cs5_s6': ['lift_open', 'bridge']}
+# v3.139.0 (Brian, Barb approved 16 December 2026): the picture shown from the step
+# whose script names it, and on through the next steps until the next picture.
+PICS = {
+    'tut': {'1': 'locations/web/01_ship_exterior.jpg', '1b': 'locations/web/02_ship_cutaway.jpg',
+            '2': 'locations/web/03_blast_door.jpg', '3': 'locations/web/04_garbage_deck.jpg',
+            '4': 'scenes/web/01_ck_first_meeting.jpg'},
+    1: {'1': 'locations/web/05_lift_interior.jpg', '2': 'locations/web/06_lift_polka.jpg', '3': 'scenes/web/11_crew_quarters_arrival.jpg'},
+    2: {'1': 'locations/web/07_lift_shaft.jpg', '2': 'locations/web/08_lift_free_fall.jpg', '3': 'scenes/web/04_engineering_vger.jpg'},
+    3: {'1': 'locations/web/09_lift_shouting.jpg', '2': 'scenes/web/05_medbay_didja.jpg', '3': 'locations/web/10_quarantine_door.jpg'},
+    4: {'1': 'locations/web/11_lift_red_alert.jpg', '2': 'scenes/web/06_tactical_snippy.jpg'},
+    5: {'1': 'scenes/web/07_lift_ck_bridge.jpg', '2': 'scenes/web/08_captain_bridge.jpg'},
+    'lift': {'start': 'locations/web/05_lift_interior.jpg'},
+}
+# Where the script's picture line sits later than the moment it shows (ride, step): label.
+PIC_AT = {(2, 6): '3'}
+def pic_path(group, label):
+    f = PICS.get(group, {}).get(label)
+    return ('art/' + f) if f and os.path.exists(os.path.join(ROOT, 'art', f)) else None
+
 TUT_IDS = {'D00-04': 'tut_d0004', 'D00-05': 'tut_d0005', 'D00-04b': 'tut_d0004b', 'D00-19': 'tut_d0019', 'D00-27': 'tut_d0027', 'D00-28': 'tut_d0028'}
 
 def clean_text(t):
@@ -25,7 +44,7 @@ def clean_text(t):
 
 def parse_block(block, prefix):
     """One step's markdown -> dict(lines, after, sequence, guide, prompt, desc)."""
-    st = {'lines': [], 'after': [], 'sequence': None, 'guide': False, 'prompt': None, 'desc': [], 'loop': None, 'ambient': None}
+    st = {'lines': [], 'after': [], 'sequence': None, 'guide': False, 'prompt': None, 'desc': [], 'loop': None, 'ambient': None, 'pic': None}
     n = 0; typed = False
     for raw in block.split('\n'):
         m = re.match(r'^> \*\*([^*]+):\*\* (.*)$', raw)
@@ -50,8 +69,8 @@ def parse_block(block, prefix):
         if m: st['ambient'] = m.group(1); continue
         m = re.match(r'^Prompt: (.*)$', raw)
         if m: st['prompt'] = m.group(1).strip(); continue
-        m = re.match(r'^\*\*Picture [^:]*:\*\* (.*)$', raw)
-        if m: st['desc'].append(m.group(1).strip())
+        m = re.match(r'^\*\*Picture ([^:]*):\*\* (.*)$', raw)
+        if m: st['desc'].append(m.group(2).strip()); st['pic'] = m.group(1).strip()
     return st
 
 def line_items(entries):
@@ -93,6 +112,7 @@ for blk in re.split(r'\n(?=### )', part1):
     lid = m.group(1)
     st = parse_block(blk, TUT_IDS[lid])
     tut[lid] = to_step(st, m.group(2).strip())
+    if st['pic'] and pic_path('tut', st['pic']): tut[lid]['image'] = pic_path('tut', st['pic'])
 
 rides = {}
 for blk in re.split(r'\n(?=### Scene )', part2):
@@ -108,6 +128,9 @@ for blk in re.split(r'\n(?=### Scene )', part2):
         snd = [f'sfx_{x}' for x in SOUNDS.get(f'cs{d}_s{sm.group(1)}', [])
                if os.path.exists(os.path.join(ROOT, 'audio', 'scenes', 'sfx', f'sfx_{x}.mp3'))]
         if snd: step['sounds'] = snd
+        lab = PIC_AT.get((d, int(sm.group(1))), st['pic'])
+        cur_pic = pic_path(d, lab) if lab else (steps[-1].get('image') if steps else pic_path('lift', 'start'))
+        if cur_pic: step['image'] = cur_pic
         steps.append(step)
     rides[d] = {'title': f'Elevator: {RIDES[d]}', 'belle_intro': True, 'steps': steps}
     # v3.132.0 (Brian): the tutorial's lock sound plays just before Deiter says he locked the lift.
@@ -143,11 +166,13 @@ js.append('  const L = GAME_DATA.lessons, T = ' + json.dumps(tut, indent=1, ensu
 js.append('''  ["D00-04", "D00-19", "D00-27"].forEach(id => {
     const o = L[id]; if (!o) return;
     o.briefing = T[id].briefing; o.lines = T[id].lines; o.rank = "Cadet";
+    if (T[id].image) o.image = T[id].image;
     if (id === "D00-27") o.briefing_prompt = "Press Enter to continue.";
   });
   if (L["D00-05"] && T["D00-05"]) {
     L["D00-05"].lines = [{ clips: ["audio/d00_tu_mix_01.mp3"], text: L["D00-05"].briefing, who: "mix" }].concat(T["D00-05"].lines);
     L["D00-05"].briefing += "\\n\\n" + T["D00-05"].briefing;
+    L["D00-05"].image = "art/scenes/web/03_snippy_garbage_deck.jpg";
   }
   // v3.124.0 (Brian): the blast doors open after "Blast doors opening".
   if (L["D00-27"] && L["D00-27"].lines && GAME_DATA.audio_bank.sfx_blast_door)
@@ -157,6 +182,9 @@ js.append('''  ["D00-04", "D00-19", "D00-27"].forEach(id => {
   const s = GAME_DATA.scenes.tutorial.steps;
   if (s.indexOf("D00-04b") < 0) s.splice(s.indexOf("D00-04") + 1, 0, "D00-04b");
   if (s.indexOf("D00-28") < 0) s.push("D00-28");
+  // v3.139.0: a tutorial picture stays up through the steps after it, until the next one.
+  let pic = null;
+  s.forEach(id => { const o = L[id]; if (!o) return; if (o.image) pic = o.image; else if (pic) o.image = pic; });
 })();''')
 open(os.path.join(ROOT, 'kc_scene_data.js'), 'w', encoding='utf-8').write('\n'.join(js) + '\n')
 print('rides', {d: len(sc['steps']) for d, sc in rides.items()}, 'tutorial', list(tut), 'clips', len(bank), 'guides', len(g))

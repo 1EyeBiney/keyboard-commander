@@ -207,7 +207,8 @@ KC.hub = {
                     id: id + "_1",
                     briefing: b.lines.map(l => l[1]).join("\n\n"),
                     lines: b.lines.map(l => ({ clips: [l[0]], text: l[1], who: "Amelia" })),
-                    briefing_prompt: b.prompt
+                    briefing_prompt: b.prompt,
+                    image: deckID === 0 ? "art/scenes/web/02_amelia_welcome.jpg" : undefined   // v3.139.0
                 }]
             };
         }
@@ -460,12 +461,53 @@ KC.hub = {
         
         content += "\n[Up and Down arrows: move through the menu | Enter: choose]";
         KC.els.displayText.textContent = content;
+        this.showHubImage(deckID, menuItems[KC.state.menuSelection]);
         
         setTimeout(() => {
             KC.core.announce(announcement);
         }, 100);
     },
     
+    // v3.139.0 (Brian, Barb approved): a picture of the deck, or of the selected row
+    // where that row has its own. Decorative only, hidden from screen readers.
+    DECK_IMAGES: ["art/locations/web/04_garbage_deck.jpg", "art/locations/web/13_crew_quarters.jpg",
+        "art/locations/web/14_engineering.jpg", "art/locations/web/15_medbay.jpg",
+        "art/locations/web/16_tactical.jpg", "art/locations/web/12_bridge.jpg"],
+    ROW_IMAGES: [
+        ["The Earth Archive", "art/locations/web/18_earth_archive.jpg"],
+        ["The Incinerator", "art/locations/web/17_incinerator.jpg"],
+        ["Crew Comms", "art/story/web/12_deiter_boss.jpg"],
+        ["Launch Codes", "art/story/web/02_glitch_swarm.jpg"],
+        ["Engine Tuning", "art/scenes/web/04_engineering_vger.jpg"],
+        ["The Core", "art/story/web/03_core_boss.jpg"],
+        ["Shift Change", "art/scenes/web/05_medbay_didja.jpg"],
+        ["The Virus", "art/story/web/04_virus_boss.jpg"],
+        ["The Armada's Advance Guard", "art/story/web/05_advance_guard.jpg"],
+        ["The Final Exam", "art/story/web/06_final_exam.jpg"],
+        ["Elevator", "art/locations/web/05_lift_interior.jpg"]
+    ],
+    showHubImage: function(deckID, item) {
+        let img = document.getElementById("hub-image");
+        if (!img) {
+            img = document.createElement("img");
+            img.id = "hub-image";
+            img.alt = "";
+            img.setAttribute("aria-hidden", "true");
+            const area = document.getElementById("display-area");
+            if (!area) return;
+            area.insertBefore(img, area.firstChild);
+            // Hide it whenever the deck menu is not on screen.
+            setInterval(() => { if (KC.state.status !== "MENU_NAV" && !img.hidden) img.hidden = true; }, 300);
+        }
+        let src = this.DECK_IMAGES[deckID] || null;
+        const label = (item && item.label) || "";
+        const row = this.ROW_IMAGES.find(r => label.indexOf(r[0]) === 0 || (r[0] === "Elevator" && item && item.type === "elevator"));
+        if (row) src = row[1];
+        if (!src) { img.hidden = true; return; }
+        if (img.getAttribute("src") !== src) img.src = src;
+        img.hidden = false;
+    },
+
     activateMenuItem: function() {
         if (KC.audio.playSynth) KC.audio.playSynth(57); else KC.audio.playSound('success');
         

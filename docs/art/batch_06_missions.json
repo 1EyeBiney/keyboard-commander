@@ -1,0 +1,120 @@
+{
+ "shots": [
+  {
+   "name": "01_system_override",
+   "title": "Mission: System Override",
+   "refs": [],
+   "prompt": "Picture 1 of 17: Mission: System Override. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. A wall of starship repair panels with single glowing keyboard keys popping up one at a time like whack-a-mole buttons, sparks fizzling out as each one is fixed, a little toolbox drone hovering nearby."
+  },
+  {
+   "name": "02_data_dump",
+   "title": "Mission: Data Dump",
+   "refs": [],
+   "prompt": "Picture 2 of 17: Mission: Data Dump. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. A huge glowing data pipe on a starship gushing a rushing stream of tiny glowing key shapes into an overflowing tank, with warning lights blinking as the tank fills. Busy and exciting, not scary."
+  },
+  {
+   "name": "03_echo_chamber",
+   "title": "Mission: Echo Chamber",
+   "refs": [],
+   "prompt": "Picture 3 of 17: Mission: Echo Chamber. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. A calm, round practice room on a starship with soft padded walls and gentle sound ripples glowing in the air, a big friendly keyboard floating in the middle on a soft beam of light. Peaceful and safe."
+  },
+  {
+   "name": "04_acoustic_analysis",
+   "title": "Mission: Acoustic Analysis",
+   "refs": [],
+   "prompt": "Picture 4 of 17: Mission: Acoustic Analysis. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. A starship sound lab: a big glowing voice waveform on a screen with holes chewed out of it and crackly static in the gaps, headphones resting on a console, a few tiny glitch bugs nibbling the edge of the wave."
+  },
+  {
+   "name": "05_launch_codes",
+   "title": "Mission: Launch Codes",
+   "refs": [],
+   "prompt": "Picture 5 of 17: Mission: Launch Codes. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. A starship launch console with a glowing number keypad and a row of six empty code slots, while a cloud of tiny green winged glitch bugs buzzes at the window behind it."
+  },
+  {
+   "name": "06_interception",
+   "title": "Mission: Interception",
+   "refs": [],
+   "prompt": "Picture 6 of 17: Mission: Interception. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. A starship targeting screen: little chrome drones zooming across it, each with a glowing round sensor eye, and a few of them splatted with bright cartoon paint splotches. Playful arcade feel."
+  },
+  {
+   "name": "07_station_text_editing",
+   "title": "Bridge station: Text Editing and Navigation",
+   "refs": [],
+   "prompt": "Picture 7 of 17: Bridge station: Text Editing and Navigation. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. A starship bridge console showing a glowing page of blank text lines, with a bright cursor, a highlighted selection band, and floating hologram icons of scissors, a clipboard and an undo arrow."
+  },
+  {
+   "name": "08_station_office",
+   "title": "Bridge station: Office",
+   "refs": [],
+   "prompt": "Picture 8 of 17: Bridge station: Office. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. A starship bridge console with three glowing hologram windows floating above it: a document page, a grid spreadsheet with a tiny bar chart, and a slide with a big shape. Neat and businesslike."
+  },
+  {
+   "name": "09_station_comms",
+   "title": "Bridge station: Comms",
+   "refs": [],
+   "prompt": "Picture 9 of 17: Bridge station: Comms. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. A starship bridge communications console with hologram envelopes flying in and out, a calendar grid and a small video call window with blank friendly silhouettes."
+  },
+  {
+   "name": "10_station_web",
+   "title": "Bridge station: Web Browsing",
+   "refs": [],
+   "prompt": "Picture 10 of 17: Bridge station: Web Browsing. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. A starship bridge console with a big glowing hologram globe, tabbed browser windows floating around it, a bookmark ribbon and a magnifying glass."
+  },
+  {
+   "name": "11_station_snippys_core",
+   "title": "Bridge station: Snippy's Core",
+   "refs": [
+    "07_snippy"
+   ],
+   "prompt": "Picture 11 of 17: Bridge station: Snippy's Core. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. The attached pictures are character reference sheets: draw each character exactly as shown there, same face, hair, colours and outfit. Remember the ship's AI crew have no arms and no legs: a glass-like glowing torso, rounded nubs, hovering on a soft glow. Snippy's face on a glowing central core screen, looking smug and proud, with rings of floating hologram control buttons around her and little speech-wave ripples coming out of the core."
+  },
+  {
+   "name": "12_station_windows",
+   "title": "Bridge station: Windows and general",
+   "refs": [],
+   "prompt": "Picture 12 of 17: Bridge station: Windows and general. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. A starship bridge console with hologram folders and files neatly floating in rows, a glowing clock and calendar, and a tidy little filing drone."
+  },
+  {
+   "name": "13_keyboard_commander_race",
+   "title": "Mission: Keyboard Commander",
+   "refs": [
+    "08_commander_keyboard"
+   ],
+   "prompt": "Picture 13 of 17: Mission: Keyboard Commander. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. The attached pictures are character reference sheets: draw each character exactly as shown there, same face, hair, colours and outfit. Remember the ship's AI crew have no arms and no legs: a glass-like glowing torso, rounded nubs, hovering on a soft glow. Commander Keyboard, the grumpy old human with his battered beige keyboard, racing on a glowing typing race track made of keys, leaning forward competitively, words flying off the keys like sparks."
+  },
+  {
+   "name": "14_crew_comms",
+   "title": "Mission: Crew Comms",
+   "refs": [
+    "02_junie",
+    "04_jerry"
+   ],
+   "prompt": "Picture 14 of 17: Mission: Crew Comms. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. The attached pictures are character reference sheets: draw each character exactly as shown there, same face, hair, colours and outfit. Remember the ship's AI crew have no arms and no legs: a glass-like glowing torso, rounded nubs, hovering on a soft glow. Junie and Jerry in the cosy crew lounge chatting in front of a glowing message terminal with speech bubbles floating up, Junie holding her laminated card, Jerry with headphones round his neck."
+  },
+  {
+   "name": "15_engine_tuning",
+   "title": "Mission: Engine Tuning",
+   "refs": [
+    "05_vger",
+    "12_fluffernaut"
+   ],
+   "prompt": "Picture 15 of 17: Mission: Engine Tuning. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. The attached pictures are character reference sheets: draw each character exactly as shown there, same face, hair, colours and outfit. Remember the ship's AI crew have no arms and no legs: a glass-like glowing torso, rounded nubs, hovering on a soft glow. V-Ger beside the big glowing engine, calmly conducting its rhythm while bright beat rings pulse out of it, with Fluffernaut bobbing happily along to the beat."
+  },
+  {
+   "name": "16_shift_change",
+   "title": "Mission: Shift Change",
+   "refs": [
+    "06_doctor_didja"
+   ],
+   "prompt": "Picture 16 of 17: Mission: Shift Change. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. The attached pictures are character reference sheets: draw each character exactly as shown there, same face, hair, colours and outfit. Remember the ship's AI crew have no arms and no legs: a glass-like glowing torso, rounded nubs, hovering on a soft glow. Doctor Didja in the bright white medbay beside a glowing patient chart hologram, waving his reboot paddles cheerfully, a little robot patient waiting on a bed."
+  },
+  {
+   "name": "17_typing_certification",
+   "title": "Mission: Typing Certification",
+   "refs": [
+    "08_commander_keyboard"
+   ],
+   "prompt": "Picture 17 of 17: Mission: Typing Certification. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. The attached pictures are character reference sheets: draw each character exactly as shown there, same face, hair, colours and outfit. Remember the ship's AI crew have no arms and no legs: a glass-like glowing torso, rounded nubs, hovering on a soft glow. Commander Keyboard, the grumpy old human, standing like a stern examiner beside a glowing exam podium with a big keyboard, holding a shiny certificate scroll with a gold seal behind his back, secretly proud."
+  }
+ ]
+}

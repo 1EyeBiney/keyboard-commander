@@ -82,7 +82,7 @@ Object.assign(GAME_DATA.audio_bank, {
  "cs3_s5_2": "audio/scenes/cs3_s5_2.mp3",
  "cs3_s6_1": "audio/scenes/cs3_s6_1.mp3",
  "cs3_s6_2": "audio/scenes/cs3_s6_2.mp3",
- "cs3_s6_3": "audio/scenes/cs3_s6_3.mp3?v=138",
+ "cs3_s6_3": "audio/scenes/cs3_s6_3.mp3",
  "cs3_s6_4": "audio/scenes/cs3_s6_4.mp3",
  "cs3_s6_5": "audio/scenes/cs3_s6_5.mp3",
  "cs3_s6_6": "audio/scenes/cs3_s6_6.mp3",
@@ -271,7 +271,8 @@ GAME_DATA.scenes.ride_1 = {
    "loop": "bcs_muzak",
    "sounds": [
     "sfx_lift_close"
-   ]
+   ],
+   "image": "art/locations/web/05_lift_interior.jpg"
   },
   {
    "name": "The trouble",
@@ -306,7 +307,8 @@ GAME_DATA.scenes.ride_1 = {
      "who": "Commander Keyboard"
     }
    ],
-   "briefing_prompt": "Press Enter to continue."
+   "briefing_prompt": "Press Enter to continue.",
+   "image": "art/locations/web/05_lift_interior.jpg"
   },
   {
    "name": "Your turn",
@@ -323,7 +325,8 @@ GAME_DATA.scenes.ride_1 = {
    "sequence": "up ",
    "briefing_prompt": "Type it now.",
    "guide": "belle",
-   "guide_keys": "qwertyuiop"
+   "guide_keys": "qwertyuiop",
+   "image": "art/locations/web/05_lift_interior.jpg"
   },
   {
    "name": "The music",
@@ -361,7 +364,8 @@ GAME_DATA.scenes.ride_1 = {
    "briefing_prompt": "Press Enter to continue.",
    "sounds": [
     "sfx_lift_up"
-   ]
+   ],
+   "image": "art/locations/web/05_lift_interior.jpg"
   },
   {
    "name": "Your turn",
@@ -369,7 +373,8 @@ GAME_DATA.scenes.ride_1 = {
    "sequence": "polka ",
    "briefing_prompt": "Type it now.",
    "guide": "belle",
-   "guide_keys": "qwertyuiop"
+   "guide_keys": "qwertyuiop",
+   "image": "art/locations/web/05_lift_interior.jpg"
   },
   {
    "name": "The polka",
@@ -413,7 +418,8 @@ GAME_DATA.scenes.ride_1 = {
    ],
    "briefing_prompt": "Press Enter to continue.",
    "image_desc": "The lift's panel flashing with dancing music notes and a tiny cartoon accordion while the whole elevator bounces.",
-   "loop": "bcs_polka"
+   "loop": "bcs_polka",
+   "image": "art/locations/web/06_lift_polka.jpg"
   },
   {
    "name": "Your turn",
@@ -421,7 +427,8 @@ GAME_DATA.scenes.ride_1 = {
    "sequence": "quiet ",
    "briefing_prompt": "Type it now.",
    "guide": "belle",
-   "guide_keys": "qwertyuiop"
+   "guide_keys": "qwertyuiop",
+   "image": "art/locations/web/06_lift_polka.jpg"
   },
   {
    "name": "The Captain",
@@ -463,7 +470,8 @@ GAME_DATA.scenes.ride_1 = {
    "sounds": [
     "sfx_music_cut",
     "sfx_intercom"
-   ]
+   ],
+   "image": "art/locations/web/06_lift_polka.jpg"
   },
   {
    "name": "The welcome",
@@ -531,7 +539,8 @@ GAME_DATA.scenes.ride_1 = {
    "sounds": [
     "sfx_lift_open",
     "sfx_small_cheer"
-   ]
+   ],
+   "image": "art/scenes/web/11_crew_quarters_arrival.jpg"
   }
  ]
 };
@@ -570,7 +579,8 @@ GAME_DATA.scenes.ride_2 = {
    "loop": "bcs_muzak",
    "sounds": [
     "sfx_lock_clunk"
-   ]
+   ],
+   "image": "art/locations/web/07_lift_shaft.jpg"
   },
   {
    "name": "The fall",
@@ -611,7 +621,8 @@ GAME_DATA.scenes.ride_2 = {
    "ambient": "sfx_lift_fall_loop",
    "sounds": [
     "sfx_lift_fall"
-   ]
+   ],
+   "image": "art/locations/web/08_lift_free_fall.jpg"
   },
   {
    "name": "Your turn",
@@ -637,7 +648,8 @@ GAME_DATA.scenes.ride_2 = {
    "sequence": ".",
    "briefing_prompt": "Type it now.",
    "guide": "belle",
-   "guide_keys": "zxcvbnm,.1234567890"
+   "guide_keys": "zxcvbnm,.1234567890",
+   "image": "art/locations/web/08_lift_free_fall.jpg"
   },
   {
    "name": "Your turn",
@@ -661,7 +673,8 @@ GAME_DATA.scenes.ride_2 = {
    "sequence": "2",
    "briefing_prompt": "Type it now.",
    "guide": "belle",
-   "guide_keys": "zxcvbnm,.1234567890"
+   "guide_keys": "zxcvbnm,.1234567890",
+   "image": "art/locations/web/08_lift_free_fall.jpg"
   },
   {
    "name": "Your turn",
@@ -699,7 +712,8 @@ GAME_DATA.scenes.ride_2 = {
    "guide_keys": "zxcvbnm,.1234567890",
    "sounds": [
     "sfx_brakes"
-   ]
+   ],
+   "image": "art/locations/web/08_lift_free_fall.jpg"
   },
   {
    "name": "The shriek",
@@ -731,7 +745,8 @@ GAME_DATA.scenes.ride_2 = {
    "sounds": [
     "sfx_lift_grind",
     "sfx_shriek"
-   ]
+   ],
+   "image": "art/scenes/web/04_engineering_vger.jpg"
   },
   {
    "name": "Your turn",
@@ -739,7 +754,8 @@ GAME_DATA.scenes.ride_2 = {
    "sequence": "calm ",
    "briefing_prompt": "Type it now.",
    "guide": "belle",
-   "guide_keys": "zxcvbnm,.1234567890"
+   "guide_keys": "zxcvbnm,.1234567890",
+   "image": "art/scenes/web/04_engineering_vger.jpg"
   },
   {
    "name": "The arrival",
@@ -820,7 +836,8 @@ GAME_DATA.scenes.ride_2 = {
    "image_desc": "The lift doors open on a cavern of pipes, pistons and steam, with V-Ger and a small, very fluffy creature peeking out from behind her, fur slowly settling.",
    "sounds": [
     "sfx_chime_purr"
-   ]
+   ],
+   "image": "art/scenes/web/04_engineering_vger.jpg"
   }
  ]
 };
@@ -865,7 +882,8 @@ GAME_DATA.scenes.ride_3 = {
    "loop": "bcs_muzak",
    "sounds": [
     "sfx_lift_close"
-   ]
+   ],
+   "image": "art/locations/web/05_lift_interior.jpg"
   },
   {
    "name": "The shouting",
@@ -880,7 +898,8 @@ GAME_DATA.scenes.ride_3 = {
     }
    ],
    "briefing_prompt": "Press Enter to continue.",
-   "image_desc": "The lift's panel showing a huge glowing Caps Lock light, and every display in the lift blaring."
+   "image_desc": "The lift's panel showing a huge glowing Caps Lock light, and every display in the lift blaring.",
+   "image": "art/locations/web/09_lift_shouting.jpg"
   },
   {
    "name": "Shift",
@@ -915,7 +934,8 @@ GAME_DATA.scenes.ride_3 = {
      "who": "Commander Keyboard"
     }
    ],
-   "briefing_prompt": "Press Enter to continue."
+   "briefing_prompt": "Press Enter to continue.",
+   "image": "art/locations/web/09_lift_shouting.jpg"
   },
   {
    "name": "Your turn",
@@ -941,7 +961,8 @@ GAME_DATA.scenes.ride_3 = {
    "sequence": "Hello ",
    "briefing_prompt": "Type it now.",
    "guide": "belle",
-   "guide_keys": ""
+   "guide_keys": "",
+   "image": "art/locations/web/09_lift_shouting.jpg"
   },
   {
    "name": "Your turn",
@@ -965,7 +986,8 @@ GAME_DATA.scenes.ride_3 = {
    "sequence": "Didja ",
    "briefing_prompt": "Type it now.",
    "guide": "belle",
-   "guide_keys": ""
+   "guide_keys": "",
+   "image": "art/locations/web/09_lift_shouting.jpg"
   },
   {
    "name": "The doctor",
@@ -1019,7 +1041,8 @@ GAME_DATA.scenes.ride_3 = {
    "sounds": [
     "sfx_lift_open",
     "sfx_waiting_room"
-   ]
+   ],
+   "image": "art/scenes/web/05_medbay_didja.jpg"
   },
   {
    "name": "Your turn",
@@ -1036,7 +1059,8 @@ GAME_DATA.scenes.ride_3 = {
    "sequence": "Sorry ",
    "briefing_prompt": "Type it now.",
    "guide": "belle",
-   "guide_keys": ""
+   "guide_keys": "",
+   "image": "art/scenes/web/05_medbay_didja.jpg"
   },
   {
    "name": "The bubbles",
@@ -1079,7 +1103,8 @@ GAME_DATA.scenes.ride_3 = {
     }
    ],
    "briefing_prompt": "Press Enter to go to the Medbay Deck.",
-   "image_desc": "A sealed quarantine door glowing red at the back of Medbay, with tiny bubbles drifting out from under it."
+   "image_desc": "A sealed quarantine door glowing red at the back of Medbay, with tiny bubbles drifting out from under it.",
+   "image": "art/locations/web/10_quarantine_door.jpg"
   }
  ]
 };
@@ -1124,7 +1149,8 @@ GAME_DATA.scenes.ride_4 = {
    "loop": "bcs_muzak",
    "sounds": [
     "sfx_lift_close"
-   ]
+   ],
+   "image": "art/locations/web/05_lift_interior.jpg"
   },
   {
    "name": "Red alert",
@@ -1155,7 +1181,8 @@ GAME_DATA.scenes.ride_4 = {
    "briefing_prompt": "Press Enter to continue.",
    "image_desc": "The lift bathed in red light, with drone silhouettes streaking past a small porthole.",
    "loop": "stop",
-   "ambient": "sfx_klaxon_loop"
+   "ambient": "sfx_klaxon_loop",
+   "image": "art/locations/web/11_lift_red_alert.jpg"
   },
   {
    "name": "The swearing",
@@ -1183,7 +1210,8 @@ GAME_DATA.scenes.ride_4 = {
      "who": "Commander Keyboard"
     }
    ],
-   "briefing_prompt": "Press Enter to continue."
+   "briefing_prompt": "Press Enter to continue.",
+   "image": "art/locations/web/11_lift_red_alert.jpg"
   },
   {
    "name": "Your turn",
@@ -1201,7 +1229,8 @@ GAME_DATA.scenes.ride_4 = {
    "briefing_prompt": "Type it now.",
    "guide": "belle",
    "ambient": "stop",
-   "guide_keys": "!@#$%^&*()?"
+   "guide_keys": "!@#$%^&*()?",
+   "image": "art/locations/web/11_lift_red_alert.jpg"
   },
   {
    "name": "Your turn",
@@ -1218,7 +1247,8 @@ GAME_DATA.scenes.ride_4 = {
    "sequence": "@$",
    "briefing_prompt": "Type it now.",
    "guide": "belle",
-   "guide_keys": "!@#$%^&*()?"
+   "guide_keys": "!@#$%^&*()?",
+   "image": "art/locations/web/11_lift_red_alert.jpg"
   },
   {
    "name": "Your turn",
@@ -1242,7 +1272,8 @@ GAME_DATA.scenes.ride_4 = {
    "sequence": "#%&!",
    "briefing_prompt": "Type it now.",
    "guide": "belle",
-   "guide_keys": "!@#$%^&*()?"
+   "guide_keys": "!@#$%^&*()?",
+   "image": "art/locations/web/11_lift_red_alert.jpg"
   },
   {
    "name": "The reply",
@@ -1280,7 +1311,8 @@ GAME_DATA.scenes.ride_4 = {
    "briefing_prompt": "Press Enter to continue.",
    "sounds": [
     "sfx_broadcast"
-   ]
+   ],
+   "image": "art/locations/web/11_lift_red_alert.jpg"
   },
   {
    "name": "Your turn",
@@ -1288,7 +1320,8 @@ GAME_DATA.scenes.ride_4 = {
    "sequence": "?",
    "briefing_prompt": "Type it now.",
    "guide": "belle",
-   "guide_keys": "!@#$%^&*()?"
+   "guide_keys": "!@#$%^&*()?",
+   "image": "art/locations/web/11_lift_red_alert.jpg"
   },
   {
    "name": "The arrival",
@@ -1321,7 +1354,8 @@ GAME_DATA.scenes.ride_4 = {
    "sounds": [
     "sfx_signal_fizzle",
     "sfx_lift_open"
-   ]
+   ],
+   "image": "art/scenes/web/06_tactical_snippy.jpg"
   }
  ]
 };
@@ -1360,7 +1394,8 @@ GAME_DATA.scenes.ride_5 = {
    "loop": "bcs_muzak",
    "sounds": [
     "sfx_lift_smooth"
-   ]
+   ],
+   "image": "art/scenes/web/07_lift_ck_bridge.jpg"
   },
   {
    "name": "The memories",
@@ -1402,7 +1437,8 @@ GAME_DATA.scenes.ride_5 = {
      "who": "Commander Keyboard"
     }
    ],
-   "briefing_prompt": "Press Enter to continue."
+   "briefing_prompt": "Press Enter to continue.",
+   "image": "art/scenes/web/07_lift_ck_bridge.jpg"
   },
   {
    "name": "The Captain",
@@ -1442,7 +1478,8 @@ GAME_DATA.scenes.ride_5 = {
    "briefing_prompt": "Press Enter to continue.",
    "sounds": [
     "sfx_intercom"
-   ]
+   ],
+   "image": "art/scenes/web/07_lift_ck_bridge.jpg"
   },
   {
    "name": "Your turn",
@@ -1457,7 +1494,8 @@ GAME_DATA.scenes.ride_5 = {
     }
    ],
    "sequence": "Noted ",
-   "briefing_prompt": "Type it now."
+   "briefing_prompt": "Type it now.",
+   "image": "art/scenes/web/07_lift_ck_bridge.jpg"
   },
   {
    "name": "Your turn",
@@ -1472,7 +1510,8 @@ GAME_DATA.scenes.ride_5 = {
     }
    ],
    "sequence": "ready ",
-   "briefing_prompt": "Type it now."
+   "briefing_prompt": "Type it now.",
+   "image": "art/scenes/web/07_lift_ck_bridge.jpg"
   },
   {
    "name": "The Bridge",
@@ -1512,7 +1551,8 @@ GAME_DATA.scenes.ride_5 = {
    "sounds": [
     "sfx_lift_open",
     "sfx_bridge"
-   ]
+   ],
+   "image": "art/scenes/web/08_captain_bridge.jpg"
   }
  ]
 };
@@ -1545,7 +1585,8 @@ GAME_DATA.scenes.ride_5 = {
    }
   ],
   "briefing_prompt": "Press Enter to continue.",
-  "image_desc": "The Final Suggestion seen from outside, drifting among stars: a friendly, slightly battered ship, more school bus than battleship."
+  "image_desc": "The Final Suggestion seen from outside, drifting among stars: a friendly, slightly battered ship, more school bus than battleship.",
+  "image": "art/locations/web/01_ship_exterior.jpg"
  },
  "D00-04b": {
   "name": "Goal Briefing",
@@ -1588,7 +1629,8 @@ GAME_DATA.scenes.ride_5 = {
    }
   ],
   "briefing_prompt": "Press Enter to continue.",
-  "image_desc": "A cutaway of the ship showing six decks stacked like a layer cake, the Garbage Deck glowing at the bottom and the Bridge at the top."
+  "image_desc": "A cutaway of the ship showing six decks stacked like a layer cake, the Garbage Deck glowing at the bottom and the Bridge at the top.",
+  "image": "art/locations/web/02_ship_cutaway.jpg"
  },
  "D00-05": {
   "name": "Meet Snippy",
@@ -1624,7 +1666,8 @@ GAME_DATA.scenes.ride_5 = {
    }
   ],
   "briefing_prompt": "Press Enter to continue.",
-  "image_desc": "A huge round blast door with a keypad glowing beside it, in a dim corridor piled with junk."
+  "image_desc": "A huge round blast door with a keypad glowing beside it, in a dim corridor piled with junk.",
+  "image": "art/locations/web/03_blast_door.jpg"
  },
  "D00-27": {
   "name": "Victory",
@@ -1646,7 +1689,8 @@ GAME_DATA.scenes.ride_5 = {
    }
   ],
   "briefing_prompt": "Press Enter to continue.",
-  "image_desc": "The blast door rolled open onto the Garbage Deck: towering heaps, chutes and conveyor belts, and a warm red glow from the incinerator far off. Half buried in the nearest heap: an old floppy disk with a cartoon fish on its label (the virus's way in; no words on it)."
+  "image_desc": "The blast door rolled open onto the Garbage Deck: towering heaps, chutes and conveyor belts, and a warm red glow from the incinerator far off. Half buried in the nearest heap: an old floppy disk with a cartoon fish on its label (the virus's way in; no words on it).",
+  "image": "art/locations/web/04_garbage_deck.jpg"
  },
  "D00-28": {
   "name": "Commander Keyboard",
@@ -1689,17 +1733,20 @@ GAME_DATA.scenes.ride_5 = {
    }
   ],
   "briefing_prompt": "Press Enter to go to the Garbage Deck.",
-  "image_desc": "Commander Keyboard for the first time: a very old man hunched over a battered keyboard that hums, glaring over his glasses at the player."
+  "image_desc": "Commander Keyboard for the first time: a very old man hunched over a battered keyboard that hums, glaring over his glasses at the player.",
+  "image": "art/scenes/web/01_ck_first_meeting.jpg"
  }
 };
   ["D00-04", "D00-19", "D00-27"].forEach(id => {
     const o = L[id]; if (!o) return;
     o.briefing = T[id].briefing; o.lines = T[id].lines; o.rank = "Cadet";
+    if (T[id].image) o.image = T[id].image;
     if (id === "D00-27") o.briefing_prompt = "Press Enter to continue.";
   });
   if (L["D00-05"] && T["D00-05"]) {
     L["D00-05"].lines = [{ clips: ["audio/d00_tu_mix_01.mp3"], text: L["D00-05"].briefing, who: "mix" }].concat(T["D00-05"].lines);
     L["D00-05"].briefing += "\n\n" + T["D00-05"].briefing;
+    L["D00-05"].image = "art/scenes/web/03_snippy_garbage_deck.jpg";
   }
   // v3.124.0 (Brian): the blast doors open after "Blast doors opening".
   if (L["D00-27"] && L["D00-27"].lines && GAME_DATA.audio_bank.sfx_blast_door)
@@ -1709,4 +1756,7 @@ GAME_DATA.scenes.ride_5 = {
   const s = GAME_DATA.scenes.tutorial.steps;
   if (s.indexOf("D00-04b") < 0) s.splice(s.indexOf("D00-04") + 1, 0, "D00-04b");
   if (s.indexOf("D00-28") < 0) s.push("D00-28");
+  // v3.139.0: a tutorial picture stays up through the steps after it, until the next one.
+  let pic = null;
+  s.forEach(id => { const o = L[id]; if (!o) return; if (o.image) pic = o.image; else if (pic) o.image = pic; });
 })();
