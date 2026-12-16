@@ -28,7 +28,7 @@ KC.input = {
 
         // v3.73.0: the typing test needs every printable key, including
         // capital V and M (Shift+V / Shift+M are music shortcuts elsewhere).
-        const typingTest = (KC.state.status === "ACTIVE_TYPING" && KC.mission && KC.handlers && (KC.mission.activeHandler === KC.handlers.typetest || KC.mission.activeHandler === KC.handlers.shift || KC.mission.activeHandler === KC.handlers.intercept || KC.mission.activeHandler === KC.handlers.safari));
+        const typingTest = KC.state.status === "TUTORIAL" || (KC.state.status === "ACTIVE_TYPING" && KC.mission && KC.handlers && (KC.mission.activeHandler === KC.handlers.typetest || KC.mission.activeHandler === KC.handlers.shift || KC.mission.activeHandler === KC.handlers.intercept || KC.mission.activeHandler === KC.handlers.safari));
         // v3.101.0: Shortcut Safari needs Control+R and must never wipe progress by accident.
         const safari = (KC.state.status === "ACTIVE_TYPING" && KC.mission && KC.handlers && KC.mission.activeHandler === KC.handlers.safari);   // v3.80.0: Shift Change too; v3.95.0: Interception
 
@@ -695,12 +695,14 @@ KC.input = {
             e.preventDefault(); 
             if (e.key === "ArrowRight" || e.key === "ArrowLeft") { 
                 KC.audio.playSound('click'); 
-                KC.state.archive.tab = (KC.state.archive.tab === 0) ? 1 : 0;
+                // v3.119.0: three tabs (history, zones, story scenes)
+                KC.state.archive.tab = (KC.state.archive.tab + (e.key === "ArrowRight" ? 1 : 2)) % 3;
                 KC.state.archive.index = 0; 
                 KC.hub.renderArchive(); 
             }
             else if (e.key === "ArrowDown") { KC.audio.playSound('click'); KC.hub.navigateArchiveContent(1); }
             else if (e.key === "ArrowUp") { KC.audio.playSound('click'); KC.hub.navigateArchiveContent(-1); }
+            else if (e.key === "Enter" && KC.state.archive.tab === 2) { this.flush(); KC.hub.replayArchiveScene(); }
             else if (e.key === "Escape") { this.flush(); KC.hub.enterHub(); }
             return;
         }

@@ -88,24 +88,30 @@ KC.hub = {
     routeProfileBoot: function() {
         document.body.classList.remove('theme-login');
         
-        // If they have cleared the tutorial deck, send them straight to the Hub
-        if (KC.state.profile.currentDeck > 0) {
-            this.enterHub();
+        // v3.119.0: a new cadet plays the tutorial (scene player), then lands on
+        // the Garbage Deck hub. Everyone else goes straight to their deck's hub.
+        if (KC.state.profile.tutorial_done === false) {
+            KC.scenes.play("tutorial", { onDone: () => {
+                KC.state.profile.tutorial_done = true;
+                KC.state.profile.currentDeck = 0;
+                KC.state.menuSelection = 0;
+                KC.core.saveProgress();
+                this.enterHub();
+            } });
             return;
-        } 
-        
-        const targetID = KC.state.profile.currentLessonID || "D00-01";
-        const resumeLesson = GAME_DATA.lessons[targetID];
-        
-        if (!resumeLesson) {
-             // Fallback in case of corruption
-             this.enterHub();
-             return;
         }
+        this.enterHub();
+    },
 
-        KC.els.displayText.textContent = `WELCOME BACK, ${KC.state.profile.name.toUpperCase()}\n[Press Enter to Resume: ${resumeLesson.name}]`;
-        KC.state.status = "MENU";
-        KC.core.announce(`Welcome back ${KC.state.profile.name}. Press Enter to start ${resumeLesson.name}.`);
+    // v3.119.0: Archive tab 3, Story scenes. Enter replays; the Archive comes back afterwards.
+    replayArchiveScene: function() {
+        const list = KC.scenes.replayList();
+        const item = list[KC.state.archive.index];
+        if (!item) return;
+        KC.scenes.play(item.id, { onDone: () => {
+            KC.state.archive.tab = 2;
+            this.renderArchive(true);
+        } });
     },
 
     enterHub: function() {
@@ -1344,6 +1350,14 @@ KC.hub = {
                 content += `DATE: ${dateStr}\nMISSION: ${entry.id}\nREGION: ${entry.region}\nWPM: ${entry.wpm}\nACCURACY: ${entry.acc}%\nGRADE: ${entry.grade}`;
                 audioPrompt = `History Entry ${KC.state.archive.index + 1}. ${entry.id} in ${entry.region}. ${entry.wpm} TRS. Accuracy ${entry.acc} percent.`;
             }
+        } else if (KC.state.archive.tab === 2) {
+            // v3.119.0: replay the tutorial and any cut scene already seen.
+            header += "CATEGORY: STORY SCENES\n--------------------------------\n";
+            const list = KC.scenes.replayList();
+            if (KC.state.archive.index >= list.length) KC.state.archive.index = 0;
+            list.forEach((sc, i) => { content += `${i === KC.state.archive.index ? "> " : "  "}${sc.title}\n`; });
+            const cur = list[KC.state.archive.index];
+            audioPrompt = `Story scenes. ${cur ? cur.title : "None yet"}, ${KC.state.archive.index + 1} of ${list.length}. Enter to play it.`;
         } else {
             header += "CATEGORY: ZONE MASTERY\n--------------------------------\n";
             if (zones.length === 0) {
@@ -1360,7 +1374,7 @@ KC.hub = {
             }
         }
 
-        KC.els.displayText.textContent = header + "\n" + content + "\n\n[Left/Right: Switch Category | Up/Down: Scroll Entries | Esc: Exit]";
+        KC.els.displayText.textContent = header + "\n" + content + "\n\n[Left/Right: Switch Category | Up/Down: Scroll Entries | Enter: Play a story scene | Esc: Exit]";
         KC.core.announce(audioPrompt);
     },
 
@@ -1369,6 +1383,8 @@ KC.hub = {
         let max = 0;
         if (KC.state.archive.tab === 0) {
             max = (career.history_buffer) ? career.history_buffer.length : 0;
+        } else if (KC.state.archive.tab === 2) {
+            max = KC.scenes.replayList().length;
         } else {
             max = Object.keys(career.zone_stats || {}).length;
         }

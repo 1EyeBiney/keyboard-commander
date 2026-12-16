@@ -162,6 +162,16 @@ const GAME_DATA = {
     }
   },
 
+  // v3.119.0: scenes for the scene player (kc_scenes.js). Steps are lesson
+  // ids or step objects. Cut scenes for the elevator rides join this list.
+  scenes: {
+    tutorial: {
+      title: "Tutorial: Welcome aboard",
+      escape: "confirm",
+      steps: ["D00-01","D00-02","D00-03","D00-04","D00-05","D00-06","D00-07","D00-08","D00-09","D00-10","D00-11","D00-12","D00-13","D00-14","D00-15","D00-16","D00-17","D00-18","D00-19","D00-20","D00-21","D00-22","D00-23","D00-25","D00-26","D00-27"]
+    }
+  },
+
   lessons: {
     "D00-01": { id: "D00-01", type: "tutorial", rank: "Cadet", name: "System Boot", briefing: "Kernel loaded. Connection to Deck 0 established. Welcome, User. Standard Protocol requires manual input to advance; press Enter to continue.", sequence: "" },
     "D00-02": { id: "D00-02", type: "tutorial", tutorial_action: "shortcut_drill", rank: "Cadet", name: "Intro Briefing", briefing: "Well, hello there! Welcome aboard! I’m Amelia. Let’s get you started with system calibration. You already know that Enter generally moves you forward, but let's talk about replaying audio. I know you'll want to hear my voice over and over. You can replay any character audio with Shift + Enter. Let's try that now.", audio_briefing: "audio/d00_tu_am_01.mp3", briefing_prompt: "Press Shift plus Enter to continue.", sequence: "", suppress_report: true },

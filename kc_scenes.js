@@ -1,0 +1,261 @@
+/* kc_scenes.js - v3.119.0
+ * The scene player: one linear player for the tutorial and every cut scene
+ * (Brian, 2026-12-16). It took the place of kc_tutorial.js, whose lesson
+ * chain could no longer be reached.
+ *
+ * A scene lives in GAME_DATA.scenes[id]:
+ *   title      what the replay list calls it
+ *   steps      lesson ids from GAME_DATA.lessons, or step objects
+ *   music      optional bgm playlist style; the hub music comes back afterwards
+ *   music_tracks optional track keys; registered as playlist "scene_<id>"
+ *   escape     "confirm" = Escape twice to skip (the tutorial), else once
+ *
+ * A step (same fields the tutorial lessons always had):
+ *   briefing, audio_briefing, briefing_prompt, sequence (keys to type),
+ *   custom_cues, audio_cues, auto_start, force_prompt,
+ *   expect: "shift_enter" (tutorial_action "shortcut_drill" means the same),
+ *   image: path of a still picture shown during the step,
+ *   image_desc: what the picture shows. Kept in the data for checking only;
+ *   Brian decided (2026-12-16) it is never spoken or shown to screen readers.
+ *
+ * Keys: Enter moves on (or starts the typing), Shift+Enter replays the line,
+ * Escape skips the scene. Profiles keep profile.scenes_seen[id] = true.
+ */
+
+KC.scenes = {
+    sceneId: null,
+    scene: null,
+    steps: [],
+    index: 0,
+    typing: false,
+    onDone: null,
+    escArmed: false,
+
+    // --- Public ---
+    play: function(sceneId, opts = {}) {
+        const scene = GAME_DATA.scenes && GAME_DATA.scenes[sceneId];
+        if (!scene) {
+            if (opts.onDone) opts.onDone();
+            return;
+        }
+        this.sceneId = sceneId;
+        this.scene = scene;
+        this.steps = (scene.steps || []).map(s => typeof s === "string" ? GAME_DATA.lessons[s] : s).filter(Boolean);
+        this.index = Math.max(0, Math.min(opts.startAt || 0, this.steps.length - 1));
+        this.onDone = opts.onDone || null;
+        this.escArmed = false;
+        if (KC.input && KC.input.flush) KC.input.flush();
+        this._startMusic();
+        if (this.steps.length === 0) { this.finish(false); return; }
+        this.startStep();
+    },
+
+    seen: function(sceneId) {
+        const p = KC.state.profile;
+        return !!(p && p.scenes_seen && p.scenes_seen[sceneId]);
+    },
+
+    // Scenes the Archive's replay list offers: the tutorial always, the rest once seen.
+    replayList: function() {
+        const all = GAME_DATA.scenes || {};
+        return Object.keys(all).filter(id => id === "tutorial" || this.seen(id)).map(id => ({ id: id, title: all[id].title || id }));
+    },
+
+    // --- Steps ---
+    current: function() { return this.steps[this.index]; },
+
+    startStep: function() {
+        const step = this.current();
+        KC.state.status = "TUTORIAL";
+        KC.state.activeLesson = step;
+        KC.state.pointer = 0;
+        this.typing = false;
+        this.escArmed = false;
+
+        const prompt = step.briefing_prompt || "Press Enter to continue.";
+        KC.state.currentPrompt = prompt;
+        KC.els.displayText.textContent = `${step.briefing || step.name || ""}\n\n[${prompt}]`;
+        const title = (this.scene && this.scene.title) ? this.scene.title : "Scene";
+        KC.els.statusBar.textContent = `${title.toUpperCase()}: ${step.name || ""} | Step ${this.index + 1} of ${this.steps.length}`;
+        this._showImage(step);
+
+        const token = this._token = (this._token || 0) + 1;
+        KC.audio.playAudio(step.audio_briefing, (step.briefing || "") + " " + prompt, () => {
+            if (token !== this._token || KC.state.status !== "TUTORIAL") return;   // skipped or moved on
+            if (!step.auto_start || step.force_prompt) KC.core.announce(prompt);
+        });
+
+        if (step.auto_start && step.sequence) this.startTyping(true);
+    },
+
+    replayStep: function() {
+        const step = this.current();
+        const prompt = KC.state.currentPrompt || "Press Enter.";
+        KC.core.announce("Replaying...");
+        const token = this._token;
+        KC.audio.playAudio(step.audio_briefing, (step.briefing || "") + " " + prompt, () => {
+            if (token !== this._token || KC.state.status !== "TUTORIAL") return;
+            if (!step.auto_start || step.force_prompt) KC.core.announce(prompt);
+            else if (this.typing && step.sequence && !(step.audio_cues && step.audio_cues.length)) this.announceCue();
+        });
+    },
+
+    startTyping: function(fromAutoStart) {
+        const step = this.current();
+        this.typing = true;
+        KC.state.pointer = 0;
+        KC.els.displayText.textContent = step.sequence.replace(/ /g, "␣");
+        if (KC.els.inputTrap) { KC.els.inputTrap.value = ""; KC.els.inputTrap.focus(); }
+        // A spoken line that already says what to press is not talked over;
+        // per-key audio cues (or no spoken line) start the cues straight away.
+        const hasCues = step.audio_cues && step.audio_cues.length;
+        if (fromAutoStart && step.audio_briefing && !hasCues) return;
+        setTimeout(() => this.announceCue(), step.audio_briefing ? 100 : 0);
+    },
+
+    announceCue: function() {
+        const step = this.current();
+        if (!step || KC.state.pointer >= step.sequence.length) return;
+        let cue;
+        if (step.custom_cues && step.custom_cues[KC.state.pointer]) {
+            cue = step.custom_cues[KC.state.pointer];
+        } else {
+            const ch = step.sequence[KC.state.pointer];
+            cue = ch === " " ? "Space" : `Type ${ch}`;
+        }
+        const audioPath = step.audio_cues && step.audio_cues[KC.state.pointer];
+        if (audioPath) KC.audio.playAudio(audioPath, cue, null);
+        else KC.core.announce(cue);
+    },
+
+    typeKey: function(ch) {
+        const step = this.current();
+        const target = step.sequence[KC.state.pointer];
+        if (ch.toLowerCase() === target.toLowerCase()) {
+            KC.audio.playSound('click');
+            KC.state.pointer++;
+            if (KC.state.pointer < step.sequence.length) setTimeout(() => this.announceCue(), 100);
+            else this.completeStep();
+        } else {
+            KC.audio.playSound('error');
+            this.announceCue();
+        }
+        if (KC.els.inputTrap) KC.els.inputTrap.value = "";
+    },
+
+    completeStep: function() {
+        KC.audio.stopActiveAudio();
+        KC.audio.playSound('success');
+        this.typing = false;
+        if (this.index + 1 < this.steps.length) {
+            this.index++;
+            this.startStep();
+        } else {
+            this.finish(false);
+        }
+    },
+
+    finish: function(skipped) {
+        this._token = (this._token || 0) + 1;
+        KC.audio.stopActiveAudio();
+        this._showImage(null);
+        const id = this.sceneId;
+        const p = KC.state.profile;
+        if (p && id) {
+            if (!p.scenes_seen) p.scenes_seen = {};
+            p.scenes_seen[id] = true;
+            if (KC.core && KC.core.saveProgress) KC.core.saveProgress();
+        }
+        this._stopMusic();
+        const done = this.onDone;
+        this.sceneId = null; this.scene = null; this.steps = []; this.onDone = null; this.typing = false;
+        KC.state.activeLesson = null;
+        if (skipped) KC.core.announce("Scene skipped.");
+        if (done) done(skipped);
+        else KC.hub.enterHub();
+    },
+
+    // --- Keys (KC.input routes status TUTORIAL here) ---
+    handleKey: function(e) {
+        const step = this.current();
+        if (!step) return;
+        const expectShiftEnter = step.expect === "shift_enter" || step.tutorial_action === "shortcut_drill";
+
+        if (e.key === "Escape") {
+            e.preventDefault();
+            if (this.scene && this.scene.escape === "confirm" && !this.escArmed) {
+                this.escArmed = true;
+                KC.core.announce("Press Escape again to skip the rest of this, or any other key to carry on.", true);
+                return;
+            }
+            this.finish(true);
+            return;
+        }
+        if (this.escArmed && !["Shift", "Control", "Alt", "Meta"].includes(e.key)) {
+            this.escArmed = false;
+            if (e.key !== "Enter") { e.preventDefault(); KC.core.announce("Carrying on."); return; }
+        }
+
+        if (e.key === "Enter" && e.shiftKey) {
+            e.preventDefault();
+            if (expectShiftEnter) this.completeStep();
+            else this.replayStep();
+            return;
+        }
+        if (e.key === "Enter") {
+            e.preventDefault();
+            if (expectShiftEnter) { KC.core.announce("Not quite. Hold Shift and press Enter."); return; }
+            if (this.typing) { this.announceCue(); return; }
+            if (!step.sequence) { this.completeStep(); return; }
+            KC.audio.stopActiveAudio();
+            this.startTyping(false);
+            return;
+        }
+        if (this.typing && e.key.length === 1 && !e.ctrlKey && !e.altKey && !e.metaKey) {
+            e.preventDefault();
+            this.typeKey(e.key);
+        }
+    },
+
+    // --- Pictures and music ---
+    _showImage: function(step) {
+        let img = document.getElementById("scene-image");
+        if (!step || !step.image) { if (img) { img.hidden = true; img.removeAttribute("src"); } return; }
+        if (!img) {
+            img = document.createElement("img");
+            img.id = "scene-image";
+            img.alt = "";                         // never read aloud (Brian, 2026-12-16)
+            img.setAttribute("aria-hidden", "true");
+            const area = document.getElementById("display-area");
+            if (area) area.insertBefore(img, area.firstChild); else return;
+        }
+        img.src = step.image;
+        img.hidden = false;
+    },
+
+    _startMusic: function() {
+        const s = this.scene;
+        this._musicStyle = null;
+        if (!s || !KC.bgm || !KC.bgm.isInitialized) return;
+        let style = s.music || null;
+        if (s.music_tracks && s.music_tracks.length) {
+            style = "scene_" + this.sceneId;
+            KC.bgm.playlists[style] = s.music_tracks.slice();
+            if (KC.bgm.missionOnly.indexOf(style) === -1) KC.bgm.missionOnly.push(style);
+        }
+        if (style && KC.bgm.playlists[style]) {
+            this._musicStyle = style;
+            KC.bgm.switchToStyle(style);
+        }
+    },
+
+    _stopMusic: function() {
+        if (this._musicStyle && KC.bgm && KC.bgm.restoreStyle) KC.bgm.restoreStyle();
+        this._musicStyle = null;
+    }
+};
+
+// The old name, for anything that still calls it.
+KC.tutorial = {
+    handleGlobalKeys: function(e) { KC.scenes.handleKey(e); }
+};

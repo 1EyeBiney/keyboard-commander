@@ -216,3 +216,15 @@ body:has(#input-trap:focus) {
 /* v3.110.0: the Word document in Speech writer */
 #safari-doc { display: block; width: min(90%, 900px); margin: 1rem auto 0; font: inherit; font-size: calc(1.6rem * var(--font-scale, 1)); background: transparent; color: inherit; border: 2px solid currentColor; padding: 0.3em; resize: none; }
 #safari-doc[hidden] { display: none; }
+
+/* v3.119.0: scene player picture. Decorative only: alt is empty and the
+   display area is hidden from screen readers (Brian, 2026-12-16). */
+#scene-image {
+    display: block;
+    max-width: min(800px, 90vw);
+    max-height: 45vh;
+    margin: 0 auto 1rem auto;
+    border-radius: 8px;
+    object-fit: contain;
+}
+#scene-image[hidden] { display: none; }

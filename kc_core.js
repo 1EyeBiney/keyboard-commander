@@ -170,6 +170,8 @@ KC.core = {
             rank: "Cadet",
             currentLessonID: "D00-01",
             currentDeck: 0,
+            tutorial_done: false,   // v3.119.0: new cadets play the tutorial first
+            scenes_seen: {},
             settings: { theme: "matrix", font_size: "100", bgm_style: "default", bgm_volume: 10, preferred_voice: "Belle", mission_voices: {}, archive_guide: "every", archive_home_row: true },
             wallet: { data_blocks: 0, logic_shards: 0, sync_sparks: 0, consecutive_coins: 0, glitch: 0 },
             career: { startTime: Date.now(), totalKeys: 0, errors: 0, missions_completed: 0, history_buffer: [], zone_stats: {} }
@@ -194,6 +196,11 @@ KC.core = {
             if (!KC.state.profile.settings.preferred_voice) KC.state.profile.settings.preferred_voice = "Belle";
             if (!KC.state.profile.settings.mission_voices) KC.state.profile.settings.mission_voices = {};
             
+            // v3.119.0: profiles made before the tutorial came back skip it
+            // (it can be replayed from the Archive's Story scenes tab).
+            if (typeof KC.state.profile.tutorial_done === 'undefined') KC.state.profile.tutorial_done = true;
+            if (!KC.state.profile.scenes_seen) KC.state.profile.scenes_seen = {};
+
             // --- Migration Patch for v3.9.1 ---
             if (typeof KC.state.profile.currentLessonIndex !== 'undefined') {
                 KC.state.profile.currentLessonID = "D00-01"; // Reset to start of Deck 0

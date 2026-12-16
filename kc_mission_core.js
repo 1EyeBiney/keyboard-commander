@@ -156,9 +156,9 @@ KC.mission = {
         }
 
         if (lesson.type === "tutorial") {
-             KC.state.profile.currentLessonIndex = GAME_DATA.lessonOrder.indexOf(target_id);
-             KC.core.saveProgress();
-             KC.tutorial.startLesson(lesson);
+             // v3.119.0: tutorial lessons play inside the scene player.
+             const steps = GAME_DATA.scenes.tutorial.steps;
+             KC.scenes.play("tutorial", { startAt: Math.max(0, steps.indexOf(target_id)) });
         } else if (lesson.type === "deck_end") {
              this.completeDeck(KC.state.profile.currentLessonIndex + 1);
         } else {
