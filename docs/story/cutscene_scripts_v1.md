@@ -655,3 +655,21 @@ Six Suno tracks are noted (bcs_crew, bcs_engineering, bcs_medbay, bcs_tactical, 
 1. Decided: fifty years as the ship's typist.
 2. Deiter's arms are gone from the Crew Quarters picture; he now glares at Junie's card instead.
 3. Decided: the Captain's excuses are random, three recordings each.
+
+## Garbage Deck hub briefing (added 16 December 2026, Brian)
+
+Amelia, played once the first time a player reaches the Garbage Deck hub after the tutorial. Enter skips it, Shift+Enter plays it again, and it can be replayed from Archive, Story scenes. Code: KC.hub.HUB_BRIEFINGS in kc_hub.js. Recording script: voice/scripts/scenes_hub0.txt.
+
+> **Amelia:** Welcome to the Garbage Deck, cadet. This is the deck hub, your home base down here. The Up and Down arrows move through the menu, and Enter picks a row.
+>
+> **Amelia:** The first three rows are your everyday training: System Override, Keyboard Commander and Data Dump. Every round you finish earns Data Blocks.
+>
+> **Amelia:** The Earth Archive is our library of sounds from old Earth. No timer, no pressure. You listen, and you spell what you hear.
+>
+> **Amelia:** The Incinerator is this deck's boss. It stays locked until you finish the Earth Archive, Levels 1 and 2. Or until you bribe Snippy. She accepts Data Blocks.
+>
+> **Amelia:** And if you're ever stuck, Call Commander Keyboard. He'll grumble, but he'll tell you what's left to do on this deck.
+>
+> **Amelia:** That's the tour. Press Enter, and the deck is yours.
+
+Prompt: Press Enter to start exploring, or Shift and Enter to hear Amelia again.

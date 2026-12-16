@@ -129,8 +129,69 @@ KC.hub = {
         }
         
         KC.state.status = "MENU_NAV";
-        
+
+        // v3.126.0 (Brian): Amelia's one-time hub briefing, first time on the deck.
+        if (this.playHubBriefing(this.currentDeckID())) return;
+
         this.renderGameMenu(true);
+    },
+
+    /* --- Hub briefings (v3.126.0, Brian 2026-12-16) ---
+     * Played once per profile, the first time the player reaches a deck hub
+     * that has one. Enter skips, Shift+Enter starts it again. After that the
+     * hub's idle prompt (kc_setup_help.js) reminds screen reader players how
+     * to move. Replay from Archive, Story scenes. The briefing plays only
+     * once its recordings exist, so a text-only version never uses up the
+     * one play. */
+    HUB_BRIEFINGS: {
+        0: {
+            title: "Garbage Deck: Amelia's hub briefing",
+            prompt: "Press Enter to start exploring, or Shift and Enter to hear Amelia again.",
+            lines: [
+                ["hub0_1", "Amelia: Welcome to the Garbage Deck, cadet. This is the deck hub, your home base down here. The Up and Down arrows move through the menu, and Enter picks a row."],
+                ["hub0_2", "Amelia: The first three rows are your everyday training: System Override, Keyboard Commander and Data Dump. Every round you finish earns Data Blocks."],
+                ["hub0_3", "Amelia: The Earth Archive is our library of sounds from old Earth. No timer, no pressure. You listen, and you spell what you hear."],
+                ["hub0_4", "Amelia: The Incinerator is this deck's boss. It stays locked until you finish the Earth Archive, Levels 1 and 2. Or until you bribe Snippy. She accepts Data Blocks."],
+                ["hub0_5", "Amelia: And if you're ever stuck, Call Commander Keyboard. He'll grumble, but he'll tell you what's left to do on this deck."],
+                ["hub0_6", "Amelia: That's the tour. Press Enter, and the deck is yours."]
+            ]
+        }
+    },
+
+    hubBriefingReady: function(deckID) {
+        const b = this.HUB_BRIEFINGS[deckID];
+        const bank = GAME_DATA.audio_bank || {};
+        return !!(b && b.lines.every(l => bank[l[0]]));
+    },
+
+    // Registers the briefing as a scene (so the Archive can replay it) and plays it if due.
+    playHubBriefing: function(deckID) {
+        const b = this.HUB_BRIEFINGS[deckID];
+        const p = KC.state.profile;
+        if (!b || !p || !p.tutorial_done || !KC.scenes || !this.registerHubBriefing(deckID)) return false;
+        const id = "hub_" + deckID;
+        if (KC.scenes.seen(id)) return false;
+        KC.scenes.play(id, { onDone: () => this.enterHub() });
+        return true;
+    },
+
+    registerHubBriefing: function(deckID) {
+        const b = this.HUB_BRIEFINGS[deckID];
+        if (!b || !this.hubBriefingReady(deckID)) return false;
+        const id = "hub_" + deckID;
+        if (!GAME_DATA.scenes) GAME_DATA.scenes = {};
+        if (!GAME_DATA.scenes[id]) {
+            GAME_DATA.scenes[id] = {
+                title: b.title,
+                steps: [{
+                    id: id + "_1",
+                    briefing: b.lines.map(l => l[1]).join("\n\n"),
+                    lines: b.lines.map(l => ({ clips: [l[0]], text: l[1], who: "Amelia" })),
+                    briefing_prompt: b.prompt
+                }]
+            };
+        }
+        return true;
     },
 
     // v3.118.0: rows every deck hub shares, after the deck's own rows.
@@ -338,7 +399,7 @@ KC.hub = {
             }
         });
         
-        content += "\n[Arrows to Select, Enter to Activate]";
+        content += "\n[Up and Down arrows: move through the menu | Enter: choose]";
         KC.els.displayText.textContent = content;
         
         setTimeout(() => {
@@ -1460,6 +1521,7 @@ KC.hub = {
     },
 
     enterArchive: function() {
+        Object.keys(this.HUB_BRIEFINGS).forEach(d => this.registerHubBriefing(+d));   // so Story scenes can replay it
         KC.state.status = "ARCHIVE";
         if(KC.input && KC.input.flush) KC.input.flush();
         

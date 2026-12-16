@@ -37,6 +37,10 @@ KC.setupHelp = {
             return l ? { id: l.id, src: l.audio_briefing || null, text: null, howto: !!KC.setupHelp.lessonHowtoKey(l) } : null;
         },
         ARCHIVE_SETUP:  function() { return { id: KC.hub.archiveIntroId,  src: KC.hub.archiveIntroSrc,  text: null, howto: true }; },
+        // v3.126.0 (Brian): the deck hub menu gets the same idle prompt.
+        MENU_NAV: function() {
+            return { id: "hub", src: null, text: null, howto: false, nav: "You are on the deck menu. Use the Up and Down arrows to move through the rows, and press Enter to choose one." };
+        },
         ACOUSTIC_SETUP: function() { return { id: KC.hub.acousticIntroId, src: KC.hub.acousticIntroSrc, text: null, howto: true }; },
         COMMS_SETUP:    function() { return { id: KC.hub.commsIntroId,    src: KC.hub.commsIntroSrc,    text: null, howto: true }; },
         INCIN_SETUP:    function() { return { id: KC.hub.incinIntroId,    src: KC.hub.incinIntroSrc,    text: null, howto: true }; },
@@ -341,7 +345,7 @@ KC.setupHelp = {
 
     prompt: function(info) {
         let text;
-        const nav = info.howto ? `${this.MSG_NAV} ${this.MSG_NAV_HOWTO}` : this.MSG_NAV;
+        const nav = info.nav || (info.howto ? `${this.MSG_NAV} ${this.MSG_NAV_HOWTO}` : this.MSG_NAV);
         if (!this.hasInstructions(info))       text = nav;
         else if (this.isDisabled(info.id))     text = info.howto ? `${this.MSG_OFF_PROMPT} ${this.MSG_NAV_HOWTO}` : this.MSG_OFF_PROMPT;
         else                                   text = `${nav} ${this.MSG_ON_PROMPT_X}`;
