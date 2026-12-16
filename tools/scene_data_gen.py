@@ -16,7 +16,7 @@ RIDES = {1: 'Up to the Crew Quarters Deck', 2: 'Up to the Engineering Deck', 3: 
 SOUNDS = {'cs1_s1': ['lift_close'], 'cs1_s4': ['lift_up'], 'cs1_s8': ['music_cut', 'intercom'], 'cs1_s9': ['lift_open', 'small_cheer'],
           'cs2_s1': ['lock_clunk'], 'cs2_s2': ['lift_fall'], 'cs2_s5': ['brakes'], 'cs2_s6': ['lift_grind', 'shriek'], 'cs2_s8': ['chime_purr'],
           'cs3_s1': ['lift_close'], 'cs3_s6': ['lift_open', 'waiting_room'],
-          'cs4_s1': ['lift_close'], 'cs4_s2': ['klaxon'], 'cs4_s7': ['broadcast'], 'cs4_s9': ['signal_fizzle', 'lift_open'],
+          'cs4_s1': ['lift_close'], 'cs4_s7': ['broadcast'], 'cs4_s9': ['signal_fizzle', 'lift_open'],
           'cs5_s1': ['lift_smooth'], 'cs5_s3': ['intercom'], 'cs5_s6': ['lift_open', 'bridge']}
 TUT_IDS = {'D00-04': 'tut_d0004', 'D00-05': 'tut_d0005', 'D00-04b': 'tut_d0004b', 'D00-19': 'tut_d0019', 'D00-27': 'tut_d0027', 'D00-28': 'tut_d0028'}
 

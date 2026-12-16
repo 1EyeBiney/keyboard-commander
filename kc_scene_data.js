@@ -71,18 +71,18 @@ Object.assign(GAME_DATA.audio_bank, {
  "cs3_s1_2": "audio/scenes/cs3_s1_2.mp3",
  "cs3_s1_3": "audio/scenes/cs3_s1_3.mp3",
  "cs3_s1_4": "audio/scenes/cs3_s1_4.mp3",
- "cs3_s2_1": "audio/scenes/cs3_s2_1.mp3?v=137",
+ "cs3_s2_1": "audio/scenes/cs3_s2_1.mp3",
  "cs3_s3_1": "audio/scenes/cs3_s3_1.mp3",
  "cs3_s3_2": "audio/scenes/cs3_s3_2.mp3",
  "cs3_s3_3": "audio/scenes/cs3_s3_3.mp3",
  "cs3_s3_4": "audio/scenes/cs3_s3_4.mp3",
- "cs3_s4_1": "audio/scenes/cs3_s4_1.mp3?v=137",
+ "cs3_s4_1": "audio/scenes/cs3_s4_1.mp3",
  "cs3_s4_2": "audio/scenes/cs3_s4_2.mp3",
  "cs3_s5_1": "audio/scenes/cs3_s5_1.mp3",
  "cs3_s5_2": "audio/scenes/cs3_s5_2.mp3",
  "cs3_s6_1": "audio/scenes/cs3_s6_1.mp3",
  "cs3_s6_2": "audio/scenes/cs3_s6_2.mp3",
- "cs3_s6_3": "audio/scenes/cs3_s6_3.mp3",
+ "cs3_s6_3": "audio/scenes/cs3_s6_3.mp3?v=138",
  "cs3_s6_4": "audio/scenes/cs3_s6_4.mp3",
  "cs3_s6_5": "audio/scenes/cs3_s6_5.mp3",
  "cs3_s6_6": "audio/scenes/cs3_s6_6.mp3",
@@ -165,6 +165,7 @@ Object.assign(GAME_DATA.audio_bank, {
  "sfx_chime_purr": "audio/scenes/sfx/sfx_chime_purr.mp3",
  "sfx_intercom": "audio/scenes/sfx/sfx_intercom.mp3",
  "sfx_klaxon": "audio/scenes/sfx/sfx_klaxon.mp3",
+ "sfx_klaxon_loop": "audio/scenes/sfx/sfx_klaxon_loop.mp3",
  "sfx_lift_close": "audio/scenes/sfx/sfx_lift_close.mp3",
  "sfx_lift_fall": "audio/scenes/sfx/sfx_lift_fall.mp3",
  "sfx_lift_fall_loop": "audio/scenes/sfx/sfx_lift_fall_loop.mp3",
@@ -1153,9 +1154,8 @@ GAME_DATA.scenes.ride_4 = {
    ],
    "briefing_prompt": "Press Enter to continue.",
    "image_desc": "The lift bathed in red light, with drone silhouettes streaking past a small porthole.",
-   "sounds": [
-    "sfx_klaxon"
-   ]
+   "loop": "stop",
+   "ambient": "sfx_klaxon_loop"
   },
   {
    "name": "The swearing",
@@ -1200,6 +1200,7 @@ GAME_DATA.scenes.ride_4 = {
    "sequence": "!",
    "briefing_prompt": "Type it now.",
    "guide": "belle",
+   "ambient": "stop",
    "guide_keys": "!@#$%^&*()?"
   },
   {
