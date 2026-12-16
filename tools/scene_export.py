@@ -34,8 +34,9 @@ os.makedirs(ROOT + "/audio/scenes", exist_ok=True)
 snip = [j for j in jobs if j[2] == "snippy"]
 processed = {}
 if snip:
-    out = WORK + "/snip_out"
-    shutil.rmtree(out, ignore_errors=True); os.makedirs(out)
+    import time
+    out = WORK + "/snip_out_" + str(int(time.time()))
+    os.makedirs(out)
     lst = WORK + "/snip_list.txt"
     with open(lst, "w") as fh:
         for j in snip: fh.write(j[0].replace("/", "\\") + "\n")

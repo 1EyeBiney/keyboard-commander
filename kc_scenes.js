@@ -1,4 +1,4 @@
-/* kc_scenes.js - v3.121.0
+/* kc_scenes.js - v3.122.0
  * The scene player: one linear player for the tutorial and every cut scene
  * (Brian, 2026-12-16). It took the place of kc_tutorial.js, whose lesson
  * chain could no longer be reached.
@@ -22,6 +22,7 @@
  *     yet is read by the screen reader. A typed step starts its typing when
  *     the lines end.
  *   after_lines: dialogue played when the typing is done, before moving on.
+ *   sounds: sound effect keys played before the step's lines.
  *   guide: "belle" (Belle's finger help), guide_keys: the keys she explains
  *     in full; other keys she only names. Capitals always get the Shift help.
  * A scene with belle_intro plays Belle's patch-in line before her first help.
@@ -97,7 +98,7 @@ KC.scenes = {
                 if (token !== this._token || KC.state.status !== "TUTORIAL") return;
                 if (step.sequence) { if (!this.typing) this.startTyping(false); }
                 else KC.core.announce(prompt);
-            });
+            }, step.sounds);
             return;
         }
         if (step.sequence && !step.audio_briefing && step.guide) { this.startTyping(false); return; }
@@ -110,11 +111,11 @@ KC.scenes = {
     },
 
     // Spoken dialogue: recorded clips, or the screen reader for lines not recorded yet.
-    playLines: function(lines, done) {
-        const items = lines.map(l => {
+    playLines: function(lines, done, sounds) {
+        const items = (sounds || []).map(k => ({ clip: k })).concat(lines.map(l => {
             const c = l.clips && l.clips.length ? l.clips[Math.floor(Math.random() * l.clips.length)] : null;
             return c ? { clip: c } : { text: l.text };
-        });
+        }));
         this.playChain(items, done);
     },
 
