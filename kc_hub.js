@@ -403,8 +403,10 @@ KC.hub = {
             KC.core.announce(`Riding to the ${this.deckSpokenName(deckID)}.`);
             let done = false;
             const arrive = () => { if (done) return; done = true; this.enterHub(); };
-            KC.audio.playAudio("sfx_lift_up", "", () => KC.audio.playAudio("sfx_lift_open", "", arrive));
-            setTimeout(arrive, 9000); // never strand the player if a sound fails
+            // v3.134.0: Snippy announces the deck once the doors open.
+            const greet = bank["arrive_" + deckID] ? () => KC.audio.playAudio("arrive_" + deckID, "", arrive) : arrive;
+            KC.audio.playAudio("sfx_lift_up", "", () => KC.audio.playAudio("sfx_lift_open", "", greet));
+            setTimeout(arrive, 14000); // never strand the player if a sound fails
             return;
         }
         this.enterHub();

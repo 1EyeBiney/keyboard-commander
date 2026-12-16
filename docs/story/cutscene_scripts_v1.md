@@ -273,7 +273,7 @@ Prompt: Press Enter to go to the Crew Quarters Deck.
 
 **Picture 3:** The doors open on Crew Quarters: Junie holding up a shiny laminated card, Jerry mid-dance, and Deiter in the background glaring suspiciously at the card.
 
-### Scene 2: Down to the Engineering Deck (bottom row, period, comma, numbers)
+### Scene 2: Up to the Engineering Deck (bottom row, period, comma, numbers)
 
 **Music:** bcs_engineering, low and clanking, with a hum that keeps slipping out of tune.
 
@@ -283,13 +283,13 @@ Prompt: Press Enter to go to the Crew Quarters Deck.
 >
 > **Deiter:** Ze security badge checks out. You may leave. I will be watching you. From here. Wiz my sensors. Which are excellent.
 >
-> **Snippy:** Going down to Engineering. Please hold on to something. If you have something to hold with.
+> **Snippy:** Going up to Engineering. Please hold on to something. If you have something to hold with.
 >
-> **Commander Keyboard:** I've never trusted this lift going down. Down is where the basement is. Nothing good was ever kept in a basement.
+> **Commander Keyboard:** Up again. I've never trusted this lift. Going up is fine. It's the coming down that worries me.
 
 Prompt: Press Enter to continue.
 
-**Picture 1:** The lift sinking down a shaft of glowing pipes, with Deiter's suspicious camera eye watching from the closing doors.
+**Picture 1:** The lift rising up a shaft of glowing pipes, with Deiter's suspicious camera eye watching from the closing doors.
 
 **Step 2, the fall** (Snippy, Commander Keyboard, Amelia)
 
@@ -297,7 +297,7 @@ Prompt: Press Enter to continue.
 >
 > **Snippy:** Warning. The virus has scrambled the floor numbers. We are falling between decks and I do not know which deck is which and I cannot find the end of this sentence because
 >
-> **Commander Keyboard:** She can't finish a sentence. She's lost her full stops.
+> **Commander Keyboard:** She can't finish a sentence. The virus has eaten her punctuation. No periods. No commas. She'll talk until the ship runs out of air.
 >
 > **Amelia:** Commander, we're falling.
 >
@@ -367,13 +367,21 @@ Typed: `calm `, Belle helps with C and M (A and L are home row).
 >
 > **Snippy:** He wrote them on a sticky note. The sticky note fell in the incinerator in nineteen ninety something.
 >
+> **Amelia:** Cadet, here's the trouble. The Core is the heart of the engine, and it only takes orders as six-digit codes. The virus changed them, and a Glitch Swarm keeps jamming them.
+>
+> **Commander Keyboard:** So we do it the old way. A code gets read out, you type it on the number row, quick and clean. Every code you get right puts the engine back in tune.
+>
+> **Amelia:** You can practise in Launch Codes, on the Engineering Deck menu. When you're quick enough, the Core itself is this deck's boss.
+>
+> **Snippy:** And if you are not quick enough, I accept Data Blocks.
+>
 > **Amelia:** Welcome to Engineering.
 
 Prompt: Press Enter to go to the Engineering Deck.
 
 **Picture 3:** The lift doors open on a cavern of pipes, pistons and steam, with V-Ger and a small, very fluffy creature peeking out from behind her, fur slowly settling.
 
-### Scene 3: Down to the Medbay Deck (Shift and capitals)
+### Scene 3: Up to the Medbay Deck (Shift and capitals)
 
 **Music:** bcs_medbay, gentle hospital-waiting-room music that keeps getting interrupted.
 
@@ -381,7 +389,7 @@ Prompt: Press Enter to go to the Engineering Deck.
 
 > Sound: the lift doors close. Soft, calming waiting-room music.
 >
-> **Snippy:** Going down to Medbay. Please have your insurance card ready. We do not take insurance. We just like to see it.
+> **Snippy:** Going up to Medbay. Please have your insurance card ready. We do not take insurance. We just like to see it.
 >
 > **Commander Keyboard:** Medbay. Hmph. Didja will want to look at my hands. My hands are fine. I've had these hands for years.
 >
@@ -471,7 +479,7 @@ Prompt: Press Enter to go to the Medbay Deck.
 
 **Picture 3:** A sealed quarantine door glowing red at the back of Medbay, with tiny bubbles drifting out from under it.
 
-### Scene 4: Down to the Tactical Deck (symbols)
+### Scene 4: Up to the Tactical Deck (symbols)
 
 **Music:** bcs_tactical, red alert: sirens, drums, and Snippy's own battle theme.
 
@@ -479,13 +487,13 @@ Prompt: Press Enter to go to the Medbay Deck.
 
 > Sound: lift doors close. Snippy hums a battle tune to herself.
 >
-> **Snippy:** Going down to Tactical. My favourite deck. My deck. The deck that proves I am a twelve-thruster tactical vessel.
+> **Snippy:** Going up to Tactical. My favourite deck. My deck. The deck that proves I am a twelve-thruster tactical vessel.
 >
 > **Amelia:** It's mostly storage now, Snippy.
 >
 > **Snippy:** It is TACTICAL storage.
 >
-> **Commander Keyboard:** I've been down there once. There was a laser cannon. Someone had laminated it.
+> **Commander Keyboard:** I've been up there once. There was a laser cannon. Someone had laminated it.
 
 Prompt: Press Enter to continue.
 
@@ -691,3 +699,16 @@ Prompt: Press Enter to start exploring, or Shift and Enter to hear Amelia again.
 Played once, on the third return to a deck hub, if the player has never opened Sound and Sight Settings. Code: KC.hub.playSettingsHint in kc_hub.js.
 
 > **Snippy:** Psst. Cadet. Snippy here. Did you know the Sound and Sight Settings row changes how I sound and how I look? Music, voices, text size, colours. Change anything you like. Except me. I am already perfect.
+
+## Snippy's arrival lines (added 16 December 2026, Brian)
+
+Played after the doors open on an ordinary elevator trip (not a deck's first ride). Ids arrive_0 to arrive_5.
+
+- arrive_0: "Arriving, Garbage Deck. Mind the smell."
+- arrive_1: "Arriving, Crew Quarters. Mind the music."
+- arrive_2: "Arriving, Engineering. Mind the steam."
+- arrive_3: "Arriving, Medbay. Mind the patients."
+- arrive_4: "Arriving, Tactical. Mind the cannon. It's laminated."
+- arrive_5: "Arriving, the Bridge. Mind the Captain's Chair. Do not sit in it."
+
+Belle's "Press it now." (belle_press_now_snu) plays after every key guide in the cut scenes.

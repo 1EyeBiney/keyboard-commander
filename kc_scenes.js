@@ -176,6 +176,8 @@ KC.scenes = {
                 this._belleIntroDone = true;
                 items.unshift(this._clipOrText("belle_patch_in_snu", "Belle here, patched in from the Earth Archive. I'll walk your fingers there, sugar. Take your time."));
             }
+            // v3.134.0 (Brian): after Belle says where a key is, a clear instruction.
+            if (full && (GAME_DATA.audio_bank || {}).belle_press_now_snu) items.push({ clip: "belle_press_now_snu" });
             this.playChain(items.filter(Boolean));
             return;
         }
