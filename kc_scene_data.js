@@ -139,6 +139,7 @@ Object.assign(GAME_DATA.audio_bank, {
  "tut_d0028_3": "audio/scenes/tut_d0028_3.mp3",
  "tut_d0028_4": "audio/scenes/tut_d0028_4.mp3",
  "tut_d0028_5": "audio/scenes/tut_d0028_5.mp3",
+ "sfx_blast_door": "audio/scenes/sfx/sfx_blast_door.mp3",
  "sfx_brakes": "audio/scenes/sfx/sfx_brakes.mp3",
  "sfx_bridge": "audio/scenes/sfx/sfx_bridge.mp3",
  "sfx_broadcast": "audio/scenes/sfx/sfx_broadcast.mp3",
@@ -1615,6 +1616,9 @@ GAME_DATA.scenes.ride_5 = {
     L["D00-05"].lines = [{ clips: ["audio/d00_tu_mix_01.mp3"], text: L["D00-05"].briefing, who: "mix" }].concat(T["D00-05"].lines);
     L["D00-05"].briefing += "\n\n" + T["D00-05"].briefing;
   }
+  // v3.124.0 (Brian): the blast doors open after "Blast doors opening".
+  if (L["D00-27"] && L["D00-27"].lines && GAME_DATA.audio_bank.sfx_blast_door)
+    L["D00-27"].lines.splice(1, 0, { clips: ["sfx_blast_door"], text: "", who: "sfx" });
   L["D00-04b"] = Object.assign({ id: "D00-04b", type: "tutorial", rank: "Cadet" }, T["D00-04b"]);
   L["D00-28"] = Object.assign({ id: "D00-28", type: "tutorial", rank: "Cadet" }, T["D00-28"]);
   const s = GAME_DATA.scenes.tutorial.steps;
