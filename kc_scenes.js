@@ -116,11 +116,12 @@ KC.scenes = {
     announceCue: function() {
         const step = this.current();
         if (!step || KC.state.pointer >= step.sequence.length) return;
+        const ch = step.sequence[KC.state.pointer];
+        if (step.guide === "belle") { this.playChain(this.guideClips(ch, true)); return; }
         let cue;
         if (step.custom_cues && step.custom_cues[KC.state.pointer]) {
             cue = step.custom_cues[KC.state.pointer];
         } else {
-            const ch = step.sequence[KC.state.pointer];
             cue = ch === " " ? "Space" : `Type ${ch}`;
         }
         const audioPath = step.audio_cues && step.audio_cues[KC.state.pointer];
@@ -128,19 +129,134 @@ KC.scenes = {
         else KC.core.announce(cue);
     },
 
+    // Capitals must match exactly (Shift held); everything else ignores case.
+    _matches: function(ch, target) {
+        if (/[A-Z]/.test(target)) return ch === target;
+        return ch.toLowerCase() === target.toLowerCase();
+    },
+
     typeKey: function(ch) {
         const step = this.current();
         const target = step.sequence[KC.state.pointer];
-        if (ch.toLowerCase() === target.toLowerCase()) {
+        if (this._matches(ch, target)) {
             KC.audio.playSound('click');
             KC.state.pointer++;
             if (KC.state.pointer < step.sequence.length) setTimeout(() => this.announceCue(), 100);
             else this.completeStep();
         } else {
             KC.audio.playSound('error');
-            this.announceCue();
+            if (step.guide === "belle") this.playChain(this.missClips(ch, target));
+            else this.announceCue();
         }
         if (KC.els.inputTrap) KC.els.inputTrap.value = "";
+    },
+
+    /* --- Belle's finger guides (v3.120.0, Brian 2026-12-16) ---
+     * A step with guide: "belle" works like The Earth Archive: Belle names each
+     * key and says which finger to use and where it is; a wrong key gets her
+     * "That was X" and directions. Letters use her recorded clips (char_x_snu,
+     * guide_x_snu, the Archive's miss clips). Keys she has no clip for yet are
+     * read by the screen reader from GUIDE_TEXT until her clips are recorded
+     * under the names in GUIDE_CLIP (cost check with Brian first). */
+    LEFT_HAND: "qwertasdfgzxcvb12345`~!@#$%",
+    GUIDE_CLIP: {
+        ".": "guide_period_snu", ",": "guide_comma_snu", " ": "space_tip_snu",
+        "0": "guide_0_snu", "1": "guide_1_snu", "2": "guide_2_snu", "3": "guide_3_snu", "4": "guide_4_snu",
+        "5": "guide_5_snu", "6": "guide_6_snu", "7": "guide_7_snu", "8": "guide_8_snu", "9": "guide_9_snu",
+        "!": "guide_exclamation_snu", "@": "guide_at_snu", "#": "guide_hash_snu", "$": "guide_dollar_snu",
+        "%": "guide_percent_snu", "^": "guide_caret_snu", "&": "guide_ampersand_snu", "*": "guide_asterisk_snu",
+        "(": "guide_open_paren_snu", ")": "guide_close_paren_snu", "?": "guide_question_snu",
+        "shiftLeft": "guide_shift_left_snu", "shiftRight": "guide_shift_right_snu"
+    },
+    NAME_CLIP: {
+        ".": "sym_period_snu", ",": "sym_comma_snu", " ": "sym_spacebar_snu",
+        "!": "sym_exclamation_point_snu", "@": "sym_at_symbol_snu", "#": "sym_hash_snu", "$": "sym_dollar_sign_snu",
+        "%": "sym_percent_snu", "^": "sym_carat_snu", "&": "sym_ampersand_snu", "*": "sym_asterisk_snu",
+        "(": "sym_open_parenthesis_snu", ")": "sym_closed_parenthesis_snu", "?": "sym_question_mark_snu"
+    },
+    GUIDE_TEXT: {
+        ".": "Period. Right ring finger. From L, reach down one row.",
+        ",": "Comma. Right middle finger. From K, reach down one row.",
+        " ": "Space bar. Either thumb, along the bottom of the keyboard.",
+        "1": "One. Left little finger. From A, reach up two rows.",
+        "2": "Two. Left ring finger. From S, reach up two rows.",
+        "3": "Three. Left middle finger. From D, reach up two rows.",
+        "4": "Four. Left pointer finger. From F, reach up two rows.",
+        "5": "Five. Left pointer finger. From F, reach up two rows and one key right.",
+        "6": "Six. Right pointer finger. From J, reach up two rows and one key left.",
+        "7": "Seven. Right pointer finger. From J, reach up two rows.",
+        "8": "Eight. Right middle finger. From K, reach up two rows.",
+        "9": "Nine. Right ring finger. From L, reach up two rows.",
+        "0": "Zero. Right little finger. From the semicolon, reach up two rows.",
+        "!": "Exclamation point. Hold the right Shift with your right little finger, and press 1 with your left little finger.",
+        "@": "At sign. Hold the right Shift with your right little finger, and press 2 with your left ring finger.",
+        "#": "Hash. Hold the right Shift with your right little finger, and press 3 with your left middle finger.",
+        "$": "Dollar sign. Hold the right Shift with your right little finger, and press 4 with your left pointer finger.",
+        "%": "Percent. Hold the right Shift with your right little finger, and press 5 with your left pointer finger.",
+        "^": "Caret. Hold the left Shift with your left little finger, and press 6 with your right pointer finger.",
+        "&": "Ampersand. Hold the left Shift with your left little finger, and press 7 with your right pointer finger.",
+        "*": "Asterisk. Hold the left Shift with your left little finger, and press 8 with your right middle finger.",
+        "(": "Open parenthesis. Hold the left Shift with your left little finger, and press 9 with your right ring finger.",
+        ")": "Close parenthesis. Hold the left Shift with your left little finger, and press 0 with your right little finger.",
+        "?": "Question mark. Hold the left Shift with your left little finger, and press slash with your right little finger, below the semicolon.",
+        "shiftLeft": "Hold the left Shift with your left little finger. It is below the A, at the far left of the bottom row.",
+        "shiftRight": "Hold the right Shift with your right little finger. It is below the semicolon, at the far right of the bottom row."
+    },
+
+    _clipOrText: function(clipKey, text) {
+        if (clipKey && GAME_DATA.audio_bank && GAME_DATA.audio_bank[clipKey]) return { clip: clipKey };
+        return text ? { text: text } : null;
+    },
+
+    // What Belle says for one key: its name, then (if asked) where it is.
+    guideClips: function(ch, withGuide) {
+        const out = [];
+        const lower = ch.toLowerCase();
+        if (/[a-z]/i.test(ch)) {
+            if (ch !== lower) {
+                const side = this.LEFT_HAND.indexOf(lower) >= 0 ? "shiftRight" : "shiftLeft";
+                out.push({ text: `Capital ${ch}.` });
+                out.push(this._clipOrText(this.GUIDE_CLIP[side], this.GUIDE_TEXT[side]));
+            } else {
+                out.push(this._clipOrText(`char_${lower}_snu`, ch));
+            }
+            if (withGuide) out.push(this._clipOrText(`guide_${lower}_snu`, null));
+        } else if (/[0-9]/.test(ch)) {
+            if (withGuide) out.push(this._clipOrText(this.GUIDE_CLIP[ch], this.GUIDE_TEXT[ch]));
+            else out.push(this._clipOrText(`num_${ch}_snu`, ch));
+        } else {
+            if (withGuide) out.push(this._clipOrText(this.GUIDE_CLIP[ch], this.GUIDE_TEXT[ch] || ch));
+            else out.push(this._clipOrText(this.NAME_CLIP[ch], this.GUIDE_TEXT[ch] || ch));
+        }
+        return out.filter(Boolean);
+    },
+
+    // A wrong key: Belle's Earth Archive miss help for letters, else the guide again.
+    missClips: function(pressed, target) {
+        const arch = KC.mission && KC.mission.archive;
+        const lower = target.toLowerCase();
+        if (/[a-z]/.test(lower) && /^[a-z0-9]$/i.test(pressed) && target === lower && arch && arch._missClips) {
+            try {
+                const clips = arch._missClips(pressed.toUpperCase(), target.toUpperCase());
+                if (clips && clips.length) return clips.map(c => ({ clip: c }));
+            } catch (err) { /* fall through */ }
+        }
+        const said = pressed === " " ? "Space" : pressed;
+        return [{ text: `That was ${said}.` }].concat(this.guideClips(target, true));
+    },
+
+    // Plays clips and spoken text one after another; a new cue or the end of the
+    // scene stops the chain.
+    playChain: function(items) {
+        const tok = this._chainTok = (this._chainTok || 0) + 1;
+        const step = (i) => {
+            if (tok !== this._chainTok || KC.state.status !== "TUTORIAL") return;
+            if (i >= items.length) return;
+            const it = items[i];
+            if (it.clip) KC.audio.playAudio(it.clip, "", () => step(i + 1));
+            else { KC.core.announce(it.text); setTimeout(() => step(i + 1), Math.min(4000, 400 + it.text.length * 45)); }
+        };
+        step(0);
     },
 
     completeStep: function() {

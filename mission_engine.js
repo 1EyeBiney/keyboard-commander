@@ -797,9 +797,14 @@ KC.mission.engine = {
         rec.tuned = rec.tuned || {};
         const tunedKey = this.cfg.mode + "|" + this.level.n;
         const firstTuned = this.maxTune >= 100 && rec.tuned[tunedKey] !== true;
-        const blocks = T.perfect + T.good + 5 * this.level.n + (firstTuned ? 10 : 0);
+        // v3.120.0: one payout rule (KC.economy). Accuracy is notes hit on the beat.
+        const pay = KC.economy.pay({
+            id: this.id, name: "Engine Tuning", level: this.cfg.mode + " " + this.level.n, keySet: this.cfg.keys,
+            keys: T.notes, accuracy: acc, durationMs: this.startTime ? Date.now() - this.startTime : undefined,
+            result: "finished", firstClear: firstTuned
+        });
+        const blocks = pay.blocks;
         const p = KC.state && KC.state.profile;
-        if (p && p.wallet) p.wallet.data_blocks = (p.wallet.data_blocks || 0) + blocks;
 
         const bestKey = this.cfg.mode + "|" + this.level.n + "|" + this.cfg.keys;
         rec.best = rec.best || {};
@@ -829,7 +834,7 @@ KC.mission.engine = {
             `Engine tuned: ${tune}%` + (this.maxTune > tune ? ` (peak ${Math.round(this.maxTune)}%)` : ""),
             `Score: ${score}` + (isBest ? " (new best)" : `, best ${best.score}`),
             this.stalls ? `Stalls: ${this.stalls}` : `Tempo: ${Math.round(this.bpm)} beats a minute`,
-            `Earned ${blocks} Data Blocks` + (firstTuned ? " (includes 10 for your first full tune at this level)" : "")
+            `Earned ${blocks} Data Blocks` + (firstTuned ? ` (includes ${KC.economy.FIRST_CLEAR} for your first full tune at this level)` : "")
         ];
         this.resultLines.push(KC.RESULTS_EXIT_LINE);   // v3.94.0: the last review line is the exit instruction
         this.resultIndex = 0;

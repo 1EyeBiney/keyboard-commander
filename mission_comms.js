@@ -930,16 +930,19 @@ KC.mission.comms = {
         return rec.talked[this.conv.id] !== true;
     },
 
+    // v3.120.0: one payout rule (KC.economy). A talk or a boss win counts as
+    // finished; losing to the boss pays nothing. First time counts as a first clear.
     _payReward: function(outcome, firstTime) {
-        let blocks = 0;
-        if (this.conv.kind === "boss") {
-            if (outcome === "win") blocks = firstTime ? this.REWARD_BOSS_FIRST : this.REWARD_BOSS_AGAIN;
-        } else if (firstTime) {
-            blocks = this.REWARD_TALK_FIRST;
-        }
-        const p = KC.state && KC.state.profile;
-        if (blocks > 0 && p && p.wallet) p.wallet.data_blocks = (p.wallet.data_blocks || 0) + blocks;
-        return blocks;
+        const boss = this.conv.kind === "boss";
+        const finished = boss ? outcome === "win" : true;
+        const acc = this.asked ? (100 * this.firstTry / this.asked) : undefined;
+        const pay = KC.economy.pay({
+            id: this.conv.record || this.id, name: `Crew Comms: ${this.conv.name}`, level: this.conv.id,
+            accuracy: acc, result: finished ? (boss ? "cleared" : "finished") : "failed",
+            firstClear: finished && firstTime
+        });
+        this.payLine = pay.line;
+        return pay.blocks;
     },
 
     // v3.65.0: a conversation may keep its record under another mission's id.

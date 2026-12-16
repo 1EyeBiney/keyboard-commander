@@ -107,8 +107,6 @@ const GAME_DATA = {
         { label: "Data Dump", type: "mission", target_id: "ARC-STREAM-01", params: { regionMode: 0 }, desc: "Survival mode: Type a continuous stream of characters before the system overflows. Starts on the home row." },
         { label: "The Earth Archive", type: "archive_mission", desc: "Library mode for new typists. Snippy plays animal sounds; you spell the word. Zero time pressure." },
         { label: "The Incinerator, deck boss", type: "incinerator_mission", desc: "The garbage chute jammed and the incinerator is overheating. Talk to Snippy, then vent the heat to win the Access Card for the Service Elevator." },
-        { label: "Engineering (R&D)", type: "engineering", desc: "Research and unlock permanent system upgrades. Here on the Garbage Deck for testing." },
-        { label: "System Fabricator", type: "fabricator", desc: "Purchase temporary boosts and single-use items. Here on the Garbage Deck for testing." },
         { label: "Echo Chamber", type: "echoc", desc: "Safe zone: Practice your keyboard layout and explore menus without being scored." }
       ]
     },
@@ -160,6 +158,19 @@ const GAME_DATA = {
         { label: "The Final Exam, deck boss (not built yet)", type: "not_built", desc: "Played from the Captain's Chair once the typing test is passed: waves that test every key you have learned. Not built yet." }
       ]
     }
+  },
+
+  // v3.120.0: what opens each deck's boss (docs/story/progression_and_currency_plan.md,
+  // approved by Brian 2026-12-16). The boss opens through the deck's unique
+  // mission goal OR a bribe in Data Blocks; the talk before the boss is always
+  // needed. Read by KC.hub.deckStatusLines. Gates are not enforced yet.
+  deck_goals: {
+    0: { boss: "The Incinerator", prize: "the Access Card for the Service Elevator", bribe: 150, bribeTo: "Snippy, as a processing fee" },
+    1: { boss: "Lieutenant Deiter, in Crew Comms", prize: "the Security Badge for the lift to Engineering", bribe: 250, bribeTo: "Deiter, as a donation to the security fund. He refuses all bribes" },
+    2: { boss: "The Core", prize: "Core Stability for the lift to Medbay", bribe: 350, bribeTo: "V-Ger, for science", notBuilt: true },
+    3: { boss: "The Virus", prize: "the Antivirus Patch for the lift to Tactical", bribe: 450, bribeTo: "Doctor Didja, as a consultation fee", notBuilt: true },
+    4: { boss: "The Armada's Advance Guard", prize: "the way to the Bridge", bribe: 550, bribeTo: "Snippy, as a war bond", notBuilt: true },
+    5: { boss: "The Final Exam", prize: "the title Keyboard Commander", bribe: 0, notBuilt: true }
   },
 
   // v3.119.0: scenes for the scene player (kc_scenes.js). Steps are lesson

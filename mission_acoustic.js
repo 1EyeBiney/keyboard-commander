@@ -619,14 +619,15 @@ KC.mission.acoustic = {
     REWARD_FIRST_TRY: 10,
     REWARD_LEVEL:     10,
 
+    // v3.120.0: one payout rule (KC.economy). Accuracy is words right first try.
     _payReward: function() {
-        const others = this.totalGaps - this.firstTry;
-        const blocks = (this.firstTry * this.REWARD_FIRST_TRY) + (others * this.REWARD_WORD) + (this.level * this.REWARD_LEVEL);
-        const p = KC.state && KC.state.profile;
-        if (p && p.wallet) {
-            p.wallet.data_blocks = (p.wallet.data_blocks || 0) + blocks;
-        }
-        return blocks;
+        const acc = this.totalGaps ? (100 * this.firstTry / this.totalGaps) : 0;
+        const pay = KC.economy.pay({
+            id: this.id, name: "Acoustic Analysis", level: this.level,
+            accuracy: acc, keys: 0, result: "finished"
+        });
+        this.payLine = pay.line;
+        return pay.blocks;
     },
 
     // Counts finished plays (the plan: 5 unlock the Chief Deiter boss).

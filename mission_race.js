@@ -364,29 +364,27 @@ KC.handlers.race = {
         
         const scoreString = `(${this.playerScore}-${this.ckScore})`;
         
+        // v3.120.0: one payout rule (KC.economy). A finished race pays, won or lost;
+        // leaving early pays nothing. No Glitch penalty any more.
         if (aborted) {
             result = "ABORTED";
             audioCue = "ck_taunt"; // CK mocks you for fleeing
-            rewardLog.push("Mission Aborted. Partial data saved.");
         } else if (this.playerScore > this.ckScore) {
-            // WIN
             result = "VICTORY";
             audioCue = "ck_begrudge";
-            KC.state.profile.wallet.data_blocks += 50;
-            KC.state.profile.wallet.logic_shards += 1;
-            rewardLog.push("+50 Data Blocks");
-            rewardLog.push("+1 Logic Shard (Superior Win)");
         } else {
-            // LOSS / DRAW
             result = "DEFEAT";
             audioCue = "ck_taunt";
-            KC.state.profile.wallet.data_blocks += 10;
-            KC.state.profile.wallet.glitch += 1; 
-            rewardLog.push("+10 Data Blocks (Consolation)");
-            rewardLog.push("+1 Glitch Mass (System Corruption)");
         }
-        
-        KC.core.saveProgress();
+        const lesson = KC.state.activeLesson || {};
+        const pay = KC.economy.pay({
+            id: lesson.id || "D00-MISSION-RACE", name: "Keyboard Commander race",
+            level: (KC.state.missionParams || {}).difficulty, keySet: KC.mission.regionName(),
+            keys: this.totalKeys, errors: this.errors, wpm: wpm, durationMs: durationMs,
+            result: aborted ? "left" : "finished"
+        });
+        rewardLog.push(pay.line);
+
 
         // v3.65.6: ck_taunt / ck_begrudge are now real clips, so the result and score
         // go on the report card instead of relying on the spoken fallback.

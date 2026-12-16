@@ -1013,7 +1013,7 @@ KC.mission.typetest = {
             `Most missed: ${missedText}`,
             `Practice: ${this.practiceFor(top3.length ? top3[0][0] : null)}`,
             compare,
-            blocks > 0 ? `Earned ${blocks} Data Blocks${firstMet ? ", including 40 for meeting the target the first time" : ""}` : "No Data Blocks this time"
+            blocks > 0 ? `Earned ${blocks} Data Blocks${firstMet ? `, including ${KC.economy.FIRST_CLEAR} for meeting the target the first time` : ""}` : "No Data Blocks this time"
         ];
         // Every line with a mistake, so the player (or teacher) can compare.
         let bad = 0;
@@ -1066,11 +1066,18 @@ KC.mission.typetest = {
     REWARD_TEST: 10,
     REWARD_FIRST_MET: 40,
 
+    // v3.120.0: one payout rule (KC.economy). Meeting the target the first time is a first clear.
     _payReward: function(met, firstMet) {
-        const blocks = this.REWARD_TEST + (firstMet ? this.REWARD_FIRST_MET : 0);
-        const p = KC.state && KC.state.profile;
-        if (p && p.wallet) p.wallet.data_blocks = (p.wallet.data_blocks || 0) + blocks;
-        return blocks;
+        const s = this.stats();
+        const missed = {};
+        (s.top || []).forEach(([k, n]) => { missed[k] = n; });
+        const pay = KC.economy.pay({
+            id: this.id, name: "Typing Certification", level: this.level && this.level.id,
+            keys: s.typedChars, errors: s.errors, accuracy: s.acc, wpm: s.net, durationMs: this.typingMs,
+            result: met ? "passed" : "finished", firstClear: firstMet, missed: missed
+        });
+        this.payLine = pay.line;
+        return pay.blocks;
     },
 
     _getRecord: function() {

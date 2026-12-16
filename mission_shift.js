@@ -1018,8 +1018,15 @@ KC.mission.shift = {
         const prev = rec.history.length ? rec.history[rec.history.length - 1] : null;
         const clear = (this.treated >= this.cfg.patients) && this.walkouts === 0 && capAcc >= 85 && (!this.cfg.shocks || hand >= 80);
         const firstClear = clear && !rec.cleared[this.level.id];
-        const blocks = this.treated + (firstClear ? this.REWARD_FIRST_CLEAR : 0);
-        this._payReward(blocks);
+        // v3.120.0: one payout rule (KC.economy). Ending the shift yourself pays nothing.
+        const shiftResult = why === "You ended the shift." ? "left" : (this.walkouts >= this.MAX_WALKOUTS ? "failed" : (clear ? "cleared" : "finished"));
+        const pay = KC.economy.pay({
+            id: this.id, name: "Shift Change", level: this.level.id, keys: this.keys,
+            errors: this.keys - this.goodKeys, accuracy: capAcc, wpm: wpm,
+            durationMs: this.firstKeyAt ? this.endAt - this.firstKeyAt : undefined,
+            result: shiftResult, firstClear: firstClear, missed: this.capMiss
+        });
+        const blocks = pay.blocks;
         this._record({
             date: new Date().toISOString(), level: this.level.id, room: this.cfg.room,
             patients: this.cfg.patients, treated: this.treated, walkouts: this.walkouts,
@@ -1055,7 +1062,7 @@ KC.mission.shift = {
             compare = `Since your last shift: capital accuracy ${dc === 0 ? "the same" : `${dc > 0 ? "up" : "down"} ${Math.abs(dc)} percent`}.`;
         }
         this.resultLines.push(compare);
-        this.resultLines.push(blocks > 0 ? `Earned ${blocks} Data Blocks${firstClear ? `, including ${this.REWARD_FIRST_CLEAR} for your first clear shift on this level` : ""}.` : "No Data Blocks this time.");
+        this.resultLines.push(blocks > 0 ? `Earned ${blocks} Data Blocks${firstClear ? `, including ${KC.economy.FIRST_CLEAR} for your first clear shift on this level` : ""}.` : "No Data Blocks this time.");
         this.resultLines.push(`Shifts finished: ${rec.shifts + 1}. Five shifts unlock The Virus, the Medbay boss, when the deck opens.`);
         this.resultLines.push(KC.RESULTS_EXIT_LINE);   // v3.94.0: the last review line is the exit instruction
         this.resultIndex = 0;

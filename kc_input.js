@@ -350,6 +350,15 @@ KC.input = {
             return;
         }
 
+        // --- LINE READER (v3.120.0): Data Cache and Deck status ---
+        if (KC.state.status === "LINES") {
+            e.preventDefault();
+            if (e.key === "ArrowDown") { KC.audio.playSound('click'); KC.hub.moveLineReader(1); }
+            else if (e.key === "ArrowUp") { KC.audio.playSound('click'); KC.hub.moveLineReader(-1); }
+            else if (e.key === "Escape") { this.flush(); KC.hub.enterHub(); }
+            return;
+        }
+
         // --- ELEVATOR (v3.118.0) ---
         if (KC.state.status === "ELEVATOR") {
             e.preventDefault();
@@ -392,6 +401,7 @@ KC.input = {
                     KC.core.announce(`${selected.label.replace(/ \(not built yet\)$/, "")} is not built yet.`);
                 }
                 else if (selected.type === "elevator") KC.hub.enterElevator();
+                else if (selected.type === "deck_status") KC.hub.enterDeckStatus();
                 else if (KC.hub.openMissionItem(selected)) { /* v3.118.0: every mission type opens from a deck hub */ }
                 else if (selected.type === "arcade") KC.hub.enterArcade();
                 else if (selected.type === "fabricator") KC.hub.enterFabricator();
@@ -680,7 +690,7 @@ KC.input = {
         }
 
         // --- CACHE ---
-        if (KC.state.status === "CACHE") {
+        if (KC.state.status === "CACHE") {   // v3.120.0: unused, the Data Cache is a line reader now
             e.preventDefault(); 
             if (e.key === "ArrowRight") { KC.audio.playSound('click'); KC.state.cache.tab++; KC.state.cache.index=0; KC.hub.renderDataCache(); }
             else if (e.key === "ArrowLeft") { KC.audio.playSound('click'); KC.state.cache.tab--; KC.state.cache.index=0; KC.hub.renderDataCache(); }

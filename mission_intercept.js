@@ -926,8 +926,15 @@ KC.mission.intercept = {
         const finished = (why === "complete");
         const clear = finished && !this.practice && this.upgrades < this.MAX_UPGRADES;
         const firstClear = clear && !rec.cleared[this.level.id];
-        const blocks = this.splats + (firstClear ? this.REWARD_FIRST_CLEAR : 0);
-        this._payReward(blocks);
+        // v3.120.0: one payout rule (KC.economy). Ending the wave yourself pays nothing.
+        const pay = KC.economy.pay({
+            id: this.id, name: "Interception", level: this.level.id, keySet: this.speed && this.speed.id,
+            keys: this.symFirst + this.misses, errors: this.misses, accuracy: acc,
+            durationMs: this.startedAt ? performance.now() - this.startedAt : undefined,
+            result: why === "ended" ? "left" : (why === "optimised" ? "failed" : (clear ? "cleared" : "finished")),
+            firstClear: firstClear, missed: this.missMap
+        });
+        const blocks = pay.blocks;
         this._record({
             date: new Date().toISOString(), level: this.level.id, speed: this.speed.id,
             wave: this.cfg.wave, splats: this.splats, upgrades: this.upgrades, acc: acc,
@@ -963,7 +970,7 @@ KC.mission.intercept = {
             compare = `Since your last wave: symbol accuracy ${da === 0 ? "the same" : `${da > 0 ? "up" : "down"} ${Math.abs(da)} percent`}.`;
         }
         this.resultLines.push(compare);
-        this.resultLines.push(blocks > 0 ? `Earned ${blocks} Data Blocks${firstClear ? `, including ${this.REWARD_FIRST_CLEAR} for your first clear wave on this level` : ""}.` : "No Data Blocks this time.");
+        this.resultLines.push(blocks > 0 ? `Earned ${blocks} Data Blocks${firstClear ? `, including ${KC.economy.FIRST_CLEAR} for your first clear wave on this level` : ""}.` : "No Data Blocks this time.");
         this.resultLines.push(KC.RESULTS_EXIT_LINE);
         this.resultIndex = 0;
 
@@ -1092,7 +1099,7 @@ Object.assign(KC.hub, {
         "Levels. Level 1, Warning shots, is plain punctuation with no Shift: semicolon, comma, period, slash, single quote, dash, equals and the brackets. Level 2, Shift fire, is the Shift symbols, starting with the number row. On both, new keys join as the wave goes on.",
         "Level 3, Overwrite. Each drone carries a short word with a symbol, such as bye exclamation point, or colon close parenthesis. The first key you type locks onto that drone. Only the symbols are judged: a slip on a letter goes through quietly. A wrong symbol is a miss, and you try that symbol again. Backspace drops the lock. Shift Tab or Up Arrow spells the word.",
         "Voices. Belle or Amelia names the symbols, set by Target voice. Everything else comes from your screen reader. Screen reader in Target voice makes it all screen reader.",
-        "Your results. Drones splatted, upgrades installed, symbol accuracy, fastest and average splat, best streak and the symbols you missed most. You earn 1 Data Block for each splat, and 20 more the first time you clear a level with fewer than five upgrades. Each wave is saved in History, row 7."
+        "Your results. Drones splatted, upgrades installed, symbol accuracy, fastest and average splat, best streak and the symbols you missed most. Finishing pays 10 Data Blocks, plus more for typing a lot, for 90 percent accuracy or better, for a new personal best and for your first clear. Each wave is saved in History, row 7."
     ],
 
     icSettings: function() {

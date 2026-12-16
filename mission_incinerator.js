@@ -704,9 +704,13 @@ KC.mission.incinerator = {
         this.state = "COMPLETE";
         const rec = this._getRecord();
         const firstTime = rec.access_card !== true;
-        const blocks = firstTime ? this.REWARD_FIRST : this.REWARD_AGAIN;
-        const p = KC.state && KC.state.profile;
-        if (p && p.wallet) p.wallet.data_blocks = (p.wallet.data_blocks || 0) + blocks;
+        // v3.120.0: one payout rule (KC.economy).
+        const pay = KC.economy.pay({
+            id: this.id, name: "The Incinerator", keys: this.keys, errors: this.errors,
+            durationMs: Date.now() - this.startTime, result: "cleared", firstClear: firstTime,
+            missed: this.missMap
+        });
+        const blocks = pay.blocks;
         this._recordWin();
 
         const secs = Math.round((Date.now() - this.startTime) / 1000);

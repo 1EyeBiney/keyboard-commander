@@ -60,7 +60,7 @@ KC.handlers.reflex = {
     beginTyping: function() {
         this.isActive = true;
         KC.state.status = "ACTIVE_TYPING";
-        KC.state.stats = { startTime: Date.now(), totalKeys: 0, errors: 0 };
+        KC.state.stats = { startTime: Date.now(), totalKeys: 0, errors: 0, missed: {} };
         this.currentIndex = 0;
         this.nextEvent();
     },
@@ -135,6 +135,7 @@ KC.handlers.reflex = {
             
             KC.audio.playSound('error');
             KC.state.stats.errors++;
+            { const m = KC.state.stats.missed || (KC.state.stats.missed = {}); const t = this.currentTarget.toLowerCase(); m[t] = (m[t] || 0) + 1; }   // v3.120.0
             
             const exploded = KC.mission.updateInstability(true); // Worsen hazard
             

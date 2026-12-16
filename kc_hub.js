@@ -135,6 +135,7 @@ KC.hub = {
 
     // v3.118.0: rows every deck hub shares, after the deck's own rows.
     hubCommonRows: [
+        { label: "Deck status", type: "deck_status", desc: "What is done and what is left before this deck's boss, and the bribe price." },
         { label: "Call Commander Keyboard (not built yet)", type: "not_built", desc: "A crackly call to Commander Keyboard: he grumbles and tells you what you still need on this deck. Not built yet." },
         { label: "Elevator", type: "elevator", desc: "Ride to another deck. Every deck is open for now." },
         { label: "Arcade", type: "arcade", desc: "Access specialized typing drills and alternate missions." },
@@ -1255,49 +1256,101 @@ KC.hub = {
         this.renderDataCache(true);
     },
     
+    // v3.120.0: one currency. The Data Cache says the balance, how Data Blocks
+    // are earned and what they are for. Shops and the other currencies are retired.
     renderDataCache: function(isEntering = false) {
-        // Bounds checking
-        if (KC.state.cache.tab > 1) KC.state.cache.tab = 0;
-        if (KC.state.cache.tab < 0) KC.state.cache.tab = 1;
-
-        let header = "DATA CACHE TERMINAL\n-------------------\n";
-        let content = "";
-        let lines = [];
-        let audioPrompt = "";
-
-        if (isEntering) {
-            audioPrompt += "Data Cache accessed. ";
-        }
-
-        const wallet = KC.state.profile.wallet;
-        const inv = KC.state.profile.inventory || { patches: 0 };
-
-        if (KC.state.cache.tab === 0) {
-            const w = KC.state.profile.wallet;
-            lines = [
-                `DATA BLOCKS: ${w.data_blocks}. Earned based on total mission keystrokes.`,
-                `LOGIC SHARDS: ${w.logic_shards || 0}. Precision reward for 90% accuracy or higher.`,
-                `SYNC SPARKS: ${w.sync_sparks || 0}. Velocity reward based on Transmission Rate and Difficulty.`,
-                `CONSECUTIVE COINS: ${w.consecutive_coins || 0}. Focus reward for every 15-key perfect streak.`,
-                `GLITCH: ${w.glitch || 0}. System penalty accumulated 1 to 1 for every typing error.`
-            ];
-            audioPrompt += `Tab: Crypto Wallet. Data Blocks: ${w.data_blocks}.`;
-        }
-        else {
-            lines = [
-                `ALGORITHM PATCHES: ${inv.patches || 0}`
-            ];
-            audioPrompt += `Tab: Hardware Inventory. Algorithm Patches: ${inv.patches || 0}.`;
-        }
-
-        lines.forEach(l => content += l + "\n");
-        content += `\n\n[Left/Right to Switch Tabs, Up/Down to Read, Esc to Exit]`;
-        
-        KC.els.displayText.textContent = header + content;
-        KC.state.cacheLines = lines;
-        KC.core.announce(audioPrompt);
+        const bal = KC.economy.balance();
+        const goals = GAME_DATA.deck_goals || {};
+        const lines = [
+            `Data Blocks: ${bal}.`,
+            `Earn them by finishing missions: 10 for finishing, up to 10 more for the keys you type, 5, 10 or 15 for accuracy of 90, 95 or 100 percent, 5 for a new personal best, and 10 the first time you clear a level. Nothing is ever taken away.`,
+            `What they are for: every deck has a boss guarding the elevator. Clear the deck's special mission goal, or pay a bribe in Data Blocks to get past.`
+        ];
+        Object.keys(goals).forEach(d => {
+            const g = goals[d];
+            if (g.bribe) lines.push(`${this.deckSpokenName(Number(d))}: ${g.boss}, bribe ${g.bribe} Data Blocks.`);
+        });
+        lines.push("The Bridge's Final Exam cannot be bribed. Pass Commander Keyboard's typing test.");
+        this.openLineReader("DATA CACHE", lines, isEntering ? `Data Cache. You have ${bal} Data Blocks. Up and Down read more, Escape returns to the deck hub.` : null);
     },
-    
+
+    // v3.120.0: Deck status. What is done and what is left before this deck's boss.
+    enterDeckStatus: function() {
+        const lines = this.deckStatusLines(this.currentDeckID());
+        this.openLineReader("DECK STATUS", lines, `${lines[0]} ${lines[1] || ""} Up and Down read more, Escape returns to the deck hub.`);
+    },
+
+    deckStatusLines: function(deckID) {
+        const g = (GAME_DATA.deck_goals || {})[deckID];
+        const name = this.deckSpokenName(deckID);
+        if (!g) return [`${name} status. Nothing to report.`];
+        const p = KC.state.profile || {};
+        const recs = p.mission_records || {};
+        const E = KC.economy;
+        const yes = (b) => b ? "done" : "not yet";
+        const lines = [`${name} status. Boss: ${g.boss}${g.notBuilt ? ", not built yet" : ""}.`];
+        let beaten = false, talkLines = [], goalLines = [];
+        if (deckID === 0) {
+            const r = recs["D00-INCINERATOR"] || {};
+            beaten = r.access_card === true;
+            talkLines.push(`Talk to Snippy in Crew Comms: ${yes(r.talked && r.talked.snippy)}.`);
+            goalLines.push(`The Earth Archive, Level 1: ${yes(E.finishedCount("D00-MISSION-ARCHIVE", 1) > 0)}.`);
+            goalLines.push(`The Earth Archive, Level 2: ${yes(E.finishedCount("D00-MISSION-ARCHIVE", 2) > 0)}.`);
+        } else if (deckID === 1) {
+            const r = recs["D01-COMMS"] || {};
+            beaten = r.badge === true;
+            const t = r.talked || {};
+            talkLines.push(`Talk to Junie in Crew Comms: ${yes(t.junie)}. Talk to Jerry: ${yes(t.jerry)}.`);
+            const n = Math.min(3, (recs["D01-MISSION-ACOUSTIC"] || {}).completions || 0);
+            goalLines.push(`Acoustic Analysis rounds finished: ${n} of 3.`);
+        } else if (deckID === 2) {
+            const n = Math.min(3, E.finishedCount("D00-MISSION-LAUNCH"));
+            const tuned = Object.keys(((recs["D02-ENGINE"] || {}).tuned) || {}).length > 0;
+            goalLines.push(`Launch Codes runs finished: ${n} of 3.`);
+            goalLines.push(`Engine Tuning, one level fully tuned: ${yes(tuned)}.`);
+        } else if (deckID === 3) {
+            const c = (recs["D03-SHIFT"] || {}).cleared || {};
+            goalLines.push(`Shift Change, Level 1 cleared: ${yes(c.letters)}. Level 2 cleared: ${yes(c.names)}.`);
+        } else if (deckID === 4) {
+            const c = (recs["D04-INTERCEPT"] || {}).cleared || {};
+            goalLines.push(`Interception, Level 1 cleared: ${yes(c.punct)}. Level 2 cleared: ${yes(c.shift)}.`);
+        } else if (deckID === 5) {
+            goalLines.push(`Typing Certification, 25 words per minute at 85 percent: ${yes((recs["D00-TYPETEST"] || {}).met_once === true)}.`);
+        }
+        if (beaten) lines.push(`Beaten. You won ${g.prize}.`);
+        talkLines.forEach(l => lines.push(l));
+        if (goalLines.length) {
+            lines.push(deckID === 5 ? "To open The Final Exam:" : "To open the boss, finish the special mission goal:");
+            goalLines.forEach(l => lines.push(l));
+        }
+        if (g.bribe) lines.push(`Or pay a bribe of ${g.bribe} Data Blocks to ${g.bribeTo}. You have ${E.balance()}.`);
+        lines.push("For now every deck is open from the Elevator, so nothing is locked yet.");
+        return lines;
+    },
+
+    // v3.120.0: a simple screen of lines read with Up and Down; Escape returns to the hub.
+    openLineReader: function(title, lines, speech) {
+        KC.state.status = "LINES";
+        if (KC.input && KC.input.flush) KC.input.flush();
+        KC.state.lineReader = { title: title, lines: lines, index: 0 };
+        this.renderLineReader();
+        KC.core.announce(speech || `${lines[0]}`);
+    },
+
+    renderLineReader: function() {
+        const r = KC.state.lineReader;
+        const body = r.lines.map((l, i) => (i === r.index ? "> " : "  ") + l).join("\n");
+        KC.els.displayText.textContent = `${r.title}\n\n${body}\n\n[Up/Down: Read | Esc: Back to the deck hub]`;
+    },
+
+    moveLineReader: function(dir) {
+        const r = KC.state.lineReader;
+        if (!r) return;
+        r.index = Math.max(0, Math.min(r.lines.length - 1, r.index + dir));
+        this.renderLineReader();
+        KC.core.announce(`${r.lines[r.index]} ${r.index + 1} of ${r.lines.length}.`);
+    },
+
     navigateCacheContent: function(dir) {
         if (!KC.state.cacheLines) return;
         if (typeof KC.state.cache.index === 'undefined') KC.state.cache.index = 0;

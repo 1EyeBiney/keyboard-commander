@@ -37,7 +37,7 @@ KC.handlers.stream = {
         
         // Reset Global Stats
         KC.state.status = "ACTIVE_TYPING";
-        KC.state.stats = { startTime: Date.now(), totalKeys: 0, errors: 0 };
+        KC.state.stats = { startTime: Date.now(), totalKeys: 0, errors: 0, missed: {} };
         KC.state.currentStreak = 0;
         KC.state.missionMaxStreak = 0;
 
@@ -245,6 +245,7 @@ KC.handlers.stream = {
             } else {
                 // Incorrect
                 KC.state.stats.errors++;
+                if (this.buffer[0]) { const m = KC.state.stats.missed || (KC.state.stats.missed = {}); const t = String(this.buffer[0].char).toLowerCase(); m[t] = (m[t] || 0) + 1; }   // v3.120.0
                 KC.state.currentStreak = 0;
                 this.score -= 50; 
                 
@@ -335,11 +336,7 @@ KC.handlers.stream = {
             const randNum = Math.floor(Math.random() * 6) + 1;
             KC.audio.playSFX(`8bit_${performanceKey}${randNum}`);
 
-            const rewardBlocks = Math.floor(this.score / 100);
-            if (rewardBlocks > 0) {
-                 KC.state.profile.wallet.data_blocks += rewardBlocks;
-                 KC.core.saveProgress();
-            }
+            // v3.120.0: paid by KC.economy in completeLesson (one rule for every mission).
             
             setTimeout(() => {
                 KC.mission.completeLesson();

@@ -328,6 +328,8 @@ KC.mission.archive = {
         this.consecutiveMisses = 0;
         this.activeVolume      = volFilter;
         this.totalMisses       = 0;
+        this.keysTyped         = 0;        // v3.120.0: for the session log
+        this.startedAt         = Date.now();
         this.state             = "IDLE";
 
         // v3.51.0: S1 whitelist on the guide mode; anything else -> "every".
@@ -649,6 +651,14 @@ KC.mission.archive = {
         this.state = "COMPLETE";
         const words  = this.vocab.length;
         const misses = this.totalMisses;
+        // v3.120.0: library mode still pays nothing (Brian, 2026-12-16), but the
+        // run goes in the session log and counts toward the Garbage Deck goal.
+        if (KC.economy) {
+            const letters = this.vocab.reduce((n, w) => n + w.word.length, 0);
+            KC.economy.pay({ id: this.id, name: "The Earth Archive", level: this.activeVolume || "all",
+                keys: letters + misses, errors: misses, durationMs: Date.now() - (this.startedAt || Date.now()),
+                result: "finished", noPay: true });
+        }
         const wordTxt = (words === 1) ? "1 word" : `${words} words`;
         const missTxt = (misses === 1) ? "1 miss" : `${misses} misses`;
 

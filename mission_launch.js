@@ -625,18 +625,19 @@ KC.mission_launch = {
             acc = ((this.totalKeys - this.errors) / this.totalKeys) * 100;
         }
         
-        let blocksEarned = Math.floor(this.score / 10);
-        if (KC.state.profile) {
-            // v3.60.0: pay into the wallet (Data Cache). Earlier versions wrote
-            // to profile.data_blocks, which nothing reads; move any blocks
-            // stranded there into the wallet and drop the stray key.
-            const p = KC.state.profile;
-            if (!p.wallet) p.wallet = { data_blocks: 0, logic_shards: 0, sync_sparks: 0, consecutive_coins: 0, glitch: 0 };
-            const stranded = (typeof p.data_blocks === "number") ? p.data_blocks : 0;
+        // v3.120.0: one payout rule (KC.economy). The run ends when time runs out.
+        if (KC.state.profile && typeof KC.state.profile.data_blocks === "number") {
+            const p = KC.state.profile;   // v3.60.0: move stray old blocks into the wallet
+            if (!p.wallet) p.wallet = { data_blocks: 0 };
+            p.wallet.data_blocks = (p.wallet.data_blocks || 0) + p.data_blocks;
             delete p.data_blocks;
-            p.wallet.data_blocks = (p.wallet.data_blocks || 0) + stranded + blocksEarned;
-            KC.core.saveProgress();
         }
+        const pay = KC.economy.pay({
+            id: this.id, name: "Launch Codes", level: this.isSequence() ? "sequence" : this.codeLength,
+            keySet: (KC.mission.regionsLaunch[(KC.state.missionParams || {}).regionMode || 0] || {}).name,
+            keys: this.totalKeys, errors: this.errors, result: "finished"
+        });
+        let blocksEarned = pay.blocks;
         
         KC.state.status = "REPORT";
         if (this.isSequence()) {

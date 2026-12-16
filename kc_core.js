@@ -238,7 +238,7 @@ KC.core = {
     updateStatusBar: function() {
         if (KC.els.statusBar && KC.state.profile) {
             const w = KC.state.profile.wallet;
-            KC.els.statusBar.textContent = `Deck: ${KC.state.profile.currentDeck} | Data: ${w.data_blocks} | Logic: ${w.logic_shards} | Glitch: ${w.glitch}`;
+            KC.els.statusBar.textContent = `Deck: ${KC.state.profile.currentDeck} | Data Blocks: ${w.data_blocks || 0}`;   // v3.120.0: one currency
         }
     },
 

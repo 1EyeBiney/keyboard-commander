@@ -786,13 +786,12 @@ KC.mission = {
         KC.audio.playSFX(`sfx_explode_${randEx}`);
         
         KC.state.status = "FAIL_STATE";
-        KC.state.profile.wallet.glitch += 1;
-        KC.core.saveProgress();
+        this.payFailure();   // v3.120.0: logs the run; no Glitch penalty any more
         
         KC.els.displayText.textContent = "!!! CRITICAL FAILURE !!!\nSYSTEM OVERLOAD DETECTED\nREACTOR BREACH";
         
         setTimeout(() => {
-            this.showReportCard(0, 0, 0, "F (SYSTEM DESTROYED)", "0m 0s", "CRITICAL FAILURE", ["+1 Glitch Mass (Fatal Error)"]);
+            this.showReportCard(0, 0, 0, "F (SYSTEM DESTROYED)", "0m 0s", "CRITICAL FAILURE", ["No Data Blocks this time. Finish a run to earn them."]);
         }, 2000); 
     },
 
@@ -801,19 +800,31 @@ KC.mission = {
         KC.audio.stopActiveAudio();
         KC.audio.stopHazardLoop(0.5);
         
-        const err = KC.state.stats.errors;
-        const penalty = err + 5; 
-        KC.state.profile.wallet.glitch += penalty;
-        KC.core.saveProgress();
+        this.payFailure();   // v3.120.0: logs the run; no Glitch penalty any more
         
         const failureLog = [
-            "+0 Data Blocks: Mission Failed",
-            "+0 Logic Shards: System Offline",
-            "+0 Sync Sparks: Signal Lost",
-            "+0 Consecutive Coins: Streak Reset",
-            `CRITICAL: +${penalty} Glitch (Structural Integrity Lost)`
+            "No Data Blocks this time. Finish a run to earn them."
         ];
         this.showReportCard(0, 0, 0, "F (SYSTEM OFFLINE)", "0m 0s", "MISSION CRITICAL FAILURE", failureLog);
+    },
+
+    // v3.120.0: the key set name for reports and the session log.
+    regionName: function() {
+        const lesson = KC.state.activeLesson;
+        const regions = this.getRegions(lesson) || [];
+        const r = regions[(KC.state.missionParams && KC.state.missionParams.regionMode) || 0];
+        return r ? r.name : "General";
+    },
+
+    // v3.120.0: a failed shared mission pays nothing and is logged.
+    payFailure: function() {
+        const lesson = KC.state.activeLesson || {};
+        const st = KC.state.stats || {};
+        KC.economy.pay({
+            id: lesson.id, name: lesson.name, level: (KC.state.missionParams || {}).difficulty,
+            keySet: this.regionName(), keys: st.totalKeys, errors: st.errors,
+            durationMs: st.startTime ? Date.now() - st.startTime : undefined, result: "failed", missed: st.missed
+        });
     },
 
     calculateGrade: function(acc, wpm) {
@@ -843,33 +854,14 @@ KC.mission = {
         const durationSec = durationMs / 1000;
         const transmissionRate = (durationSec > 0) ? (total / durationSec).toFixed(2) : 0; 
         
-        // --- PERFORMANCE REWARDS ---
-        const lootData = Math.floor(total * 0.5) + 5; 
-        const lootLogic = (accuracyPct >= 90 && total > 5) ? 1 : 0; 
-        const lootSync = Math.floor(transmissionRate * params.difficulty); 
-        const lootStreak = Math.floor(maxStreak / 15);
-        const lootGlitch = err; 
-
-        // Apply to Wallet
-        const wallet = KC.state.profile.wallet;
-        wallet.data_blocks += lootData;
-        wallet.logic_shards += lootLogic;
-        if(!wallet.sync_sparks) wallet.sync_sparks = 0;
-        wallet.sync_sparks += lootSync;
-        if(!wallet.consecutive_coins) wallet.consecutive_coins = 0;
-        wallet.consecutive_coins += lootStreak;
-        wallet.glitch += lootGlitch;
-
-        // Construct Summary Receipt
-        const rewardLog = [
-            `+${lootData} Data Blocks: Mission Payout`,
-            `+${lootLogic} Logic Shard: Precision Bonus (90%+)`,
-            `+${lootSync} Sync Sparks: Velocity Bonus (TRS x${params.difficulty})`,
-            `+${lootStreak} Consecutive Coins: Focus Bonus (${maxStreak} Streak)`,
-            `WARNING: +${lootGlitch} Glitch Accumulated`
-        ];
-
-        KC.core.saveProgress();
+        // v3.120.0: one payout rule for every mission (KC.economy), no penalties.
+        const lesson = KC.state.activeLesson || {};
+        const pay = KC.economy.pay({
+            id: lesson.id, name: lesson.name, level: params.difficulty, keySet: this.regionName(),
+            keys: total, errors: err, durationMs: durationMs, result: "finished",
+            missed: KC.state.stats.missed
+        });
+        const rewardLog = [pay.line];
 
         const durationMin = durationMs / 60000;
         const wpm = durationMin > 0 ? Math.round((total / 5) / durationMin) : 0;
@@ -884,8 +876,8 @@ KC.mission = {
 
         // --- DATA ENGINE LOGGING ---
         if (KC.state.profile && KC.state.profile.career) {
-            const regionName = (KC.state.missionParams && KC.state.missionParams.region) ? KC.state.missionParams.region.name : "General Sector";
-            const missionID = KC.state.activeLesson || "Unknown";
+            const regionName = this.regionName();
+            const missionID = (KC.state.activeLesson && (KC.state.activeLesson.name || KC.state.activeLesson.id)) || "Unknown";   // v3.120.0: was the whole lesson object
             
             // 1. Update 50-Mission Rolling Buffer
             KC.state.profile.career.history_buffer.push({

@@ -1598,13 +1598,16 @@ KC.mission.safari = {
             lines.push(`Since your last round on this level: ${da === 0 ? "the same" : `${da > 0 ? "up" : "down"} ${Math.abs(da)} percent`}.`);
         } else lines.push("Round saved. Open History on the setup screen to hear your rounds.");
         const firstClear = clear && !rec.cleared[this._clearKey(lv)];
-        const firstBonus = firstClear ? (this.exam ? this.REWARD_EXAM : this.REWARD_FIRST_CLEAR) : 0;
-        const blocks = (this.exam ? this.exam.pts : (lv === "calls" || lv === "guide" ? this.right : this.done)) + batchBonus + firstBonus;
-        this._payReward(blocks);
-        const extras = [];
-        if (batchBonus) extras.push(`${batchBonus} for a new batch`);
-        if (firstClear) extras.push(this.exam ? `${this.REWARD_EXAM} for passing Shortcut Safari` : lv === "guide" ? `${this.REWARD_FIRST_CLEAR} for learning every batch at this station` : `${this.REWARD_FIRST_CLEAR} for clearing this level the first time`);
-        lines.push(blocks > 0 ? `Earned ${blocks} Data Blocks${extras.length ? `, including ${extras.join(" and ")}` : ""}.` : "No Data Blocks this time.");
+        // v3.120.0: one payout rule (KC.economy). Ending a round yourself pays nothing.
+        const pay = KC.economy.pay({
+            id: this.id, name: this.exam ? "Shortcut Safari exam" : `Bridge station ${this.cfg.stop || ""}`.trim(), level: lv,
+            keySet: this.cfg.platform, keys: this.keys, accuracy: acc,
+            durationMs: this.startedAt ? performance.now() - this.startedAt : undefined,
+            result: why === "complete" ? (clear ? (this.exam ? "passed" : "cleared") : "finished") : "left",
+            firstClear: firstClear
+        });
+        const blocks = pay.blocks;
+        lines.push(pay.line);
         lines.push(KC.RESULTS_EXIT_LINE);
         this._record({ date: new Date().toISOString(), level: lv, stop: this.cfg.stop, pace: this.pace.id,
             right: this.exam ? this.exam.pts : lv === "calls" || lv === "guide" ? this.right : this.done,
@@ -1798,7 +1801,7 @@ Object.assign(KC.hub, {
         "Level 2, Quiz. Snippy asks about commands from every batch. Choose the keys from three with Up, Down and Enter. The Round row, row 5, chooses a qualifying round or a practice round. A qualifying round asks half of your screen reader's commands, never the same one twice, and the ones you missed come first next time, so two rounds cover them all. Pass it with 80 percent on Steady or Sharp, where Backslash for the answer counts as a miss, and Snippy's Core counts toward unlocking Shortcut Safari. A practice round is 10 questions and doesn't count.",
         "Keys during a round. Slash repeats the question. Backslash gives the answer, or the keys in the Field Guide. Equals gives the score. Escape ends the round.",
         "Pace, row 4. The Field Guide has no clock. On the Quiz, Practice has no clock, Steady gives 16 seconds a question and Sharp 8, with a soft tick in the last 3 seconds.",
-        "Your results. Answers right, accuracy and the commands you missed most. You earn 1 Data Block for each right answer, 5 for each new Field Guide batch, and 20 the first time you clear a level: every batch for your screen reader on Level 1, or passing a qualifying Quiz. Each round is saved in History, row 6."
+        "Your results. Answers right, accuracy and the commands you missed most. Finishing pays 10 Data Blocks, plus more for typing a lot, for 90 percent accuracy or better, for a new personal best and for your first clear. Each round is saved in History, row 6."
     ],
 
     HOWTO_ROOMS: {
@@ -1828,7 +1831,7 @@ Object.assign(KC.hub, {
             "Unlocking. Shortcut Safari opens once you have passed a qualifying Call signs round at every station, the Quiz at Snippy's Core included: 80 percent on Steady or Sharp. Either platform counts for Office and Comms. You don't have to finish the Field Guides or the practice rooms first.",
             "Passing. 85 percent of everything, right first time and without help. A hint with Backslash costs that point, and an order Junie does for you when time runs out doesn't count. Escape ends the exam.",
             "Rows. Platform, Microsoft or Google, chooses the Office and Comms parts. Screen reader chooses the Hands off questions and quick keys. Pace sets the clock for calls and orders; the practice rooms have no clock.",
-            "Your results. Your score, the calls and the time. You earn 1 Data Block for each point, and 50 the first time you pass. Each run is saved in History."
+            "Your results. Your score, the calls and the time. Finishing pays 10 Data Blocks, plus more for typing a lot, for 90 percent accuracy or better, for a new personal best and for your first clear. Each run is saved in History."
         ];
         const st = this.sfStation(), lv = this.sfLevels();
         const out = [
@@ -1843,7 +1846,7 @@ Object.assign(KC.hub, {
         lv.filter(L => this.HOWTO_ROOMS[L.id]).forEach(L => out.push(`Level ${L.n}, ${L.name}. ${this.HOWTO_ROOMS[L.id]}`));
         out.push("Keys during a round. Slash repeats the call or the order. Backslash gives a hint, or the keys in the Field Guide. Equals gives the score. Escape ends the round. Pressing Control on its own stops your screen reader talking, so hear the whole call first.");
         out.push("Pace. The Field Guide and the practice rooms have no clock. On Practice nothing does. Steady gives 8 seconds a call and 30 seconds an order; Sharp gives 4 and 15. A soft tick sounds in the last 3 seconds.");
-        out.push("Your results. Calls right, accuracy, Hands off answers, keys against par and the shortcuts you missed most, which come up more often next time. You earn 1 Data Block for each right call, quiz answer, order or job, 5 for each new Field Guide batch, and 20 the first time you clear a level. Each round is saved in History. The stations are practice for Shortcut Safari, the exam.");
+        out.push("Your results. Calls right, accuracy, Hands off answers, keys against par and the shortcuts you missed most, which come up more often next time. Finishing pays 10 Data Blocks, plus more for typing a lot, for 90 percent accuracy or better, for a new personal best and for your first clear. Each round is saved in History. The stations are practice for Shortcut Safari, the exam.");
         return out;
     },
 
