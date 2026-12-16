@@ -1,4 +1,4 @@
-/* kc_scenes.js - v3.119.0
+/* kc_scenes.js - v3.121.0
  * The scene player: one linear player for the tutorial and every cut scene
  * (Brian, 2026-12-16). It took the place of kc_tutorial.js, whose lesson
  * chain could no longer be reached.
@@ -17,6 +17,15 @@
  *   image: path of a still picture shown during the step,
  *   image_desc: what the picture shows. Kept in the data for checking only;
  *   Brian decided (2026-12-16) it is never spoken or shown to screen readers.
+ *   lines: spoken dialogue, in order: [{clips: [keys], text}]. Several clips
+ *     means pick one at random (the Captain's excuses). A line with no clip
+ *     yet is read by the screen reader. A typed step starts its typing when
+ *     the lines end.
+ *   after_lines: dialogue played when the typing is done, before moving on.
+ *   guide: "belle" (Belle's finger help), guide_keys: the keys she explains
+ *     in full; other keys she only names. Capitals always get the Shift help.
+ * A scene with belle_intro plays Belle's patch-in line before her first help.
+ * Cut scenes live in kc_scene_data.js, generated from the scripts file.
  *
  * Keys: Enter moves on (or starts the typing), Shift+Enter replays the line,
  * Escape skips the scene. Profiles keep profile.scenes_seen[id] = true.
@@ -44,6 +53,9 @@ KC.scenes = {
         this.index = Math.max(0, Math.min(opts.startAt || 0, this.steps.length - 1));
         this.onDone = opts.onDone || null;
         this.escArmed = false;
+        this._belleIntroDone = false;
+        this._afterPlaying = false;
+        this._afterDone = false;
         if (KC.input && KC.input.flush) KC.input.flush();
         this._startMusic();
         if (this.steps.length === 0) { this.finish(false); return; }
@@ -80,6 +92,15 @@ KC.scenes = {
         this._showImage(step);
 
         const token = this._token = (this._token || 0) + 1;
+        if (step.lines) {
+            this.playLines(step.lines, () => {
+                if (token !== this._token || KC.state.status !== "TUTORIAL") return;
+                if (step.sequence) { if (!this.typing) this.startTyping(false); }
+                else KC.core.announce(prompt);
+            });
+            return;
+        }
+        if (step.sequence && !step.audio_briefing && step.guide) { this.startTyping(false); return; }
         KC.audio.playAudio(step.audio_briefing, (step.briefing || "") + " " + prompt, () => {
             if (token !== this._token || KC.state.status !== "TUTORIAL") return;   // skipped or moved on
             if (!step.auto_start || step.force_prompt) KC.core.announce(prompt);
@@ -88,11 +109,27 @@ KC.scenes = {
         if (step.auto_start && step.sequence) this.startTyping(true);
     },
 
+    // Spoken dialogue: recorded clips, or the screen reader for lines not recorded yet.
+    playLines: function(lines, done) {
+        const items = lines.map(l => {
+            const c = l.clips && l.clips.length ? l.clips[Math.floor(Math.random() * l.clips.length)] : null;
+            return c ? { clip: c } : { text: l.text };
+        });
+        this.playChain(items, done);
+    },
+
     replayStep: function() {
         const step = this.current();
         const prompt = KC.state.currentPrompt || "Press Enter.";
         KC.core.announce("Replaying...");
         const token = this._token;
+        if (step.lines) {
+            this.playLines(step.lines, () => {
+                if (token !== this._token || KC.state.status !== "TUTORIAL") return;
+                if (this.typing) this.announceCue(); else KC.core.announce(prompt);
+            });
+            return;
+        }
         KC.audio.playAudio(step.audio_briefing, (step.briefing || "") + " " + prompt, () => {
             if (token !== this._token || KC.state.status !== "TUTORIAL") return;
             if (!step.auto_start || step.force_prompt) KC.core.announce(prompt);
@@ -102,6 +139,7 @@ KC.scenes = {
 
     startTyping: function(fromAutoStart) {
         const step = this.current();
+        if (!fromAutoStart) this._chainTok = (this._chainTok || 0) + 1;
         this.typing = true;
         KC.state.pointer = 0;
         KC.els.displayText.textContent = step.sequence.replace(/ /g, "␣");
@@ -117,7 +155,16 @@ KC.scenes = {
         const step = this.current();
         if (!step || KC.state.pointer >= step.sequence.length) return;
         const ch = step.sequence[KC.state.pointer];
-        if (step.guide === "belle") { this.playChain(this.guideClips(ch, true)); return; }
+        if (step.guide === "belle") {
+            const full = !step.guide_keys || step.guide_keys.indexOf(ch.toLowerCase()) >= 0 || /[A-Z]/.test(ch);
+            const items = this.guideClips(ch, full);
+            if (full && this.scene && this.scene.belle_intro && !this._belleIntroDone) {
+                this._belleIntroDone = true;
+                items.unshift(this._clipOrText("belle_patch_in_snu", "Belle here, patched in from the Earth Archive. I'll walk your fingers there, sugar. Take your time."));
+            }
+            this.playChain(items.filter(Boolean));
+            return;
+        }
         let cue;
         if (step.custom_cues && step.custom_cues[KC.state.pointer]) {
             cue = step.custom_cues[KC.state.pointer];
@@ -215,12 +262,13 @@ KC.scenes = {
         if (/[a-z]/i.test(ch)) {
             if (ch !== lower) {
                 const side = this.LEFT_HAND.indexOf(lower) >= 0 ? "shiftRight" : "shiftLeft";
-                out.push({ text: `Capital ${ch}.` });
+                out.push(this._clipOrText("belle_capital_snu", "Capital"));
+                out.push(this._clipOrText(`char_${lower}_snu`, ch));
                 out.push(this._clipOrText(this.GUIDE_CLIP[side], this.GUIDE_TEXT[side]));
             } else {
                 out.push(this._clipOrText(`char_${lower}_snu`, ch));
             }
-            if (withGuide) out.push(this._clipOrText(`guide_${lower}_snu`, null));
+            if (withGuide && ch === lower) out.push(this._clipOrText(`guide_${lower}_snu`, null));
         } else if (/[0-9]/.test(ch)) {
             if (withGuide) out.push(this._clipOrText(this.GUIDE_CLIP[ch], this.GUIDE_TEXT[ch]));
             else out.push(this._clipOrText(`num_${ch}_snu`, ch));
@@ -247,28 +295,51 @@ KC.scenes = {
 
     // Plays clips and spoken text one after another; a new cue or the end of the
     // scene stops the chain.
-    playChain: function(items) {
+    playChain: function(items, done) {
         const tok = this._chainTok = (this._chainTok || 0) + 1;
         const step = (i) => {
             if (tok !== this._chainTok || KC.state.status !== "TUTORIAL") return;
-            if (i >= items.length) return;
+            if (i >= items.length) { if (done) done(); return; }
             const it = items[i];
             if (it.clip) KC.audio.playAudio(it.clip, "", () => step(i + 1));
-            else { KC.core.announce(it.text); setTimeout(() => step(i + 1), Math.min(4000, 400 + it.text.length * 45)); }
+            else { KC.core.announce(it.text); setTimeout(() => step(i + 1), 600 + it.text.length * 55); }
         };
         step(0);
     },
 
     completeStep: function() {
         KC.audio.stopActiveAudio();
+        this._chainTok = (this._chainTok || 0) + 1;
         KC.audio.playSound('success');
         this.typing = false;
+        const step = this.current();
+        if (step && step.after_lines && !this._afterDone) {
+            this._afterPlaying = true;
+            const token = this._token;
+            setTimeout(() => {
+                if (token !== this._token || !this._afterPlaying) return;
+                this.playLines(step.after_lines, () => this._endAfter());
+            }, 400);
+            return;
+        }
+        this._afterPlaying = false;
+        this._afterDone = false;
         if (this.index + 1 < this.steps.length) {
             this.index++;
             this.startStep();
         } else {
             this.finish(false);
         }
+    },
+
+    // The reaction after a typed step is over (or Enter skipped it): move on.
+    _endAfter: function() {
+        if (!this._afterPlaying) return;
+        this._afterPlaying = false;
+        this._afterDone = true;
+        this._chainTok = (this._chainTok || 0) + 1;
+        KC.audio.stopActiveAudio();
+        this.completeStep();
     },
 
     finish: function(skipped) {
@@ -310,6 +381,11 @@ KC.scenes = {
         if (this.escArmed && !["Shift", "Control", "Alt", "Meta"].includes(e.key)) {
             this.escArmed = false;
             if (e.key !== "Enter") { e.preventDefault(); KC.core.announce("Carrying on."); return; }
+        }
+
+        if (this._afterPlaying) {
+            if (e.key === "Enter") { e.preventDefault(); this._endAfter(); }
+            return;
         }
 
         if (e.key === "Enter" && e.shiftKey) {

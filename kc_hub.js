@@ -251,6 +251,12 @@ KC.hub = {
         KC.state.menuSelection = 0;
         KC.core.saveProgress();
         if (KC.audio && KC.audio.playSynth) KC.audio.playSynth(57); else if (KC.audio.playSound) KC.audio.playSound('success');
+        // First ride to a deck plays its elevator cut scene (v3.121.0).
+        const ride = "ride_" + deckID;
+        if (GAME_DATA.scenes && GAME_DATA.scenes[ride] && KC.scenes && !KC.scenes.seen(ride)) {
+            KC.scenes.play(ride, { onDone: () => this.enterHub() });
+            return;
+        }
         this.enterHub();
     },
 
