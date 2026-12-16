@@ -1,4 +1,4 @@
-# Keyboard Commander: Cut Scene Scripts, version 1.1 (draft for Brian)
+# Keyboard Commander: Cut Scene Scripts, version 2 (draft for Brian)
 
 Planning only. Nothing is recorded or drawn from this file until Brian approves it.
 
@@ -133,223 +133,377 @@ Prompt: Press Enter to go to the Garbage Deck.
 
 ## Part 2: The elevator rides
 
-Each ride plays once, the first time the player rides to that deck, in place of the elevator wait. Each one: something goes wrong in the lift, the fix needs the new keys, Commander Keyboard grumbles through a demonstration, the player types a few words, and the doors open on the deck's resident.
+Each ride plays once, the first time the player rides to that deck, in place of the elevator wait. Each one: something goes wrong in the lift, the fix needs the new keys, Commander Keyboard grumbles through a demonstration, the player types a few words with Belle's help, and the doors open on the deck's residents.
+
+Version 2 makes every ride longer and sillier, as Brian asked: more setup before the trouble starts, one extra typed step in each ride, and a proper welcome from the residents at the end. Every ride is still short steps with Enter between them, and Escape still skips the whole ride.
 
 ### Scene 1: Up to the Crew Quarters Deck (top row)
 
-**Music:** bcs_crew, a bouncy lift-music tune that Jerry has turned up far too loud.
+**Music:** bcs_crew, a bouncy lift-music tune that Jerry has turned up far too loud, and later the worst polka in the galaxy.
 
-**Step 1** (Snippy, Commander Keyboard, Amelia)
+**Step 1, the lift** (Snippy, Commander Keyboard, Amelia)
 
-> **Snippy:** Service elevator online. Voice control is broken. The virus ate it. I can only take typed commands now.
+> Sound: elevator doors close. A tinny chime that goes slightly flat.
 >
-> **Commander Keyboard:** Typed commands. In my day the elevator had a crank.
+> **Snippy:** Welcome to the service elevator. Please keep your hands inside the lift at all times. Which, for most of this crew, is easy.
+>
+> **Commander Keyboard:** Hmph. Service elevator. I used to take the grand elevator. It had a carpet. And a little man who said "going up".
+>
+> **Amelia:** The little man was Snippy.
+>
+> **Snippy:** I was a very good little man.
+
+Prompt: Press Enter to continue.
+
+**Picture 1:** Inside the service elevator: a scuffed metal lift with a small glowing keyboard panel where the buttons used to be, and a dusty, cracked speaker grille that once said "going up".
+
+**Step 2, the trouble** (Snippy, Commander Keyboard, Amelia)
+
+> **Snippy:** Bad news. Voice control is broken. The virus ate it. Crunched it right up. I can only take typed commands now.
+>
+> **Commander Keyboard:** Typed commands. In my day the elevator had a crank. You turned it, it went up. You turned it the other way, you broke your wrist.
 >
 > **Amelia:** Cadet, you've learned the home row. The keys above it are the top row. Commander, show them.
 >
-> **Commander Keyboard:** Fine. Reach up from the home row, then come straight back. Upstairs, and home again. Upstairs, and home.
+> **Commander Keyboard:** Fine. Reach up from the home row, then come straight back. Upstairs, and home again. Upstairs, and home. Never stay upstairs. Upstairs is where the trouble is.
 
 Prompt: Press Enter to continue.
 
-**Picture 1:** Inside the service elevator: a scuffed metal lift with a small glowing keyboard panel where the buttons used to be.
-
-**Step 2, typed** (Snippy)
+**Step 3, typed** (Snippy, then Belle)
 
 > **Snippy:** Command needed. Which way? Type up, and press Space.
 
-Typed: `up `, Belle helps (her patch-in line, then U and P with her Archive finger guides).
+Typed: `up `, Belle helps (her patch-in line the first time, then U and P with her Archive finger guides).
 
-**Step 3** (Jerry, then Snippy)
+**Step 4, the music** (Jerry, Snippy, Commander Keyboard)
 
 > Sound: the lift lurches upward. Loud, cheesy lift music blares.
 >
-> **Jerry:** Welcome, welcome, WELCOME to Crew Quarters! I made you a playlist!
+> **Jerry:** Welcome, welcome, WELCOME to Crew Quarters! I made you a playlist! It's called "Songs for People in Small Metal Boxes"!
 >
-> **Snippy:** Jerry has patched the welcome music into the lift. It is at maximum volume. It is always at maximum volume.
+> **Snippy:** Jerry has patched the welcome music into the lift. It is at maximum volume. It is always at maximum volume. I have asked him four hundred times.
+>
+> **Jerry:** Four hundred and ONE! I'm counting this one! Any requests, cadet?
+>
+> **Commander Keyboard:** Polka. Nobody plays polka anymore. Type it, cadet. Polka.
 
 Prompt: Press Enter to continue.
 
-**Picture 2:** The lift's panel flashing with dancing music notes while the whole elevator rattles.
+**Step 5, typed** (Belle helps)
 
-**Step 4, typed** (Commander Keyboard)
+Typed: `polka `, Belle helps with O (P was met a moment ago; L, K and A are home row).
 
-> **Commander Keyboard:** Ack, my ears. Cadet, type quiet. Every letter's upstairs.
+**Step 6, the polka** (Jerry, Snippy, Commander Keyboard, Amelia)
 
-Typed: `quiet `, Belle helps (Q, I and E are new; U was met a moment ago, and T is new).
-
-**Step 5** (Junie, Deiter, Amelia)
-
-> Sound: the music stops. Doors slide open.
+> Sound: a wheezy accordion polka, louder than the last song. The whole lift bounces.
 >
-> **Junie:** Welcome to Crew Quarters, cadet. I made you a welcome card. It's triple laminated.
+> **Jerry:** POLKA! I didn't even know I HAD polka!
+>
+> **Commander Keyboard:** Ah. That's the stuff. My mother used to... no. No, that's too loud. That's far too loud.
+>
+> **Snippy:** My walls are vibrating. I have a delicate superstructure.
+>
+> **Amelia:** Cadet. Make it stop.
+>
+> **Commander Keyboard:** Type quiet. Every letter's upstairs. Hurry, before my teeth fall out. Again.
+
+Prompt: Press Enter to continue.
+
+**Picture 2:** The lift's panel flashing with dancing music notes and a tiny cartoon accordion while the whole elevator bounces.
+
+**Step 7, typed** (Belle helps)
+
+Typed: `quiet `, Belle helps with Q, I, E and T (U was met a moment ago).
+
+**Step 8, the Captain** (Captain, Snippy, Amelia)
+
+> Sound: the music cuts out. Silence. Then an intercom crackle.
+>
+> **Captain:** Is that the new cadet? Good. Welcome aboard. I'd come down and meet you myself, but I'm letting my knuckles air-dry.
+>
+> **Snippy:** Logged.
+>
+> **Amelia:** That's the Captain. He's the only human aboard, and he has two perfectly good hands. He never types with either of them.
+>
+> **Snippy:** I keep a list of his excuses. It is longer than the ship's manual. The ship's manual is me.
+
+Prompt: Press Enter to continue.
+
+**Step 9, the welcome** (Junie, Amelia, Jerry, Deiter)
+
+> Sound: doors slide open. A small cheer, mostly from one person.
+>
+> **Junie:** Welcome to Crew Quarters, cadet. I made you a welcome card. It's triple laminated. The card inside is also laminated. It says "Welcome". Laminated.
 >
 > **Amelia:** That's Lieutenant Junie, our navigator. She laminates everything. And the music was Ensign Jerry, our morale officer and DJ. His volume knob only has one setting.
 >
 > **Jerry:** MAXIMUM!
 >
-> **Deiter:** And I have locked ze lift behind you. There has been a breach. Everyone is a suspect. Including you. Especially you.
+> **Deiter:** And I have locked ze lift behind you. There has been a breach. Everyone is a suspect. Including you. Especially you. Also ze card.
+>
+> **Junie:** The card is not a suspect.
+>
+> **Deiter:** Zat is exactly what a guilty card would say.
 >
 > **Amelia:** Lieutenant Deiter, head of security. He suspects everyone. He means hello.
 
 Prompt: Press Enter to go to the Crew Quarters Deck.
 
-**Picture 3:** The doors open on Crew Quarters: Junie holding up a shiny laminated card, Jerry mid-dance, and Deiter in the background with his arms (or whatever he has) crossed.
+**Picture 3:** The doors open on Crew Quarters: Junie holding up a shiny laminated card, Jerry mid-dance, and Deiter in the background glaring suspiciously at the card.
 
 ### Scene 2: Down to the Engineering Deck (bottom row, period, comma, numbers)
 
 **Music:** bcs_engineering, low and clanking, with a hum that keeps slipping out of tune.
 
-**Step 1** (Snippy, Commander Keyboard)
+**Step 1, the lift** (Deiter, Snippy, Commander Keyboard)
 
-> Sound: the lift drops, too fast.
+> Sound: the lift doors close. A heavy clunk of locks.
 >
-> **Snippy:** Warning. The virus has scrambled the floor numbers. We are falling between decks and I do not know which deck is which
+> **Deiter:** Ze security badge checks out. You may leave. I will be watching you. From here. Wiz my sensors. Which are excellent.
 >
-> **Commander Keyboard:** She can't finish a sentence. She's lost her full stops.
+> **Snippy:** Going down to Engineering. Please hold on to something. If you have something to hold with.
+>
+> **Commander Keyboard:** I've never trusted this lift going down. Down is where the basement is. Nothing good was ever kept in a basement.
 
 Prompt: Press Enter to continue.
 
-**Picture 1:** The elevator in free fall: deck numbers on the wall display spinning like a slot machine.
+**Picture 1:** The lift sinking down a shaft of glowing pipes, with Deiter's suspicious camera eye watching from the closing doors.
 
-**Step 2, typed** (Commander Keyboard)
+**Step 2, the fall** (Snippy, Commander Keyboard, Amelia)
 
-> **Commander Keyboard:** Period's in the basement, cadet. Bottom row, right ring finger, down from L. Give her one.
-
-Typed: `.`, Belle helps (her patch-in line, then the period guide).
-
-> **Snippy:** Thank you. That was very uncomfortable.
-
-**Step 3, typed** (Snippy, Commander Keyboard)
-
-> **Snippy:** Now we must stop the lift. I need a deck number. Engineering is deck two.
+> Sound: the lift drops, much too fast. Whistling wind.
 >
-> **Commander Keyboard:** Numbers live above the top row. Reach high with your left ring finger. Type 2.
+> **Snippy:** Warning. The virus has scrambled the floor numbers. We are falling between decks and I do not know which deck is which and I cannot find the end of this sentence because
+>
+> **Commander Keyboard:** She can't finish a sentence. She's lost her full stops.
+>
+> **Amelia:** Commander, we're falling.
+>
+> **Commander Keyboard:** I know we're falling, Amelia. I'm falling too. I'm just falling calmly.
+
+Prompt: Press Enter to continue.
+
+**Picture 2:** The elevator in free fall: deck numbers on the wall display spinning like a slot machine, and loose papers floating in the air.
+
+**Step 3, typed** (Commander Keyboard, then Belle)
+
+> **Commander Keyboard:** Period's in the basement, cadet. The bottom row. Give her one, before she runs out of breath. She doesn't breathe. Give her one anyway.
+
+Typed: `.`, Belle helps (her patch-in line the first time, then the period guide).
+
+> **Snippy:** Thank you. That was very uncomfortable. It was like a sneeze that would not come out.
+
+**Step 4, typed** (Snippy, Commander Keyboard, Belle)
+
+> **Snippy:** Now we must stop the lift. I need a deck number. Engineering is deck two. I think. The numbers are very wobbly.
+>
+> **Commander Keyboard:** Numbers live above the top row. The attic. Reach high, cadet. Type 2.
 
 Typed: `2`, Belle helps (the number 2 guide).
 
-**Step 4, typed** (Snippy, Commander Keyboard)
+**Step 5, typed** (Snippy, Commander Keyboard, Belle)
 
-> **Snippy:** Deck two confirmed and now I cannot stop talking because there are no pauses anywhere and
+> Sound: brakes screech. The lift slows.
 >
-> **Commander Keyboard:** Comma. Bottom row, right middle finger, down from K.
+> **Snippy:** Deck two confirmed and now I cannot stop talking because there are no pauses anywhere and I have so many thoughts about the floor numbers and the virus and Jerry's polka and
+>
+> **Commander Keyboard:** Comma. She needs a comma. The basement again, cadet.
 
 Typed: `,`, Belle helps (the comma guide).
 
-> **Snippy:** Ah. A pause. Lovely.
+> **Snippy:** Ah. A pause. Lovely. I had forgotten what those feel like.
 
-**Step 5** (V-Ger, Commander Keyboard, Amelia)
+**Step 6, the shriek** (V-Ger, Fluffernaut, Amelia)
 
-> Sound: the lift grinds to a stop. Clanking engines. A shrill shriek from Fluffernaut.
+> Sound: the lift grinds to a stop. Clanking engines. Then a very high, very long shriek.
 >
-> **V-Ger:** Greetings, cadet. I am Commander V-Ger, science officer. Please speak calmly. Fluffernaut, my research companion, does not care for loud noises. Or big emotions. Or engines.
+> **V-Ger:** Greetings, cadet. I am Commander V-Ger, science officer. Please speak calmly. Fluffernaut, my research companion, does not care for loud noises. Or big emotions. Or engines. Or falling elevators.
+>
+> Sound: Fluffernaut shrieks again.
 >
 > **Amelia:** V-Ger stands for VoiceOver Gesture Enabled Robot. Don't ask him to demonstrate.
 >
-> **Commander Keyboard:** I set up the Core's codes myself, you know. Decades ago. Hmm. Now what were they...
+> **V-Ger:** Fluffernaut's collar can play soothing sounds. But the button is a keyboard, because I am a scientist. Please type calm. Gently.
+
+Prompt: Press Enter to continue.
+
+**Step 7, typed** (Belle helps)
+
+Typed: `calm `, Belle helps with C and M (A and L are home row).
+
+**Step 8, the arrival** (V-Ger, Commander Keyboard, Amelia, Snippy)
+
+> Sound: a soft chime, like wind chimes. A tiny, contented purr.
 >
-> **Amelia:** He's forgotten them. Welcome to Engineering.
+> **V-Ger:** Excellent. His heart rate is down to a gentle four hundred.
+>
+> **Commander Keyboard:** I set up the Core's codes myself, you know. Decades ago. Six numbers. Very secure. Hmm. Now what were they...
+>
+> **Amelia:** He's forgotten them.
+>
+> **Commander Keyboard:** I haven't forgotten them. I've stored them somewhere very safe.
+>
+> **Snippy:** He wrote them on a sticky note. The sticky note fell in the incinerator in nineteen ninety something.
+>
+> **Amelia:** Welcome to Engineering.
 
 Prompt: Press Enter to go to the Engineering Deck.
 
-**Picture 2:** The lift doors open on a cavern of pipes, pistons and steam, with V-Ger and a small, very fluffy creature hiding behind him.
-
-**Picture 3 (optional):** Fluffernaut close up, mid-shriek, fur on end.
+**Picture 3:** The lift doors open on a cavern of pipes, pistons and steam, with V-Ger and a small, very fluffy creature peeking out from behind him, fur slowly settling.
 
 ### Scene 3: Down to the Medbay Deck (Shift and capitals)
 
 **Music:** bcs_medbay, gentle hospital-waiting-room music that keeps getting interrupted.
 
-**Step 1** (lift, Snippy)
+**Step 1, the lift** (Snippy, Commander Keyboard, Amelia)
+
+> Sound: the lift doors close. Soft, calming waiting-room music.
+>
+> **Snippy:** Going down to Medbay. Please have your insurance card ready. We do not take insurance. We just like to see it.
+>
+> **Commander Keyboard:** Medbay. Hmph. Didja will want to look at my hands. My hands are fine. I've had these hands for years.
+>
+> **Amelia:** You've missed forty checkups, Commander.
+>
+> **Commander Keyboard:** Thirty nine. One of them I hid in the cupboard.
+
+Prompt: Press Enter to continue.
+
+**Step 2, the shouting** (Snippy)
 
 > Sound: the lift music suddenly SHOUTS, all in capitals.
 >
-> **Snippy:** ALERT. CAPS LOCK IS STUCK. EVERYTHING I SAY IS NOW VERY LOUD AND VERY RUDE.
+> **Snippy:** ALERT. CAPS LOCK IS STUCK. EVERYTHING I SAY IS NOW VERY LOUD AND VERY RUDE. I AM SO SORRY. THAT WAS ALSO RUDE. EVERYTHING IS RUDE NOW.
 
 Prompt: Press Enter to continue.
 
 **Picture 1:** The lift's panel showing a huge glowing Caps Lock light, and every display in the lift blaring.
 
-**Step 2** (Amelia, Commander Keyboard)
+**Step 3, Shift** (Amelia, Commander Keyboard)
 
-> **Amelia:** Caps Lock shouts. Polite capitals use Shift. Hold Shift with one hand and press the letter with the other.
+> **Amelia:** Caps Lock shouts. Polite capitals use Shift. Hold Shift with one hand and press the letter with the other. Opposite hands, always.
 >
-> **Commander Keyboard:** I only ever use the left Shift. Sixty years. Never needed the other one.
+> **Commander Keyboard:** I only ever use the left Shift. Sixty years. Never needed the other one. The right Shift is for show-offs.
 >
 > **Amelia:** That's why Doctor Didja diagnosed you with Left Shift Syndrome.
 >
-> **Commander Keyboard:** Hmph.
+> **Commander Keyboard:** It's not a syndrome. It's a lifestyle.
 
 Prompt: Press Enter to continue.
 
-**Step 3, typed** (Snippy)
+**Step 4, typed** (Snippy, then Belle)
 
-> **Snippy:** To turn off the SHOUTING, I need a polite greeting. Type Hello with a capital H. H is a right-hand letter, so hold the LEFT Shift.
+> **Snippy:** TO TURN OFF THE SHOUTING, I NEED A POLITE GREETING. Type Hello with a capital H. H is a right-hand letter, so hold the LEFT Shift.
 
-Typed: `Hello `, Belle helps (her patch-in line, then capital H with the left Shift guide; the other letters are known).
+Typed: `Hello `, Belle helps (her patch-in line the first time, then capital H with the left Shift guide; the other letters are known).
 
-**Step 4, typed** (Snippy, Commander Keyboard)
+> **Snippy:** Thank you. Much quieter. I apologise for everything I said in capitals. Except the part about insurance.
 
-> **Snippy:** Thank you. Much quieter. Now the doctor's name, so the doors know we have an appointment. Didja, with a capital D. D is a left-hand letter, so this time hold the RIGHT Shift.
+**Step 5, typed** (Snippy, Commander Keyboard, Belle)
+
+> **Snippy:** Now the doctor's name, so the doors know we have an appointment. Didja, with a capital D. D is a left-hand letter, so this time hold the RIGHT Shift.
 >
-> **Commander Keyboard:** The right one? Ack. Fine. Show me how.
+> **Commander Keyboard:** The right one? Ack. Fine. Show me how, cadet. I'll just watch. From a safe distance.
 
 Typed: `Didja `, Belle helps (capital D with the right Shift guide).
 
-**Step 5** (Didja, Commander Keyboard)
+**Step 6, the doctor** (Didja, Amelia, Commander Keyboard)
 
-> Sound: doors open. A crowded waiting room murmurs.
+> Sound: doors open. A crowded waiting room murmurs. Somewhere, a patient beeps.
 >
 > **Didja:** Ah, a new patient! Have you tried turning yourself off and on again?
 >
 > **Amelia:** Cadet, this is Doctor Didja Reboot, the ship's doctor. His cure for everything is a reboot.
 >
-> **Commander Keyboard:** That's not a patient, Didja. That's a typist. Er, a cadet.
+> **Didja:** And it works every time! Mostly. Sometimes. Commander! You're here! Your checkup is forty visits overdue!
 >
-> **Didja:** And you, Commander! Your checkup is overdue. And something in quarantine has been asking for you by name. It sounds like... bubbles.
+> **Commander Keyboard:** Thirty nine.
 >
-> **Commander Keyboard:** Hmm? Nothing. Probably nothing.
+> **Didja:** And you never said sorry for the time you hid in my supply cupboard and ate my tongue depressors.
+>
+> **Commander Keyboard:** I thought they were biscuits. I'm not saying sorry. My hands are tired. The cadet can type it for me.
+
+Prompt: Press Enter to continue.
+
+**Picture 2:** The lift opens on a bright, overcrowded Medbay: Doctor Didja waving his Reboot Paddles, a waiting room full of glitching patients, and Commander Keyboard edging back into the lift.
+
+**Step 7, typed** (Snippy, Belle)
+
+> **Snippy:** For the record, I will log this as an apology from the Commander, typed by a cadet, under protest. Type Sorry, with a capital S. S is a left-hand letter, so the RIGHT Shift again.
+
+Typed: `Sorry `, Belle helps (capital S with the right Shift guide; the other letters are known).
+
+**Step 8, the bubbles** (Didja, Commander Keyboard, Snippy)
+
+> **Didja:** Apology accepted! I'll reboot it into my files. Now, Commander, one more thing. Something in quarantine has been asking for you by name.
+>
+> **Commander Keyboard:** Hmm? What sort of something?
+>
+> **Didja:** It sounds like... bubbles.
+>
+> **Commander Keyboard:** Nothing. Probably nothing. Lots of things sound like bubbles.
+>
+> **Snippy:** Logged. The Commander is sweating. He does not normally sweat.
 
 Prompt: Press Enter to go to the Medbay Deck.
 
-**Picture 2:** The lift opens on a bright, overcrowded Medbay: Doctor Didja waving his Reboot Paddles, a waiting room full of glitching patients, and a sealed quarantine door glowing red at the back.
+**Picture 3:** A sealed quarantine door glowing red at the back of Medbay, with tiny bubbles drifting out from under it.
 
 ### Scene 4: Down to the Tactical Deck (symbols)
 
 **Music:** bcs_tactical, red alert: sirens, drums, and Snippy's own battle theme.
 
-**Step 1** (lift, Snippy, Commander Keyboard)
+**Step 1, the lift** (Snippy, Commander Keyboard, Amelia)
+
+> Sound: lift doors close. Snippy hums a battle tune to herself.
+>
+> **Snippy:** Going down to Tactical. My favourite deck. My deck. The deck that proves I am a twelve-thruster tactical vessel.
+>
+> **Amelia:** It's mostly storage now, Snippy.
+>
+> **Snippy:** It is TACTICAL storage.
+>
+> **Commander Keyboard:** I've been down there once. There was a laser cannon. Someone had laminated it.
+
+Prompt: Press Enter to continue.
+
+**Step 2, red alert** (Snippy, Commander Keyboard)
 
 > Sound: red alert klaxon.
 >
-> **Snippy:** RED ALERT. Chrome Armada drones detected. Finally. FINALLY. Somebody is attacking the twelve-thruster tactical vessel.
+> **Snippy:** RED ALERT. Chrome Armada drones detected. Finally. FINALLY. Somebody is attacking the twelve-thruster tactical vessel. I have waited my whole life for this.
 >
 > **Commander Keyboard:** She's enjoying this.
+>
+> **Snippy:** I am not enjoying this. I am taking it very seriously. Pew pew.
 
 Prompt: Press Enter to continue.
 
 **Picture 1:** The lift bathed in red light, with drone silhouettes streaking past a small porthole.
 
-**Step 2** (Snippy, Amelia)
+**Step 3, the swearing** (Snippy, Amelia, Commander Keyboard)
 
-> **Snippy:** I am so angry my swear filter has blown. Bleep. Bleep bleep.
+> **Snippy:** Wait. They scratched my paint. Those shiny little... I am so angry my swear filter has blown. Bleep. Bleep bleep.
 >
 > **Amelia:** When Snippy swears, it comes out as symbols. They're on the number row, with Shift. Type each one she bleeps, so the battle log is accurate.
+>
+> **Commander Keyboard:** In my day we didn't swear in symbols. We swore in Morse code. Took much longer. Very calming.
 
 Prompt: Press Enter to continue.
 
-**Step 3, typed** (Snippy)
+**Step 4, typed** (Snippy, Belle)
 
 > **Snippy:** Bleep! That one is an exclamation point. Shift and 1.
 
-Typed: `!`, Belle helps (her patch-in line, then the exclamation point guide).
+Typed: `!`, Belle helps (her patch-in line the first time, then the exclamation point guide).
 
-**Step 4, typed** (Snippy)
+**Step 5, typed** (Snippy, Belle)
 
-> **Snippy:** Bleep bleep! At sign, Shift and 2. Then a dollar sign, Shift and 4.
+> **Snippy:** Bleep bleep! At sign, Shift and 2. Then a dollar sign, Shift and 4. Because they will PAY for that paint job.
 
 Typed: `@$`, Belle helps (at sign and dollar sign guides).
 
-**Step 5, typed** (Snippy, Commander Keyboard)
+**Step 6, typed** (Snippy, Commander Keyboard, Belle)
 
 > **Snippy:** And for the drones, my strongest word. Hash, Shift and 3. Percent, Shift and 5. Ampersand, Shift and 7. Exclamation point.
 >
@@ -357,23 +511,43 @@ Typed: `@$`, Belle helps (at sign and dollar sign guides).
 
 Typed: `#%&!`, Belle helps with hash, percent and ampersand; the exclamation point was met a moment ago.
 
-**Step 6** (Snippy, Commander Keyboard)
+**Step 7, the reply** (Snippy, Amelia, Commander Keyboard)
 
-> Sound: doors open on the tactical deck. Alarms, consoles, a big targeting screen.
+> Sound: a cold, crackly broadcast.
+>
+> **Snippy:** Incoming message from the drones. It says: SURRENDER, TEACHING SHIP.
+>
+> **Amelia:** We should answer carefully.
+>
+> **Snippy:** I have a reply. One character. A question mark. As in, "who, me?" Hold the left Shift, and press slash, down by your right little finger.
+>
+> **Commander Keyboard:** Ha. Cheeky. I like it. Don't tell her I like it.
+
+Prompt: Press Enter to continue.
+
+**Step 8, typed** (Belle helps)
+
+Typed: `?`, Belle helps (the question mark guide).
+
+**Step 9, the arrival** (Snippy, Commander Keyboard)
+
+> Sound: the drones' signal fizzles out. Doors open on the tactical deck. Alarms, consoles, a big targeting screen.
+>
+> **Snippy:** They have retreated. To regroup. Out of fear. Of my question mark.
 >
 > **Snippy:** Welcome to MY deck. The Tactical Deck. Where I am finally appreciated.
 >
-> **Commander Keyboard:** Cadet. You and me, then. Side by side. Don't slow me down.
+> **Commander Keyboard:** Cadet. You and me, then. Side by side. Don't slow me down. And don't touch the laminated cannon.
 
 Prompt: Press Enter to go to the Tactical Deck.
 
-**Picture 2:** The doors open on a dark tactical deck full of glowing screens, a targeting display full of tiny chrome drones, and Snippy's presence lighting up every console.
+**Picture 2:** The doors open on a dark tactical deck full of glowing screens, a targeting display full of tiny chrome drones turning tail, and Snippy's presence lighting up every console.
 
 ### Scene 5: Up to the Bridge Deck (no new keys)
 
 **Music:** bcs_bridge, slow and grand: the last ride, then the Armada swelling in.
 
-**Step 1** (Commander Keyboard, Amelia)
+**Step 1, the lift** (Commander Keyboard, Amelia)
 
 > Sound: a quiet, smooth ride for once.
 >
@@ -381,29 +555,55 @@ Prompt: Press Enter to go to the Tactical Deck.
 >
 > **Amelia:** You could stay on, you know.
 >
-> **Commander Keyboard:** My hands are tired, Amelia. Didja says so. The cadet types now. If the cadet passes my exam.
+> **Commander Keyboard:** My hands are tired, Amelia. Didja says so. And for once Didja didn't try to reboot them. That's how I knew it was serious.
 
 Prompt: Press Enter to continue.
 
 **Picture 1:** Commander Keyboard and the player side by side in the lift, his old keyboard under his arm.
 
-**Step 2** (Captain, Snippy)
+**Step 2, the memories** (Commander Keyboard, Snippy, Amelia)
 
+> **Commander Keyboard:** I remember my first ride up. The Captain shook my hand. Only time I ever saw him use it.
+>
+> **Snippy:** I have the footage. He used his left hand. He apologised to it afterwards.
+>
+> **Commander Keyboard:** And now there's a cadet. The cadet types now. If the cadet passes my exam.
+>
+> **Amelia:** The cadet will pass.
+>
+> **Commander Keyboard:** Hmph. We'll see. Fingers on F and J.
+
+Prompt: Press Enter to continue.
+
+**Step 3, the Captain** (Captain, Snippy)
+
+> Sound: intercom crackle.
+>
 > **Captain:** Commander, cadet, this is the Captain. I'd come up and type this myself, but my pinky is on a union-mandated break.
 >
 > **Snippy:** Logged. That is excuse number four hundred and twelve.
+>
+> **Captain:** Four hundred and thirteen. My thumb is also sitting this one out. In solidarity.
+>
+> **Snippy:** The log requires a stamp. Cadet, type Noted, with a capital N. N is a right-hand letter, so the left Shift.
 
 Prompt: Press Enter to continue.
 
 Note: the Captain's excuse is picked from the outline's list. It can rotate later.
 
-**Step 3, typed** (Commander Keyboard)
+**Step 4, typed** (no new keys, so no help from Belle)
+
+Typed: `Noted `
+
+> **Snippy:** Stamped. Filed. Ignored.
+
+**Step 5, typed** (Commander Keyboard)
 
 > **Commander Keyboard:** No new keys up here, cadet. Just every key you know, faster than you think you can. Ready? Type ready.
 
 Typed: `ready ` (no new keys, so no help from Belle).
 
-**Step 4** (Amelia, Snippy, Commander Keyboard)
+**Step 6, the Bridge** (Amelia, Snippy, Junie, Commander Keyboard)
 
 > Sound: doors open. Silence, then a deep orchestral swell.
 >
@@ -411,7 +611,9 @@ Typed: `ready ` (no new keys, so no help from Belle).
 >
 > **Snippy:** And on the main viewscreen... the whole Chrome Armada. Shiny. Smug. Waiting.
 >
-> **Commander Keyboard:** Hmm. They're early. Take my exam, cadet. Then we'll see about them.
+> **Junie:** And that's the Captain's Chair. Please do not sit in it. I've laminated a sign. It says DO NOT SIT. Three layers. One for each word.
+>
+> **Commander Keyboard:** Sixty years, and I never sat in it either. Hmm. They're early. Take my exam, cadet. Then we'll see about them.
 
 Prompt: Press Enter to go to the Bridge Deck.
 
@@ -423,19 +625,21 @@ Prompt: Press Enter to go to the Bridge Deck.
 
 | Scene | Characters, about | Pictures |
 | --- | --- | --- |
-| Tutorial changes (5 steps, with the goal briefing) | 2,200 | 5 |
-| Crew Quarters ride | 1,050 | 3 |
-| Engineering ride | 980 | 2 or 3 |
-| Medbay ride | 1,030 | 2 |
-| Tactical ride | 800 | 2 |
-| Bridge ride | 650 | 2 |
+| Tutorial changes (5 steps, with the goal briefing) | 2,250 | 5 |
+| Crew Quarters ride (9 steps, 3 typed) | 2,450 | 3 |
+| Engineering ride (8 steps, 4 typed) | 2,100 | 3 |
+| Medbay ride (8 steps, 3 typed) | 2,200 | 3 |
+| Tactical ride (9 steps, 4 typed) | 1,700 | 2 |
+| Bridge ride (6 steps, 2 typed) | 1,300 | 2 |
 | Belle's new key guides and patch-in line | 1,700 | none |
-| **Total** | **about 8,400** | **16 or 17** |
+| **Total** | **about 13,700** | **18** |
 
-With a retake allowance of about a third, budget about 11,000 credits. A dry-run cost check comes first, before anything is recorded. Six Suno tracks are noted (bcs_crew, bcs_engineering, bcs_medbay, bcs_tactical, bcs_bridge, and an optional Commander Keyboard sting).
+With a retake allowance of about a third, budget about 18,000 credits. A dry-run cost check comes first, before anything is recorded. Each ride now runs about two to three minutes with typing, instead of about one.
+
+Six Suno tracks are noted (bcs_crew, bcs_engineering, bcs_medbay, bcs_tactical, bcs_bridge, and an optional Commander Keyboard sting). The Crew Quarters ride also needs a short, terrible polka.
 
 ## Open points in this draft
 
 1. Commander Keyboard's "sixty years": the old roadmap made him 90. Is sixty years as typist right?
-2. Is Deiter's line fine with "his arms crossed" in the picture, given the crew have no hands? This depends on the character looks.
+2. Deiter's arms are gone from the Crew Quarters picture; he now glares at Junie's card instead.
 3. Should the Captain's excuse in the Bridge ride always be the same, or picked at random from a few recorded ones?
