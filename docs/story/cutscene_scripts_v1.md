@@ -323,7 +323,7 @@ Typed: `,`, Belle helps (the comma guide).
 >
 > Sound: Fluffernaut shrieks again.
 >
-> **Amelia:** V-Ger stands for VoiceOver Gesture Enabled Robot. Don't ask him to demonstrate.
+> **Amelia:** V-Ger stands for VoiceOver Gesture Enabled Robot. Don't ask her to demonstrate.
 >
 > **V-Ger:** Fluffernaut's collar can play soothing sounds. But the button is a keyboard, because I am a scientist. Please type calm. Gently.
 
@@ -351,7 +351,7 @@ Typed: `calm `, Belle helps with C and M (A and L are home row).
 
 Prompt: Press Enter to go to the Engineering Deck.
 
-**Picture 3:** The lift doors open on a cavern of pipes, pistons and steam, with V-Ger and a small, very fluffy creature peeking out from behind him, fur slowly settling.
+**Picture 3:** The lift doors open on a cavern of pipes, pistons and steam, with V-Ger and a small, very fluffy creature peeking out from behind her, fur slowly settling.
 
 ### Scene 3: Down to the Medbay Deck (Shift and capitals)
 
