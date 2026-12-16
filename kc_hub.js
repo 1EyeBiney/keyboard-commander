@@ -127,16 +127,130 @@ KC.hub = {
         this.renderGameMenu(true);
     },
 
+    // v3.118.0: rows every deck hub shares, after the deck's own rows.
+    hubCommonRows: [
+        { label: "Call Commander Keyboard (not built yet)", type: "not_built", desc: "A crackly call to Commander Keyboard: he grumbles and tells you what you still need on this deck. Not built yet." },
+        { label: "Elevator", type: "elevator", desc: "Ride to another deck. Every deck is open for now." },
+        { label: "Arcade", type: "arcade", desc: "Access specialized typing drills and alternate missions." },
+        { label: "Archive", type: "archive", desc: "Review your career stats, old story logs, and mission briefings." },
+        { label: "Data Cache", type: "cache", desc: "Check your digital wallet and currency balances." },
+        { label: "Sound and Sight Settings", type: "settings", desc: "Adjust themes, text size, and ambient music." },
+        { label: "Stay Out", type: "stay_out", desc: "For authorized personnel only. Opens the Dev Console with a verbal warning." },
+        { label: "Save and Exit", type: "save_exit", desc: "Save your current progress and power down the terminal." }
+    ],
+
+    // v3.118.0: a saved deck that has no hub (the old dev "Unlock all" set 99)
+    // falls back to the Garbage Deck instead of crashing the menu.
+    currentDeckID: function() {
+        const p = KC.state.profile;
+        let d = p ? (p.currentDeck || 0) : 0;
+        if (!GAME_DATA.hubs[d]) {
+            d = 0;
+            if (p) p.currentDeck = 0;
+        }
+        return d;
+    },
+
     getHubMenu: function(deckID) {
-        const baseMenu = GAME_DATA.hubs[deckID].menu;
+        if (!GAME_DATA.hubs[deckID]) deckID = this.currentDeckID();
+        const baseMenu = GAME_DATA.hubs[deckID].menu.concat(this.hubCommonRows);
         const callsign = KC.state.profile && KC.state.profile.name ? KC.state.profile.name : "";
         const devUnlocked = callsign === "BRIAN" || callsign.toLowerCase().includes("bot");
         return baseMenu.filter(item => item.type !== "stay_out" || devUnlocked);
     },
 
+    // v3.118.0: open a mission row from a deck hub or the Arcade. Returns
+    // false for row types that are not missions (rooms, settings and so on).
+    openMissionItem: function(item) {
+        if (!item) return false;
+        if (item.type === "archive_mission") { this.enterArchiveSetup(); return true; }
+        if (item.type === "acoustic_mission") { this.enterAcousticSetup(); return true; }
+        if (item.type === "comms_mission") { this.enterCommsSetup(); return true; }
+        if (item.type === "incinerator_mission") { this.enterIncinSetup(); return true; }
+        if (item.type === "engine_mission") { this.enterEngineSetup(); return true; }
+        if (item.type === "typetest_mission") { this.enterTypetestSetup(); return true; }
+        if (item.type === "shift_mission") { this.enterShiftSetup(); return true; }
+        if (item.type === "intercept_mission") { this.enterInterceptSetup(); return true; }
+        if (item.type === "safari_station") { this.enterSafariSetup(false, item.station); return true; }
+        if (item.type === "safari_exam") { this.enterSafariSetup(false, "exam"); return true; }
+        if (item.type === "shortcut_test") { if (KC.shortcutTest) KC.shortcutTest.open("arcade"); return true; }
+        if (item.type === "mission" || (!item.type && item.target_id)) {
+            KC.mission.loadLesson(item.target_id, item.params);
+            return true;
+        }
+        return false;
+    },
+
+    // --- ELEVATOR (v3.118.0) ---
+    // No gates and no ride time yet: pick a deck and arrive. First-arrival cut
+    // scenes will hook in here (travelToDeck) once the scene player exists.
+    enterElevator: function() {
+        KC.state.status = "ELEVATOR";
+        if (KC.input && KC.input.flush) KC.input.flush();
+        KC.state.elevatorIndex = this.currentDeckID();
+        this.renderElevator(true);
+    },
+
+    elevatorDecks: function() {
+        return Object.keys(GAME_DATA.hubs).map(Number).sort((a, b) => a - b);
+    },
+
+    deckSpokenName: function(deckID) {
+        const name = GAME_DATA.hubs[deckID].name;
+        const match = name.match(/\(([^)]+)\)/);
+        return match ? match[1] : name;
+    },
+
+    renderElevator: function(isEntering = false) {
+        const decks = this.elevatorDecks();
+        const here = this.currentDeckID();
+        if (KC.state.elevatorIndex < 0) KC.state.elevatorIndex = decks.length - 1;
+        if (KC.state.elevatorIndex >= decks.length) KC.state.elevatorIndex = 0;
+        let content = "ELEVATOR\n\n";
+        let speech = "";
+        decks.forEach((d, i) => {
+            const marker = (i === KC.state.elevatorIndex) ? "> " : "  ";
+            const label = `Deck ${d}: ${this.deckSpokenName(d)}${d === here ? " (you are here)" : ""}`;
+            content += marker + label + "\n";
+            if (i === KC.state.elevatorIndex) speech = `${label}, ${i + 1} of ${decks.length}.`;
+        });
+        content += "\n[Up/Down: Choose a deck | Enter: Ride | Escape: Back to the deck hub]";
+        KC.els.displayText.textContent = content;
+        KC.els.statusBar.textContent = "Elevator | Every deck open";
+        if (isEntering) speech = "Elevator. Choose a deck with Up and Down, Enter to ride, Escape to go back. " + speech;
+        setTimeout(() => KC.core.announce(speech), 100);
+    },
+
+    moveElevator: function(dir) {
+        KC.state.elevatorIndex = (KC.state.elevatorIndex || 0) + dir;
+        if (KC.audio.playSound) KC.audio.playSound('click');
+        this.renderElevator(false);
+    },
+
+    selectElevator: function() {
+        const decks = this.elevatorDecks();
+        const target = decks[KC.state.elevatorIndex || 0];
+        if (target === undefined) return;
+        if (target === this.currentDeckID()) {
+            KC.core.announce(`You are already on the ${this.deckSpokenName(target)}.`);
+            return;
+        }
+        this.travelToDeck(target);
+    },
+
+    travelToDeck: function(deckID) {
+        if (!GAME_DATA.hubs[deckID]) return;
+        KC.state.profile.currentDeck = deckID;
+        KC.state.menuSelection = 0;
+        KC.core.saveProgress();
+        if (KC.audio && KC.audio.playSynth) KC.audio.playSynth(57); else if (KC.audio.playSound) KC.audio.playSound('success');
+        this.enterHub();
+    },
+
     renderGameMenu: function(isEntering = false) {
-        const deckID = KC.state.profile.currentDeck || 0;
+        const deckID = this.currentDeckID();
         const menuItems = this.getHubMenu(deckID);
+        if (KC.state.menuSelection >= menuItems.length || KC.state.menuSelection < 0) KC.state.menuSelection = 0;
         const deckName = GAME_DATA.hubs[deckID].name;
         
         let content = `LOCATION: ${deckName.toUpperCase()}\n\n`;
@@ -255,18 +369,8 @@ KC.hub = {
     processArcadeSelection: function() {
         const dept = GAME_DATA.arcade[KC.state.arcade.tab];
         const item = dept.items[KC.state.arcade.index];
-        // v3.60.0: Acoustic Analysis has its own setup screen.
-        if (item.type === "acoustic_mission") { this.enterAcousticSetup(); return; }
-        if (item.type === "comms_mission") { this.enterCommsSetup(); return; }      // v3.63.0
-        if (item.type === "incinerator_mission") { this.enterIncinSetup(); return; } // v3.65.0
-        if (item.type === "engine_mission") { this.enterEngineSetup(); return; }     // v3.66.0
-        if (item.type === "typetest_mission") { this.enterTypetestSetup(); return; } // v3.73.0
-        if (item.type === "shift_mission") { this.enterShiftSetup(); return; }       // v3.80.0
-        if (item.type === "intercept_mission") { this.enterInterceptSetup(); return; } // v3.95.0
-        if (item.type === "safari_station") { this.enterSafariSetup(false, item.station); return; } // v3.107.0 Bridge stations
-        if (item.type === "safari_exam") { this.enterSafariSetup(false, "exam"); return; }          // v3.107.0 Shortcut Safari exam
-        if (item.type === "shortcut_test") { if (KC.shortcutTest) KC.shortcutTest.open("arcade"); return; } // v3.100.1
-        KC.mission.loadLesson(item.target_id);
+        // v3.118.0: shared with the deck hubs (openMissionItem).
+        if (!this.openMissionItem(item)) KC.mission.loadLesson(item.target_id);
     },
 
     // --- EARTH ARCHIVE SETUP (v3.47.0, rows v3.51.0) ---

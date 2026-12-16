@@ -312,11 +312,15 @@ KC.dev = {
             case 1: // Warp
                 this.toggleConsole();
                 KC.core.announce("Warping to Deck 0.");
+                if (KC.state.profile) KC.state.profile.currentDeck = 0;
+                KC.state.menuSelection = 0;
                 if (KC.hub) KC.hub.enterHub();
                 break;
             case 2: // Unlock
-                if (KC.state.profile) KC.state.profile.currentDeck = 99; 
-                KC.core.announce("All missions unlocked.");
+                // v3.118.0: no longer sets deck 99 (there is no such hub, and it
+                // crashed the deck menu). Every deck is open from the Elevator.
+                if (KC.state.profile) KC.state.profile.devUnlockAll = true;
+                KC.core.announce("All missions unlocked. Every deck is open from the Elevator row.");
                 break;
             case 3: // Currencies
                 if (KC.state.profile) {

@@ -91,24 +91,73 @@ const GAME_DATA = {
     debug_mode: true 
   },
 
+  // v3.118.0: six deck hubs (Brian, 2026-12-15). Layout from the deck plan
+  // (ship progression merged v1.10.xlsx, Hub layout sheet). No gates yet: the
+  // Elevator row reaches every deck. Rows with type "not_built" say so on Enter.
+  // A "params" object on a mission row overrides the lesson's own params, so
+  // the standard three start on that deck's keys (the setup row still changes it).
+  // Common rows for every hub are added by KC.hub.getHubMenu (hubCommonRows).
   hubs: {
     0: {
       name: "Deck 0 Main Hub (Garbage Deck)",
-      has_fabricator: true, 
+      has_fabricator: true,
       menu: [
-        { label: "System Override", type: "mission", target_id: "D00-MISSION-REFLEX", desc: "Help Snippy repair ship systems by quickly typing single letters as they are called out." },
-        { label: "Keyboard Commander", type: "mission", target_id: "D00-MISSION-RACE", desc: "Race against your rival, Commander Keyboard, by typing words as fast as you can to win." },
-        { label: "Data Dump", type: "mission", target_id: "ARC-STREAM-01", desc: "Survival mode: Type a continuous stream of characters before the system overflows." },
+        { label: "System Override", type: "mission", target_id: "D00-MISSION-REFLEX", params: { regionMode: 0 }, desc: "Help Snippy repair ship systems by quickly typing single letters as they are called out. Starts on the home row." },
+        { label: "Keyboard Commander", type: "mission", target_id: "D00-MISSION-RACE", params: { regionMode: 0 }, desc: "Race against your rival, Commander Keyboard, by typing words as fast as you can to win. Starts on the home row." },
+        { label: "Data Dump", type: "mission", target_id: "ARC-STREAM-01", params: { regionMode: 0 }, desc: "Survival mode: Type a continuous stream of characters before the system overflows. Starts on the home row." },
         { label: "The Earth Archive", type: "archive_mission", desc: "Library mode for new typists. Snippy plays animal sounds; you spell the word. Zero time pressure." },
-        { label: "Arcade", type: "arcade", desc: "Access specialized typing drills and alternate missions." },
-        { label: "Archive", type: "archive", desc: "Review your career stats, old story logs, and mission briefings." },
-        { label: "Data Cache", type: "cache", desc: "Check your digital wallet and currency balances." },
-        { label: "Engineering (R&D)", type: "engineering", desc: "Research and unlock permanent system upgrades." },
-        { label: "System Fabricator", type: "fabricator", desc: "Purchase temporary boosts and single-use items." },
-        { label: "Echo Chamber", type: "echoc", desc: "Safe zone: Practice your keyboard layout and explore menus without being scored." },
-        { label: "Sound and Sight Settings", type: "settings", desc: "Adjust themes, text size, and ambient music." },
-        { label: "Stay Out", type: "stay_out", desc: "For authorized personnel only. Opens the Dev Console with a verbal warning." },
-        { label: "Save and Exit", type: "save_exit", desc: "Save your current progress and power down the terminal." }
+        { label: "The Incinerator, deck boss", type: "incinerator_mission", desc: "The garbage chute jammed and the incinerator is overheating. Talk to Snippy, then vent the heat to win the Access Card for the Service Elevator." },
+        { label: "Engineering (R&D)", type: "engineering", desc: "Research and unlock permanent system upgrades. Here on the Garbage Deck for testing." },
+        { label: "System Fabricator", type: "fabricator", desc: "Purchase temporary boosts and single-use items. Here on the Garbage Deck for testing." },
+        { label: "Echo Chamber", type: "echoc", desc: "Safe zone: Practice your keyboard layout and explore menus without being scored." }
+      ]
+    },
+    1: {
+      name: "Deck 1 Main Hub (Crew Quarters Deck)",
+      menu: [
+        { label: "System Override", type: "mission", target_id: "D00-MISSION-REFLEX", params: { regionMode: 1 }, desc: "Help Snippy repair ship systems by typing single letters as they are called out. Starts on the top and home rows." },
+        { label: "Keyboard Commander", type: "mission", target_id: "D00-MISSION-RACE", params: { regionMode: 1 }, desc: "Race Commander Keyboard by typing words as fast as you can. Starts on the top and home rows." },
+        { label: "Data Dump", type: "mission", target_id: "ARC-STREAM-01", params: { regionMode: 1 }, desc: "Survival mode: Type a continuous stream of characters before the system overflows. Starts on the top and home rows." },
+        { label: "Acoustic Analysis", type: "acoustic_mission", desc: "The virus has chewed holes in the crew's voice messages. Type the word lost under the static so Snippy can deliver it." },
+        { label: "Crew Comms, with the Lieutenant Deiter boss", type: "comms_mission", desc: "The crew have no hands, so you type their side of the talk. Learn what Lieutenant Deiter respects from Junie and Jerry, then win the Security Badge." }
+      ]
+    },
+    2: {
+      name: "Deck 2 Main Hub (Engineering Deck)",
+      menu: [
+        { label: "System Override", type: "mission", target_id: "D00-MISSION-REFLEX", params: { regionMode: 2 }, desc: "Help Snippy repair ship systems by typing single keys as they are called out. Starts on the home and bottom rows." },
+        { label: "Keyboard Commander", type: "mission", target_id: "D00-MISSION-RACE", params: { regionMode: 3 }, desc: "Race Commander Keyboard by typing words as fast as you can. Starts on the home and bottom rows." },
+        { label: "Data Dump", type: "mission", target_id: "ARC-STREAM-01", params: { regionMode: 4 }, desc: "Survival mode: Type a continuous stream of characters before the system overflows. Starts on the number row." },
+        { label: "Launch Codes", type: "mission", target_id: "D00-MISSION-LAUNCH", desc: "Decrypt and type audio-dictated launch codes to defend against the Glitch Swarm." },
+        { label: "Engine Tuning", type: "engine_mission", desc: "The virus knocked the engine's timing out. Hear Snippy's firing pattern, then play it back on the beat until the engine hums in tune." },
+        { label: "The Core, deck boss (not built yet)", type: "not_built", desc: "Type six digit codes to stabilise the Core and win Core Stability for the lift to Medbay. Not built yet." }
+      ]
+    },
+    3: {
+      name: "Deck 3 Main Hub (Medbay Deck)",
+      menu: [
+        { label: "System Override", type: "mission", target_id: "D00-MISSION-REFLEX", params: { regionMode: 3 }, desc: "Help Snippy repair ship systems by typing single letters as they are called out. Starts on all letters; capitals are not built yet." },
+        { label: "Keyboard Commander", type: "mission", target_id: "D00-MISSION-RACE", params: { regionMode: 5 }, desc: "Race Commander Keyboard by typing words as fast as you can. Starts on all letters; capitals are not built yet." },
+        { label: "Data Dump", type: "mission", target_id: "ARC-STREAM-01", params: { regionMode: 3 }, desc: "Survival mode: Type a continuous stream of characters before the system overflows. Starts on all letters; capitals are not built yet." },
+        { label: "Shift Change", type: "shift_mission", desc: "Doctor Didja Reboot has no hands, so you type his patient charts, with a capital on every name." },
+        { label: "The Virus, deck boss (not built yet)", type: "not_built", desc: "The virus is cornered in Medbay quarantine. Talk with Doctor Didja, then beat it to win the Antivirus Patch for the lift to Tactical. Not built yet." }
+      ]
+    },
+    4: {
+      name: "Deck 4 Main Hub (Tactical Deck)",
+      menu: [
+        { label: "System Override", type: "mission", target_id: "D00-MISSION-REFLEX", params: { regionMode: 5 }, desc: "Help Snippy repair ship systems by typing single keys as they are called out. Starts on the Shift symbols." },
+        { label: "Keyboard Commander", type: "mission", target_id: "D00-MISSION-RACE", params: { regionMode: 5 }, desc: "Race Commander Keyboard by typing words as fast as you can. Starts on all letters; words with symbols are not built yet." },
+        { label: "Data Dump", type: "mission", target_id: "ARC-STREAM-01", params: { regionMode: 6 }, desc: "Survival mode: Type a continuous stream of characters before the system overflows. Starts on punctuation and brackets." },
+        { label: "Interception", type: "intercept_mission", desc: "Chrome Armada drones want to upgrade the ship and switch the crew off. Type each drone's symbol to splat its screen." },
+        { label: "The Armada's Advance Guard, deck boss (not built yet)", type: "not_built", desc: "The first skirmish with the Chrome Armada. A five minute endurance fight mixing everything you know. Not built yet." }
+      ]
+    },
+    5: {
+      name: "Deck 5 Main Hub (Bridge Deck)",
+      menu: [
+        { label: "Typing Certification", type: "typetest_mission", desc: "Commander Keyboard's exam. He reads a line; you type it. Target: 25 words per minute at 85 percent accuracy." },
+        { label: "The Final Exam, deck boss (not built yet)", type: "not_built", desc: "Played from the Captain's Chair once the typing test is passed: waves that test every key you have learned. Not built yet." }
       ]
     }
   },

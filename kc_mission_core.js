@@ -111,7 +111,7 @@ KC.mission = {
         return true;
     },
 
-    loadLesson: function(target_id) {
+    loadLesson: function(target_id, overrideParams) {
         const lesson = GAME_DATA.lessons[target_id];
         if (!lesson) {
             KC.core.announce("Error: Mission data corrupted. Returning to Hub.");
@@ -136,6 +136,11 @@ KC.mission = {
             seqStartLength: 3,   // v3.61: Sequence mode starting chain length (2-6)
             voice: defaultVoice
         };
+        // v3.118.0: a deck hub row can start a standard mission on that deck's keys.
+        if (overrideParams) {
+            if (typeof overrideParams.regionMode === "number") KC.state.missionParams.regionMode = overrideParams.regionMode;
+            if (typeof overrideParams.difficulty === "number") KC.state.missionParams.difficulty = overrideParams.difficulty;
+        }
 
         this.setupCursor = 0;
 

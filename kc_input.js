@@ -350,10 +350,20 @@ KC.input = {
             return;
         }
 
+        // --- ELEVATOR (v3.118.0) ---
+        if (KC.state.status === "ELEVATOR") {
+            e.preventDefault();
+            if (e.key === "ArrowDown") KC.hub.moveElevator(1);
+            else if (e.key === "ArrowUp") KC.hub.moveElevator(-1);
+            else if (e.key === "Enter") { this.flush(); KC.hub.selectElevator(); }
+            else if (e.key === "Escape") { this.flush(); KC.hub.enterHub(); }
+            return;
+        }
+
         // --- MENU NAVIGATION ---
         if (KC.state.status === "MENU_NAV") {
             e.preventDefault(); 
-            const deckID = KC.state.profile.currentDeck || 0;
+            const deckID = KC.hub.currentDeckID();
             const menuItems = KC.hub.getHubMenu(deckID);
             const menuMax = menuItems.length;
 
@@ -378,14 +388,16 @@ KC.input = {
                     if (KC.audio.playSynth) KC.audio.playSynth(23);
                 }
                 
-                if (selected.type === "mission") KC.mission.loadLesson(selected.target_id);
+                if (selected.type === "not_built") {
+                    KC.core.announce(`${selected.label.replace(/ \(not built yet\)$/, "")} is not built yet.`);
+                }
+                else if (selected.type === "elevator") KC.hub.enterElevator();
+                else if (KC.hub.openMissionItem(selected)) { /* v3.118.0: every mission type opens from a deck hub */ }
                 else if (selected.type === "arcade") KC.hub.enterArcade();
                 else if (selected.type === "fabricator") KC.hub.enterFabricator();
                 else if (selected.type === "engineering") KC.hub.enterEngineering();
                 else if (selected.type === "cache") KC.hub.enterDataCache();
                 else if (selected.type === "archive") KC.hub.enterArchive();
-                else if (selected.type === "archive_mission") KC.hub.enterArchiveSetup();
-                else if (selected.type === "acoustic_mission") KC.hub.enterAcousticSetup();
                 else if (selected.type === "echoc") KC.echoc.init(); 
                 else if (selected.type === "settings") KC.hub.openSettingsMenu();
                 else if (selected.type === "stay_out") {
