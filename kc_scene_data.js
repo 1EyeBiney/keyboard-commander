@@ -203,7 +203,7 @@ GAME_DATA.scenes.ride_1 = {
  "steps": [
   {
    "name": "The lift",
-   "briefing": "Snippy: Welcome to the service elevator. Please keep your hands inside the lift at all times. Which, for most of this crew, is easy.\n\nCommander Keyboard: Hmph. Service elevator. I used to take the grand elevator. It had a carpet. And a little man who said \"going up\".\n\nAmelia: The little man was Snippy.\n\nSnippy: I was a very good little man.",
+   "briefing": "Snippy: Welcome to the service elevator. Please keep your hands inside the lift at all times. Which, for most of this crew, is easy.\n\nCommander Keyboard: Hmph. Service elevator. I used to take the grand elevator. It had a carpet. And a little lady who said \"going up\".\n\nAmelia: The little lady was Snippy.\n\nSnippy: I was a very good little lady. I had a tiny hat.",
    "lines": [
     {
      "clips": [
@@ -216,21 +216,21 @@ GAME_DATA.scenes.ride_1 = {
      "clips": [
       "cs1_s1_2"
      ],
-     "text": "Commander Keyboard: Hmph. Service elevator. I used to take the grand elevator. It had a carpet. And a little man who said \"going up\".",
+     "text": "Commander Keyboard: Hmph. Service elevator. I used to take the grand elevator. It had a carpet. And a little lady who said \"going up\".",
      "who": "Commander Keyboard"
     },
     {
      "clips": [
       "cs1_s1_3"
      ],
-     "text": "Amelia: The little man was Snippy.",
+     "text": "Amelia: The little lady was Snippy.",
      "who": "Amelia"
     },
     {
      "clips": [
       "cs1_s1_4"
      ],
-     "text": "Snippy: I was a very good little man.",
+     "text": "Snippy: I was a very good little lady. I had a tiny hat.",
      "who": "Snippy"
     }
    ],
@@ -391,7 +391,7 @@ GAME_DATA.scenes.ride_1 = {
   },
   {
    "name": "The Captain",
-   "briefing": "Captain: Is that the new cadet? Good. Welcome aboard. I'd come down and meet you myself, but I'm letting my knuckles air-dry.\n\nSnippy: Logged.\n\nAmelia: That's the Captain. He's the only human aboard, and he has two perfectly good hands. He never types with either of them.\n\nSnippy: I keep a list of his excuses. It is longer than the ship's manual. The ship's manual is me.",
+   "briefing": "Captain: Is that the new cadet? Good. Welcome aboard. I'd come down and meet you myself, but I'm letting my knuckles air-dry.\n\nSnippy: Logged.\n\nAmelia: That's the Captain. Like the Commander, he's human, with two perfectly good hands. He never types with either of them.\n\nSnippy: I keep a list of his excuses. It is longer than the ship's manual. The ship's manual is me.",
    "lines": [
     {
      "clips": [
@@ -413,7 +413,7 @@ GAME_DATA.scenes.ride_1 = {
      "clips": [
       "cs1_s8_3"
      ],
-     "text": "Amelia: That's the Captain. He's the only human aboard, and he has two perfectly good hands. He never types with either of them.",
+     "text": "Amelia: That's the Captain. Like the Commander, he's human, with two perfectly good hands. He never types with either of them.",
      "who": "Amelia"
     },
     {
@@ -432,7 +432,7 @@ GAME_DATA.scenes.ride_1 = {
   },
   {
    "name": "The welcome",
-   "briefing": "Junie: Welcome to Crew Quarters, cadet. I made you a welcome card. It's triple laminated. The card inside is also laminated. It says \"Welcome\". Laminated.\n\nAmelia: That's Lieutenant Junie, our navigator. She laminates everything. And the music was Ensign Jerry, our morale officer and DJ. His volume knob only has one setting.\n\nJerry: MAXIMUM!\n\nDeiter: And I have locked ze lift behind you. There has been a breach. Everyone is a suspect. Including you. Especially you. Also ze card.\n\nJunie: The card is not a suspect.\n\nDeiter: Zat is exactly what a guilty card would say.\n\nAmelia: Lieutenant Deiter, head of security. He suspects everyone. He means hello.",
+   "briefing": "Junie: Welcome to Crew Quarters, cadet. I made you a welcome card. It's triple laminated. The card inside is also laminated. It says \"Welcome\". Laminated.\n\nAmelia: That's Lieutenant Junie, our navigator. She laminates everything. And the music was Ensign Jerry, our morale officer and DJ. His volume knob only has one setting.\n\nJerry: MAXIMUM!\n\nDeiter: And I have locked ze lift behind you. There has been a breach. Everyone is a suspect. Including you. Especially you. Also ze laminated card.\n\nJunie: The card is not a suspect.\n\nDeiter: Zat is exactly what a guilty card would say.\n\nAmelia: Lieutenant Deiter, head of security. He suspects everyone. He means hello.",
    "lines": [
     {
      "clips": [
@@ -459,7 +459,7 @@ GAME_DATA.scenes.ride_1 = {
      "clips": [
       "cs1_s9_4"
      ],
-     "text": "Deiter: And I have locked ze lift behind you. There has been a breach. Everyone is a suspect. Including you. Especially you. Also ze card.",
+     "text": "Deiter: And I have locked ze lift behind you. There has been a breach. Everyone is a suspect. Including you. Especially you. Also ze laminated card.",
      "who": "Deiter"
     },
     {

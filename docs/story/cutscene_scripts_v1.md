@@ -155,11 +155,11 @@ Version 2 makes every ride longer and sillier, as Brian asked: more setup before
 >
 > **Snippy:** Welcome to the service elevator. Please keep your hands inside the lift at all times. Which, for most of this crew, is easy.
 >
-> **Commander Keyboard:** Hmph. Service elevator. I used to take the grand elevator. It had a carpet. And a little man who said "going up".
+> **Commander Keyboard:** Hmph. Service elevator. I used to take the grand elevator. It had a carpet. And a little lady who said "going up".
 >
-> **Amelia:** The little man was Snippy.
+> **Amelia:** The little lady was Snippy.
 >
-> **Snippy:** I was a very good little man.
+> **Snippy:** I was a very good little lady. I had a tiny hat.
 
 Prompt: Press Enter to continue.
 
@@ -233,7 +233,7 @@ Typed: `quiet `, Belle helps with Q, I, E and T (U was met a moment ago).
 >
 > **Snippy:** Logged.
 >
-> **Amelia:** That's the Captain. He's the only human aboard, and he has two perfectly good hands. He never types with either of them.
+> **Amelia:** That's the Captain. Like the Commander, he's human, with two perfectly good hands. He never types with either of them.
 >
 > **Snippy:** I keep a list of his excuses. It is longer than the ship's manual. The ship's manual is me.
 
@@ -249,7 +249,7 @@ Prompt: Press Enter to continue.
 >
 > **Jerry:** MAXIMUM!
 >
-> **Deiter:** And I have locked ze lift behind you. There has been a breach. Everyone is a suspect. Including you. Especially you. Also ze card.
+> **Deiter:** And I have locked ze lift behind you. There has been a breach. Everyone is a suspect. Including you. Especially you. Also ze laminated card.
 >
 > **Junie:** The card is not a suspect.
 >
