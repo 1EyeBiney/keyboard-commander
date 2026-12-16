@@ -54,9 +54,12 @@ def parse_block(block, prefix):
 
 def line_items(entries):
     out = []
-    for e in entries:
+    for i, e in enumerate(entries):
         keys = [k for k in e['keys'] if k in have]
-        out.append({'clips': keys, 'text': f"{e['who']}: {e['text']}", 'who': e['who']})
+        item = {'clips': keys, 'text': f"{e['who']}: {e['text']}", 'who': e['who']}
+        # v3.133.0 (Brian): a line that follows one cut off mid-sentence is an interruption: no pause.
+        if i and re.search(r'[A-Za-z]$', entries[i - 1]['text']): item['cut'] = True
+        out.append(item)
     return out
 
 def to_step(st, name):

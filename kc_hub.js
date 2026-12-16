@@ -396,6 +396,17 @@ KC.hub = {
             KC.scenes.play(ride, { onDone: () => this.enterHub() });
             return;
         }
+        // v3.133.0 (Brian): an ordinary trip sounds like one: the lift travels, then the doors open.
+        const bank = GAME_DATA.audio_bank || {};
+        if (bank.sfx_lift_up && bank.sfx_lift_open && KC.audio && KC.audio.playAudio) {
+            KC.state.status = "LIFT_TRAVEL";
+            KC.core.announce(`Riding to the ${this.deckSpokenName(deckID)}.`);
+            let done = false;
+            const arrive = () => { if (done) return; done = true; this.enterHub(); };
+            KC.audio.playAudio("sfx_lift_up", "", () => KC.audio.playAudio("sfx_lift_open", "", arrive));
+            setTimeout(arrive, 9000); // never strand the player if a sound fails
+            return;
+        }
         this.enterHub();
     },
 

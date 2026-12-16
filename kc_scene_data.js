@@ -574,7 +574,8 @@ GAME_DATA.scenes.ride_2 = {
       "cs2_s2_2"
      ],
      "text": "Commander Keyboard: She can't finish a sentence. She's lost her full stops.",
-     "who": "Commander Keyboard"
+     "who": "Commander Keyboard",
+     "cut": true
     },
     {
      "clips": [
@@ -663,7 +664,8 @@ GAME_DATA.scenes.ride_2 = {
       "cs2_s5_2"
      ],
      "text": "Commander Keyboard: Comma. She needs a comma. The basement again, cadet.",
-     "who": "Commander Keyboard"
+     "who": "Commander Keyboard",
+     "cut": true
     }
    ],
    "after_lines": [

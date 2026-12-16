@@ -116,7 +116,9 @@ KC.scenes = {
     playLines: function(lines, done, sounds) {
         const items = (sounds || []).map(k => ({ clip: k })).concat(lines.map(l => {
             const c = l.clips && l.clips.length ? l.clips[Math.floor(Math.random() * l.clips.length)] : null;
-            return c ? { clip: c, who: l.who } : { text: l.text, who: l.who };
+            const it = c ? { clip: c, who: l.who } : { text: l.text, who: l.who };
+            if (l.cut) it.cut = true;
+            return it;
         }));
         // v3.123.0 (Brian): a short pause between speakers so jokes land.
         for (let i = 1; i < items.length; i++) {
@@ -124,6 +126,7 @@ KC.scenes = {
             if (!cur.who) continue;
             // A sound effect follows its cue line at once (Brian: the door right after "Blast doors opening").
             if (cur.who === "sfx") cur.gap = 120;
+            else if (cur.cut) cur.gap = 0; // v3.133.0: an interruption barges straight in
             else cur.gap = (prev.who && prev.who === cur.who) ? 250 : (prev.who === "sfx" ? 300 : (prev.who ? 650 : 300));
         }
         this.playChain(items, done);
