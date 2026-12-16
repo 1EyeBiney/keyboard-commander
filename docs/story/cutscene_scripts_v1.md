@@ -1,4 +1,4 @@
-# Keyboard Commander: Cut Scene Scripts, version 1 (draft for Brian)
+# Keyboard Commander: Cut Scene Scripts, version 1.1 (draft for Brian)
 
 Planning only. Nothing is recorded or drawn from this file until Brian approves it.
 
@@ -9,6 +9,43 @@ Planning only. Nothing is recorded or drawn from this file until Brian approves 
 - **Music:** each scene has a music note for a Suno track. The track names follow the music plan's style (bcs_ for "background cut scene").
 - **Voices:** Amelia, Snippy (Gwendolynn with her robot effect), Commander Keyboard (Grandpa Georg), Junie, Jerry, Deiter, V-Ger, Doctor Didja Reboot, and the Captain (Brian's instant clone). Fluffernaut is a sound effect.
 - **Length:** the character counts at the end are for the voice lines only. ElevenLabs charges about 1 credit per character.
+
+**New in version 1.1** (16 December 2026, from Brian's answers):
+- The virus came aboard on the aquarium screensaver disk found on the Garbage Deck (story outline 4.2). The fish disk in the tutorial's Victory picture and Didja's "bubbles" line already point to it.
+- The goal briefing (new step D00-04b) tells players what the game expects: six decks, three standard missions and special missions on each, a boss on each, Data Blocks to bribe past a special mission, and the typing test on the Bridge.
+- Each character gets a short introduction the first time they appear, for players who never heard The Chatbot Chronicles. Didja is game-only. Amelia mentions the podcast once, lightly.
+- **Belle's key help:** whenever a ride asks for a new key, Belle from the Earth Archive says which finger to use and where the key is, as she does in the Archive, and helps after a miss. See "How Belle's key help works" below.
+
+## How Belle's key help works
+
+This is built into the scene player (v3.120.0). A typed step marked "Belle helps" works like this:
+
+1. The character asks for the word, as written in the script.
+2. The first time in each ride, Belle cuts in with one shared line (recorded once, used in every ride):
+
+   > **Belle:** Belle here, patched in from the Earth Archive. I'll walk your fingers there, sugar. Take your time.
+
+3. For each key, the game plays Belle's name for it and her finger directions, then waits.
+   - Letters use her Archive recordings, which already exist (for example "U", then her U finger guide).
+   - Capitals play her letter, then a new Shift guide: which Shift, which finger, and where it is.
+   - Period, comma, numbers and symbols use new finger guides (listed below). Until those are recorded, the screen reader reads the same directions.
+4. On a wrong key, Belle says what was pressed and how to move from there, the same way as in the Archive. The player keeps trying; nothing is lost.
+
+Letters the player has already met get no help, so the rides stay quick.
+
+**New Belle clips needed** (about 1,700 characters):
+
+| Clip | What Belle says (draft) |
+| --- | --- |
+| guide_shift_left | Hold the left Shift with your left little finger. It is below the A, at the far left of the bottom row. |
+| guide_shift_right | Hold the right Shift with your right little finger. It is below the semicolon, at the far right of the bottom row. |
+| guide_period | Right ring finger. From L, reach down one row. |
+| guide_comma | Right middle finger. From K, reach down one row. |
+| guide_1 to guide_0 (10 clips) | For example: Two. Left ring finger. From S, reach up two rows. |
+| guide_exclamation, at, hash, dollar, percent, caret, ampersand, asterisk, open_paren, close_paren, question (11 clips) | For example: Hold the right Shift with your right little finger, and press 1 with your left little finger. |
+| belle_patch_in | The shared line above. |
+
+These clips also give the Earth Archive what it needs if it ever teaches numbers and symbols.
 
 ---
 
@@ -24,11 +61,29 @@ Today it says nothing about the ship. The new line names it, and Snippy plants t
 >
 > **Snippy:** Correction. I am a twelve-thruster tactical vessel with emotion ports and an overly sensitive superstructure.
 >
-> **Amelia:** She's a teaching ship. Anyway. Our AIs are hallucinating, Comms is full of a virus, and the Chrome Armada is on its way. And you stopped to buy a hologram of a cat. Let's get you logged on.
+> **Amelia:** She's a teaching ship. You might have heard of us; we're a little bit famous. I'm the ship's instructor, and I help the Captain teach screen reader lessons all over the galaxy. Anyway. Our AIs are hallucinating, Comms is full of a virus, and the Chrome Armada is on its way. And you stopped to buy a hologram of a cat. Let's get you logged on.
 
 Prompt: Press Enter to continue.
 
 **Picture 1:** The Final Suggestion seen from outside, drifting among stars: a friendly, slightly battered ship, more school bus than battleship.
+
+### New step D00-04b, Goal Briefing (new, Amelia and Snippy)
+
+Plays straight after D00-04, so every player knows the plan before typing a key.
+
+> **Amelia:** Here's the plan, cadet. This ship has six decks, and you start on the bottom one, the Garbage Deck. Each deck teaches you new keys. Every deck has the same three training missions to practise them, and some special missions with the crew.
+>
+> **Snippy:** And a boss. Every deck has something big and broken guarding the elevator. Beat it, and the elevator takes you up a deck.
+>
+> **Amelia:** Not keen on a special mission? Train with the three standard ones instead, earn Data Blocks, and... persuade your way past.
+>
+> **Snippy:** She means bribe.
+>
+> **Amelia:** At the top is the Bridge. There, Commander Keyboard will test you: 25 words per minute, 85 percent accuracy. Pass it, and this ship gets a new typist. That's you. If you ever lose track, every deck hub has a status report.
+
+Prompt: Press Enter to continue.
+
+**Picture 1b:** A cutaway of the ship showing six decks stacked like a layer cake, the Garbage Deck glowing at the bottom and the Bridge at the top.
 
 ### Step D00-19, Code Breaking Intro (re-record, Amelia and Snippy)
 
@@ -60,7 +115,7 @@ The cameo the outline asks for, so players meet him before they race him or call
 
 > **Commander Keyboard:** Hmm? Who's that? Another cadet? Ack. I've typed every word on this ship for sixty years. Every word. And they send me... you.
 >
-> **Amelia:** Cadet, this is Commander Keyboard, the ship's typist.
+> **Amelia:** Cadet, this is Commander Keyboard, the ship's typist. He's the only one aboard with hands, apart from the Captain, who never uses his.
 >
 > **Commander Keyboard:** The ONLY typist. Fingers on F and J, cadet. Find the bumps. If you can't find the bumps, you can't find anything.
 >
@@ -102,7 +157,7 @@ Prompt: Press Enter to continue.
 
 > **Snippy:** Command needed. Which way? Type up, and press Space.
 
-Typed: `up ` (U is the right pointer finger reaching up from J; P is the right little finger reaching up from the semicolon.)
+Typed: `up `, Belle helps (her patch-in line, then U and P with her Archive finger guides).
 
 **Step 3** (Jerry, then Snippy)
 
@@ -120,7 +175,7 @@ Prompt: Press Enter to continue.
 
 > **Commander Keyboard:** Ack, my ears. Cadet, type quiet. Every letter's upstairs.
 
-Typed: `quiet `
+Typed: `quiet `, Belle helps (Q, I and E are new; U was met a moment ago, and T is new).
 
 **Step 5** (Junie, Deiter, Amelia)
 
@@ -128,9 +183,13 @@ Typed: `quiet `
 >
 > **Junie:** Welcome to Crew Quarters, cadet. I made you a welcome card. It's triple laminated.
 >
+> **Amelia:** That's Lieutenant Junie, our navigator. She laminates everything. And the music was Ensign Jerry, our morale officer and DJ. His volume knob only has one setting.
+>
+> **Jerry:** MAXIMUM!
+>
 > **Deiter:** And I have locked ze lift behind you. There has been a breach. Everyone is a suspect. Including you. Especially you.
 >
-> **Amelia:** He means hello.
+> **Amelia:** Lieutenant Deiter, head of security. He suspects everyone. He means hello.
 
 Prompt: Press Enter to go to the Crew Quarters Deck.
 
@@ -156,7 +215,7 @@ Prompt: Press Enter to continue.
 
 > **Commander Keyboard:** Period's in the basement, cadet. Bottom row, right ring finger, down from L. Give her one.
 
-Typed: `.`
+Typed: `.`, Belle helps (her patch-in line, then the period guide).
 
 > **Snippy:** Thank you. That was very uncomfortable.
 
@@ -166,7 +225,7 @@ Typed: `.`
 >
 > **Commander Keyboard:** Numbers live above the top row. Reach high with your left ring finger. Type 2.
 
-Typed: `2`
+Typed: `2`, Belle helps (the number 2 guide).
 
 **Step 4, typed** (Snippy, Commander Keyboard)
 
@@ -174,7 +233,7 @@ Typed: `2`
 >
 > **Commander Keyboard:** Comma. Bottom row, right middle finger, down from K.
 
-Typed: `,`
+Typed: `,`, Belle helps (the comma guide).
 
 > **Snippy:** Ah. A pause. Lovely.
 
@@ -182,7 +241,9 @@ Typed: `,`
 
 > Sound: the lift grinds to a stop. Clanking engines. A shrill shriek from Fluffernaut.
 >
-> **V-Ger:** Greetings, cadet. I am Commander V-Ger, science officer. Please speak calmly. Fluffernaut does not care for loud noises. Or big emotions. Or engines.
+> **V-Ger:** Greetings, cadet. I am Commander V-Ger, science officer. Please speak calmly. Fluffernaut, my research companion, does not care for loud noises. Or big emotions. Or engines.
+>
+> **Amelia:** V-Ger stands for VoiceOver Gesture Enabled Robot. Don't ask him to demonstrate.
 >
 > **Commander Keyboard:** I set up the Core's codes myself, you know. Decades ago. Hmm. Now what were they...
 >
@@ -224,7 +285,7 @@ Prompt: Press Enter to continue.
 
 > **Snippy:** To turn off the SHOUTING, I need a polite greeting. Type Hello with a capital H. H is a right-hand letter, so hold the LEFT Shift.
 
-Typed: `Hello ` (left Shift plus H)
+Typed: `Hello `, Belle helps (her patch-in line, then capital H with the left Shift guide; the other letters are known).
 
 **Step 4, typed** (Snippy, Commander Keyboard)
 
@@ -232,13 +293,15 @@ Typed: `Hello ` (left Shift plus H)
 >
 > **Commander Keyboard:** The right one? Ack. Fine. Show me how.
 
-Typed: `Didja ` (right Shift plus D)
+Typed: `Didja `, Belle helps (capital D with the right Shift guide).
 
 **Step 5** (Didja, Commander Keyboard)
 
 > Sound: doors open. A crowded waiting room murmurs.
 >
 > **Didja:** Ah, a new patient! Have you tried turning yourself off and on again?
+>
+> **Amelia:** Cadet, this is Doctor Didja Reboot, the ship's doctor. His cure for everything is a reboot.
 >
 > **Commander Keyboard:** That's not a patient, Didja. That's a typist. Er, a cadet.
 >
@@ -278,13 +341,13 @@ Prompt: Press Enter to continue.
 
 > **Snippy:** Bleep! That one is an exclamation point. Shift and 1.
 
-Typed: `!`
+Typed: `!`, Belle helps (her patch-in line, then the exclamation point guide).
 
 **Step 4, typed** (Snippy)
 
 > **Snippy:** Bleep bleep! At sign, Shift and 2. Then a dollar sign, Shift and 4.
 
-Typed: `@$`
+Typed: `@$`, Belle helps (at sign and dollar sign guides).
 
 **Step 5, typed** (Snippy, Commander Keyboard)
 
@@ -292,7 +355,7 @@ Typed: `@$`
 >
 > **Commander Keyboard:** Snippy! Language! (quietly) ...Type it, cadet. Type the whole thing.
 
-Typed: `#%&!`
+Typed: `#%&!`, Belle helps with hash, percent and ampersand; the exclamation point was met a moment ago.
 
 **Step 6** (Snippy, Commander Keyboard)
 
@@ -338,7 +401,7 @@ Note: the Captain's excuse is picked from the outline's list. It can rotate late
 
 > **Commander Keyboard:** No new keys up here, cadet. Just every key you know, faster than you think you can. Ready? Type ready.
 
-Typed: `ready `
+Typed: `ready ` (no new keys, so no help from Belle).
 
 **Step 4** (Amelia, Snippy, Commander Keyboard)
 
@@ -360,15 +423,16 @@ Prompt: Press Enter to go to the Bridge Deck.
 
 | Scene | Characters, about | Pictures |
 | --- | --- | --- |
-| Tutorial changes (4 steps) | 1,300 | 4 |
-| Crew Quarters ride | 850 | 3 |
-| Engineering ride | 900 | 2 or 3 |
-| Medbay ride | 950 | 2 |
+| Tutorial changes (5 steps, with the goal briefing) | 2,200 | 5 |
+| Crew Quarters ride | 1,050 | 3 |
+| Engineering ride | 980 | 2 or 3 |
+| Medbay ride | 1,030 | 2 |
 | Tactical ride | 800 | 2 |
 | Bridge ride | 650 | 2 |
-| **Total** | **about 5,450** | **15 or 16** |
+| Belle's new key guides and patch-in line | 1,700 | none |
+| **Total** | **about 8,400** | **16 or 17** |
 
-With a retake allowance of about a third, budget about 7,500 credits. Six Suno tracks are noted (bcs_crew, bcs_engineering, bcs_medbay, bcs_tactical, bcs_bridge, and an optional Commander Keyboard sting).
+With a retake allowance of about a third, budget about 11,000 credits. A dry-run cost check comes first, before anything is recorded. Six Suno tracks are noted (bcs_crew, bcs_engineering, bcs_medbay, bcs_tactical, bcs_bridge, and an optional Commander Keyboard sting).
 
 ## Open points in this draft
 
