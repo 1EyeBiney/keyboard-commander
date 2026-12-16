@@ -1,4 +1,4 @@
-# Keyboard Commander: Cut Scene Scripts, version 2 (draft for Brian)
+# Keyboard Commander: Cut Scene Scripts, version 2 (approved by Brian, 16 December 2026)
 
 Planning only. Nothing is recorded or drawn from this file until Brian approves it.
 
@@ -113,7 +113,7 @@ Prompt: Press Enter to continue.
 
 The cameo the outline asks for, so players meet him before they race him or call him.
 
-> **Commander Keyboard:** Hmm? Who's that? Another cadet? Ack. I've typed every word on this ship for sixty years. Every word. And they send me... you.
+> **Commander Keyboard:** Hmm? Who's that? Another cadet? Ack. I've typed every word on this ship for fifty years. Every word. And they send me... you.
 >
 > **Amelia:** Cadet, this is Commander Keyboard, the ship's typist. He's the only one aboard with hands, apart from the Captain, who never uses his.
 >
@@ -220,6 +220,8 @@ Typed: `quiet `, Belle helps with Q, I, E and T (U was met a moment ago).
 > Sound: the music cuts out. Silence. Then an intercom crackle.
 >
 > **Captain:** Is that the new cadet? Good. Welcome aboard. I'd come down and meet you myself, but I'm letting my knuckles air-dry.
+>
+> (Random each time the scene plays. The other two recordings: "...but my keyboard is Bluetoothed to the toaster, and the toaster won't let go." and "...but my fingers are in a software update. Do not turn off your Captain.")
 >
 > **Snippy:** Logged.
 >
@@ -383,7 +385,7 @@ Prompt: Press Enter to continue.
 
 > **Amelia:** Caps Lock shouts. Polite capitals use Shift. Hold Shift with one hand and press the letter with the other. Opposite hands, always.
 >
-> **Commander Keyboard:** I only ever use the left Shift. Sixty years. Never needed the other one. The right Shift is for show-offs.
+> **Commander Keyboard:** I only ever use the left Shift. Fifty years. Never needed the other one. The right Shift is for show-offs.
 >
 > **Amelia:** That's why Doctor Didja diagnosed you with Left Shift Syndrome.
 >
@@ -551,7 +553,7 @@ Prompt: Press Enter to go to the Tactical Deck.
 
 > Sound: a quiet, smooth ride for once.
 >
-> **Commander Keyboard:** Last ride up to the Bridge as the ship's typist. Hmm. Sixty years.
+> **Commander Keyboard:** Last ride up to the Bridge as the ship's typist. Hmm. Fifty years.
 >
 > **Amelia:** You could stay on, you know.
 >
@@ -581,6 +583,8 @@ Prompt: Press Enter to continue.
 >
 > **Captain:** Commander, cadet, this is the Captain. I'd come up and type this myself, but my pinky is on a union-mandated break.
 >
+> (Random each time the scene plays. The other two recordings: "...but I left my typing gloves in the space cow barn." and "...but the J key and I had a disagreement, and we're giving each other space.")
+>
 > **Snippy:** Logged. That is excuse number four hundred and twelve.
 >
 > **Captain:** Four hundred and thirteen. My thumb is also sitting this one out. In solidarity.
@@ -589,7 +593,7 @@ Prompt: Press Enter to continue.
 
 Prompt: Press Enter to continue.
 
-Note: the Captain's excuse is picked from the outline's list. It can rotate later.
+Note: Brian chose random excuses. Each Captain excuse has three recordings, and the game picks one each time.
 
 **Step 4, typed** (no new keys, so no help from Belle)
 
@@ -613,7 +617,7 @@ Typed: `ready ` (no new keys, so no help from Belle).
 >
 > **Junie:** And that's the Captain's Chair. Please do not sit in it. I've laminated a sign. It says DO NOT SIT. Three layers. One for each word.
 >
-> **Commander Keyboard:** Sixty years, and I never sat in it either. Hmm. They're early. Take my exam, cadet. Then we'll see about them.
+> **Commander Keyboard:** Fifty years, and I never sat in it either. Hmm. They're early. Take my exam, cadet. Then we'll see about them.
 
 Prompt: Press Enter to go to the Bridge Deck.
 
@@ -640,6 +644,6 @@ Six Suno tracks are noted (bcs_crew, bcs_engineering, bcs_medbay, bcs_tactical, 
 
 ## Open points in this draft
 
-1. Commander Keyboard's "sixty years": the old roadmap made him 90. Is sixty years as typist right?
+1. Decided: fifty years as the ship's typist.
 2. Deiter's arms are gone from the Crew Quarters picture; he now glares at Junie's card instead.
-3. Should the Captain's excuse in the Bridge ride always be the same, or picked at random from a few recorded ones?
+3. Decided: the Captain's excuses are random, three recordings each.
