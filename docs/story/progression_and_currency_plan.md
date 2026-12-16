@@ -92,6 +92,7 @@ Every boss opens one of two ways: the deck's unique mission goal, or a bribe in 
 
 - Build this first as plain spoken text.
 - Later, voice it as the "Call Commander Keyboard" row, in his grumpy words.
+  - When that row is built (Brian, 16 December 2026), it must follow the Garbage Deck goal: missions only count on a Home Row key set at Medium length or longer. If a player has been finishing missions on Short length, or on other key sets, Commander Keyboard tells them so directly. For example: "Short runs don't count, cadet. Medium or longer, on the home row." The game keeps profile.home_row_clears for the counted runs; Short runs are in profile.session_log.
 
 **What the bribe needs before it is fair.** The standard three must use each deck's keys. Medbay (capitals) and Tactical (the race with symbols) still need that work, which was step 6 of the agreed order. With bribes, it moves up and must land before those two decks have real gates.
 

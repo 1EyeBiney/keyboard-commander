@@ -39,7 +39,7 @@ KC.setupHelp = {
         ARCHIVE_SETUP:  function() { return { id: KC.hub.archiveIntroId,  src: KC.hub.archiveIntroSrc,  text: null, howto: true }; },
         // v3.126.0 (Brian): the deck hub menu gets the same idle prompt.
         MENU_NAV: function() {
-            return { id: "hub", src: null, text: null, howto: false, nav: "You are on the deck menu. Use the Up and Down arrows to move through the rows, and press Enter to choose one." };
+            return { id: "hub", src: null, text: null, howto: false, paused: !!(KC.audio && KC.audio.activeAudio), nav: "You are on the deck menu. Use the Up and Down arrows to move through the rows, and press Enter to choose one." };
         },
         ACOUSTIC_SETUP: function() { return { id: KC.hub.acousticIntroId, src: KC.hub.acousticIntroSrc, text: null, howto: true }; },
         COMMS_SETUP:    function() { return { id: KC.hub.commsIntroId,    src: KC.hub.commsIntroSrc,    text: null, howto: true }; },
