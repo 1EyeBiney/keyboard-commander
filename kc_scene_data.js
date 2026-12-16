@@ -162,11 +162,13 @@ Object.assign(GAME_DATA.audio_bank, {
  "sfx_lift_smooth": "audio/scenes/sfx/sfx_lift_smooth.mp3",
  "sfx_lift_up": "audio/scenes/sfx/sfx_lift_up.mp3",
  "sfx_lock_clunk": "audio/scenes/sfx/sfx_lock_clunk.mp3",
+ "sfx_lock_reset": "audio/scenes/sfx/sfx_lock_reset.mp3",
  "sfx_music_cut": "audio/scenes/sfx/sfx_music_cut.mp3",
  "sfx_shriek": "audio/scenes/sfx/sfx_shriek.mp3",
  "sfx_signal_fizzle": "audio/scenes/sfx/sfx_signal_fizzle.mp3",
  "sfx_small_cheer": "audio/scenes/sfx/sfx_small_cheer.mp3",
  "sfx_waiting_room": "audio/scenes/sfx/sfx_waiting_room.mp3",
+ "bcs_muzak": "audio/scenes/music/bcs_muzak.mp3",
  "bcs_polka": "audio/scenes/music/bcs_polka.mp3"
 });
 Object.assign(GAME_DATA.audio_bank, {
@@ -253,6 +255,7 @@ GAME_DATA.scenes.ride_1 = {
    ],
    "briefing_prompt": "Press Enter to continue.",
    "image_desc": "Inside the service elevator: a scuffed metal lift with a small glowing keyboard panel where the buttons used to be, and a dusty, cracked speaker grille that once said \"going up\".",
+   "loop": "bcs_muzak",
    "sounds": [
     "sfx_lift_close"
    ]
@@ -451,7 +454,7 @@ GAME_DATA.scenes.ride_1 = {
   },
   {
    "name": "The welcome",
-   "briefing": "Junie: Welcome to Crew Quarters, cadet. I made you a welcome card. It's triple laminated. The card inside is also laminated. It says \"Welcome\". Laminated.\n\nAmelia: That's Lieutenant Junie, our navigator. She laminates everything. And the music was Ensign Jerry, our morale officer and DJ. His volume knob only has one setting.\n\nJerry: MAXIMUM!\n\nDeiter: And I have locked ze lift behind you. There has been a breach. Everyone is a suspect. Including you. Especially you. Also ze laminated card.\n\nJunie: The card is not a suspect.\n\nDeiter: Zat is exactly what a guilty card would say.\n\nAmelia: Lieutenant Deiter, head of security. He suspects everyone. He means hello.",
+   "briefing": "Junie: Welcome to Crew Quarters, cadet. I made you a welcome card. It's triple laminated. The card inside is also laminated. It says \"Welcome\". Laminated.\n\nAmelia: That's Lieutenant Junie, our navigator. She laminates everything. And the music was Ensign Jerry, our morale officer and DJ. His volume knob only has one setting.\n\nJerry: MAXIMUM!\n\nDeiter: And I have locked ze lift behind you. There has been a breach. Everyone is a suspect. Including you, Cadet. Especially you. Also ze laminated card.\n\nJunie: The card is not a suspect.\n\nDeiter: Zat is exactly what a guilty card would say.\n\nAmelia: Lieutenant Deiter, head of security. He suspects everyone. He means hello.",
    "lines": [
     {
      "clips": [
@@ -476,9 +479,16 @@ GAME_DATA.scenes.ride_1 = {
     },
     {
      "clips": [
+      "sfx_lock_reset"
+     ],
+     "text": "",
+     "who": "sfx"
+    },
+    {
+     "clips": [
       "cs1_s9_4"
      ],
-     "text": "Deiter: And I have locked ze lift behind you. There has been a breach. Everyone is a suspect. Including you. Especially you. Also ze laminated card.",
+     "text": "Deiter: And I have locked ze lift behind you. There has been a breach. Everyone is a suspect. Including you, Cadet. Especially you. Also ze laminated card.",
      "who": "Deiter"
     },
     {

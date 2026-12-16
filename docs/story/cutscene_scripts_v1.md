@@ -151,6 +151,8 @@ Version 2 makes every ride longer and sillier, as Brian asked: more setup before
 
 **Step 1, the lift** (Snippy, Commander Keyboard, Amelia)
 
+Loop: bcs_muzak (Brian's silly elevator muzak, 16 December 2026; plays from the start of the ride until the polka takes over)
+
 > Sound: elevator doors close. A tinny chime that goes slightly flat.
 >
 > **Snippy:** Welcome to the service elevator. Please keep your hands inside the lift at all times. Which, for most of this crew, is easy.
@@ -207,7 +209,7 @@ Typed: `polka `, Belle helps with O (P was met a moment ago; L, K and A are home
 
 **Step 6, the polka** (Jerry, Snippy, Commander Keyboard, Amelia)
 
-Loop: bcs_polka (Brian's "Commander Keyboard's Polka", 16 December 2026; plays under the talk until the player types quiet)
+Loop: bcs_polka (Brian's "Commander Keyboard's Polka", 16 December 2026, turned down 6 dB in v3.132.0; plays under the talk until the player types quiet)
 
 > Sound: a wheezy accordion polka, louder than the last song. The whole lift bounces.
 >
@@ -257,7 +259,9 @@ Prompt: Press Enter to continue.
 >
 > **Jerry:** MAXIMUM!
 >
-> **Deiter:** And I have locked ze lift behind you. There has been a breach. Everyone is a suspect. Including you. Especially you. Also ze laminated card.
+> Sound: a lock engaging (the same lock sound as the tutorial's "Resetting lock").
+>
+> **Deiter:** And I have locked ze lift behind you. There has been a breach. Everyone is a suspect. Including you, Cadet. Especially you. Also ze laminated card.
 >
 > **Junie:** The card is not a suspect.
 >

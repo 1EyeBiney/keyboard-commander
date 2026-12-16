@@ -103,6 +103,12 @@ for blk in re.split(r'\n(?=### Scene )', part2):
         if snd: step['sounds'] = snd
         steps.append(step)
     rides[d] = {'title': f'Elevator: {RIDES[d]}', 'belle_intro': True, 'steps': steps}
+    # v3.132.0 (Brian): the tutorial's lock sound plays just before Deiter says he locked the lift.
+    if d == 1 and os.path.exists(os.path.join(ROOT, 'audio', 'scenes', 'sfx', 'sfx_lock_reset.mp3')):
+        for stp in steps:
+            for li, ln in enumerate(stp.get('lines', [])):
+                if ln['text'].startswith('Deiter: And I have locked'):
+                    stp['lines'].insert(li, {'clips': ['sfx_lock_reset'], 'text': '', 'who': 'sfx'}); break
 
 bank = {k: f'audio/scenes/{k}.mp3' for k in sorted(have)}
 sfxdir = os.path.join(ROOT, 'audio', 'scenes', 'sfx')

@@ -1,0 +1,104 @@
+{
+ "shots": [
+  {
+   "name": "01_ck_first_meeting",
+   "title": "Commander Keyboard, first meeting",
+   "refs": [
+    "08_commander_keyboard"
+   ],
+   "prompt": "Picture 1 of 12: Commander Keyboard, first meeting. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. The attached picture is the character reference sheet: draw the character exactly as shown there, same face, hair, colours and outfit. Commander Keyboard, the very old human with wild white hair, bushy eyebrows and thick round glasses, hunched over his battered old beige keyboard, which hums with a faint glow, peering grumpily over his glasses straight at the viewer. Behind him, the junk heaps and warm red glow of the starship's Garbage Deck."
+  },
+  {
+   "name": "02_amelia_welcome",
+   "title": "Amelia welcomes the cadet",
+   "refs": [
+    "01_amelia"
+   ],
+   "prompt": "Picture 2 of 12: Amelia welcomes the cadet. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. The attached picture is the character reference sheet: draw the character exactly as shown there, same face, hair, colours and outfit. Remember the ship's AI crew have no arms and no legs: a glass-like glowing torso, rounded nubs, hovering on a soft glow. Amelia, the friendly instructor with the black ponytail, hovering in the foreground of the starship's Garbage Deck, turned toward the viewer with a warm welcoming smile, mid-explanation. Behind her, heaps of junk, conveyor belts and the warm red glow of a furnace far away."
+  },
+  {
+   "name": "03_snippy_garbage_deck",
+   "title": "Snippy on the Garbage Deck screens",
+   "refs": [
+    "07_snippy"
+   ],
+   "prompt": "Picture 3 of 12: Snippy on the Garbage Deck screens. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. The attached picture is the character reference sheet: draw the character exactly as shown there, same face, hair, colours and outfit. Snippy, the ship's AI, has no body: her glowing magenta face with expressive eyes and a smug smile appears on several screens mounted among the junk heaps of the starship's Garbage Deck, all wearing the same face. A big round incinerator door glows orange in the background. No people in the picture."
+  },
+  {
+   "name": "04_engineering_vger",
+   "title": "Engineering: V-Ger and Fluffernaut",
+   "refs": [
+    "05_vger",
+    "12_fluffernaut"
+   ],
+   "prompt": "Picture 4 of 12: Engineering: V-Ger and Fluffernaut. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. The attached picture is the character reference sheet: draw the character exactly as shown there, same face, hair, colours and outfit. Remember the ship's AI crew have no arms and no legs: a glass-like glowing torso, rounded nubs, hovering on a soft glow. The lift doors have opened on the starship's engine room, a cavern of pipes, pistons and steam around a glowing core. V-Ger, tall and serene with her very long black ponytail over one shoulder, hovers there looking calm. Peeking out from behind her is Fluffernaut, the small round ball of cream and lavender fur from the second reference sheet, its fur still slightly puffed up and slowly settling."
+  },
+  {
+   "name": "05_medbay_didja",
+   "title": "Medbay: Doctor Didja and his patients",
+   "refs": [
+    "06_doctor_didja",
+    "08_commander_keyboard"
+   ],
+   "prompt": "Picture 5 of 12: Medbay: Doctor Didja and his patients. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. The attached picture is the character reference sheet: draw the character exactly as shown there, same face, hair, colours and outfit. The lift doors open on a bright, overcrowded starship medical bay. Doctor Didja Reboot, distinguished with trimmed grey hair and a crisp white doctor's coat, with no arms or legs and hovering on a glow, has two glowing paddle-shaped reboot tools floating beside him and looks delighted. Behind him, a waiting area of small, glitching robots and gadgets with flickering screens. On the left edge, Commander Keyboard, the very old human with wild white hair, is edging nervously back into the lift, clutching his old keyboard."
+  },
+  {
+   "name": "06_tactical_snippy",
+   "title": "Tactical: Snippy on every console",
+   "refs": [
+    "07_snippy"
+   ],
+   "prompt": "Picture 6 of 12: Tactical: Snippy on every console. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. The attached picture is the character reference sheet: draw the character exactly as shown there, same face, hair, colours and outfit. The lift doors open on a dark starship tactical room full of glowing screens. Snippy's glowing magenta face, with expressive eyes and a smug smile, lights up every console and screen in the room. On a round targeting display in the middle, a swarm of tiny chrome drones is turning tail and fleeing. Stacks of storage crates in the corners. No people in the picture."
+  },
+  {
+   "name": "07_lift_ck_bridge",
+   "title": "Commander Keyboard in the lift",
+   "refs": [
+    "08_commander_keyboard"
+   ],
+   "prompt": "Picture 7 of 12: Commander Keyboard in the lift. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. The attached picture is the character reference sheet: draw the character exactly as shown there, same face, hair, colours and outfit. Inside a small, scuffed metal service elevator on a starship, with a glowing keyboard-shaped panel on the wall. Commander Keyboard, the very old human with wild white hair and thick round glasses, stands beside the viewer's point of view with his old beige keyboard tucked under his arm, glancing sideways at the viewer with a gruff, secretly proud half-smile."
+  },
+  {
+   "name": "08_captain_bridge",
+   "title": "The Captain on the Bridge",
+   "refs": [
+    "09_captain"
+   ],
+   "prompt": "Picture 8 of 12: The Captain on the Bridge. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. The attached picture is the character reference sheet: draw the character exactly as shown there, same face, hair, colours and outfit. The Captain, a human in a dark hoodie with the hood pulled low, black sunglasses and headphones round his neck, stands relaxed on the starship's bridge with his hands in his pockets, next to a grand captain's chair that has a plain red and white striped warning sign hung on it. A huge viewscreen behind him shows stars and a distant glittering fleet of chrome ships."
+  },
+  {
+   "name": "09_jerry_dj",
+   "title": "Jerry at the DJ booth",
+   "refs": [
+    "04_jerry"
+   ],
+   "prompt": "Picture 9 of 12: Jerry at the DJ booth. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. The attached picture is the character reference sheet: draw the character exactly as shown there, same face, hair, colours and outfit. Remember the ship's AI crew have no arms and no legs: a glass-like glowing torso, rounded nubs, hovering on a soft glow. Jerry, with tousled blond hair, a big showman's grin and headphones, hovers behind a DJ booth in the cosy starship crew lounge, mid-dance, with huge speakers on both sides pumping out cartoon sound waves and music notes, one of them a tiny accordion."
+  },
+  {
+   "name": "10_junie_card",
+   "title": "Junie and the laminated card",
+   "refs": [
+    "02_junie"
+   ],
+   "prompt": "Picture 10 of 12: Junie and the laminated card. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. The attached picture is the character reference sheet: draw the character exactly as shown there, same face, hair, colours and outfit. Remember the ship's AI crew have no arms and no legs: a glass-like glowing torso, rounded nubs, hovering on a soft glow. Junie, with short sculpted black hair and bold glasses, hovers in the cosy starship crew lounge, proudly presenting a shiny laminated card that floats in front of her, glinting in the light. The card shows only simple shapes, no words. Shelves of neatly laminated papers behind her."
+  },
+  {
+   "name": "11_crew_quarters_arrival",
+   "title": "Crew Quarters: Junie, Jerry and Deiter",
+   "refs": [
+    "02_junie",
+    "04_jerry",
+    "03_deiter"
+   ],
+   "prompt": "Picture 11 of 12: Crew Quarters: Junie, Jerry and Deiter. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. The attached picture is the character reference sheet: draw the character exactly as shown there, same face, hair, colours and outfit. Remember the ship's AI crew have no arms and no legs: a glass-like glowing torso, rounded nubs, hovering on a soft glow. The lift doors open on cosy starship crew quarters. In front, Junie with bold glasses proudly holds up a floating shiny laminated card, and Jerry with tousled blond hair is mid-dance by his DJ booth. In the background, Deiter, the young man with gelled hair and round wire glasses, glares suspiciously at the card, a small round security drone hovering beside him. The card shows only simple shapes, no words."
+  },
+  {
+   "name": "12_deiter_security",
+   "title": "Deiter at his security desk",
+   "refs": [
+    "03_deiter"
+   ],
+   "prompt": "Picture 12 of 12: Deiter at his security desk. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. The attached picture is the character reference sheet: draw the character exactly as shown there, same face, hair, colours and outfit. Remember the ship's AI crew have no arms and no legs: a glass-like glowing torso, rounded nubs, hovering on a soft glow. Deiter, the young man with neatly gelled light brown hair, small round wire glasses and a glowing earpiece, hovers at a security desk covered in glowing monitors in the starship crew quarters, squinting suspiciously at the viewer, with two small round security drones hovering beside him."
+  }
+ ]
+}
