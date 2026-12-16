@@ -1617,7 +1617,7 @@ KC.hub = {
             if (KC.state.archive.index >= list.length) KC.state.archive.index = 0;
             list.forEach((sc, i) => { content += `${i === KC.state.archive.index ? "> " : "  "}${sc.title}\n`; });
             const cur = list[KC.state.archive.index];
-            audioPrompt = `Story scenes. ${cur ? cur.title : "None yet"}, ${KC.state.archive.index + 1} of ${list.length}. Enter to play it.`;
+            audioPrompt = `${cur ? cur.title : "None yet"}, ${KC.state.archive.index + 1} of ${list.length}. Enter to play it.`;
         } else {
             header += "CATEGORY: ZONE MASTERY\n--------------------------------\n";
             if (zones.length === 0) {

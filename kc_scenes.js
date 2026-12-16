@@ -69,9 +69,24 @@ KC.scenes = {
     },
 
     // Scenes the Archive's replay list offers: the tutorial always, the rest once seen.
+    // v3.135.0 (Brian): in the order the player meets them, with short labels.
+    REPLAY_ORDER: ["tutorial", "hub_0", "ride_1", "hub_1", "ride_2", "hub_2", "ride_3", "hub_3", "ride_4", "hub_4", "ride_5", "hub_5"],
+    REPLAY_LABELS: {
+        tutorial: "Tutorial: Welcome aboard",
+        hub_0: "Amelia's Garbage Deck briefing",
+        ride_1: "Elevator to Crew Quarters",
+        ride_2: "Elevator to Engineering",
+        ride_3: "Elevator to Medbay",
+        ride_4: "Elevator to Tactical",
+        ride_5: "Elevator to the Bridge"
+    },
     replayList: function() {
         const all = GAME_DATA.scenes || {};
-        return Object.keys(all).filter(id => id === "tutorial" || this.seen(id)).map(id => ({ id: id, title: all[id].title || id }));
+        const order = this.REPLAY_ORDER;
+        const rank = id => { const i = order.indexOf(id); return i < 0 ? order.length : i; };
+        return Object.keys(all).filter(id => id === "tutorial" || this.seen(id))
+            .sort((a, b) => rank(a) - rank(b))
+            .map(id => ({ id: id, title: this.REPLAY_LABELS[id] || all[id].title || id }));
     },
 
     // --- Steps ---
@@ -462,6 +477,7 @@ KC.scenes = {
     // step with loop: key until a step with loop: "stop" or the scene ends.
     // Kept low so speech stays clear; the hub music fades out meanwhile.
     LOOP_VOLUME: 0.3,
+    MUZAK_STARTS: [0, 106.5, 234.1, 353.6],
     _startLoop: function(key) {
         const path = (GAME_DATA.audio_bank || {})[key];
         if (!path || (this._loopAudio && this._loopKey === key)) return;
@@ -469,6 +485,15 @@ KC.scenes = {
         const a = new Audio(path);
         a.loop = true;
         a.volume = this.LOOP_VOLUME;
+        // v3.135.0 (Brian): bcs_muzak holds his four elevator songs back to back;
+        // each ride starts on a different song, and the four loop on from there.
+        if (key === "bcs_muzak" && this.MUZAK_STARTS) {
+            const m = /^ride_(\d+)$/.exec(this.sceneId || "");
+            const n = m ? (+m[1] - 1) : Math.floor(Math.random() * this.MUZAK_STARTS.length);
+            const at = this.MUZAK_STARTS[n % this.MUZAK_STARTS.length];
+            const seek = () => { try { a.currentTime = at; } catch (e) {} };
+            if (a.readyState >= 1) seek(); else a.addEventListener("loadedmetadata", seek, { once: true });
+        }
         const p = a.play();
         if (p && typeof p.catch === "function") p.catch(() => {});
         this._loopAudio = a;

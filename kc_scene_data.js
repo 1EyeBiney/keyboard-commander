@@ -565,6 +565,7 @@ GAME_DATA.scenes.ride_2 = {
    ],
    "briefing_prompt": "Press Enter to continue.",
    "image_desc": "The lift rising up a shaft of glowing pipes, with Deiter's suspicious camera eye watching from the closing doors.",
+   "loop": "bcs_muzak",
    "sounds": [
     "sfx_lock_clunk"
    ]
@@ -857,6 +858,7 @@ GAME_DATA.scenes.ride_3 = {
     }
    ],
    "briefing_prompt": "Press Enter to continue.",
+   "loop": "bcs_muzak",
    "sounds": [
     "sfx_lift_close"
    ]
@@ -1115,6 +1117,7 @@ GAME_DATA.scenes.ride_4 = {
     }
    ],
    "briefing_prompt": "Press Enter to continue.",
+   "loop": "bcs_muzak",
    "sounds": [
     "sfx_lift_close"
    ]
@@ -1350,6 +1353,7 @@ GAME_DATA.scenes.ride_5 = {
    ],
    "briefing_prompt": "Press Enter to continue.",
    "image_desc": "Commander Keyboard and the player side by side in the lift, his old keyboard under his arm.",
+   "loop": "bcs_muzak",
    "sounds": [
     "sfx_lift_smooth"
    ]

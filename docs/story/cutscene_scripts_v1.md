@@ -151,7 +151,7 @@ Version 2 makes every ride longer and sillier, as Brian asked: more setup before
 
 **Step 1, the lift** (Snippy, Commander Keyboard, Amelia)
 
-Loop: bcs_muzak (Brian's silly elevator muzak, 16 December 2026; plays from the start of the ride until the polka takes over)
+Loop: bcs_muzak (Brian's four elevator muzak songs, looping, 16 December 2026; plays from the start of the ride until the polka takes over)
 
 > Sound: elevator doors close. A tinny chime that goes slightly flat.
 >
@@ -279,6 +279,8 @@ Prompt: Press Enter to go to the Crew Quarters Deck.
 
 **Step 1, the lift** (Deiter, Snippy, Commander Keyboard)
 
+Loop: bcs_muzak (Brian's four elevator muzak songs, looping; 16 December 2026)
+
 > Sound: the lift doors close. A heavy clunk of locks.
 >
 > **Deiter:** Ze security badge checks out. You may leave. I will be watching you. From here. Wiz my sensors. Which are excellent.
@@ -387,6 +389,8 @@ Prompt: Press Enter to go to the Engineering Deck.
 
 **Step 1, the lift** (Snippy, Commander Keyboard, Amelia)
 
+Loop: bcs_muzak (Brian's four elevator muzak songs, looping; 16 December 2026)
+
 > Sound: the lift doors close. Soft, calming waiting-room music.
 >
 > **Snippy:** Going up to Medbay. Please have your insurance card ready. We do not take insurance. We just like to see it.
@@ -485,6 +489,8 @@ Prompt: Press Enter to go to the Medbay Deck.
 
 **Step 1, the lift** (Snippy, Commander Keyboard, Amelia)
 
+Loop: bcs_muzak (Brian's four elevator muzak songs, looping; 16 December 2026)
+
 > Sound: lift doors close. Snippy hums a battle tune to herself.
 >
 > **Snippy:** Going up to Tactical. My favourite deck. My deck. The deck that proves I am a twelve-thruster tactical vessel.
@@ -578,6 +584,8 @@ Prompt: Press Enter to go to the Tactical Deck.
 **Music:** bcs_bridge, slow and grand: the last ride, then the Armada swelling in.
 
 **Step 1, the lift** (Commander Keyboard, Amelia)
+
+Loop: bcs_muzak (Brian's four elevator muzak songs, looping; 16 December 2026)
 
 > Sound: a quiet, smooth ride for once.
 >
