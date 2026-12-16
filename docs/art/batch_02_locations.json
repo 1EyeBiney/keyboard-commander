@@ -1,0 +1,97 @@
+{
+ "_comment": "Batch 2: locations with no characters, for cut scenes and deck hubs. Run in one Gemini chat in this order; download each picture in order into C:\\nbs\\kc\\art\\locations. Claude renames them by order and checks them. Uses the same 16:9 size as Blindness in the Bible.",
+ "folder": "art/locations",
+ "style": "Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. A location with no people, crew or creatures in it.",
+ "shots": [
+  {
+   "name": "01_ship_outside",
+   "for": "Tutorial, Amelia's welcome",
+   "prompt": "The Final Suggestion, a small teaching starship, seen from outside drifting among stars and a soft nebula: friendly and slightly battered, with patched hull plates and a few blinking lights, rounded and chunky, more school bus than battleship."
+  },
+  {
+   "name": "02_ship_cutaway",
+   "for": "Tutorial, the goal briefing",
+   "prompt": "A cutaway side view of the same friendly, chunky starship showing six decks stacked like a layer cake, each a different colour: a cluttered junk deck glowing warm red at the bottom, cosy cabins, an engine room of pipes, a bright white medical bay, a dark room of glowing screens, and a command bridge with a big window at the top."
+  },
+  {
+   "name": "03_blast_door",
+   "for": "Tutorial, the blast door",
+   "prompt": "A huge round metal blast door, closed, at the end of a dim starship corridor piled with junk: old cables, dented crates and broken gadgets. A small keypad glows beside the door."
+  },
+  {
+   "name": "04_garbage_deck",
+   "for": "Tutorial, the blast door opens; Garbage Deck",
+   "prompt": "A vast starship junk deck seen through a huge round doorway that has just rolled open: towering heaps of broken gadgets, chutes and conveyor belts, a warm red glow from a big furnace far in the distance. Half buried in the nearest heap is an old square computer floppy disk with a cartoon fish drawn on its label."
+  },
+  {
+   "name": "05_lift_inside",
+   "for": "Elevator ride 1, the lift",
+   "prompt": "Inside a small, scuffed metal service elevator on a starship: worn metal walls, a small glowing keyboard-shaped panel where the buttons used to be, and a dusty, cracked round speaker grille in the ceiling. Seen from inside, facing the closed doors."
+  },
+  {
+   "name": "06_lift_polka",
+   "for": "Elevator ride 1, the polka",
+   "prompt": "The same small, scuffed metal service elevator, now bouncing: the glowing keyboard panel flashing with dancing music notes and a tiny cartoon accordion, motion lines on the walls, everything jiggling."
+  },
+  {
+   "name": "07_lift_shaft",
+   "for": "Elevator ride 2, going down",
+   "prompt": "A small metal elevator car sinking down a tall shaft lined with glowing pipes and cables, seen from the side. Its doors are just closing, and through the gap a small round security camera eye glares suspiciously."
+  },
+  {
+   "name": "08_lift_freefall",
+   "for": "Elevator ride 2, free fall",
+   "prompt": "Inside the same small, scuffed service elevator in free fall: a round wall display spinning like a slot machine with blurred symbols, and loose papers, a coffee cup and a sock floating in the air."
+  },
+  {
+   "name": "09_lift_capslock",
+   "for": "Elevator ride 3, the caps lock",
+   "prompt": "Inside the same small, scuffed service elevator: one huge glowing square key light on the panel shines a bright alarm orange, and every display in the lift is blaring and flashing, as if the whole lift is shouting."
+  },
+  {
+   "name": "10_quarantine_door",
+   "for": "Elevator ride 3, Medbay quarantine",
+   "prompt": "A sealed quarantine door glowing red at the back of a bright, clean white medical bay on a starship, with tiny shiny bubbles drifting out from the gap under the door."
+  },
+  {
+   "name": "11_lift_red_alert",
+   "for": "Elevator ride 4, red alert",
+   "prompt": "Inside the same small, scuffed service elevator, bathed in red alert light, with sleek silhouettes of small flying drones streaking past a round porthole window."
+  },
+  {
+   "name": "12_bridge",
+   "for": "Elevator ride 5, the Bridge",
+   "prompt": "A starship command bridge: an empty, slightly too-grand captain's chair in the centre with a plain red and white striped warning sign hung on it, and a huge viewscreen filled with a glittering fleet of chrome ships in the distance."
+  },
+  {
+   "name": "13_crew_quarters",
+   "for": "Crew Quarters Deck",
+   "prompt": "Cosy starship crew quarters: a lounge with soft lighting, a DJ booth with speakers turned up far too loud, shelves of neatly laminated papers, and a door with a security scanner glaring at the room."
+  },
+  {
+   "name": "14_engineering",
+   "for": "Engineering Deck",
+   "prompt": "A starship engine room: a cavern of pipes, pistons and puffs of steam around a big glowing round core, with control panels covered in dials and number pads."
+  },
+  {
+   "name": "15_medbay",
+   "for": "Medbay Deck",
+   "prompt": "A bright, overcrowded starship medical bay: rows of beds and charging stations, a waiting area with flickering screens, and big glowing reboot buttons on the walls."
+  },
+  {
+   "name": "16_tactical",
+   "for": "Tactical Deck",
+   "prompt": "A dark starship tactical room full of glowing screens, a round targeting display in the middle showing tiny drones as dots, and stacks of crates in the corners because it is mostly storage now."
+  },
+  {
+   "name": "17_incinerator",
+   "for": "The Incinerator, Garbage Deck boss",
+   "prompt": "A huge, overheating starship incinerator: a round furnace door glowing orange, a jammed garbage chute above it overflowing with junk, warning lights flashing and steam venting."
+  },
+  {
+   "name": "18_earth_archive",
+   "for": "The Earth Archive",
+   "prompt": "A quiet, cosy starship library of old Earth: tall shelves of glowing data crystals, a round listening seat in the middle, and a big window showing a little blue planet far away."
+  }
+ ]
+}

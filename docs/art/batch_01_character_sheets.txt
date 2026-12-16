@@ -1,5 +1,5 @@
 Keyboard Commander, picture batch 1: character reference sheets.
-For each picture: copy the whole paragraph into Gemini, download the result, and save it in C:\nbs\kc\art\sheets with the name given. Then tell Claude, who checks it.
+Run all of these in one new Gemini chat, in this order. Download each picture into C:\nbs\kc\art\sheets as it comes. You do not need to rename them: Claude renames them by order and checks them.
 
 Picture 1 of 11: Amelia. Save as 01_amelia.
 
