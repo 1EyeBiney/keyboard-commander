@@ -18,7 +18,7 @@ SOUNDS = {'cs1_s1': ['lift_close'], 'cs1_s4': ['lift_up'], 'cs1_s8': ['music_cut
           'cs3_s1': ['lift_close'], 'cs3_s6': ['lift_open', 'waiting_room'],
           'cs4_s1': ['lift_close'], 'cs4_s2': ['klaxon'], 'cs4_s7': ['broadcast'], 'cs4_s9': ['signal_fizzle', 'lift_open'],
           'cs5_s1': ['lift_smooth'], 'cs5_s3': ['intercom'], 'cs5_s6': ['lift_open', 'bridge']}
-TUT_IDS = {'D00-04': 'tut_d0004', 'D00-04b': 'tut_d0004b', 'D00-19': 'tut_d0019', 'D00-27': 'tut_d0027', 'D00-28': 'tut_d0028'}
+TUT_IDS = {'D00-04': 'tut_d0004', 'D00-05': 'tut_d0005', 'D00-04b': 'tut_d0004b', 'D00-19': 'tut_d0019', 'D00-27': 'tut_d0027', 'D00-28': 'tut_d0028'}
 
 def clean_text(t):
     return re.sub(r'\s+', ' ', re.sub(r'\([^)]*\)', '', t)).strip()
@@ -54,7 +54,7 @@ def line_items(entries):
     out = []
     for e in entries:
         keys = [k for k in e['keys'] if k in have]
-        out.append({'clips': keys, 'text': f"{e['who']}: {e['text']}"})
+        out.append({'clips': keys, 'text': f"{e['who']}: {e['text']}", 'who': e['who']})
     return out
 
 def to_step(st, name):
@@ -124,6 +124,10 @@ js.append('''  ["D00-04", "D00-19", "D00-27"].forEach(id => {
     o.briefing = T[id].briefing; o.lines = T[id].lines; o.rank = "Cadet";
     if (id === "D00-27") o.briefing_prompt = "Press Enter to continue.";
   });
+  if (L["D00-05"] && T["D00-05"]) {
+    L["D00-05"].lines = [{ clips: ["audio/d00_tu_mix_01.mp3"], text: L["D00-05"].briefing, who: "mix" }].concat(T["D00-05"].lines);
+    L["D00-05"].briefing += "\\n\\n" + T["D00-05"].briefing;
+  }
   L["D00-04b"] = Object.assign({ id: "D00-04b", type: "tutorial", rank: "Cadet" }, T["D00-04b"]);
   L["D00-28"] = Object.assign({ id: "D00-28", type: "tutorial", rank: "Cadet" }, T["D00-28"]);
   const s = GAME_DATA.scenes.tutorial.steps;

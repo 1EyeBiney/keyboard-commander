@@ -57,7 +57,7 @@ The tutorial keeps all of its recordings except the four steps below. Its main j
 
 Today it says nothing about the ship. The new line names it, and Snippy plants the Tactical Deck joke.
 
-> **Amelia:** Good job, cadet. Welcome aboard The Final Suggestion, a teaching ship that carries lessons around the galaxy. The crew are all AIs, and not one of us has hands.
+> **Amelia:** Good job, cadet. Welcome aboard The Final Suggestion, a teaching ship that carries lessons around the galaxy. The crew are all AIs, and not one of us has hands. That includes Snippy, the AI who runs every system on this ship.
 >
 > **Snippy:** Correction. I am a twelve-thruster tactical vessel with emotion ports and an overly sensitive superstructure.
 >
@@ -84,6 +84,14 @@ Plays straight after D00-04, so every player knows the plan before typing a key.
 Prompt: Press Enter to continue.
 
 **Picture 1b:** A cutaway of the ship showing six decks stacked like a layer cake, the Garbage Deck glowing at the bottom and the Bridge at the top.
+
+### Step D00-05, Meet Snippy (keeps its recording, plus one new Amelia line after it)
+
+Added after Brian's playtest (16 December 2026), so players know Snippy is the AI that runs the ship. The recorded exchange plays first ("Hi, I'm Snippy. I'm the ship..."), then:
+
+> **Amelia:** She means she runs the engines, the doors and the lights. She takes it personally.
+
+Prompt: Press Enter to continue.
 
 ### Step D00-19, Code Breaking Intro (re-record, Amelia and Snippy)
 

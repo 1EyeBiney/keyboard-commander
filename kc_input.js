@@ -356,6 +356,7 @@ KC.input = {
             if (e.key === "ArrowDown") { KC.audio.playSound('click'); KC.hub.moveLineReader(1); }
             else if (e.key === "ArrowUp") { KC.audio.playSound('click'); KC.hub.moveLineReader(-1); }
             else if (e.key === "Escape") { this.flush(); KC.hub.enterHub(); }
+            else if (e.key === "Enter" && KC.state.lineReader && KC.state.lineReader.onEnter) { this.flush(); KC.state.lineReader.onEnter(); }
             return;
         }
 
@@ -704,11 +705,12 @@ KC.input = {
         if (KC.state.status === "ARCHIVE") {
             e.preventDefault(); 
             if (e.key === "ArrowRight" || e.key === "ArrowLeft") { 
-                KC.audio.playSound('click'); 
                 // v3.119.0: three tabs (history, zones, story scenes)
                 KC.state.archive.tab = (KC.state.archive.tab + (e.key === "ArrowRight" ? 1 : 2)) % 3;
                 KC.state.archive.index = 0; 
-                KC.hub.renderArchive(); 
+                // v3.123.0: a tab sound instead of the click, and the tab's name first
+                KC.audio.playTabSound(KC.state.archive.tab, e.key === "ArrowRight" ? 1 : -1);
+                KC.hub.renderArchive(false, true); 
             }
             else if (e.key === "ArrowDown") { KC.audio.playSound('click'); KC.hub.navigateArchiveContent(1); }
             else if (e.key === "ArrowUp") { KC.audio.playSound('click'); KC.hub.navigateArchiveContent(-1); }

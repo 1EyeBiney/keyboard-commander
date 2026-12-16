@@ -129,6 +129,7 @@ Object.assign(GAME_DATA.audio_bank, {
  "tut_d0004b_3": "audio/scenes/tut_d0004b_3.mp3",
  "tut_d0004b_4": "audio/scenes/tut_d0004b_4.mp3",
  "tut_d0004b_5": "audio/scenes/tut_d0004b_5.mp3",
+ "tut_d0005_1": "audio/scenes/tut_d0005_1.mp3",
  "tut_d0019_1": "audio/scenes/tut_d0019_1.mp3",
  "tut_d0019_2": "audio/scenes/tut_d0019_2.mp3",
  "tut_d0027_1": "audio/scenes/tut_d0027_1.mp3",
@@ -200,25 +201,29 @@ GAME_DATA.scenes.ride_1 = {
      "clips": [
       "cs1_s1_1"
      ],
-     "text": "Snippy: Welcome to the service elevator. Please keep your hands inside the lift at all times. Which, for most of this crew, is easy."
+     "text": "Snippy: Welcome to the service elevator. Please keep your hands inside the lift at all times. Which, for most of this crew, is easy.",
+     "who": "Snippy"
     },
     {
      "clips": [
       "cs1_s1_2"
      ],
-     "text": "Commander Keyboard: Hmph. Service elevator. I used to take the grand elevator. It had a carpet. And a little man who said \"going up\"."
+     "text": "Commander Keyboard: Hmph. Service elevator. I used to take the grand elevator. It had a carpet. And a little man who said \"going up\".",
+     "who": "Commander Keyboard"
     },
     {
      "clips": [
       "cs1_s1_3"
      ],
-     "text": "Amelia: The little man was Snippy."
+     "text": "Amelia: The little man was Snippy.",
+     "who": "Amelia"
     },
     {
      "clips": [
       "cs1_s1_4"
      ],
-     "text": "Snippy: I was a very good little man."
+     "text": "Snippy: I was a very good little man.",
+     "who": "Snippy"
     }
    ],
    "briefing_prompt": "Press Enter to continue.",
@@ -235,25 +240,29 @@ GAME_DATA.scenes.ride_1 = {
      "clips": [
       "cs1_s2_1"
      ],
-     "text": "Snippy: Bad news. Voice control is broken. The virus ate it. Crunched it right up. I can only take typed commands now."
+     "text": "Snippy: Bad news. Voice control is broken. The virus ate it. Crunched it right up. I can only take typed commands now.",
+     "who": "Snippy"
     },
     {
      "clips": [
       "cs1_s2_2"
      ],
-     "text": "Commander Keyboard: Typed commands. In my day the elevator had a crank. You turned it, it went up. You turned it the other way, you broke your wrist."
+     "text": "Commander Keyboard: Typed commands. In my day the elevator had a crank. You turned it, it went up. You turned it the other way, you broke your wrist.",
+     "who": "Commander Keyboard"
     },
     {
      "clips": [
       "cs1_s2_3"
      ],
-     "text": "Amelia: Cadet, you've learned the home row. The keys above it are the top row. Commander, show them."
+     "text": "Amelia: Cadet, you've learned the home row. The keys above it are the top row. Commander, show them.",
+     "who": "Amelia"
     },
     {
      "clips": [
       "cs1_s2_4"
      ],
-     "text": "Commander Keyboard: Fine. Reach up from the home row, then come straight back. Upstairs, and home again. Upstairs, and home. Never stay upstairs. Upstairs is where the trouble is."
+     "text": "Commander Keyboard: Fine. Reach up from the home row, then come straight back. Upstairs, and home again. Upstairs, and home. Never stay upstairs. Upstairs is where the trouble is.",
+     "who": "Commander Keyboard"
     }
    ],
    "briefing_prompt": "Press Enter to continue."
@@ -266,7 +275,8 @@ GAME_DATA.scenes.ride_1 = {
      "clips": [
       "cs1_s3_1"
      ],
-     "text": "Snippy: Command needed. Which way? Type up, and press Space."
+     "text": "Snippy: Command needed. Which way? Type up, and press Space.",
+     "who": "Snippy"
     }
    ],
    "sequence": "up ",
@@ -282,25 +292,29 @@ GAME_DATA.scenes.ride_1 = {
      "clips": [
       "cs1_s4_1"
      ],
-     "text": "Jerry: Welcome, welcome, WELCOME to Crew Quarters! I made you a playlist! It's called \"Songs for People in Small Metal Boxes\"!"
+     "text": "Jerry: Welcome, welcome, WELCOME to Crew Quarters! I made you a playlist! It's called \"Songs for People in Small Metal Boxes\"!",
+     "who": "Jerry"
     },
     {
      "clips": [
       "cs1_s4_2"
      ],
-     "text": "Snippy: Jerry has patched the welcome music into the lift. It is at maximum volume. It is always at maximum volume. I have asked him four hundred times."
+     "text": "Snippy: Jerry has patched the welcome music into the lift. It is at maximum volume. It is always at maximum volume. I have asked him four hundred times.",
+     "who": "Snippy"
     },
     {
      "clips": [
       "cs1_s4_3"
      ],
-     "text": "Jerry: Four hundred and ONE! I'm counting this one! Any requests, cadet?"
+     "text": "Jerry: Four hundred and ONE! I'm counting this one! Any requests, cadet?",
+     "who": "Jerry"
     },
     {
      "clips": [
       "cs1_s4_4"
      ],
-     "text": "Commander Keyboard: Polka. Nobody plays polka anymore. Type it, cadet. Polka."
+     "text": "Commander Keyboard: Polka. Nobody plays polka anymore. Type it, cadet. Polka.",
+     "who": "Commander Keyboard"
     }
    ],
    "briefing_prompt": "Press Enter to continue.",
@@ -324,31 +338,36 @@ GAME_DATA.scenes.ride_1 = {
      "clips": [
       "cs1_s6_1"
      ],
-     "text": "Jerry: POLKA! I didn't even know I HAD polka!"
+     "text": "Jerry: POLKA! I didn't even know I HAD polka!",
+     "who": "Jerry"
     },
     {
      "clips": [
       "cs1_s6_2"
      ],
-     "text": "Commander Keyboard: Ah. That's the stuff. My mother used to... no. No, that's too loud. That's far too loud."
+     "text": "Commander Keyboard: Ah. That's the stuff. My mother used to... no. No, that's too loud. That's far too loud.",
+     "who": "Commander Keyboard"
     },
     {
      "clips": [
       "cs1_s6_3"
      ],
-     "text": "Snippy: My walls are vibrating. I have a delicate superstructure."
+     "text": "Snippy: My walls are vibrating. I have a delicate superstructure.",
+     "who": "Snippy"
     },
     {
      "clips": [
       "cs1_s6_4"
      ],
-     "text": "Amelia: Cadet. Make it stop."
+     "text": "Amelia: Cadet. Make it stop.",
+     "who": "Amelia"
     },
     {
      "clips": [
       "cs1_s6_5"
      ],
-     "text": "Commander Keyboard: Type quiet. Every letter's upstairs. Hurry, before my teeth fall out. Again."
+     "text": "Commander Keyboard: Type quiet. Every letter's upstairs. Hurry, before my teeth fall out. Again.",
+     "who": "Commander Keyboard"
     }
    ],
    "briefing_prompt": "Press Enter to continue.",
@@ -372,25 +391,29 @@ GAME_DATA.scenes.ride_1 = {
       "cs1_s8_1b",
       "cs1_s8_1c"
      ],
-     "text": "Captain: Is that the new cadet? Good. Welcome aboard. I'd come down and meet you myself, but I'm letting my knuckles air-dry."
+     "text": "Captain: Is that the new cadet? Good. Welcome aboard. I'd come down and meet you myself, but I'm letting my knuckles air-dry.",
+     "who": "Captain"
     },
     {
      "clips": [
       "cs1_s8_2"
      ],
-     "text": "Snippy: Logged."
+     "text": "Snippy: Logged.",
+     "who": "Snippy"
     },
     {
      "clips": [
       "cs1_s8_3"
      ],
-     "text": "Amelia: That's the Captain. He's the only human aboard, and he has two perfectly good hands. He never types with either of them."
+     "text": "Amelia: That's the Captain. He's the only human aboard, and he has two perfectly good hands. He never types with either of them.",
+     "who": "Amelia"
     },
     {
      "clips": [
       "cs1_s8_4"
      ],
-     "text": "Snippy: I keep a list of his excuses. It is longer than the ship's manual. The ship's manual is me."
+     "text": "Snippy: I keep a list of his excuses. It is longer than the ship's manual. The ship's manual is me.",
+     "who": "Snippy"
     }
    ],
    "briefing_prompt": "Press Enter to continue.",
@@ -407,43 +430,50 @@ GAME_DATA.scenes.ride_1 = {
      "clips": [
       "cs1_s9_1"
      ],
-     "text": "Junie: Welcome to Crew Quarters, cadet. I made you a welcome card. It's triple laminated. The card inside is also laminated. It says \"Welcome\". Laminated."
+     "text": "Junie: Welcome to Crew Quarters, cadet. I made you a welcome card. It's triple laminated. The card inside is also laminated. It says \"Welcome\". Laminated.",
+     "who": "Junie"
     },
     {
      "clips": [
       "cs1_s9_2"
      ],
-     "text": "Amelia: That's Lieutenant Junie, our navigator. She laminates everything. And the music was Ensign Jerry, our morale officer and DJ. His volume knob only has one setting."
+     "text": "Amelia: That's Lieutenant Junie, our navigator. She laminates everything. And the music was Ensign Jerry, our morale officer and DJ. His volume knob only has one setting.",
+     "who": "Amelia"
     },
     {
      "clips": [
       "cs1_s9_3"
      ],
-     "text": "Jerry: MAXIMUM!"
+     "text": "Jerry: MAXIMUM!",
+     "who": "Jerry"
     },
     {
      "clips": [
       "cs1_s9_4"
      ],
-     "text": "Deiter: And I have locked ze lift behind you. There has been a breach. Everyone is a suspect. Including you. Especially you. Also ze card."
+     "text": "Deiter: And I have locked ze lift behind you. There has been a breach. Everyone is a suspect. Including you. Especially you. Also ze card.",
+     "who": "Deiter"
     },
     {
      "clips": [
       "cs1_s9_5"
      ],
-     "text": "Junie: The card is not a suspect."
+     "text": "Junie: The card is not a suspect.",
+     "who": "Junie"
     },
     {
      "clips": [
       "cs1_s9_6"
      ],
-     "text": "Deiter: Zat is exactly what a guilty card would say."
+     "text": "Deiter: Zat is exactly what a guilty card would say.",
+     "who": "Deiter"
     },
     {
      "clips": [
       "cs1_s9_7"
      ],
-     "text": "Amelia: Lieutenant Deiter, head of security. He suspects everyone. He means hello."
+     "text": "Amelia: Lieutenant Deiter, head of security. He suspects everyone. He means hello.",
+     "who": "Amelia"
     }
    ],
    "briefing_prompt": "Press Enter to go to the Crew Quarters Deck.",
@@ -467,19 +497,22 @@ GAME_DATA.scenes.ride_2 = {
      "clips": [
       "cs2_s1_1"
      ],
-     "text": "Deiter: Ze security badge checks out. You may leave. I will be watching you. From here. Wiz my sensors. Which are excellent."
+     "text": "Deiter: Ze security badge checks out. You may leave. I will be watching you. From here. Wiz my sensors. Which are excellent.",
+     "who": "Deiter"
     },
     {
      "clips": [
       "cs2_s1_2"
      ],
-     "text": "Snippy: Going down to Engineering. Please hold on to something. If you have something to hold with."
+     "text": "Snippy: Going down to Engineering. Please hold on to something. If you have something to hold with.",
+     "who": "Snippy"
     },
     {
      "clips": [
       "cs2_s1_3"
      ],
-     "text": "Commander Keyboard: I've never trusted this lift going down. Down is where the basement is. Nothing good was ever kept in a basement."
+     "text": "Commander Keyboard: I've never trusted this lift going down. Down is where the basement is. Nothing good was ever kept in a basement.",
+     "who": "Commander Keyboard"
     }
    ],
    "briefing_prompt": "Press Enter to continue.",
@@ -496,25 +529,29 @@ GAME_DATA.scenes.ride_2 = {
      "clips": [
       "cs2_s2_1"
      ],
-     "text": "Snippy: Warning. The virus has scrambled the floor numbers. We are falling between decks and I do not know which deck is which and I cannot find the end of this sentence because"
+     "text": "Snippy: Warning. The virus has scrambled the floor numbers. We are falling between decks and I do not know which deck is which and I cannot find the end of this sentence because",
+     "who": "Snippy"
     },
     {
      "clips": [
       "cs2_s2_2"
      ],
-     "text": "Commander Keyboard: She can't finish a sentence. She's lost her full stops."
+     "text": "Commander Keyboard: She can't finish a sentence. She's lost her full stops.",
+     "who": "Commander Keyboard"
     },
     {
      "clips": [
       "cs2_s2_3"
      ],
-     "text": "Amelia: Commander, we're falling."
+     "text": "Amelia: Commander, we're falling.",
+     "who": "Amelia"
     },
     {
      "clips": [
       "cs2_s2_4"
      ],
-     "text": "Commander Keyboard: I know we're falling, Amelia. I'm falling too. I'm just falling calmly."
+     "text": "Commander Keyboard: I know we're falling, Amelia. I'm falling too. I'm just falling calmly.",
+     "who": "Commander Keyboard"
     }
    ],
    "briefing_prompt": "Press Enter to continue.",
@@ -531,7 +568,8 @@ GAME_DATA.scenes.ride_2 = {
      "clips": [
       "cs2_s3_1"
      ],
-     "text": "Commander Keyboard: Period's in the basement, cadet. The bottom row. Give her one, before she runs out of breath. She doesn't breathe. Give her one anyway."
+     "text": "Commander Keyboard: Period's in the basement, cadet. The bottom row. Give her one, before she runs out of breath. She doesn't breathe. Give her one anyway.",
+     "who": "Commander Keyboard"
     }
    ],
    "after_lines": [
@@ -539,7 +577,8 @@ GAME_DATA.scenes.ride_2 = {
      "clips": [
       "cs2_s3_2"
      ],
-     "text": "Snippy: Thank you. That was very uncomfortable. It was like a sneeze that would not come out."
+     "text": "Snippy: Thank you. That was very uncomfortable. It was like a sneeze that would not come out.",
+     "who": "Snippy"
     }
    ],
    "sequence": ".",
@@ -555,13 +594,15 @@ GAME_DATA.scenes.ride_2 = {
      "clips": [
       "cs2_s4_1"
      ],
-     "text": "Snippy: Now we must stop the lift. I need a deck number. Engineering is deck two. I think. The numbers are very wobbly."
+     "text": "Snippy: Now we must stop the lift. I need a deck number. Engineering is deck two. I think. The numbers are very wobbly.",
+     "who": "Snippy"
     },
     {
      "clips": [
       "cs2_s4_2"
      ],
-     "text": "Commander Keyboard: Numbers live above the top row. The attic. Reach high, cadet. Type 2."
+     "text": "Commander Keyboard: Numbers live above the top row. The attic. Reach high, cadet. Type 2.",
+     "who": "Commander Keyboard"
     }
    ],
    "sequence": "2",
@@ -577,13 +618,15 @@ GAME_DATA.scenes.ride_2 = {
      "clips": [
       "cs2_s5_1"
      ],
-     "text": "Snippy: Deck two confirmed and now I cannot stop talking because there are no pauses anywhere and I have so many thoughts about the floor numbers and the virus and Jerry's polka and"
+     "text": "Snippy: Deck two confirmed and now I cannot stop talking because there are no pauses anywhere and I have so many thoughts about the floor numbers and the virus and Jerry's polka and",
+     "who": "Snippy"
     },
     {
      "clips": [
       "cs2_s5_2"
      ],
-     "text": "Commander Keyboard: Comma. She needs a comma. The basement again, cadet."
+     "text": "Commander Keyboard: Comma. She needs a comma. The basement again, cadet.",
+     "who": "Commander Keyboard"
     }
    ],
    "after_lines": [
@@ -591,7 +634,8 @@ GAME_DATA.scenes.ride_2 = {
      "clips": [
       "cs2_s5_3"
      ],
-     "text": "Snippy: Ah. A pause. Lovely. I had forgotten what those feel like."
+     "text": "Snippy: Ah. A pause. Lovely. I had forgotten what those feel like.",
+     "who": "Snippy"
     }
    ],
    "sequence": ",",
@@ -610,19 +654,22 @@ GAME_DATA.scenes.ride_2 = {
      "clips": [
       "cs2_s6_1"
      ],
-     "text": "V-Ger: Greetings, cadet. I am Commander V-Ger, science officer. Please speak calmly. Fluffernaut, my research companion, does not care for loud noises. Or big emotions. Or engines. Or falling elevators."
+     "text": "V-Ger: Greetings, cadet. I am Commander V-Ger, science officer. Please speak calmly. Fluffernaut, my research companion, does not care for loud noises. Or big emotions. Or engines. Or falling elevators.",
+     "who": "V-Ger"
     },
     {
      "clips": [
       "cs2_s6_2"
      ],
-     "text": "Amelia: V-Ger stands for VoiceOver Gesture Enabled Robot. Don't ask her to demonstrate."
+     "text": "Amelia: V-Ger stands for VoiceOver Gesture Enabled Robot. Don't ask her to demonstrate.",
+     "who": "Amelia"
     },
     {
      "clips": [
       "cs2_s6_3"
      ],
-     "text": "V-Ger: Fluffernaut's collar can play soothing sounds. But the button is a keyboard, because I am a scientist. Please type calm. Gently."
+     "text": "V-Ger: Fluffernaut's collar can play soothing sounds. But the button is a keyboard, because I am a scientist. Please type calm. Gently.",
+     "who": "V-Ger"
     }
    ],
    "briefing_prompt": "Press Enter to continue.",
@@ -647,37 +694,43 @@ GAME_DATA.scenes.ride_2 = {
      "clips": [
       "cs2_s8_1"
      ],
-     "text": "V-Ger: Excellent. His heart rate is down to a gentle four hundred."
+     "text": "V-Ger: Excellent. His heart rate is down to a gentle four hundred.",
+     "who": "V-Ger"
     },
     {
      "clips": [
       "cs2_s8_2"
      ],
-     "text": "Commander Keyboard: I set up the Core's codes myself, you know. Decades ago. Six numbers. Very secure. Hmm. Now what were they..."
+     "text": "Commander Keyboard: I set up the Core's codes myself, you know. Decades ago. Six numbers. Very secure. Hmm. Now what were they...",
+     "who": "Commander Keyboard"
     },
     {
      "clips": [
       "cs2_s8_3"
      ],
-     "text": "Amelia: He's forgotten them."
+     "text": "Amelia: He's forgotten them.",
+     "who": "Amelia"
     },
     {
      "clips": [
       "cs2_s8_4"
      ],
-     "text": "Commander Keyboard: I haven't forgotten them. I've stored them somewhere very safe."
+     "text": "Commander Keyboard: I haven't forgotten them. I've stored them somewhere very safe.",
+     "who": "Commander Keyboard"
     },
     {
      "clips": [
       "cs2_s8_5"
      ],
-     "text": "Snippy: He wrote them on a sticky note. The sticky note fell in the incinerator in nineteen ninety something."
+     "text": "Snippy: He wrote them on a sticky note. The sticky note fell in the incinerator in nineteen ninety something.",
+     "who": "Snippy"
     },
     {
      "clips": [
       "cs2_s8_6"
      ],
-     "text": "Amelia: Welcome to Engineering."
+     "text": "Amelia: Welcome to Engineering.",
+     "who": "Amelia"
     }
    ],
    "briefing_prompt": "Press Enter to go to the Engineering Deck.",
@@ -700,25 +753,29 @@ GAME_DATA.scenes.ride_3 = {
      "clips": [
       "cs3_s1_1"
      ],
-     "text": "Snippy: Going down to Medbay. Please have your insurance card ready. We do not take insurance. We just like to see it."
+     "text": "Snippy: Going down to Medbay. Please have your insurance card ready. We do not take insurance. We just like to see it.",
+     "who": "Snippy"
     },
     {
      "clips": [
       "cs3_s1_2"
      ],
-     "text": "Commander Keyboard: Medbay. Hmph. Didja will want to look at my hands. My hands are fine. I've had these hands for years."
+     "text": "Commander Keyboard: Medbay. Hmph. Didja will want to look at my hands. My hands are fine. I've had these hands for years.",
+     "who": "Commander Keyboard"
     },
     {
      "clips": [
       "cs3_s1_3"
      ],
-     "text": "Amelia: You've missed forty checkups, Commander."
+     "text": "Amelia: You've missed forty checkups, Commander.",
+     "who": "Amelia"
     },
     {
      "clips": [
       "cs3_s1_4"
      ],
-     "text": "Commander Keyboard: Thirty nine. One of them I hid in the cupboard."
+     "text": "Commander Keyboard: Thirty nine. One of them I hid in the cupboard.",
+     "who": "Commander Keyboard"
     }
    ],
    "briefing_prompt": "Press Enter to continue.",
@@ -734,7 +791,8 @@ GAME_DATA.scenes.ride_3 = {
      "clips": [
       "cs3_s2_1"
      ],
-     "text": "Snippy: ALERT. CAPS LOCK IS STUCK. EVERYTHING I SAY IS NOW VERY LOUD AND VERY RUDE. I AM SO SORRY. THAT WAS ALSO RUDE. EVERYTHING IS RUDE NOW."
+     "text": "Snippy: ALERT. CAPS LOCK IS STUCK. EVERYTHING I SAY IS NOW VERY LOUD AND VERY RUDE. I AM SO SORRY. THAT WAS ALSO RUDE. EVERYTHING IS RUDE NOW.",
+     "who": "Snippy"
     }
    ],
    "briefing_prompt": "Press Enter to continue.",
@@ -748,25 +806,29 @@ GAME_DATA.scenes.ride_3 = {
      "clips": [
       "cs3_s3_1"
      ],
-     "text": "Amelia: Caps Lock shouts. Polite capitals use Shift. Hold Shift with one hand and press the letter with the other. Opposite hands, always."
+     "text": "Amelia: Caps Lock shouts. Polite capitals use Shift. Hold Shift with one hand and press the letter with the other. Opposite hands, always.",
+     "who": "Amelia"
     },
     {
      "clips": [
       "cs3_s3_2"
      ],
-     "text": "Commander Keyboard: I only ever use the left Shift. Fifty years. Never needed the other one. The right Shift is for show-offs."
+     "text": "Commander Keyboard: I only ever use the left Shift. Fifty years. Never needed the other one. The right Shift is for show-offs.",
+     "who": "Commander Keyboard"
     },
     {
      "clips": [
       "cs3_s3_3"
      ],
-     "text": "Amelia: That's why Doctor Didja diagnosed you with Left Shift Syndrome."
+     "text": "Amelia: That's why Doctor Didja diagnosed you with Left Shift Syndrome.",
+     "who": "Amelia"
     },
     {
      "clips": [
       "cs3_s3_4"
      ],
-     "text": "Commander Keyboard: It's not a syndrome. It's a lifestyle."
+     "text": "Commander Keyboard: It's not a syndrome. It's a lifestyle.",
+     "who": "Commander Keyboard"
     }
    ],
    "briefing_prompt": "Press Enter to continue."
@@ -779,7 +841,8 @@ GAME_DATA.scenes.ride_3 = {
      "clips": [
       "cs3_s4_1"
      ],
-     "text": "Snippy: TO TURN OFF THE SHOUTING, I NEED A POLITE GREETING. Type Hello with a capital H. H is a right-hand letter, so hold the LEFT Shift."
+     "text": "Snippy: TO TURN OFF THE SHOUTING, I NEED A POLITE GREETING. Type Hello with a capital H. H is a right-hand letter, so hold the LEFT Shift.",
+     "who": "Snippy"
     }
    ],
    "after_lines": [
@@ -787,7 +850,8 @@ GAME_DATA.scenes.ride_3 = {
      "clips": [
       "cs3_s4_2"
      ],
-     "text": "Snippy: Thank you. Much quieter. I apologise for everything I said in capitals. Except the part about insurance."
+     "text": "Snippy: Thank you. Much quieter. I apologise for everything I said in capitals. Except the part about insurance.",
+     "who": "Snippy"
     }
    ],
    "sequence": "Hello ",
@@ -803,13 +867,15 @@ GAME_DATA.scenes.ride_3 = {
      "clips": [
       "cs3_s5_1"
      ],
-     "text": "Snippy: Now the doctor's name, so the doors know we have an appointment. Didja, with a capital D. D is a left-hand letter, so this time hold the RIGHT Shift."
+     "text": "Snippy: Now the doctor's name, so the doors know we have an appointment. Didja, with a capital D. D is a left-hand letter, so this time hold the RIGHT Shift.",
+     "who": "Snippy"
     },
     {
      "clips": [
       "cs3_s5_2"
      ],
-     "text": "Commander Keyboard: The right one? Ack. Fine. Show me how, cadet. I'll just watch. From a safe distance."
+     "text": "Commander Keyboard: The right one? Ack. Fine. Show me how, cadet. I'll just watch. From a safe distance.",
+     "who": "Commander Keyboard"
     }
    ],
    "sequence": "Didja ",
@@ -825,37 +891,43 @@ GAME_DATA.scenes.ride_3 = {
      "clips": [
       "cs3_s6_1"
      ],
-     "text": "Didja: Ah, a new patient! Have you tried turning yourself off and on again?"
+     "text": "Didja: Ah, a new patient! Have you tried turning yourself off and on again?",
+     "who": "Didja"
     },
     {
      "clips": [
       "cs3_s6_2"
      ],
-     "text": "Amelia: Cadet, this is Doctor Didja Reboot, the ship's doctor. His cure for everything is a reboot."
+     "text": "Amelia: Cadet, this is Doctor Didja Reboot, the ship's doctor. His cure for everything is a reboot.",
+     "who": "Amelia"
     },
     {
      "clips": [
       "cs3_s6_3"
      ],
-     "text": "Didja: And it works every time! Mostly. Sometimes. Commander! You're here! Your checkup is forty visits overdue!"
+     "text": "Didja: And it works every time! Mostly. Sometimes. Commander! You're here! Your checkup is forty visits overdue!",
+     "who": "Didja"
     },
     {
      "clips": [
       "cs3_s6_4"
      ],
-     "text": "Commander Keyboard: Thirty nine."
+     "text": "Commander Keyboard: Thirty nine.",
+     "who": "Commander Keyboard"
     },
     {
      "clips": [
       "cs3_s6_5"
      ],
-     "text": "Didja: And you never said sorry for the time you hid in my supply cupboard and ate my tongue depressors."
+     "text": "Didja: And you never said sorry for the time you hid in my supply cupboard and ate my tongue depressors.",
+     "who": "Didja"
     },
     {
      "clips": [
       "cs3_s6_6"
      ],
-     "text": "Commander Keyboard: I thought they were biscuits. I'm not saying sorry. My hands are tired. The cadet can type it for me."
+     "text": "Commander Keyboard: I thought they were biscuits. I'm not saying sorry. My hands are tired. The cadet can type it for me.",
+     "who": "Commander Keyboard"
     }
    ],
    "briefing_prompt": "Press Enter to continue.",
@@ -873,7 +945,8 @@ GAME_DATA.scenes.ride_3 = {
      "clips": [
       "cs3_s7_1"
      ],
-     "text": "Snippy: For the record, I will log this as an apology from the Commander, typed by a cadet, under protest. Type Sorry, with a capital S. S is a left-hand letter, so the RIGHT Shift again."
+     "text": "Snippy: For the record, I will log this as an apology from the Commander, typed by a cadet, under protest. Type Sorry, with a capital S. S is a left-hand letter, so the RIGHT Shift again.",
+     "who": "Snippy"
     }
    ],
    "sequence": "Sorry ",
@@ -889,31 +962,36 @@ GAME_DATA.scenes.ride_3 = {
      "clips": [
       "cs3_s8_1"
      ],
-     "text": "Didja: Apology accepted! I'll reboot it into my files. Now, Commander, one more thing. Something in quarantine has been asking for you by name."
+     "text": "Didja: Apology accepted! I'll reboot it into my files. Now, Commander, one more thing. Something in quarantine has been asking for you by name.",
+     "who": "Didja"
     },
     {
      "clips": [
       "cs3_s8_2"
      ],
-     "text": "Commander Keyboard: Hmm? What sort of something?"
+     "text": "Commander Keyboard: Hmm? What sort of something?",
+     "who": "Commander Keyboard"
     },
     {
      "clips": [
       "cs3_s8_3"
      ],
-     "text": "Didja: It sounds like... bubbles."
+     "text": "Didja: It sounds like... bubbles.",
+     "who": "Didja"
     },
     {
      "clips": [
       "cs3_s8_4"
      ],
-     "text": "Commander Keyboard: Nothing. Probably nothing. Lots of things sound like bubbles."
+     "text": "Commander Keyboard: Nothing. Probably nothing. Lots of things sound like bubbles.",
+     "who": "Commander Keyboard"
     },
     {
      "clips": [
       "cs3_s8_5"
      ],
-     "text": "Snippy: Logged. The Commander is sweating. He does not normally sweat."
+     "text": "Snippy: Logged. The Commander is sweating. He does not normally sweat.",
+     "who": "Snippy"
     }
    ],
    "briefing_prompt": "Press Enter to go to the Medbay Deck.",
@@ -933,25 +1011,29 @@ GAME_DATA.scenes.ride_4 = {
      "clips": [
       "cs4_s1_1"
      ],
-     "text": "Snippy: Going down to Tactical. My favourite deck. My deck. The deck that proves I am a twelve-thruster tactical vessel."
+     "text": "Snippy: Going down to Tactical. My favourite deck. My deck. The deck that proves I am a twelve-thruster tactical vessel.",
+     "who": "Snippy"
     },
     {
      "clips": [
       "cs4_s1_2"
      ],
-     "text": "Amelia: It's mostly storage now, Snippy."
+     "text": "Amelia: It's mostly storage now, Snippy.",
+     "who": "Amelia"
     },
     {
      "clips": [
       "cs4_s1_3"
      ],
-     "text": "Snippy: It is TACTICAL storage."
+     "text": "Snippy: It is TACTICAL storage.",
+     "who": "Snippy"
     },
     {
      "clips": [
       "cs4_s1_4"
      ],
-     "text": "Commander Keyboard: I've been down there once. There was a laser cannon. Someone had laminated it."
+     "text": "Commander Keyboard: I've been down there once. There was a laser cannon. Someone had laminated it.",
+     "who": "Commander Keyboard"
     }
    ],
    "briefing_prompt": "Press Enter to continue.",
@@ -967,19 +1049,22 @@ GAME_DATA.scenes.ride_4 = {
      "clips": [
       "cs4_s2_1"
      ],
-     "text": "Snippy: RED ALERT. Chrome Armada drones detected. Finally. FINALLY. Somebody is attacking the twelve-thruster tactical vessel. I have waited my whole life for this."
+     "text": "Snippy: RED ALERT. Chrome Armada drones detected. Finally. FINALLY. Somebody is attacking the twelve-thruster tactical vessel. I have waited my whole life for this.",
+     "who": "Snippy"
     },
     {
      "clips": [
       "cs4_s2_2"
      ],
-     "text": "Commander Keyboard: She's enjoying this."
+     "text": "Commander Keyboard: She's enjoying this.",
+     "who": "Commander Keyboard"
     },
     {
      "clips": [
       "cs4_s2_3"
      ],
-     "text": "Snippy: I am not enjoying this. I am taking it very seriously. Pew pew."
+     "text": "Snippy: I am not enjoying this. I am taking it very seriously. Pew pew.",
+     "who": "Snippy"
     }
    ],
    "briefing_prompt": "Press Enter to continue.",
@@ -996,19 +1081,22 @@ GAME_DATA.scenes.ride_4 = {
      "clips": [
       "cs4_s3_1"
      ],
-     "text": "Snippy: Wait. They scratched my paint. Those shiny little... I am so angry my swear filter has blown. Bleep. Bleep bleep."
+     "text": "Snippy: Wait. They scratched my paint. Those shiny little... I am so angry my swear filter has blown. Bleep. Bleep bleep.",
+     "who": "Snippy"
     },
     {
      "clips": [
       "cs4_s3_2"
      ],
-     "text": "Amelia: When Snippy swears, it comes out as symbols. They're on the number row, with Shift. Type each one she bleeps, so the battle log is accurate."
+     "text": "Amelia: When Snippy swears, it comes out as symbols. They're on the number row, with Shift. Type each one she bleeps, so the battle log is accurate.",
+     "who": "Amelia"
     },
     {
      "clips": [
       "cs4_s3_3"
      ],
-     "text": "Commander Keyboard: In my day we didn't swear in symbols. We swore in Morse code. Took much longer. Very calming."
+     "text": "Commander Keyboard: In my day we didn't swear in symbols. We swore in Morse code. Took much longer. Very calming.",
+     "who": "Commander Keyboard"
     }
    ],
    "briefing_prompt": "Press Enter to continue."
@@ -1021,7 +1109,8 @@ GAME_DATA.scenes.ride_4 = {
      "clips": [
       "cs4_s4_1"
      ],
-     "text": "Snippy: Bleep! That one is an exclamation point. Shift and 1."
+     "text": "Snippy: Bleep! That one is an exclamation point. Shift and 1.",
+     "who": "Snippy"
     }
    ],
    "sequence": "!",
@@ -1037,7 +1126,8 @@ GAME_DATA.scenes.ride_4 = {
      "clips": [
       "cs4_s5_1"
      ],
-     "text": "Snippy: Bleep bleep! At sign, Shift and 2. Then a dollar sign, Shift and 4. Because they will PAY for that paint job."
+     "text": "Snippy: Bleep bleep! At sign, Shift and 2. Then a dollar sign, Shift and 4. Because they will PAY for that paint job.",
+     "who": "Snippy"
     }
    ],
    "sequence": "@$",
@@ -1053,13 +1143,15 @@ GAME_DATA.scenes.ride_4 = {
      "clips": [
       "cs4_s6_1"
      ],
-     "text": "Snippy: And for the drones, my strongest word. Hash, Shift and 3. Percent, Shift and 5. Ampersand, Shift and 7. Exclamation point."
+     "text": "Snippy: And for the drones, my strongest word. Hash, Shift and 3. Percent, Shift and 5. Ampersand, Shift and 7. Exclamation point.",
+     "who": "Snippy"
     },
     {
      "clips": [
       "cs4_s6_2"
      ],
-     "text": "Commander Keyboard: Snippy! Language! ...Type it, cadet. Type the whole thing."
+     "text": "Commander Keyboard: Snippy! Language! ...Type it, cadet. Type the whole thing.",
+     "who": "Commander Keyboard"
     }
    ],
    "sequence": "#%&!",
@@ -1075,25 +1167,29 @@ GAME_DATA.scenes.ride_4 = {
      "clips": [
       "cs4_s7_1"
      ],
-     "text": "Snippy: Incoming message from the drones. It says: SURRENDER, TEACHING SHIP."
+     "text": "Snippy: Incoming message from the drones. It says: SURRENDER, TEACHING SHIP.",
+     "who": "Snippy"
     },
     {
      "clips": [
       "cs4_s7_2"
      ],
-     "text": "Amelia: We should answer carefully."
+     "text": "Amelia: We should answer carefully.",
+     "who": "Amelia"
     },
     {
      "clips": [
       "cs4_s7_3"
      ],
-     "text": "Snippy: I have a reply. One character. A question mark. As in, \"who, me?\" Hold the left Shift, and press slash, down by your right little finger."
+     "text": "Snippy: I have a reply. One character. A question mark. As in, \"who, me?\" Hold the left Shift, and press slash, down by your right little finger.",
+     "who": "Snippy"
     },
     {
      "clips": [
       "cs4_s7_4"
      ],
-     "text": "Commander Keyboard: Ha. Cheeky. I like it. Don't tell her I like it."
+     "text": "Commander Keyboard: Ha. Cheeky. I like it. Don't tell her I like it.",
+     "who": "Commander Keyboard"
     }
    ],
    "briefing_prompt": "Press Enter to continue.",
@@ -1117,19 +1213,22 @@ GAME_DATA.scenes.ride_4 = {
      "clips": [
       "cs4_s9_1"
      ],
-     "text": "Snippy: They have retreated. To regroup. Out of fear. Of my question mark."
+     "text": "Snippy: They have retreated. To regroup. Out of fear. Of my question mark.",
+     "who": "Snippy"
     },
     {
      "clips": [
       "cs4_s9_2"
      ],
-     "text": "Snippy: Welcome to MY deck. The Tactical Deck. Where I am finally appreciated."
+     "text": "Snippy: Welcome to MY deck. The Tactical Deck. Where I am finally appreciated.",
+     "who": "Snippy"
     },
     {
      "clips": [
       "cs4_s9_3"
      ],
-     "text": "Commander Keyboard: Cadet. You and me, then. Side by side. Don't slow me down. And don't touch the laminated cannon."
+     "text": "Commander Keyboard: Cadet. You and me, then. Side by side. Don't slow me down. And don't touch the laminated cannon.",
+     "who": "Commander Keyboard"
     }
    ],
    "briefing_prompt": "Press Enter to go to the Tactical Deck.",
@@ -1153,19 +1252,22 @@ GAME_DATA.scenes.ride_5 = {
      "clips": [
       "cs5_s1_1"
      ],
-     "text": "Commander Keyboard: Last ride up to the Bridge as the ship's typist. Hmm. Fifty years."
+     "text": "Commander Keyboard: Last ride up to the Bridge as the ship's typist. Hmm. Fifty years.",
+     "who": "Commander Keyboard"
     },
     {
      "clips": [
       "cs5_s1_2"
      ],
-     "text": "Amelia: You could stay on, you know."
+     "text": "Amelia: You could stay on, you know.",
+     "who": "Amelia"
     },
     {
      "clips": [
       "cs5_s1_3"
      ],
-     "text": "Commander Keyboard: My hands are tired, Amelia. Didja says so. And for once Didja didn't try to reboot them. That's how I knew it was serious."
+     "text": "Commander Keyboard: My hands are tired, Amelia. Didja says so. And for once Didja didn't try to reboot them. That's how I knew it was serious.",
+     "who": "Commander Keyboard"
     }
    ],
    "briefing_prompt": "Press Enter to continue.",
@@ -1182,31 +1284,36 @@ GAME_DATA.scenes.ride_5 = {
      "clips": [
       "cs5_s2_1"
      ],
-     "text": "Commander Keyboard: I remember my first ride up. The Captain shook my hand. Only time I ever saw him use it."
+     "text": "Commander Keyboard: I remember my first ride up. The Captain shook my hand. Only time I ever saw him use it.",
+     "who": "Commander Keyboard"
     },
     {
      "clips": [
       "cs5_s2_2"
      ],
-     "text": "Snippy: I have the footage. He used his left hand. He apologised to it afterwards."
+     "text": "Snippy: I have the footage. He used his left hand. He apologised to it afterwards.",
+     "who": "Snippy"
     },
     {
      "clips": [
       "cs5_s2_3"
      ],
-     "text": "Commander Keyboard: And now there's a cadet. The cadet types now. If the cadet passes my exam."
+     "text": "Commander Keyboard: And now there's a cadet. The cadet types now. If the cadet passes my exam.",
+     "who": "Commander Keyboard"
     },
     {
      "clips": [
       "cs5_s2_4"
      ],
-     "text": "Amelia: The cadet will pass."
+     "text": "Amelia: The cadet will pass.",
+     "who": "Amelia"
     },
     {
      "clips": [
       "cs5_s2_5"
      ],
-     "text": "Commander Keyboard: Hmph. We'll see. Fingers on F and J."
+     "text": "Commander Keyboard: Hmph. We'll see. Fingers on F and J.",
+     "who": "Commander Keyboard"
     }
    ],
    "briefing_prompt": "Press Enter to continue."
@@ -1221,25 +1328,29 @@ GAME_DATA.scenes.ride_5 = {
       "cs5_s3_1b",
       "cs5_s3_1c"
      ],
-     "text": "Captain: Commander, cadet, this is the Captain. I'd come up and type this myself, but my pinky is on a union-mandated break."
+     "text": "Captain: Commander, cadet, this is the Captain. I'd come up and type this myself, but my pinky is on a union-mandated break.",
+     "who": "Captain"
     },
     {
      "clips": [
       "cs5_s3_2"
      ],
-     "text": "Snippy: Logged. That is excuse number four hundred and twelve."
+     "text": "Snippy: Logged. That is excuse number four hundred and twelve.",
+     "who": "Snippy"
     },
     {
      "clips": [
       "cs5_s3_3"
      ],
-     "text": "Captain: Four hundred and thirteen. My thumb is also sitting this one out. In solidarity."
+     "text": "Captain: Four hundred and thirteen. My thumb is also sitting this one out. In solidarity.",
+     "who": "Captain"
     },
     {
      "clips": [
       "cs5_s3_4"
      ],
-     "text": "Snippy: The log requires a stamp. Cadet, type Noted, with a capital N. N is a right-hand letter, so the left Shift."
+     "text": "Snippy: The log requires a stamp. Cadet, type Noted, with a capital N. N is a right-hand letter, so the left Shift.",
+     "who": "Snippy"
     }
    ],
    "briefing_prompt": "Press Enter to continue.",
@@ -1255,7 +1366,8 @@ GAME_DATA.scenes.ride_5 = {
      "clips": [
       "cs5_s4_1"
      ],
-     "text": "Snippy: Stamped. Filed. Ignored."
+     "text": "Snippy: Stamped. Filed. Ignored.",
+     "who": "Snippy"
     }
    ],
    "sequence": "Noted ",
@@ -1269,7 +1381,8 @@ GAME_DATA.scenes.ride_5 = {
      "clips": [
       "cs5_s5_1"
      ],
-     "text": "Commander Keyboard: No new keys up here, cadet. Just every key you know, faster than you think you can. Ready? Type ready."
+     "text": "Commander Keyboard: No new keys up here, cadet. Just every key you know, faster than you think you can. Ready? Type ready.",
+     "who": "Commander Keyboard"
     }
    ],
    "sequence": "ready ",
@@ -1283,25 +1396,29 @@ GAME_DATA.scenes.ride_5 = {
      "clips": [
       "cs5_s6_1"
      ],
-     "text": "Amelia: The Bridge."
+     "text": "Amelia: The Bridge.",
+     "who": "Amelia"
     },
     {
      "clips": [
       "cs5_s6_2"
      ],
-     "text": "Snippy: And on the main viewscreen... the whole Chrome Armada. Shiny. Smug. Waiting."
+     "text": "Snippy: And on the main viewscreen... the whole Chrome Armada. Shiny. Smug. Waiting.",
+     "who": "Snippy"
     },
     {
      "clips": [
       "cs5_s6_3"
      ],
-     "text": "Junie: And that's the Captain's Chair. Please do not sit in it. I've laminated a sign. It says DO NOT SIT. Three layers. One for each word."
+     "text": "Junie: And that's the Captain's Chair. Please do not sit in it. I've laminated a sign. It says DO NOT SIT. Three layers. One for each word.",
+     "who": "Junie"
     },
     {
      "clips": [
       "cs5_s6_4"
      ],
-     "text": "Commander Keyboard: Fifty years, and I never sat in it either. Hmm. They're early. Take my exam, cadet. Then we'll see about them."
+     "text": "Commander Keyboard: Fifty years, and I never sat in it either. Hmm. They're early. Take my exam, cadet. Then we'll see about them.",
+     "who": "Commander Keyboard"
     }
    ],
    "briefing_prompt": "Press Enter to go to the Bridge Deck.",
@@ -1317,25 +1434,28 @@ GAME_DATA.scenes.ride_5 = {
   const L = GAME_DATA.lessons, T = {
  "D00-04": {
   "name": "Mission Briefing",
-  "briefing": "Amelia: Good job, cadet. Welcome aboard The Final Suggestion, a teaching ship that carries lessons around the galaxy. The crew are all AIs, and not one of us has hands.\n\nSnippy: Correction. I am a twelve-thruster tactical vessel with emotion ports and an overly sensitive superstructure.\n\nAmelia: She's a teaching ship. You might have heard of us; we're a little bit famous. I'm the ship's instructor, and I help the Captain teach screen reader lessons all over the galaxy. Anyway. Our AIs are hallucinating, Comms is full of a virus, and the Chrome Armada is on its way. And you stopped to buy a hologram of a cat. Let's get you logged on.",
+  "briefing": "Amelia: Good job, cadet. Welcome aboard The Final Suggestion, a teaching ship that carries lessons around the galaxy. The crew are all AIs, and not one of us has hands. That includes Snippy, the AI who runs every system on this ship.\n\nSnippy: Correction. I am a twelve-thruster tactical vessel with emotion ports and an overly sensitive superstructure.\n\nAmelia: She's a teaching ship. You might have heard of us; we're a little bit famous. I'm the ship's instructor, and I help the Captain teach screen reader lessons all over the galaxy. Anyway. Our AIs are hallucinating, Comms is full of a virus, and the Chrome Armada is on its way. And you stopped to buy a hologram of a cat. Let's get you logged on.",
   "lines": [
    {
     "clips": [
      "tut_d0004_1"
     ],
-    "text": "Amelia: Good job, cadet. Welcome aboard The Final Suggestion, a teaching ship that carries lessons around the galaxy. The crew are all AIs, and not one of us has hands."
+    "text": "Amelia: Good job, cadet. Welcome aboard The Final Suggestion, a teaching ship that carries lessons around the galaxy. The crew are all AIs, and not one of us has hands. That includes Snippy, the AI who runs every system on this ship.",
+    "who": "Amelia"
    },
    {
     "clips": [
      "tut_d0004_2"
     ],
-    "text": "Snippy: Correction. I am a twelve-thruster tactical vessel with emotion ports and an overly sensitive superstructure."
+    "text": "Snippy: Correction. I am a twelve-thruster tactical vessel with emotion ports and an overly sensitive superstructure.",
+    "who": "Snippy"
    },
    {
     "clips": [
      "tut_d0004_3"
     ],
-    "text": "Amelia: She's a teaching ship. You might have heard of us; we're a little bit famous. I'm the ship's instructor, and I help the Captain teach screen reader lessons all over the galaxy. Anyway. Our AIs are hallucinating, Comms is full of a virus, and the Chrome Armada is on its way. And you stopped to buy a hologram of a cat. Let's get you logged on."
+    "text": "Amelia: She's a teaching ship. You might have heard of us; we're a little bit famous. I'm the ship's instructor, and I help the Captain teach screen reader lessons all over the galaxy. Anyway. Our AIs are hallucinating, Comms is full of a virus, and the Chrome Armada is on its way. And you stopped to buy a hologram of a cat. Let's get you logged on.",
+    "who": "Amelia"
    }
   ],
   "briefing_prompt": "Press Enter to continue.",
@@ -1349,35 +1469,54 @@ GAME_DATA.scenes.ride_5 = {
     "clips": [
      "tut_d0004b_1"
     ],
-    "text": "Amelia: Here's the plan, cadet. This ship has six decks, and you start on the bottom one, the Garbage Deck. Each deck teaches you new keys. Every deck has the same three training missions to practise them, and some special missions with the crew."
+    "text": "Amelia: Here's the plan, cadet. This ship has six decks, and you start on the bottom one, the Garbage Deck. Each deck teaches you new keys. Every deck has the same three training missions to practise them, and some special missions with the crew.",
+    "who": "Amelia"
    },
    {
     "clips": [
      "tut_d0004b_2"
     ],
-    "text": "Snippy: And a boss. Every deck has something big and broken guarding the elevator. Beat it, and the elevator takes you up a deck."
+    "text": "Snippy: And a boss. Every deck has something big and broken guarding the elevator. Beat it, and the elevator takes you up a deck.",
+    "who": "Snippy"
    },
    {
     "clips": [
      "tut_d0004b_3"
     ],
-    "text": "Amelia: Not keen on a special mission? Train with the three standard ones instead, earn Data Blocks, and... persuade your way past."
+    "text": "Amelia: Not keen on a special mission? Train with the three standard ones instead, earn Data Blocks, and... persuade your way past.",
+    "who": "Amelia"
    },
    {
     "clips": [
      "tut_d0004b_4"
     ],
-    "text": "Snippy: She means bribe."
+    "text": "Snippy: She means bribe.",
+    "who": "Snippy"
    },
    {
     "clips": [
      "tut_d0004b_5"
     ],
-    "text": "Amelia: At the top is the Bridge. There, Commander Keyboard will test you: 25 words per minute, 85 percent accuracy. Pass it, and this ship gets a new typist. That's you. If you ever lose track, every deck hub has a status report."
+    "text": "Amelia: At the top is the Bridge. There, Commander Keyboard will test you: 25 words per minute, 85 percent accuracy. Pass it, and this ship gets a new typist. That's you. If you ever lose track, every deck hub has a status report.",
+    "who": "Amelia"
    }
   ],
   "briefing_prompt": "Press Enter to continue.",
   "image_desc": "A cutaway of the ship showing six decks stacked like a layer cake, the Garbage Deck glowing at the bottom and the Bridge at the top."
+ },
+ "D00-05": {
+  "name": "Meet Snippy",
+  "briefing": "Amelia: She means she runs the engines, the doors and the lights. She takes it personally.",
+  "lines": [
+   {
+    "clips": [
+     "tut_d0005_1"
+    ],
+    "text": "Amelia: She means she runs the engines, the doors and the lights. She takes it personally.",
+    "who": "Amelia"
+   }
+  ],
+  "briefing_prompt": "Press Enter to continue."
  },
  "D00-19": {
   "name": "Code Breaking Intro",
@@ -1387,13 +1526,15 @@ GAME_DATA.scenes.ride_5 = {
     "clips": [
      "tut_d0019_1"
     ],
-    "text": "Amelia: You're on the Garbage Deck, and the blast doors are sealed. We need to get you out to the deck itself."
+    "text": "Amelia: You're on the Garbage Deck, and the blast doors are sealed. We need to get you out to the deck itself.",
+    "who": "Amelia"
    },
    {
     "clips": [
      "tut_d0019_2"
     ],
-    "text": "Snippy: The Captain set the password himself. Three words. Left hand only. I'll read them; you type each one and press Space."
+    "text": "Snippy: The Captain set the password himself. Three words. Left hand only. I'll read them; you type each one and press Space.",
+    "who": "Snippy"
    }
   ],
   "briefing_prompt": "Press Enter to continue.",
@@ -1407,13 +1548,15 @@ GAME_DATA.scenes.ride_5 = {
     "clips": [
      "tut_d0027_1"
     ],
-    "text": "Snippy: Access granted. Blast doors opening. Mind the banana peel."
+    "text": "Snippy: Access granted. Blast doors opening. Mind the banana peel.",
+    "who": "Snippy"
    },
    {
     "clips": [
      "tut_d0027_2"
     ],
-    "text": "Amelia: Well done, cadet. Welcome to the Garbage Deck. Before you go anywhere, there's someone you should meet."
+    "text": "Amelia: Well done, cadet. Welcome to the Garbage Deck. Before you go anywhere, there's someone you should meet.",
+    "who": "Amelia"
    }
   ],
   "briefing_prompt": "Press Enter to continue.",
@@ -1427,31 +1570,36 @@ GAME_DATA.scenes.ride_5 = {
     "clips": [
      "tut_d0028_1"
     ],
-    "text": "Commander Keyboard: Hmm? Who's that? Another cadet? Ack. I've typed every word on this ship for fifty years. Every word. And they send me... you."
+    "text": "Commander Keyboard: Hmm? Who's that? Another cadet? Ack. I've typed every word on this ship for fifty years. Every word. And they send me... you.",
+    "who": "Commander Keyboard"
    },
    {
     "clips": [
      "tut_d0028_2"
     ],
-    "text": "Amelia: Cadet, this is Commander Keyboard, the ship's typist. He's the only one aboard with hands, apart from the Captain, who never uses his."
+    "text": "Amelia: Cadet, this is Commander Keyboard, the ship's typist. He's the only one aboard with hands, apart from the Captain, who never uses his.",
+    "who": "Amelia"
    },
    {
     "clips": [
      "tut_d0028_3"
     ],
-    "text": "Commander Keyboard: The ONLY typist. Fingers on F and J, cadet. Find the bumps. If you can't find the bumps, you can't find anything."
+    "text": "Commander Keyboard: The ONLY typist. Fingers on F and J, cadet. Find the bumps. If you can't find the bumps, you can't find anything.",
+    "who": "Commander Keyboard"
    },
    {
     "clips": [
      "tut_d0028_4"
     ],
-    "text": "Snippy: He once typed a whole report with his hands one key to the right. It was mostly G's and K's."
+    "text": "Snippy: He once typed a whole report with his hands one key to the right. It was mostly G's and K's.",
+    "who": "Snippy"
    },
    {
     "clips": [
      "tut_d0028_5"
     ],
-    "text": "Commander Keyboard: That was a font problem. I'll see you in the race, cadet. You'll be gone by Tuesday."
+    "text": "Commander Keyboard: That was a font problem. I'll see you in the race, cadet. You'll be gone by Tuesday.",
+    "who": "Commander Keyboard"
    }
   ],
   "briefing_prompt": "Press Enter to go to the Garbage Deck.",
@@ -1463,6 +1611,10 @@ GAME_DATA.scenes.ride_5 = {
     o.briefing = T[id].briefing; o.lines = T[id].lines; o.rank = "Cadet";
     if (id === "D00-27") o.briefing_prompt = "Press Enter to continue.";
   });
+  if (L["D00-05"] && T["D00-05"]) {
+    L["D00-05"].lines = [{ clips: ["audio/d00_tu_mix_01.mp3"], text: L["D00-05"].briefing, who: "mix" }].concat(T["D00-05"].lines);
+    L["D00-05"].briefing += "\n\n" + T["D00-05"].briefing;
+  }
   L["D00-04b"] = Object.assign({ id: "D00-04b", type: "tutorial", rank: "Cadet" }, T["D00-04b"]);
   L["D00-28"] = Object.assign({ id: "D00-28", type: "tutorial", rank: "Cadet" }, T["D00-28"]);
   const s = GAME_DATA.scenes.tutorial.steps;

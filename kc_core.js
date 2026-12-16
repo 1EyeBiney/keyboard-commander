@@ -248,7 +248,18 @@ KC.core = {
             if (KC.els.liveRegion.getAttribute('aria-live') !== mode) {
                 KC.els.liveRegion.setAttribute('aria-live', mode);
             }
-            KC.els.liveRegion.innerText = text;
+            // v3.123.0: screen readers stay silent when the text is word for word
+            // the same as last time ("Press Enter to continue." twice), so clear it
+            // first and set it again a moment later.
+            const region = KC.els.liveRegion;
+            if (region.innerText === text) {
+                region.innerText = "";
+                clearTimeout(this._announceRepeat);
+                this._announceRepeat = setTimeout(() => { region.innerText = text; }, 80);
+                return;
+            }
+            clearTimeout(this._announceRepeat);
+            region.innerText = text;
         }
     },
 

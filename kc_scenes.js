@@ -1,4 +1,4 @@
-/* kc_scenes.js - v3.122.0
+/* kc_scenes.js - v3.123.0
  * The scene player: one linear player for the tutorial and every cut scene
  * (Brian, 2026-12-16). It took the place of kc_tutorial.js, whose lesson
  * chain could no longer be reached.
@@ -114,8 +114,14 @@ KC.scenes = {
     playLines: function(lines, done, sounds) {
         const items = (sounds || []).map(k => ({ clip: k })).concat(lines.map(l => {
             const c = l.clips && l.clips.length ? l.clips[Math.floor(Math.random() * l.clips.length)] : null;
-            return c ? { clip: c } : { text: l.text };
+            return c ? { clip: c, who: l.who } : { text: l.text, who: l.who };
         }));
+        // v3.123.0 (Brian): a short pause between speakers so jokes land.
+        for (let i = 1; i < items.length; i++) {
+            const prev = items[i - 1], cur = items[i];
+            if (!cur.who) continue;
+            cur.gap = (prev.who && prev.who === cur.who) ? 250 : (prev.who ? 650 : 300);
+        }
         this.playChain(items, done);
     },
 
@@ -302,6 +308,7 @@ KC.scenes = {
             if (tok !== this._chainTok || KC.state.status !== "TUTORIAL") return;
             if (i >= items.length) { if (done) done(); return; }
             const it = items[i];
+            if (it.gap && !it._waited) { it._waited = true; setTimeout(() => step(i), it.gap); return; }
             if (it.clip) KC.audio.playAudio(it.clip, "", () => step(i + 1));
             else { KC.core.announce(it.text); setTimeout(() => step(i + 1), 600 + it.text.length * 55); }
         };

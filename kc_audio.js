@@ -112,6 +112,29 @@ KC.audio = {
         }
     },
 
+    // v3.123.0 (Brian): moving between Archive tabs. Two soft tones, rising for
+    // Right and falling for Left; each tab has its own pitch so they sound like
+    // different rooms. Quiet, so the screen reader stays on top.
+    playTabSound: function(tabIndex, dir) {
+        try {
+            if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+            if (this.ctx.state === 'suspended') this.ctx.resume();
+            const ctx = this.ctx, now = ctx.currentTime;
+            const base = [392, 523, 659][tabIndex] || 440;
+            const notes = dir < 0 ? [base * 1.5, base] : [base, base * 1.5];
+            notes.forEach((f, i) => {
+                const osc = ctx.createOscillator(), gain = ctx.createGain();
+                osc.type = "triangle";
+                osc.frequency.setValueAtTime(f, now + i * 0.07);
+                gain.gain.setValueAtTime(0.0001, now);
+                gain.gain.setValueAtTime(0.07, now + i * 0.07);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.12);
+                osc.connect(gain); gain.connect(ctx.destination);
+                osc.start(now + i * 0.07); osc.stop(now + i * 0.07 + 0.14);
+            });
+        } catch (err) { /* no audio context: silent */ }
+    },
+
     playSynth: function(id) {
         if (!this.ctx) {
             this.ctx = new (window.AudioContext || window.webkitAudioContext)();

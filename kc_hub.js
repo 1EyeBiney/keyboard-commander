@@ -110,7 +110,7 @@ KC.hub = {
         if (!item) return;
         KC.scenes.play(item.id, { onDone: () => {
             KC.state.archive.tab = 2;
-            this.renderArchive(true);
+            this.renderArchive(false, true);
         } });
     },
 
@@ -163,7 +163,48 @@ KC.hub = {
         const baseMenu = GAME_DATA.hubs[deckID].menu.concat(this.hubCommonRows);
         const callsign = KC.state.profile && KC.state.profile.name ? KC.state.profile.name : "";
         const devUnlocked = callsign === "BRIAN" || callsign.toLowerCase().includes("bot");
-        return baseMenu.filter(item => item.type !== "stay_out" || devUnlocked);
+        return baseMenu.filter(item => item.type !== "stay_out" || devUnlocked).map(item => {
+            // v3.123.0 (Brian): a locked boss says so in its row.
+            if (item.type === "incinerator_mission" && !this.bossOpen(0)) return Object.assign({}, item, { label: item.label + " (locked)" });
+            if (item.type === "comms_mission" && deckID === 1 && !this.bossOpen(1)) return Object.assign({}, item, { label: item.label + " (boss locked)" });
+            return item;
+        });
+    },
+
+    /* --- Boss locks (v3.123.0, Brian 2026-12-16) ---
+     * A built boss opens when its deck's special mission goal is done, or the
+     * bribe is paid from the Deck status row, or it was already beaten. The
+     * talk before it is still needed. BRIAN and the dev unlock skip the lock.
+     * The Elevator and every other row stay open. */
+    bossDev: function() {
+        const p = KC.state.profile;
+        return !!(p && (p.devUnlockAll || p.name === "BRIAN"));
+    },
+    bossBeaten: function(deckID) {
+        const recs = (KC.state.profile && KC.state.profile.mission_records) || {};
+        if (deckID === 0) return (recs["D00-INCINERATOR"] || {}).access_card === true;
+        if (deckID === 1) return (recs["D01-COMMS"] || {}).badge === true;
+        return false;
+    },
+    bossGoalMet: function(deckID) {
+        const recs = (KC.state.profile && KC.state.profile.mission_records) || {};
+        const E = KC.economy;
+        if (deckID === 0) return E.finishedCount("D00-MISSION-ARCHIVE", 1) > 0 && E.finishedCount("D00-MISSION-ARCHIVE", 2) > 0;
+        if (deckID === 1) return ((recs["D01-MISSION-ACOUSTIC"] || {}).completions || 0) >= 3;
+        return false;
+    },
+    bossBribed: function(deckID) {
+        const p = KC.state.profile;
+        return !!(p && p.boss_bribes && p.boss_bribes[deckID]);
+    },
+    bossOpen: function(deckID) {
+        return this.bossDev() || this.bossBeaten(deckID) || this.bossBribed(deckID) || this.bossGoalMet(deckID);
+    },
+    bossLockText: function(deckID) {
+        const g = (GAME_DATA.deck_goals || {})[deckID] || {};
+        const goal = deckID === 0 ? "finish The Earth Archive, Level 1 and Level 2"
+                   : deckID === 1 ? "finish 3 rounds of Acoustic Analysis" : "finish the special mission goal";
+        return `Locked. To open it, ${goal}, or pay a bribe of ${g.bribe} Data Blocks from the Deck status row.`;
     },
 
     // v3.118.0: open a mission row from a deck hub or the Arcade. Returns
@@ -714,6 +755,7 @@ KC.hub = {
         let status;
         if (conv.kind === "boss") {
             if (this.commsLocked(conv)) status = "Locked: talk to Junie and Jerry first";
+            else if (!this.bossOpen(1)) status = this.bossLockText(1);
             else status = rec.badge ? "Deiter's Deductions, badge earned" : "Deiter's Deductions, the boss";
         } else {
             status = (rec.talked[id] === true) ? "talked" : "not talked yet";
@@ -738,7 +780,7 @@ KC.hub = {
         const onStart = (this.commsCursor === n + 1);
         const chosen = GAME_DATA.comms_conversations[order[this.commsIndex]];
         let startDetail = chosen ? `talk to ${chosen.name}` : "";
-        if (chosen && this.commsLocked(chosen)) startDetail += ", locked";
+        if (chosen && (this.commsLocked(chosen) || (chosen.kind === "boss" && !this.bossOpen(1)))) startDetail += ", locked";
 
         let content = "CREW COMMS — CREW QUARTERS DECK\n\n";
         content += "The crew have no hands. You type their side of the talk.\n";
@@ -799,6 +841,11 @@ KC.hub = {
             KC.mission.comms._say("Locked. Talk to Junie and Jerry first.");
             return;
         }
+        if (conv.kind === "boss" && !this.bossOpen(1)) {
+            if (KC.audio && KC.audio.playSound) KC.audio.playSound('error');
+            KC.mission.comms._say(this.bossLockText(1));
+            return;
+        }
         if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro();
 
         KC.state.status = "ACTIVE_TYPING";
@@ -847,6 +894,7 @@ KC.hub = {
         if (row === "talk") return `Talk to Snippy: ${this.incinTalked() ? "talked" : "not talked yet"}`;
         if (row === "boss") {
             if (!this.incinTalked()) return "The Incinerator: locked, talk to Snippy first";
+            if (!this.bossOpen(0)) return "The Incinerator: " + this.bossLockText(0);
             return rec.access_card === true ? "The Incinerator: Access Card earned" : "The Incinerator: the boss";
         }
         return "";
@@ -867,7 +915,7 @@ KC.hub = {
         this.incinIndex = ((this.incinIndex % n) + n) % n;
         const onStart = (this.incinCursor === n + 1);
         let startDetail = (rows[this.incinIndex] === "talk") ? "talk to Snippy" : "The Incinerator";
-        if (rows[this.incinIndex] === "boss" && !this.incinTalked()) startDetail += ", locked";
+        if (rows[this.incinIndex] === "boss" && (!this.incinTalked() || !this.bossOpen(0))) startDetail += ", locked";
 
         let content = "THE INCINERATOR — GARBAGE DECK BOSS\n\n";
         content += "The garbage chute jammed. Vent the heat before the chamber melts down.\n\n";
@@ -926,6 +974,11 @@ KC.hub = {
         if (!this.incinTalked()) {
             if (KC.audio && KC.audio.playSound) KC.audio.playSound('error');
             KC.mission.incinerator._say("Locked. Talk to Snippy first.");
+            return;
+        }
+        if (!this.bossOpen(0)) {
+            if (KC.audio && KC.audio.playSound) KC.audio.playSound('error');
+            KC.mission.incinerator._say(this.bossLockText(0));
             return;
         }
         if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro();
@@ -1281,9 +1334,36 @@ KC.hub = {
     },
 
     // v3.120.0: Deck status. What is done and what is left before this deck's boss.
-    enterDeckStatus: function() {
-        const lines = this.deckStatusLines(this.currentDeckID());
-        this.openLineReader("DECK STATUS", lines, `${lines[0]} ${lines[1] || ""} Up and Down read more, Escape returns to the deck hub.`);
+    enterDeckStatus: function(speech) {
+        const deckID = this.currentDeckID();
+        const lines = this.deckStatusLines(deckID);
+        this.openLineReader("DECK STATUS", lines, speech || `${lines[0]} ${lines[1] || ""} Up and Down read more, Escape returns to the deck hub.`);
+        KC.state.lineReader.onEnter = () => this.bribeEnter(deckID);
+    },
+
+    // Enter on Deck status: pay the boss bribe, with a second Enter to confirm.
+    bribeEnter: function(deckID) {
+        const g = (GAME_DATA.deck_goals || {})[deckID] || {};
+        const r = KC.state.lineReader;
+        if (!g.bribe || g.notBuilt || this.bossOpen(deckID)) { KC.core.announce("Nothing to pay for here."); return; }
+        const have = KC.economy.balance();
+        if (have < g.bribe) {
+            if (KC.audio.playSound) KC.audio.playSound('error');
+            KC.core.announce(`The bribe is ${g.bribe} Data Blocks and you have ${have}. Keep training with the standard three to earn more.`);
+            return;
+        }
+        if (!r.bribeArmed) {
+            r.bribeArmed = true;
+            KC.core.announce(`Pay ${g.bribe} Data Blocks to ${g.bribeTo}? Press Enter again to pay, or Escape to keep them.`);
+            return;
+        }
+        const p = KC.state.profile;
+        p.wallet.data_blocks = have - g.bribe;
+        if (!p.boss_bribes) p.boss_bribes = {};
+        p.boss_bribes[deckID] = true;
+        KC.core.saveProgress();
+        if (KC.audio.playSound) KC.audio.playSound('success');
+        this.enterDeckStatus(`Paid. ${g.boss.replace(/, in Crew Comms$/, "")} is open. You have ${p.wallet.data_blocks} Data Blocks left.`);
     },
 
     deckStatusLines: function(deckID) {
@@ -1329,8 +1409,16 @@ KC.hub = {
             lines.push(deckID === 5 ? "To open The Final Exam:" : "To open the boss, finish the special mission goal:");
             goalLines.forEach(l => lines.push(l));
         }
-        if (g.bribe) lines.push(`Or pay a bribe of ${g.bribe} Data Blocks to ${g.bribeTo}. You have ${E.balance()}.`);
-        lines.push("For now every deck is open from the Elevator, so nothing is locked yet.");
+        const canBribe = g.bribe && !g.notBuilt && !beaten && !this.bossOpen(deckID);
+        if (g.notBuilt) {
+            if (g.bribe) lines.push(`Or pay a bribe of ${g.bribe} Data Blocks to ${g.bribeTo}, once this boss is built. You have ${E.balance()}.`);
+        } else if (beaten || this.bossOpen(deckID)) {
+            lines.push(this.bossBribed(deckID) && !beaten ? "The boss is open: you paid the bribe." : "The boss is open.");
+        } else if (g.bribe) {
+            lines.push(`Or pay a bribe of ${g.bribe} Data Blocks to ${g.bribeTo}. You have ${E.balance()}.`);
+        }
+        if (canBribe) lines.push(`Press Enter to pay the bribe of ${g.bribe} Data Blocks.`);
+        lines.push("The Elevator still reaches every deck for now. Only the boss is locked.");
         return lines;
     },
 
@@ -1350,6 +1438,7 @@ KC.hub = {
     },
 
     moveLineReader: function(dir) {
+        if (KC.state.lineReader) KC.state.lineReader.bribeArmed = false;
         const r = KC.state.lineReader;
         if (!r) return;
         r.index = Math.max(0, Math.min(r.lines.length - 1, r.index + dir));
@@ -1385,7 +1474,7 @@ KC.hub = {
         this.renderArchive(true);
     },
 
-    renderArchive: function(isEntering = false) {
+    renderArchive: function(isEntering = false, tabChanged = false) {
         KC.state.status = "ARCHIVE";
         if (!KC.state.archive) KC.state.archive = { tab: 0, index: 0 };
         
@@ -1434,6 +1523,11 @@ KC.hub = {
         }
 
         KC.els.displayText.textContent = header + "\n" + content + "\n\n[Left/Right: Switch Category | Up/Down: Scroll Entries | Enter: Play a story scene | Esc: Exit]";
+        // v3.123.0 (Brian): say how the tabs work on the way in, and name the tab when it changes.
+        const tabNames = ["Recent history", "Zone mastery", "Story scenes"];
+        const tabName = `${tabNames[KC.state.archive.tab]} tab, ${KC.state.archive.tab + 1} of 3.`;
+        if (isEntering) audioPrompt = `Archive. Use the Left and Right arrows to move between the three Archive tabs: Recent history, Zone mastery and Story scenes. Up and Down read each tab. ${tabName} ${audioPrompt}`;
+        else if (tabChanged) audioPrompt = `${tabName} ${audioPrompt}`;
         KC.core.announce(audioPrompt);
     },
 
