@@ -52,7 +52,7 @@ Today it ends with "I'll see you on Deck 1" and makes the player a Commander. Th
 
 Prompt: Press Enter to continue.
 
-**Picture 3:** The blast door rolled open onto the Garbage Deck: towering heaps, chutes and conveyor belts, and a warm red glow from the incinerator far off.
+**Picture 3:** The blast door rolled open onto the Garbage Deck: towering heaps, chutes and conveyor belts, and a warm red glow from the incinerator far off. Half buried in the nearest heap: an old floppy disk with a cartoon fish on its label (the virus's way in; no words on it).
 
 ### New step D00-28, Commander Keyboard (new, Commander Keyboard, Amelia and Snippy)
 
@@ -242,7 +242,7 @@ Typed: `Didja ` (right Shift plus D)
 >
 > **Commander Keyboard:** That's not a patient, Didja. That's a typist. Er, a cadet.
 >
-> **Didja:** And you, Commander! Your checkup is overdue. And something in quarantine has been asking for you by name.
+> **Didja:** And you, Commander! Your checkup is overdue. And something in quarantine has been asking for you by name. It sounds like... bubbles.
 >
 > **Commander Keyboard:** Hmm? Nothing. Probably nothing.
 

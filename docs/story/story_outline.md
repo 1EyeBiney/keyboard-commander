@@ -1,9 +1,10 @@
-# Keyboard Commander: Story Outline, version 4 (draft)
+# Keyboard Commander: Story Outline, version 4.2
 
 Planning only. Nothing in the game changes from this file. Beats only, no dialog.
 
 - Version 2 added Brian's answers of 11 December 2026, and version 3 his second round.
 - Version 4 (12 December 2026) adds the new Bridge endgame: two final exams, The Final Exam boss, the corrupted Earth Archive, six Bridge stations, and Shortcut Safari as the second boss. See "Round 3 decisions" and "Deck 5: Bridge Deck".
+- Version 4.2 (16 December 2026): the virus came aboard in a Relaxing Aquarium Deluxe screensaver from a Garbage Deck floppy disk (Brian). Brian approved the outline.
 - Version 4.1 (12 December 2026): Brian said yes to all ten version 4 questions. They are now under "Round 4 decisions" and marked decided in the text.
 - Items marked "Decided" are Brian's. Items marked "suggested" are still open. No questions are open (round 5, 12 December 2026).
 
@@ -16,7 +17,7 @@ Planning only. Nothing in the game changes from this file. Beats only, no dialog
 
 1. **Reaching Commander Keyboard:** a "Call Commander Keyboard" row on every deck hub. He does not need to be on each deck.
 2. **Cut scenes:** he co-stars with Snippy and Amelia.
-3. **The virus:** he let it into the ship's systems by accident. How exactly is left open, and it should be funny and silly.
+3. **The virus:** he let it into the ship's systems by accident. Decided 16 December: a "Relaxing Aquarium Deluxe" screensaver from a floppy disk found in the Garbage Deck.
 4. **The Chrome Armada:** a fleet of shiny "smart upgrades" that wants to make the ship fully autonomous and switch off the crew.
 5. **The 25 words per minute gate:** players must pass 25 at 85 percent for the ending (round 3: passing it opens The Final Exam boss). Easier checkpoint certificates come along the way and are not required.
 6. **Tactical Deck resident:** Snippy, who can be indignant about it.
@@ -89,7 +90,7 @@ These change some older decisions. Where they do, the older text below has been 
 ### Act 2: Find the source (Engineering Deck, Medbay Deck)
 
 - You restore the engine and the Core, and follow the virus's trail to Medbay, where it is cornered.
-- Decided: the trail leads to Commander Keyboard. He let it in by accident. He has never admitted a mistake in his life, and this one is big and very silly.
+- Decided: the trail leads to Commander Keyboard. He let it in by accident, with a "Relaxing Aquarium Deluxe" screensaver from a floppy disk found in the Garbage Deck. He has never admitted a mistake in his life, and this one is big and very silly.
 - He starts to respect you, partly because you didn't laugh at him. Much.
 
 ### Act 3: Face the Armada and take the job (Tactical Deck, Bridge Deck)
@@ -152,12 +153,10 @@ These change some older decisions. Where they do, the older text below has been 
 
 - Snippy and Amelia stay the comic engine, as in the tutorial. Commander Keyboard is the reluctant expert who demonstrates the new keys, badly at first. The deck's resident greets you at the doors.
 
-### How he let the virus in (ideas to pick from later, all silly)
+### How he let the virus in (decided, 16 December 2026)
 
-- He typed a reply to a "You have won a free keyboard" message.
-- He installed a screensaver called "Relaxing Aquarium Deluxe" from a floppy disk somebody found in the Garbage Deck.
-- He mistook the virus for a typing tutor because it kept correcting his spelling, and he was flattered.
-- He has been blaming the humming keyboard (Didja's zaps) for the glitches for years.
+- Decided (Brian): he installed a screensaver called "Relaxing Aquarium Deluxe" from a floppy disk somebody found in the Garbage Deck. The virus came aboard with it.
+- Suggested plants on the way: the floppy disk turns up in the Garbage Deck junk (a picture, never named); the thing in Medbay quarantine sounds like bubbles; Deiter's file notes "unauthorised fish".
 
 ### Retirement and the easter egg (decided)
 
@@ -267,7 +266,7 @@ These change some older decisions. Where they do, the older text below has been 
 - **Missions:** standard three; Shift Change.
 - **Boss:** The Virus, after a talking task with Didja. Prize: the Antivirus Patch for the lift to Tactical. The deck plan already flags its scrambled-keys game as teaching the wrong habit. Suggested: keep the Virus as the villain and give it a new game later.
 - **Story problem:** the waiting room is overflowing, every chart needs proper capitals, and the virus has been cornered in Medbay quarantine. Didja is terrified of it, because rebooting doesn't fix viruses.
-- **Tie to the main thread:** the reveal. Decided: Commander Keyboard let the virus in by accident (how is still open, see the ideas above).
+- **Tie to the main thread:** the reveal. Decided: Commander Keyboard let the virus in by accident, with the Relaxing Aquarium Deluxe screensaver from a Garbage Deck floppy disk.
 - **Cut scene idea:** the lift's music suddenly SHOUTS because Caps Lock got stuck, so Snippy teaches Shift as the polite way to make capitals. Commander Keyboard insists on using only the left Shift, and the scene teaches the other hand anyway. The doors open on Didja, who asks whether you have rebooted yet.
 - **Commander Keyboard:** exposed. His checkup and the confession happen here. Didja's Left Shift Syndrome cameo is already planned for Shift Change.
 - **Fits as is:** Shift Change.
