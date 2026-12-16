@@ -509,7 +509,7 @@ Prompt: Press Enter to continue.
 
 **Step 2, red alert** (Snippy, Commander Keyboard)
 
-Loop: stop
+Loop: spacebattle (v3.140.0: one of Brian's space battle songs replaces the muzak when Red Alert starts)
 
 Ambient: sfx_klaxon_loop (16 December 2026, Brian: the muzak stops and the red alert keeps cycling, quietly under the talk, until the typing starts)
 

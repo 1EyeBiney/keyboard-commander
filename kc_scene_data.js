@@ -1180,7 +1180,7 @@ GAME_DATA.scenes.ride_4 = {
    ],
    "briefing_prompt": "Press Enter to continue.",
    "image_desc": "The lift bathed in red light, with drone silhouettes streaking past a small porthole.",
-   "loop": "stop",
+   "loop": "spacebattle",
    "ambient": "sfx_klaxon_loop",
    "image": "art/locations/web/11_lift_red_alert.jpg"
   },

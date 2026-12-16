@@ -482,13 +482,17 @@ KC.scenes = {
     // Kept low so speech stays clear; the hub music fades out meanwhile.
     LOOP_VOLUME: 0.3,
     MUZAK_STARTS: [0, 106.5, 234.1, 353.6],
+    // v3.140.0 (Brian): "spacebattle" plays one of his eight space battle songs, picked at
+    // random, at about the level of the elevator muzak so speech stays clear.
+    SPACEBATTLE_VOLUME: 0.085,
     _startLoop: function(key) {
-        const path = (GAME_DATA.audio_bank || {})[key];
+        let path = (GAME_DATA.audio_bank || {})[key];
+        if (key === "spacebattle") path = "audio/music/mu_spacebattle" + (1 + Math.floor(Math.random() * 8)) + ".mp3";
         if (!path || (this._loopAudio && this._loopKey === key)) return;
         this._stopLoop();
         const a = new Audio(path);
         a.loop = true;
-        a.volume = this.LOOP_VOLUME;
+        a.volume = key === "spacebattle" ? this.SPACEBATTLE_VOLUME : this.LOOP_VOLUME;
         // v3.135.0 (Brian): bcs_muzak holds his four elevator songs back to back;
         // each ride starts on a different song, and the four loop on from there.
         if (key === "bcs_muzak" && this.MUZAK_STARTS) {

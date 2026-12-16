@@ -96,7 +96,7 @@ def to_step(st, name):
     else:
         step['briefing_prompt'] = st['prompt'] or 'Press Enter to continue.'
     if st['desc']: step['image_desc'] = ' '.join(st['desc'])
-    if st['loop'] and (st['loop'] == 'stop' or os.path.exists(os.path.join(ROOT, 'audio', 'scenes', 'music', st['loop'] + '.mp3'))):
+    if st['loop'] and (st['loop'] in ('stop', 'spacebattle') or os.path.exists(os.path.join(ROOT, 'audio', 'scenes', 'music', st['loop'] + '.mp3'))):
         step['loop'] = st['loop']
     if st['ambient'] and (st['ambient'] == 'stop' or os.path.exists(os.path.join(ROOT, 'audio', 'scenes', 'sfx', st['ambient'] + '.mp3'))):
         step['ambient'] = st['ambient']

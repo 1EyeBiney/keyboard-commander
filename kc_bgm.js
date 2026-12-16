@@ -21,6 +21,8 @@ KC.bgm = {
         systems: ["bmu_systems1", "bmu_systems2", "bmu_systems3", "bmu_systems4", "bmu_systems5", "bmu_systems6", "bmu_systems7", "bmu_systems8"],
         launch: ["bmu_launch1", "bmu_launch2", "bmu_launch3", "bmu_launch4", "bmu_launch5", "bmu_launch6", "bmu_launch7", "bmu_launch8"],
         bluegrass: ["mu_bluegrass1", "mu_bluegrass2", "mu_bluegrass3", "mu_bluegrass4", "mu_bluegrass5", "mu_bluegrass6", "mu_bluegrass7", "mu_bluegrass8"],
+        // v3.140.0 (Brian): his eight space battle songs, a hub style and the Tactical Deck's music
+        spacebattle: ["mu_spacebattle1", "mu_spacebattle2", "mu_spacebattle3", "mu_spacebattle4", "mu_spacebattle5", "mu_spacebattle6", "mu_spacebattle7", "mu_spacebattle8"],
         celestial: ["mu_celestial1", "mu_celestial2", "mu_celestial3", "mu_celestial4", "mu_celestial5", "mu_celestial6", "mu_celestial7", "mu_celestial8"],
         // v3.67.0: mission music made by Brian in Suno (docs/music/mission_music_plan.md)
         archive: ["bmu_archive1", "bmu_archive2", "bmu_archive3", "bmu_archive4"],
@@ -225,7 +227,7 @@ KC.bgm = {
             KC.core.saveProgress();
         }
         
-        const styleNames = { default: "Default", spaghetti: "Spaghetti Western", arcade: "Arcade", bluegrass: "Bluegrass", celestial: "Celestial" };
+        const styleNames = { default: "Default", spaghetti: "Spaghetti Western", arcade: "Arcade", bluegrass: "Bluegrass", celestial: "Celestial", spacebattle: "Space Battle" };
         let styleName = styleNames[this.currentStyle] || this.currentStyle;
         KC.core.announce(`Music Style: ${styleName}`);
         

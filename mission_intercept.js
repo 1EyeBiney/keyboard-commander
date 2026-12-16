@@ -1116,7 +1116,7 @@ Object.assign(KC.hub, {
 
     enterInterceptSetup: function(replay = false) {
         KC.state.status = "INTERCEPT_SETUP";
-        if (KC.bgm && KC.bgm.switchToStyle) KC.bgm.switchToStyle("intercept");   // Brian's podcast cues
+        if (KC.bgm && KC.bgm.switchToStyle) KC.bgm.switchToStyle("spacebattle");   // v3.140.0 (Brian): his space battle songs; the old podcast cues stay as "intercept"
         if (KC.input && KC.input.flush) KC.input.flush();
         this.icPage = null;
         if (!replay) this.icIndex = 0;
