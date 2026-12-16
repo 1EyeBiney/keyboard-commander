@@ -120,7 +120,9 @@ KC.scenes = {
         for (let i = 1; i < items.length; i++) {
             const prev = items[i - 1], cur = items[i];
             if (!cur.who) continue;
-            cur.gap = (prev.who && prev.who === cur.who) ? 250 : (prev.who ? 650 : 300);
+            // A sound effect follows its cue line at once (Brian: the door right after "Blast doors opening").
+            if (cur.who === "sfx") cur.gap = 120;
+            else cur.gap = (prev.who && prev.who === cur.who) ? 250 : (prev.who === "sfx" ? 300 : (prev.who ? 650 : 300));
         }
         this.playChain(items, done);
     },
