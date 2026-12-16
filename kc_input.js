@@ -18,6 +18,16 @@ KC.input = {
         }
     },
 
+    // v3.131.0 (Brian): tabbed sub-menus no longer wrap. Returns the new tab,
+    // "exit" (Left from the first tab: back to the deck hub) or "edge" (Right
+    // from the last tab: stay put).
+    tabStep: function(cur, count, dir) {
+        const next = cur + dir;
+        if (next < 0) return "exit";
+        if (next >= count) return "edge";
+        return next;
+    },
+
     handleGlobalKeys: function(e) {
         // v3.70.0: any key restarts the mission setup idle prompt clock.
         if (KC.setupHelp) KC.setupHelp.activity();
@@ -385,7 +395,11 @@ KC.input = {
                 KC.audio.playSound('click'); 
                 KC.state.menuSelection = (KC.state.menuSelection - 1 + menuMax) % menuMax;
                 KC.hub.renderGameMenu(false);
-            } else if (e.key === "Enter" || e.key === "ArrowRight" || e.key === "ArrowLeft") {
+            } else if (e.key === "ArrowLeft") {
+                // v3.131.0 (Brian): Left walks back out of a sub-menu to the hub,
+                // so on the hub itself it must not open the row again.
+                return;
+            } else if (e.key === "Enter" || e.key === "ArrowRight") {
                 this.flush();
                 const selected = menuItems[KC.state.menuSelection];
                 
@@ -398,7 +412,10 @@ KC.input = {
                     if (KC.audio.playSynth) KC.audio.playSynth(23);
                 }
                 
-                if (selected.type === "not_built") {
+                if (selected.type === "deck_info") {
+                    KC.core.announce(`${selected.label}. ${selected.desc}`);
+                }
+                else if (selected.type === "not_built") {
                     KC.core.announce(`${selected.label.replace(/ \(not built yet\)$/, "")} is not built yet.`);
                 }
                 else if (selected.type === "elevator") KC.hub.enterElevator();
@@ -431,15 +448,12 @@ KC.input = {
             const categories = GAME_DATA.engineering;
             if (!categories || categories.length === 0) { KC.hub.enterHub(); return; }
 
-            if (e.key === "ArrowRight") { 
+            if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+                const step = this.tabStep(KC.state.engCategoryIndex, categories.length, e.key === "ArrowRight" ? 1 : -1);
+                if (step === "exit") { this.flush(); KC.hub.enterHub(); return; }
+                if (step === "edge") { KC.audio.playSound('error'); KC.core.announce("Last tab. Left Arrow goes back."); return; }
                 KC.audio.playSound('click');
-                KC.state.engCategoryIndex = (KC.state.engCategoryIndex + 1) % categories.length; 
-                KC.state.engItemIndex = 0; 
-                KC.hub.renderEngineering(true); 
-            }
-            else if (e.key === "ArrowLeft") { 
-                KC.audio.playSound('click');
-                KC.state.engCategoryIndex = (KC.state.engCategoryIndex - 1 + categories.length) % categories.length; 
+                KC.state.engCategoryIndex = step;
                 KC.state.engItemIndex = 0; 
                 KC.hub.renderEngineering(true); 
             }
@@ -466,8 +480,12 @@ KC.input = {
             const categories = GAME_DATA.fabricator_recipes;
             if (!categories || categories.length === 0) { KC.hub.enterHub(); return; }
 
-            if (e.key === "ArrowRight") { KC.audio.playSound('click'); KC.state.fabCategoryIndex++; KC.state.fabItemIndex=0; KC.hub.renderFabricator(true); }
-            else if (e.key === "ArrowLeft") { KC.audio.playSound('click'); KC.state.fabCategoryIndex--; KC.state.fabItemIndex=0; KC.hub.renderFabricator(true); }
+            if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+                const step = this.tabStep(KC.state.fabCategoryIndex, categories.length, e.key === "ArrowRight" ? 1 : -1);
+                if (step === "exit") { this.flush(); KC.hub.enterHub(); return; }
+                if (step === "edge") { KC.audio.playSound('error'); KC.core.announce("Last tab. Left Arrow goes back."); return; }
+                KC.audio.playSound('click'); KC.state.fabCategoryIndex = step; KC.state.fabItemIndex=0; KC.hub.renderFabricator(true);
+            }
             else if (e.key === "ArrowDown") { KC.audio.playSound('click'); KC.state.fabItemIndex++; KC.hub.renderFabricator(false); }
             else if (e.key === "ArrowUp") { KC.audio.playSound('click'); KC.state.fabItemIndex--; KC.hub.renderFabricator(false); }
             else if (e.key === "Enter") { this.flush(); KC.hub.processTransaction(); }
@@ -481,8 +499,12 @@ KC.input = {
             const depts = GAME_DATA.arcade;
             if (!depts || depts.length === 0) { KC.hub.enterHub(); return; }
 
-            if (e.key === "ArrowRight") { KC.audio.playSound('click'); KC.state.arcade.tab++; KC.state.arcade.index=0; KC.hub.renderArcade(true); }
-            else if (e.key === "ArrowLeft") { KC.audio.playSound('click'); KC.state.arcade.tab--; KC.state.arcade.index=0; KC.hub.renderArcade(true); }
+            if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+                const step = this.tabStep(KC.state.arcade.tab, depts.length, e.key === "ArrowRight" ? 1 : -1);
+                if (step === "exit") { this.flush(); KC.hub.enterHub(); return; }
+                if (step === "edge") { KC.audio.playSound('error'); KC.core.announce("Last tab. Left Arrow goes back."); return; }
+                KC.audio.playSound('click'); KC.state.arcade.tab = step; KC.state.arcade.index=0; KC.hub.renderArcade(true);
+            }
             else if (e.key === "ArrowDown") { KC.audio.playSound('click'); KC.state.arcade.index++; KC.hub.renderArcade(false); }
             else if (e.key === "ArrowUp") { KC.audio.playSound('click'); KC.state.arcade.index--; KC.hub.renderArcade(false); }
             else if (e.key === "Enter") { this.flush(); KC.hub.processArcadeSelection(); }
@@ -706,7 +728,11 @@ KC.input = {
             e.preventDefault(); 
             if (e.key === "ArrowRight" || e.key === "ArrowLeft") { 
                 // v3.119.0: three tabs (history, zones, story scenes)
-                KC.state.archive.tab = (KC.state.archive.tab + (e.key === "ArrowRight" ? 1 : 2)) % 3;
+                // v3.131.0 (Brian): no wrap. Left from the first tab goes back to the hub.
+                const step = this.tabStep(KC.state.archive.tab, 3, e.key === "ArrowRight" ? 1 : -1);
+                if (step === "exit") { this.flush(); KC.hub.enterHub(); return; }
+                if (step === "edge") { KC.audio.playSound('error'); KC.core.announce("Last tab. Left Arrow goes back."); return; }
+                KC.state.archive.tab = step;
                 KC.state.archive.index = 0; 
                 // v3.123.0: a tab sound instead of the click, and the tab's name first
                 KC.audio.playTabSound(KC.state.archive.tab, e.key === "ArrowRight" ? 1 : -1);

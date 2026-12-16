@@ -241,7 +241,10 @@ KC.hub = {
 
     getHubMenu: function(deckID) {
         if (!GAME_DATA.hubs[deckID]) deckID = this.currentDeckID();
-        const baseMenu = GAME_DATA.hubs[deckID].menu.concat(this.hubCommonRows);
+        // v3.131.0 (Brian): the top row of every hub says which deck you are on.
+        const here = GAME_DATA.hubs[deckID].here;
+        const whereRow = here ? [{ label: `You are on ${here.deck}, deck ${deckID}`, type: "deck_info", desc: `${here.deck.charAt(0).toUpperCase() + here.deck.slice(1)} is ${here.position}. ${here.about} Use Up and Down to choose a row.` }] : [];
+        const baseMenu = whereRow.concat(GAME_DATA.hubs[deckID].menu, this.hubCommonRows);
         const callsign = KC.state.profile && KC.state.profile.name ? KC.state.profile.name : "";
         const devUnlocked = callsign === "BRIAN" || callsign.toLowerCase().includes("bot");
         return baseMenu.filter(item => item.type !== "stay_out" || devUnlocked).map(item => {
@@ -405,7 +408,7 @@ KC.hub = {
         let content = `LOCATION: ${deckName.toUpperCase()}\n\n`;
         let announcement = "";
 
-        if (isEntering) {
+        if (isEntering && !(menuItems[KC.state.menuSelection] && menuItems[KC.state.menuSelection].type === "deck_info")) {
             let spokenDeck = deckName;
             const match = deckName.match(/\(([^)]+)\)/); 
             if (match) spokenDeck = match[1];
@@ -1622,7 +1625,7 @@ KC.hub = {
         // v3.123.0 (Brian): say how the tabs work on the way in, and name the tab when it changes.
         const tabNames = ["Recent history", "Zone mastery", "Story scenes"];
         const tabName = `${tabNames[KC.state.archive.tab]} tab, ${KC.state.archive.tab + 1} of 3.`;
-        if (isEntering) audioPrompt = `Archive. Use the Left and Right arrows to move between the three Archive tabs: Recent history, Zone mastery and Story scenes. Up and Down read each tab. ${tabName} ${audioPrompt}`;
+        if (isEntering) audioPrompt = `Archive. Use the Left and Right arrows to move between the three Archive tabs: Recent history, Zone mastery and Story scenes. Up and Down read each tab. Left Arrow from the first tab goes back to the deck menu. ${tabName} ${audioPrompt}`;
         else if (tabChanged) audioPrompt = `${tabName} ${audioPrompt}`;
         KC.core.announce(audioPrompt);
     },

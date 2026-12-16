@@ -100,6 +100,8 @@ const GAME_DATA = {
   hubs: {
     0: {
       name: "Deck 0 Main Hub (Garbage Deck)",
+      // v3.131.0 (Brian): the first hub row says where you are.
+      here: { deck: "the Garbage Deck", position: "the first of six decks", about: "Here you learn the home row. Snippy keeps watch down here. The deck boss is The Incinerator." },
       has_fabricator: true,
       menu: [
         { label: "System Override", type: "mission", target_id: "D00-MISSION-REFLEX", params: { regionMode: 0 }, desc: "Help Snippy repair ship systems by quickly typing single letters as they are called out. Starts on the home row." },
@@ -112,6 +114,8 @@ const GAME_DATA = {
     },
     1: {
       name: "Deck 1 Main Hub (Crew Quarters Deck)",
+      // v3.131.0 (Brian): the first hub row says where you are.
+      here: { deck: "the Crew Quarters Deck", position: "the second of six decks", about: "Here you learn the top row of letters. Junie, Jerry and Lieutenant Deiter live here, and Deiter is the deck boss, in Crew Comms." },
       menu: [
         { label: "System Override", type: "mission", target_id: "D00-MISSION-REFLEX", params: { regionMode: 1 }, desc: "Help Snippy repair ship systems by typing single letters as they are called out. Starts on the top and home rows." },
         { label: "Keyboard Commander", type: "mission", target_id: "D00-MISSION-RACE", params: { regionMode: 1 }, desc: "Race Commander Keyboard by typing words as fast as you can. Starts on the top and home rows." },
@@ -122,6 +126,8 @@ const GAME_DATA = {
     },
     2: {
       name: "Deck 2 Main Hub (Engineering Deck)",
+      // v3.131.0 (Brian): the first hub row says where you are.
+      here: { deck: "the Engineering Deck", position: "the third of six decks", about: "Here you learn the bottom row, period, comma and the number row. V-Ger runs the engines. The deck boss is The Core." },
       menu: [
         { label: "System Override", type: "mission", target_id: "D00-MISSION-REFLEX", params: { regionMode: 2 }, desc: "Help Snippy repair ship systems by typing single keys as they are called out. Starts on the home and bottom rows." },
         { label: "Keyboard Commander", type: "mission", target_id: "D00-MISSION-RACE", params: { regionMode: 3 }, desc: "Race Commander Keyboard by typing words as fast as you can. Starts on the home and bottom rows." },
@@ -133,6 +139,8 @@ const GAME_DATA = {
     },
     3: {
       name: "Deck 3 Main Hub (Medbay Deck)",
+      // v3.131.0 (Brian): the first hub row says where you are.
+      here: { deck: "the Medbay Deck", position: "the fourth of six decks", about: "Here you learn Shift and capital letters. Doctor Didja Reboot runs the Medbay. The deck boss is The Virus." },
       menu: [
         { label: "System Override", type: "mission", target_id: "D00-MISSION-REFLEX", params: { regionMode: 3 }, desc: "Help Snippy repair ship systems by typing single letters as they are called out. Starts on all letters; capitals are not built yet." },
         { label: "Keyboard Commander", type: "mission", target_id: "D00-MISSION-RACE", params: { regionMode: 5 }, desc: "Race Commander Keyboard by typing words as fast as you can. Starts on all letters; capitals are not built yet." },
@@ -143,6 +151,8 @@ const GAME_DATA = {
     },
     4: {
       name: "Deck 4 Main Hub (Tactical Deck)",
+      // v3.131.0 (Brian): the first hub row says where you are.
+      here: { deck: "the Tactical Deck", position: "the fifth of six decks", about: "Here you learn the symbols. The Chrome Armada's drones are close. The deck boss is the Armada's Advance Guard." },
       menu: [
         { label: "System Override", type: "mission", target_id: "D00-MISSION-REFLEX", params: { regionMode: 5 }, desc: "Help Snippy repair ship systems by typing single keys as they are called out. Starts on the Shift symbols." },
         { label: "Keyboard Commander", type: "mission", target_id: "D00-MISSION-RACE", params: { regionMode: 5 }, desc: "Race Commander Keyboard by typing words as fast as you can. Starts on all letters; words with symbols are not built yet." },
@@ -153,6 +163,8 @@ const GAME_DATA = {
     },
     5: {
       name: "Deck 5 Main Hub (Bridge Deck)",
+      // v3.131.0 (Brian): the first hub row says where you are.
+      here: { deck: "the Bridge Deck", position: "the sixth and top deck", about: "No new keys here: the Captain and Commander Keyboard test everything you know. The deck boss is The Final Exam." },
       menu: [
         { label: "Typing Certification", type: "typetest_mission", desc: "Commander Keyboard's exam. He reads a line; you type it. Target: 25 words per minute at 85 percent accuracy." },
         { label: "The Final Exam, deck boss (not built yet)", type: "not_built", desc: "Played from the Captain's Chair once the typing test is passed: waves that test every key you have learned. Not built yet." }

@@ -5,6 +5,8 @@ Object.assign(GAME_DATA.audio_bank, {
  "cs1_s1_2": "audio/scenes/cs1_s1_2.mp3",
  "cs1_s1_3": "audio/scenes/cs1_s1_3.mp3",
  "cs1_s1_4": "audio/scenes/cs1_s1_4.mp3",
+ "cs1_s1_5": "audio/scenes/cs1_s1_5.mp3",
+ "cs1_s1_6": "audio/scenes/cs1_s1_6.mp3",
  "cs1_s2_1": "audio/scenes/cs1_s2_1.mp3",
  "cs1_s2_2": "audio/scenes/cs1_s2_2.mp3",
  "cs1_s2_3": "audio/scenes/cs1_s2_3.mp3",
@@ -204,7 +206,7 @@ GAME_DATA.scenes.ride_1 = {
  "steps": [
   {
    "name": "The lift",
-   "briefing": "Snippy: Welcome to the service elevator. Please keep your hands inside the lift at all times. Which, for most of this crew, is easy.\n\nCommander Keyboard: Hmph. Service elevator. I used to take the grand elevator. It had a carpet. And a little lady who said \"going up\".\n\nAmelia: The little lady was Snippy.\n\nSnippy: I was a very good little lady. I had a tiny hat.",
+   "briefing": "Snippy: Welcome to the service elevator. Please keep your hands inside the lift at all times. Which, for most of this crew, is easy.\n\nCommander Keyboard: Hmph. Service elevator. I used to take the grand elevator. It had a carpet. And a little lady who said \"going up\".\n\nAmelia: The little lady was Snippy.\n\nSnippy: I was a very good little lady. I had a tiny hat. And a little stool.\n\nAmelia: Which you never used.\n\nSnippy: Of course. But I still had a little stool.",
    "lines": [
     {
      "clips": [
@@ -231,7 +233,21 @@ GAME_DATA.scenes.ride_1 = {
      "clips": [
       "cs1_s1_4"
      ],
-     "text": "Snippy: I was a very good little lady. I had a tiny hat.",
+     "text": "Snippy: I was a very good little lady. I had a tiny hat. And a little stool.",
+     "who": "Snippy"
+    },
+    {
+     "clips": [
+      "cs1_s1_5"
+     ],
+     "text": "Amelia: Which you never used.",
+     "who": "Amelia"
+    },
+    {
+     "clips": [
+      "cs1_s1_6"
+     ],
+     "text": "Snippy: Of course. But I still had a little stool.",
      "who": "Snippy"
     }
    ],
@@ -243,7 +259,7 @@ GAME_DATA.scenes.ride_1 = {
   },
   {
    "name": "The trouble",
-   "briefing": "Snippy: Bad news. Voice control is broken. The virus ate it. Crunched it right up. I can only take typed commands now.\n\nCommander Keyboard: Typed commands. In my day the elevator had a crank. You turned it, it went up. You turned it the other way, you broke your wrist.\n\nAmelia: Cadet, you've learned the home row. The keys above it are the top row. Commander, show them.\n\nCommander Keyboard: Fine. Reach up from the home row, then come straight back. Upstairs, and home again. Upstairs, and home. Never stay upstairs. Upstairs is where the trouble is.",
+   "briefing": "Snippy: Bad news. Voice control is broken. The virus ate it. Crunched it right up. I can only take typed commands now.\n\nCommander Keyboard: Typed commands. In my day the elevator had a crank. You turned it, it went up. You turned it the other way, you broke your wrist.\n\nAmelia: It seems, Commander Keyboard, that the crank is still here. ... On to business. Cadet, you've learned the home row. The keys above it are the top row. Commander, show them.\n\nCommander Keyboard: Fine. Reach up from the home row, then come straight back. Upstairs, and home again. Upstairs, and home. Never stay upstairs. Upstairs is where the trouble is.",
    "lines": [
     {
      "clips": [
@@ -263,7 +279,7 @@ GAME_DATA.scenes.ride_1 = {
      "clips": [
       "cs1_s2_3"
      ],
-     "text": "Amelia: Cadet, you've learned the home row. The keys above it are the top row. Commander, show them.",
+     "text": "Amelia: It seems, Commander Keyboard, that the crank is still here. ... On to business. Cadet, you've learned the home row. The keys above it are the top row. Commander, show them.",
      "who": "Amelia"
     },
     {

@@ -159,7 +159,11 @@ Version 2 makes every ride longer and sillier, as Brian asked: more setup before
 >
 > **Amelia:** The little lady was Snippy.
 >
-> **Snippy:** I was a very good little lady. I had a tiny hat.
+> **Snippy:** I was a very good little lady. I had a tiny hat. And a little stool.
+>
+> **Amelia:** Which you never used.
+>
+> **Snippy:** Of course. But I still had a little stool.
 
 Prompt: Press Enter to continue.
 
@@ -171,7 +175,7 @@ Prompt: Press Enter to continue.
 >
 > **Commander Keyboard:** Typed commands. In my day the elevator had a crank. You turned it, it went up. You turned it the other way, you broke your wrist.
 >
-> **Amelia:** Cadet, you've learned the home row. The keys above it are the top row. Commander, show them.
+> **Amelia:** It seems, Commander Keyboard, that the crank is still here. ... On to business. Cadet, you've learned the home row. The keys above it are the top row. Commander, show them.
 >
 > **Commander Keyboard:** Fine. Reach up from the home row, then come straight back. Upstairs, and home again. Upstairs, and home. Never stay upstairs. Upstairs is where the trouble is.
 
