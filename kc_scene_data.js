@@ -164,7 +164,8 @@ Object.assign(GAME_DATA.audio_bank, {
  "sfx_shriek": "audio/scenes/sfx/sfx_shriek.mp3",
  "sfx_signal_fizzle": "audio/scenes/sfx/sfx_signal_fizzle.mp3",
  "sfx_small_cheer": "audio/scenes/sfx/sfx_small_cheer.mp3",
- "sfx_waiting_room": "audio/scenes/sfx/sfx_waiting_room.mp3"
+ "sfx_waiting_room": "audio/scenes/sfx/sfx_waiting_room.mp3",
+ "bcs_polka": "audio/scenes/music/bcs_polka.mp3"
 });
 Object.assign(GAME_DATA.audio_bank, {
   "belle_patch_in_snu": "audio/mg_archive/belle_patch_in_snu.mp3",
@@ -379,7 +380,8 @@ GAME_DATA.scenes.ride_1 = {
     }
    ],
    "briefing_prompt": "Press Enter to continue.",
-   "image_desc": "The lift's panel flashing with dancing music notes and a tiny cartoon accordion while the whole elevator bounces."
+   "image_desc": "The lift's panel flashing with dancing music notes and a tiny cartoon accordion while the whole elevator bounces.",
+   "loop": "bcs_polka"
   },
   {
    "name": "Your turn",
@@ -425,6 +427,7 @@ GAME_DATA.scenes.ride_1 = {
     }
    ],
    "briefing_prompt": "Press Enter to continue.",
+   "loop": "stop",
    "sounds": [
     "sfx_music_cut",
     "sfx_intercom"

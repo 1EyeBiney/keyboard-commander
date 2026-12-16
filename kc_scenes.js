@@ -79,6 +79,8 @@ KC.scenes = {
 
     startStep: function() {
         const step = this.current();
+        if (step && step.loop === "stop") this._stopLoop();
+        else if (step && step.loop) this._startLoop(step.loop);
         KC.state.status = "TUTORIAL";
         KC.state.activeLesson = step;
         KC.state.pointer = 0;
@@ -451,7 +453,34 @@ KC.scenes = {
         }
     },
 
+    // v3.130.0 (Brian's polka): a song that loops under a scene's talk, from a
+    // step with loop: key until a step with loop: "stop" or the scene ends.
+    // Kept low so speech stays clear; the hub music fades out meanwhile.
+    LOOP_VOLUME: 0.3,
+    _startLoop: function(key) {
+        const path = (GAME_DATA.audio_bank || {})[key];
+        if (!path || (this._loopAudio && this._loopKey === key)) return;
+        this._stopLoop();
+        const a = new Audio(path);
+        a.loop = true;
+        a.volume = this.LOOP_VOLUME;
+        const p = a.play();
+        if (p && typeof p.catch === "function") p.catch(() => {});
+        this._loopAudio = a;
+        this._loopKey = key;
+        if (KC.bgm && KC.bgm.duck) KC.bgm.duck(true);
+    },
+
+    _stopLoop: function() {
+        if (!this._loopAudio) return;
+        this._loopAudio.pause();
+        this._loopAudio = null;
+        this._loopKey = null;
+        if (KC.bgm && KC.bgm.duck) KC.bgm.duck(false);
+    },
+
     _stopMusic: function() {
+        this._stopLoop();
         if (this._musicStyle && KC.bgm && KC.bgm.restoreStyle) KC.bgm.restoreStyle();
         this._musicStyle = null;
     }

@@ -203,6 +203,8 @@ Typed: `polka `, Belle helps with O (P was met a moment ago; L, K and A are home
 
 **Step 6, the polka** (Jerry, Snippy, Commander Keyboard, Amelia)
 
+Loop: bcs_polka (Brian's "Commander Keyboard's Polka", 16 December 2026; plays under the talk until the player types quiet)
+
 > Sound: a wheezy accordion polka, louder than the last song. The whole lift bounces.
 >
 > **Jerry:** POLKA! I didn't even know I HAD polka!
@@ -224,6 +226,8 @@ Prompt: Press Enter to continue.
 Typed: `quiet `, Belle helps with Q, I, E and T (U was met a moment ago).
 
 **Step 8, the Captain** (Captain, Snippy, Amelia)
+
+Loop: stop
 
 > Sound: the music cuts out. Silence. Then an intercom crackle.
 >
