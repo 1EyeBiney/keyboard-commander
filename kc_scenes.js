@@ -96,6 +96,9 @@ KC.scenes = {
         const step = this.current();
         if (step && step.loop === "stop") this._stopLoop();
         else if (step && step.loop) this._startLoop(step.loop);
+        // v3.136.0 (Brian): a second layer alongside the music, such as the falling lift.
+        if (step && step.ambient === "stop") this._stopAmbient();
+        else if (step && step.ambient) this._startAmbient(step.ambient);
         KC.state.status = "TUTORIAL";
         KC.state.activeLesson = step;
         KC.state.pointer = 0;
@@ -185,14 +188,15 @@ KC.scenes = {
         if (!step || KC.state.pointer >= step.sequence.length) return;
         const ch = step.sequence[KC.state.pointer];
         if (step.guide === "belle") {
-            const full = !step.guide_keys || step.guide_keys.indexOf(ch.toLowerCase()) >= 0 || /[A-Z]/.test(ch);
+            // v3.136.0: an empty guide_keys means no new letters (Medbay teaches capitals only).
+            const full = ch !== " " && (step.guide_keys == null || step.guide_keys.indexOf(ch.toLowerCase()) >= 0 || /[A-Z]/.test(ch));
             const items = this.guideClips(ch, full);
             if (full && this.scene && this.scene.belle_intro && !this._belleIntroDone) {
                 this._belleIntroDone = true;
                 items.unshift(this._clipOrText("belle_patch_in_snu", "Belle here, patched in from the Earth Archive. I'll walk your fingers there, sugar. Take your time."));
             }
             // v3.134.0 (Brian): after Belle says where a key is, a clear instruction.
-            if (full && (GAME_DATA.audio_bank || {}).belle_press_now_snu) items.push({ clip: "belle_press_now_snu" });
+            if (full && ch !== " " && (GAME_DATA.audio_bank || {}).belle_press_now_snu) items.push({ clip: "belle_press_now_snu" });
             this.playChain(items.filter(Boolean));
             return;
         }
@@ -501,6 +505,24 @@ KC.scenes = {
         if (KC.bgm && KC.bgm.duck) KC.bgm.duck(true);
     },
 
+    AMBIENT_VOLUME: 0.8,
+    _startAmbient: function(key) {
+        const path = (GAME_DATA.audio_bank || {})[key];
+        if (!path || (this._ambAudio && this._ambKey === key)) return;
+        this._stopAmbient();
+        const a = new Audio(path);
+        a.loop = true;
+        a.volume = this.AMBIENT_VOLUME;
+        const p = a.play();
+        if (p && typeof p.catch === "function") p.catch(() => {});
+        this._ambAudio = a; this._ambKey = key;
+    },
+    _stopAmbient: function() {
+        if (!this._ambAudio) return;
+        this._ambAudio.pause();
+        this._ambAudio = null; this._ambKey = null;
+    },
+
     _stopLoop: function() {
         if (!this._loopAudio) return;
         this._loopAudio.pause();
@@ -511,6 +533,7 @@ KC.scenes = {
 
     _stopMusic: function() {
         this._stopLoop();
+        this._stopAmbient();
         if (this._musicStyle && KC.bgm && KC.bgm.restoreStyle) KC.bgm.restoreStyle();
         this._musicStyle = null;
     }

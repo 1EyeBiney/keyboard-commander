@@ -295,6 +295,8 @@ Prompt: Press Enter to continue.
 
 **Step 2, the fall** (Snippy, Commander Keyboard, Amelia)
 
+Ambient: sfx_lift_fall_loop (16 December 2026, Brian: a falling sound alongside the muzak until the brakes)
+
 > Sound: the lift drops, much too fast. Whistling wind.
 >
 > **Snippy:** Warning. The virus has scrambled the floor numbers. We are falling between decks and I do not know which deck is which and I cannot find the end of this sentence because
@@ -326,6 +328,8 @@ Typed: `.`, Belle helps (her patch-in line the first time, then the period guide
 Typed: `2`, Belle helps (the number 2 guide).
 
 **Step 5, typed** (Snippy, Commander Keyboard, Belle)
+
+Ambient: stop
 
 > Sound: brakes screech. The lift slows.
 >
@@ -395,7 +399,7 @@ Loop: bcs_muzak (Brian's four elevator muzak songs, looping; 16 December 2026)
 >
 > **Snippy:** Going up to Medbay. Please have your insurance card ready. We do not take insurance. We just like to see it.
 >
-> **Commander Keyboard:** Medbay. Hmph. Didja will want to look at my hands. My hands are fine. I've had these hands for years.
+> **Commander Keyboard:** Medbay. Hmph. The doctor will want to look at my hands. My hands are fine. I've had these hands for years.
 >
 > **Amelia:** You've missed forty checkups, Commander.
 >
@@ -419,7 +423,7 @@ Prompt: Press Enter to continue.
 >
 > **Commander Keyboard:** I only ever use the left Shift. Fifty years. Never needed the other one. The right Shift is for show-offs.
 >
-> **Amelia:** That's why Doctor Didja diagnosed you with Left Shift Syndrome.
+> **Amelia:** That's why the doctor diagnosed you with Left Shift Syndrome.
 >
 > **Commander Keyboard:** It's not a syndrome. It's a lifestyle.
 

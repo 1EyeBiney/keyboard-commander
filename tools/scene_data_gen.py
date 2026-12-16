@@ -25,7 +25,7 @@ def clean_text(t):
 
 def parse_block(block, prefix):
     """One step's markdown -> dict(lines, after, sequence, guide, prompt, desc)."""
-    st = {'lines': [], 'after': [], 'sequence': None, 'guide': False, 'prompt': None, 'desc': [], 'loop': None}
+    st = {'lines': [], 'after': [], 'sequence': None, 'guide': False, 'prompt': None, 'desc': [], 'loop': None, 'ambient': None}
     n = 0; typed = False
     for raw in block.split('\n'):
         m = re.match(r'^> \*\*([^*]+):\*\* (.*)$', raw)
@@ -46,6 +46,8 @@ def parse_block(block, prefix):
             continue
         m = re.match(r'^Loop: (\w+)', raw)
         if m: st['loop'] = m.group(1); continue
+        m = re.match(r'^Ambient: (\w+)', raw)
+        if m: st['ambient'] = m.group(1); continue
         m = re.match(r'^Prompt: (.*)$', raw)
         if m: st['prompt'] = m.group(1).strip(); continue
         m = re.match(r'^\*\*Picture [^:]*:\*\* (.*)$', raw)
@@ -77,6 +79,8 @@ def to_step(st, name):
     if st['desc']: step['image_desc'] = ' '.join(st['desc'])
     if st['loop'] and (st['loop'] == 'stop' or os.path.exists(os.path.join(ROOT, 'audio', 'scenes', 'music', st['loop'] + '.mp3'))):
         step['loop'] = st['loop']
+    if st['ambient'] and (st['ambient'] == 'stop' or os.path.exists(os.path.join(ROOT, 'audio', 'scenes', 'sfx', st['ambient'] + '.mp3'))):
+        step['ambient'] = st['ambient']
     return step
 
 part1 = doc[doc.index('## Part 1'):doc.index('## Part 2')]

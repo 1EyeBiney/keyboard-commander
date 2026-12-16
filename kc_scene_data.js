@@ -167,6 +167,7 @@ Object.assign(GAME_DATA.audio_bank, {
  "sfx_klaxon": "audio/scenes/sfx/sfx_klaxon.mp3",
  "sfx_lift_close": "audio/scenes/sfx/sfx_lift_close.mp3",
  "sfx_lift_fall": "audio/scenes/sfx/sfx_lift_fall.mp3",
+ "sfx_lift_fall_loop": "audio/scenes/sfx/sfx_lift_fall_loop.mp3",
  "sfx_lift_grind": "audio/scenes/sfx/sfx_lift_grind.mp3",
  "sfx_lift_open": "audio/scenes/sfx/sfx_lift_open.mp3",
  "sfx_lift_smooth": "audio/scenes/sfx/sfx_lift_smooth.mp3",
@@ -606,6 +607,7 @@ GAME_DATA.scenes.ride_2 = {
    ],
    "briefing_prompt": "Press Enter to continue.",
    "image_desc": "The elevator in free fall: deck numbers on the wall display spinning like a slot machine, and loose papers floating in the air.",
+   "ambient": "sfx_lift_fall_loop",
    "sounds": [
     "sfx_lift_fall"
    ]
@@ -692,6 +694,7 @@ GAME_DATA.scenes.ride_2 = {
    "sequence": ",",
    "briefing_prompt": "Type it now.",
    "guide": "belle",
+   "ambient": "stop",
    "guide_keys": "zxcvbnm,.1234567890",
    "sounds": [
     "sfx_brakes"
@@ -826,7 +829,7 @@ GAME_DATA.scenes.ride_3 = {
  "steps": [
   {
    "name": "The lift",
-   "briefing": "Snippy: Going up to Medbay. Please have your insurance card ready. We do not take insurance. We just like to see it.\n\nCommander Keyboard: Medbay. Hmph. Didja will want to look at my hands. My hands are fine. I've had these hands for years.\n\nAmelia: You've missed forty checkups, Commander.\n\nCommander Keyboard: Thirty nine. One of them I hid in the cupboard.",
+   "briefing": "Snippy: Going up to Medbay. Please have your insurance card ready. We do not take insurance. We just like to see it.\n\nCommander Keyboard: Medbay. Hmph. The doctor will want to look at my hands. My hands are fine. I've had these hands for years.\n\nAmelia: You've missed forty checkups, Commander.\n\nCommander Keyboard: Thirty nine. One of them I hid in the cupboard.",
    "lines": [
     {
      "clips": [
@@ -839,7 +842,7 @@ GAME_DATA.scenes.ride_3 = {
      "clips": [
       "cs3_s1_2"
      ],
-     "text": "Commander Keyboard: Medbay. Hmph. Didja will want to look at my hands. My hands are fine. I've had these hands for years.",
+     "text": "Commander Keyboard: Medbay. Hmph. The doctor will want to look at my hands. My hands are fine. I've had these hands for years.",
      "who": "Commander Keyboard"
     },
     {
@@ -880,7 +883,7 @@ GAME_DATA.scenes.ride_3 = {
   },
   {
    "name": "Shift",
-   "briefing": "Amelia: Caps Lock shouts. Polite capitals use Shift. Hold Shift with one hand and press the letter with the other. Opposite hands, always.\n\nCommander Keyboard: I only ever use the left Shift. Fifty years. Never needed the other one. The right Shift is for show-offs.\n\nAmelia: That's why Doctor Didja diagnosed you with Left Shift Syndrome.\n\nCommander Keyboard: It's not a syndrome. It's a lifestyle.",
+   "briefing": "Amelia: Caps Lock shouts. Polite capitals use Shift. Hold Shift with one hand and press the letter with the other. Opposite hands, always.\n\nCommander Keyboard: I only ever use the left Shift. Fifty years. Never needed the other one. The right Shift is for show-offs.\n\nAmelia: That's why the doctor diagnosed you with Left Shift Syndrome.\n\nCommander Keyboard: It's not a syndrome. It's a lifestyle.",
    "lines": [
     {
      "clips": [
@@ -900,7 +903,7 @@ GAME_DATA.scenes.ride_3 = {
      "clips": [
       "cs3_s3_3"
      ],
-     "text": "Amelia: That's why Doctor Didja diagnosed you with Left Shift Syndrome.",
+     "text": "Amelia: That's why the doctor diagnosed you with Left Shift Syndrome.",
      "who": "Amelia"
     },
     {

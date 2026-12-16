@@ -393,7 +393,16 @@ KC.hub = {
         // First ride to a deck plays its elevator cut scene (v3.121.0).
         const ride = "ride_" + deckID;
         if (GAME_DATA.scenes && GAME_DATA.scenes[ride] && KC.scenes && !KC.scenes.seen(ride)) {
-            KC.scenes.play(ride, { onDone: () => this.enterHub() });
+            // v3.136.0 (Brian): the blast doors open on the way out of a ride, so the player knows they're in the hub.
+            KC.scenes.play(ride, { onDone: (skipped) => {
+                const bank = GAME_DATA.audio_bank || {};
+                if (skipped || !bank.sfx_blast_door || !KC.audio || !KC.audio.playAudio) { this.enterHub(); return; }
+                KC.state.status = "LIFT_TRAVEL";
+                let done = false;
+                const arrive = () => { if (done) return; done = true; this.enterHub(); };
+                KC.audio.playAudio("sfx_blast_door", "", arrive);
+                setTimeout(arrive, 9000);
+            } });
             return;
         }
         // v3.133.0 (Brian): an ordinary trip sounds like one: the lift travels, then the doors open.
