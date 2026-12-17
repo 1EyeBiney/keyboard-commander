@@ -474,18 +474,35 @@ KC.hub = {
         "art/locations/web/14_engineering.jpg", "art/locations/web/15_medbay.jpg",
         "art/locations/web/16_tactical.jpg", "art/locations/web/12_bridge.jpg"],
     ROW_IMAGES: [
+        // v3.142.0 (Barb approved batch 6): mission pictures on their rows, here and in the Arcade.
+        ["System Override", "art/missions/web/01_system_override.jpg"],
+        ["Data Dump", "art/missions/web/02_data_dump.jpg"],
+        ["Echo Chamber", "art/missions/web/03_echo_chamber.jpg"],
+        ["Acoustic Analysis", "art/missions/web/04_acoustic_analysis.jpg"],
+        ["Launch Codes", "art/missions/web/05_launch_codes.jpg"],
+        ["Interception", "art/missions/web/06_interception.jpg"],
+        ["Bridge station: Text Editing", "art/missions/web/07_station_text_editing.jpg"],
+        ["Bridge station: Office", "art/missions/web/08_station_office.jpg"],
+        ["Bridge station: Comms", "art/missions/web/09_station_comms.jpg"],
+        ["Bridge station: Web Browsing", "art/missions/web/10_station_web.jpg"],
+        ["Bridge station: Snippy's Core", "art/missions/web/11_station_snippys_core.jpg"],
+        ["Bridge station: Windows", "art/missions/web/12_station_windows.jpg"],
+        ["Keyboard Commander", "art/missions/web/13_keyboard_commander_race.jpg"],
+        ["Crew Comms", "art/missions/web/14_crew_comms.jpg"],
+        ["Engine Tuning", "art/missions/web/15_engine_tuning.jpg"],
+        ["Shift Change", "art/missions/web/16_shift_change.jpg"],
+        ["Typing Certification", "art/missions/web/17_typing_certification.jpg"],
+        ["Shortcut Safari", "art/story/web/08_shortcut_safari.jpg"],
         ["The Earth Archive", "art/locations/web/18_earth_archive.jpg"],
         ["The Incinerator", "art/locations/web/17_incinerator.jpg"],
-        ["Crew Comms", "art/story/web/12_deiter_boss.jpg"],
-        ["Launch Codes", "art/story/web/02_glitch_swarm.jpg"],
-        ["Engine Tuning", "art/scenes/web/04_engineering_vger.jpg"],
         ["The Core", "art/story/web/03_core_boss.jpg"],
-        ["Shift Change", "art/scenes/web/05_medbay_didja.jpg"],
         ["The Virus", "art/story/web/04_virus_boss.jpg"],
         ["The Armada's Advance Guard", "art/story/web/05_advance_guard.jpg"],
         ["The Final Exam", "art/story/web/06_final_exam.jpg"],
         ["Elevator", "art/locations/web/05_lift_interior.jpg"]
     ],
+    // Shows the deck picture (deckID) or the selected row's own picture. Decorative only.
+    // It hides itself as soon as the screen it was shown on (KC.state.status) changes.
     showHubImage: function(deckID, item) {
         let img = document.getElementById("hub-image");
         if (!img) {
@@ -496,15 +513,15 @@ KC.hub = {
             const area = document.getElementById("display-area");
             if (!area) return;
             area.insertBefore(img, area.firstChild);
-            // Hide it whenever the deck menu is not on screen.
-            setInterval(() => { if (KC.state.status !== "MENU_NAV" && !img.hidden) img.hidden = true; }, 300);
+            setInterval(() => { if (!img.hidden && KC.state.status !== img.dataset.status) img.hidden = true; }, 300);
         }
-        let src = this.DECK_IMAGES[deckID] || null;
-        const label = (item && item.label) || "";
+        let src = (deckID != null) ? (this.DECK_IMAGES[deckID] || null) : null;
+        const label = (item && (item.label || item.name)) || "";
         const row = this.ROW_IMAGES.find(r => label.indexOf(r[0]) === 0 || (r[0] === "Elevator" && item && item.type === "elevator"));
         if (row) src = row[1];
         if (!src) { img.hidden = true; return; }
         if (img.getAttribute("src") !== src) img.src = src;
+        img.dataset.status = KC.state.status;
         img.hidden = false;
     },
 
@@ -575,6 +592,7 @@ KC.hub = {
         
         content += `\n[INFO]: ${activeItem.desc}\nOBJ: ${activeItem.obj}`;
         KC.els.displayText.textContent = content;
+        this.showHubImage(null, activeItem);   // v3.142.0
 
         let audioPrompt = "";
         if (isCategoryChange) audioPrompt += `Category: ${currentDept.name}. `;
