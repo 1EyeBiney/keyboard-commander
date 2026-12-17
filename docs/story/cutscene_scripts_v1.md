@@ -655,6 +655,8 @@ Typed: `ready ` (no new keys, so no help from Belle).
 
 **Step 6, the Bridge** (Amelia, Snippy, Junie, Commander Keyboard)
 
+Loop: spacewonder (v3.141.0, Brian: the muzak stops as the lift doors open and one of his Orchestral Space Wonder songs takes over; it replaces the old orchestral swell sound)
+
 > Sound: doors open. Silence, then a deep orchestral swell.
 >
 > **Amelia:** The Bridge.

@@ -487,12 +487,13 @@ KC.scenes = {
     SPACEBATTLE_VOLUME: 0.085,
     _startLoop: function(key) {
         let path = (GAME_DATA.audio_bank || {})[key];
-        if (key === "spacebattle") path = "audio/music/mu_spacebattle" + (1 + Math.floor(Math.random() * 8)) + ".mp3";
+        // v3.141.0: "spacewonder" does the same with his Orchestral Space Wonder songs (the Bridge).
+        if (key === "spacebattle" || key === "spacewonder") path = "audio/music/mu_" + key + (1 + Math.floor(Math.random() * 8)) + ".mp3";
         if (!path || (this._loopAudio && this._loopKey === key)) return;
         this._stopLoop();
         const a = new Audio(path);
         a.loop = true;
-        a.volume = key === "spacebattle" ? this.SPACEBATTLE_VOLUME : this.LOOP_VOLUME;
+        a.volume = (key === "spacebattle" || key === "spacewonder") ? this.SPACEBATTLE_VOLUME : this.LOOP_VOLUME;
         // v3.135.0 (Brian): bcs_muzak holds his four elevator songs back to back;
         // each ride starts on a different song, and the four loop on from there.
         if (key === "bcs_muzak" && this.MUZAK_STARTS) {

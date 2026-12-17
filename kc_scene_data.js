@@ -1548,9 +1548,9 @@ GAME_DATA.scenes.ride_5 = {
    ],
    "briefing_prompt": "Press Enter to go to the Bridge Deck.",
    "image_desc": "The Bridge: the Captain's Chair in the centre with a laminated DO NOT SIT sign on it, and a huge viewscreen filled with a glittering chrome fleet.",
+   "loop": "spacewonder",
    "sounds": [
-    "sfx_lift_open",
-    "sfx_bridge"
+    "sfx_lift_open"
    ],
    "image": "art/scenes/web/08_captain_bridge.jpg"
   }

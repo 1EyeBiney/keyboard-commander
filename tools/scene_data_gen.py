@@ -17,7 +17,7 @@ SOUNDS = {'cs1_s1': ['lift_close'], 'cs1_s4': ['lift_up'], 'cs1_s8': ['music_cut
           'cs2_s1': ['lock_clunk'], 'cs2_s2': ['lift_fall'], 'cs2_s5': ['brakes'], 'cs2_s6': ['lift_grind', 'shriek'], 'cs2_s8': ['chime_purr'],
           'cs3_s1': ['lift_close'], 'cs3_s6': ['lift_open', 'waiting_room'],
           'cs4_s1': ['lift_close'], 'cs4_s7': ['broadcast'], 'cs4_s9': ['signal_fizzle', 'lift_open'],
-          'cs5_s1': ['lift_smooth'], 'cs5_s3': ['intercom'], 'cs5_s6': ['lift_open', 'bridge']}
+          'cs5_s1': ['lift_smooth'], 'cs5_s3': ['intercom'], 'cs5_s6': ['lift_open']}
 # v3.139.0 (Brian, Barb approved 16 December 2026): the picture shown from the step
 # whose script names it, and on through the next steps until the next picture.
 PICS = {
@@ -96,7 +96,7 @@ def to_step(st, name):
     else:
         step['briefing_prompt'] = st['prompt'] or 'Press Enter to continue.'
     if st['desc']: step['image_desc'] = ' '.join(st['desc'])
-    if st['loop'] and (st['loop'] in ('stop', 'spacebattle') or os.path.exists(os.path.join(ROOT, 'audio', 'scenes', 'music', st['loop'] + '.mp3'))):
+    if st['loop'] and (st['loop'] in ('stop', 'spacebattle', 'spacewonder') or os.path.exists(os.path.join(ROOT, 'audio', 'scenes', 'music', st['loop'] + '.mp3'))):
         step['loop'] = st['loop']
     if st['ambient'] and (st['ambient'] == 'stop' or os.path.exists(os.path.join(ROOT, 'audio', 'scenes', 'sfx', st['ambient'] + '.mp3'))):
         step['ambient'] = st['ambient']
