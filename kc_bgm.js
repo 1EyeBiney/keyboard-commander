@@ -64,12 +64,25 @@ KC.bgm = {
         this.playNextTrack(); // Triggers the crossfade to the new style
     },
 
+    // v3.143.0 (Brian): the Bridge keeps its own music choice. It starts on Space Wonder,
+    // and a style picked while on the Bridge is saved for the Bridge only.
+    styleKey: function() {
+        const p = KC.state.profile;
+        return (p && p.currentDeck === 5) ? "bridge_bgm_style" : "bgm_style";
+    },
+    savedStyle: function() {
+        const s = KC.state.profile && KC.state.profile.settings;
+        const key = this.styleKey();
+        if (s && s[key]) return s[key];
+        return key === "bridge_bgm_style" ? "spacewonder" : "default";
+    },
+    saveStyle: function(style) {
+        const s = KC.state.profile && KC.state.profile.settings;
+        if (s) s[this.styleKey()] = style;
+    },
+
     restoreStyle: function() {
-        // Look up the user's saved style, fallback to 'default'
-        const savedStyle = (KC.state.profile && KC.state.profile.settings && KC.state.profile.settings.bgm_style) 
-                           ? KC.state.profile.settings.bgm_style 
-                           : "default";
-        this.switchToStyle(savedStyle);
+        this.switchToStyle(this.savedStyle());
     },
 
     start: function(style = "default", vol = 10) {
@@ -185,8 +198,9 @@ KC.bgm = {
     applyProfileSettings: function(profile) {
         if (!profile || !profile.settings) return;
         
-        let needsNewTrack = (this.currentStyle !== profile.settings.bgm_style);
-        this.currentStyle = profile.settings.bgm_style || "default";
+        const wanted = this.savedStyle();   // v3.143.0
+        let needsNewTrack = (this.currentStyle !== wanted);
+        this.currentStyle = wanted;
         
         const volFloat = profile.settings.bgm_volume / 100;
         const newVolIndex = this.volumeStages.indexOf(volFloat);
@@ -225,7 +239,7 @@ KC.bgm = {
         this.currentStyle = styles[idx];
         
         if (KC.state.profile && KC.state.profile.settings) {
-            KC.state.profile.settings.bgm_style = this.currentStyle;
+            this.saveStyle(this.currentStyle);   // v3.143.0
             KC.core.saveProgress();
         }
         

@@ -1746,7 +1746,7 @@ KC.hub = {
         const fontIdx = sm.fontSizes.indexOf(String(settings.font_size || "100"));
         sm.fontIndex = (fontIdx !== -1) ? fontIdx : 0;
 
-        const styleIdx = sm.musicStyles.indexOf(settings.bgm_style || "default");
+        const styleIdx = sm.musicStyles.indexOf(KC.bgm ? KC.bgm.savedStyle() : (settings.bgm_style || "default"));   // v3.143.0
         sm.styleIndex = (styleIdx !== -1) ? styleIdx : 0;
 
         const volIdx = sm.volumeStages.indexOf(settings.bgm_volume !== undefined ? settings.bgm_volume : 10);

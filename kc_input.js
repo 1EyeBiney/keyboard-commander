@@ -778,9 +778,9 @@ KC.input = {
                 } else if (sm.row === 2) {
                     // Music Style
                     sm.styleIndex = (sm.styleIndex + dir + sm.musicStyles.length) % sm.musicStyles.length;
-                    settings.bgm_style = sm.musicStyles[sm.styleIndex];
+                    KC.bgm.saveStyle(sm.musicStyles[sm.styleIndex]);   // v3.143.0: Bridge keeps its own
                     KC.core.saveProgress();
-                    KC.bgm.playPreview(settings.bgm_style);
+                    KC.bgm.playPreview(sm.musicStyles[sm.styleIndex]);
                 } else if (sm.row === 3) {
                     // Volume
                     sm.volumeIndex = (sm.volumeIndex + dir + sm.volumeStages.length) % sm.volumeStages.length;

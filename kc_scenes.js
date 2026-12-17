@@ -113,18 +113,22 @@ KC.scenes = {
         this._showImage(step);
 
         const token = this._token = (this._token || 0) + 1;
+        this._showContinue(null);
         if (step.lines) {
             this.playLines(step.lines, () => {
                 if (token !== this._token || KC.state.status !== "TUTORIAL") return;
                 if (step.sequence) { if (!this.typing) this.startTyping(false); }
-                else KC.core.announce(prompt);
+                else { KC.core.announce(prompt); this._showContinue(prompt); }
             }, step.sounds);
             return;
         }
         if (step.sequence && !step.audio_briefing && step.guide) { this.startTyping(false); return; }
         KC.audio.playAudio(step.audio_briefing, (step.briefing || "") + " " + prompt, () => {
             if (token !== this._token || KC.state.status !== "TUTORIAL") return;   // skipped or moved on
-            if (!step.auto_start || step.force_prompt) KC.core.announce(prompt);
+            if (!step.auto_start || step.force_prompt) {
+                KC.core.announce(prompt);
+                if (!this.typing) this._showContinue(prompt);
+            }
         });
 
         if (step.auto_start && step.sequence) this.startTyping(true);
@@ -380,6 +384,7 @@ KC.scenes = {
 
     finish: function(skipped) {
         this._token = (this._token || 0) + 1;
+        this._showContinue(null);
         KC.audio.stopActiveAudio();
         this._showImage(null);
         const id = this.sceneId;
@@ -446,6 +451,23 @@ KC.scenes = {
     },
 
     // --- Pictures and music ---
+    // v3.143.0 (Brian, after Barb's playthrough): a bright bar at the bottom of the
+    // screen when the scene is waiting for Enter, so sighted players without a screen
+    // reader know what to do. Hidden from screen readers, which hear the prompt instead.
+    _showContinue: function(prompt) {
+        let bar = document.getElementById("scene-continue");
+        if (!prompt) { if (bar) bar.hidden = true; return; }
+        if (!bar) {
+            bar = document.createElement("div");
+            bar.id = "scene-continue";
+            bar.setAttribute("aria-hidden", "true");
+            document.body.appendChild(bar);
+            setInterval(() => { if (!bar.hidden && (KC.state.status !== "TUTORIAL" || this.typing)) bar.hidden = true; }, 300);
+        }
+        bar.textContent = prompt.replace(/\.$/, "");
+        bar.hidden = false;
+    },
+
     _showImage: function(step) {
         let img = document.getElementById("scene-image");
         if (!step || !step.image) { if (img) { img.hidden = true; img.removeAttribute("src"); } return; }

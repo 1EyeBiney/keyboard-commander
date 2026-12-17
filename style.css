@@ -228,6 +228,17 @@ body:has(#input-trap:focus) {
     object-fit: contain;
 }
 #scene-image[hidden] { display: none; }
+/* v3.143.0: "Press Enter to continue" bar for sighted players, shown when a scene waits. */
+#scene-continue {
+    position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%);
+    padding: 0.6rem 1.6rem; border-radius: 999px; z-index: 50;
+    background: #ffd84d; color: #111; font-weight: bold; font-size: 1.4rem;
+    box-shadow: 0 0 18px rgba(255, 216, 77, 0.7);
+    animation: scene-continue-pulse 1.6s ease-in-out infinite;
+}
+#scene-continue[hidden] { display: none; }
+@keyframes scene-continue-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { #scene-continue { animation: none; } }
 /* v3.139.0: deck hub picture, same look as the scene picture. */
 #hub-image { display: block; max-width: min(800px, 90vw); max-height: 45vh; margin: 0 auto 1rem auto; border-radius: 8px; object-fit: contain; }
 #hub-image[hidden] { display: none; }
