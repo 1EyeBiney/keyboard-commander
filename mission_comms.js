@@ -853,6 +853,7 @@ KC.mission.comms = {
         const firstTime = this._isFirstFinish(outcome);
         const blocks = this._payReward(outcome, firstTime);
         this._record(outcome);
+        if (outcome === "win" && this.conv.kind === "boss" && KC.hub && KC.hub.showVictory) KC.hub.showVictory("deiter");   // v3.145.0
 
         const who = this.conv.name;
         const replies = `${this.firstTry} of ${this.asked} replies on the first try`;

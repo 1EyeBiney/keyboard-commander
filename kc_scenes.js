@@ -193,8 +193,10 @@ KC.scenes = {
         const ch = step.sequence[KC.state.pointer];
         if (step.guide === "belle") {
             // v3.136.0: an empty guide_keys means no new letters (Medbay teaches capitals only).
-            const full = ch !== " " && (step.guide_keys == null || step.guide_keys.indexOf(ch.toLowerCase()) >= 0 || /[A-Z]/.test(ch));
-            const items = this.guideClips(ch, full);
+            // v3.145.0 (Brian): guide_letters_only = Belle names each key, no finger directions.
+            const full = !step.guide_letters_only && ch !== " " && (step.guide_keys == null || step.guide_keys.indexOf(ch.toLowerCase()) >= 0 || /[A-Z]/.test(ch));
+            let items = this.guideClips(ch, full);
+            if (step.guide_letters_only && ch !== ch.toLowerCase()) items = items.slice(0, 2);   // "Capital", then the letter
             if (full && this.scene && this.scene.belle_intro && !this._belleIntroDone) {
                 this._belleIntroDone = true;
                 items.unshift(this._clipOrText("belle_patch_in_snu", "Belle here, patched in from the Earth Archive. I'll walk your fingers there, sugar. Take your time."));

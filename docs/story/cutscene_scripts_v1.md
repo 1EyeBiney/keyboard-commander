@@ -641,9 +641,9 @@ Prompt: Press Enter to continue.
 
 Note: Brian chose random excuses. Each Captain excuse has three recordings, and the game picks one each time.
 
-**Step 4, typed** (no new keys, so no help from Belle)
+**Step 4, typed** (no new keys, so Belle only says the letters)
 
-Typed: `Noted `
+Typed: `Noted ` (Belle says the letters)
 
 > **Snippy:** Stamped. Filed. Ignored.
 
@@ -651,7 +651,7 @@ Typed: `Noted `
 
 > **Commander Keyboard:** No new keys up here, cadet. Just every key you know, faster than you think you can. Ready? Type ready.
 
-Typed: `ready ` (no new keys, so no help from Belle).
+Typed: `ready ` (Belle says the letters; no new keys, so no finger directions).
 
 **Step 6, the Bridge** (Amelia, Snippy, Junie, Commander Keyboard)
 

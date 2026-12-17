@@ -712,6 +712,7 @@ KC.mission.incinerator = {
         });
         const blocks = pay.blocks;
         this._recordWin();
+        if (KC.hub && KC.hub.showVictory) KC.hub.showVictory("incinerator");   // v3.145.0 victory picture
 
         const secs = Math.round((Date.now() - this.startTime) / 1000);
         const mins = Math.floor(secs / 60), rest = secs % 60;

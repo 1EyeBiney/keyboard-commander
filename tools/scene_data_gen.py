@@ -61,7 +61,8 @@ def parse_block(block, prefix):
             continue
         m = re.match(r'^Typed: `([^`]*)`(.*)$', raw)
         if m:
-            st['sequence'] = m.group(1); st['guide'] = 'Belle helps' in m.group(2); typed = True
+            st['sequence'] = m.group(1); st['guide'] = 'Belle helps' in m.group(2) or 'Belle says the letters' in m.group(2); typed = True
+            st['letters_only'] = 'Belle says the letters' in m.group(2)
             continue
         m = re.match(r'^Loop: (\w+)', raw)
         if m: st['loop'] = m.group(1); continue
@@ -93,6 +94,7 @@ def to_step(st, name):
         step['sequence'] = st['sequence']
         step['briefing_prompt'] = 'Type it now.'
         if st['guide']: step['guide'] = 'belle'
+        if st.get('letters_only'): step['guide_letters_only'] = True   # v3.145.0 (Brian): Bridge ride
     else:
         step['briefing_prompt'] = st['prompt'] or 'Press Enter to continue.'
     if st['desc']: step['image_desc'] = ' '.join(st['desc'])

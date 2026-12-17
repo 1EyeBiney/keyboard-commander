@@ -1531,6 +1531,9 @@ GAME_DATA.scenes.ride_5 = {
    ],
    "sequence": "Noted ",
    "briefing_prompt": "Type it now.",
+   "guide": "belle",
+   "guide_letters_only": true,
+   "guide_keys": "",
    "image": "art/scenes/web/07_lift_ck_bridge.jpg"
   },
   {
@@ -1547,6 +1550,9 @@ GAME_DATA.scenes.ride_5 = {
    ],
    "sequence": "ready ",
    "briefing_prompt": "Type it now.",
+   "guide": "belle",
+   "guide_letters_only": true,
+   "guide_keys": "",
    "image": "art/scenes/web/07_lift_ck_bridge.jpg"
   },
   {

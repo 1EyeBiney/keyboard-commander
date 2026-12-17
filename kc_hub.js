@@ -499,11 +499,33 @@ KC.hub = {
         ["The Virus", "art/story/web/04_virus_boss.jpg"],
         ["The Armada's Advance Guard", "art/story/web/05_advance_guard.jpg"],
         ["The Final Exam", "art/story/web/06_final_exam.jpg"],
-        ["Elevator", "art/locations/web/05_lift_interior.jpg"]
+        ["Elevator", "art/locations/web/05_lift_interior.jpg"],
+        // v3.145.0 (Barb approved batch 7): the hub's own menu rows.
+        ["Arcade", "art/rows/web/01_row_arcade.jpg"],
+        ["Archive", "art/rows/web/02_row_archive.jpg"],
+        ["Data Cache", "art/rows/web/03_row_data_cache.jpg"],
+        ["Sound and Sight Settings", "art/rows/web/04_row_settings.jpg"],
+        ["Deck status", "art/rows/web/05_row_deck_status.jpg"],
+        ["Stay Out", "art/rows/web/06_row_stay_out.jpg"],
+        ["Save and Exit", "art/rows/web/07_row_save_exit.jpg"],
+        ["Call Commander Keyboard", "art/rows/web/08_row_call_commander.jpg"]
     ],
+    // v3.145.0: shown on a boss's results screen after a win. The last four wait for their bosses.
+    VICTORY_IMAGES: {
+        incinerator: "art/victories/web/09_win_incinerator.jpg",
+        deiter: "art/victories/web/10_win_deiter.jpg",
+        core: "art/victories/web/11_win_core.jpg",
+        virus: "art/victories/web/12_win_virus.jpg",
+        advance_guard: "art/victories/web/13_win_advance_guard.jpg",
+        final_exam: "art/victories/web/14_win_final_exam.jpg"
+    },
+    showVictory: function(key) {
+        const src = this.VICTORY_IMAGES[key];
+        if (src) this.showHubImage(null, null, src);
+    },
     // Shows the deck picture (deckID) or the selected row's own picture. Decorative only.
     // It hides itself as soon as the screen it was shown on (KC.state.status) changes.
-    showHubImage: function(deckID, item) {
+    showHubImage: function(deckID, item, forceSrc) {
         let img = document.getElementById("hub-image");
         if (!img) {
             img = document.createElement("img");
@@ -519,6 +541,7 @@ KC.hub = {
         const label = (item && (item.label || item.name)) || "";
         const row = this.ROW_IMAGES.find(r => label.indexOf(r[0]) === 0 || (r[0] === "Elevator" && item && item.type === "elevator"));
         if (row) src = row[1];
+        if (forceSrc) src = forceSrc;
         if (!src) { img.hidden = true; return; }
         if (img.getAttribute("src") !== src) img.src = src;
         img.dataset.status = KC.state.status;
