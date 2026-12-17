@@ -264,7 +264,13 @@ KC.hub = {
      * The Elevator and every other row stay open. */
     bossDev: function() {
         const p = KC.state.profile;
-        return !!(p && (p.devUnlockAll || p.name === "BRIAN"));
+        return !!(p && (p.devUnlockAll || p.name === "BRIAN")) || this.noGates();
+    },
+    // v3.146.1 (Brian): the profile "test1" (any capitals) has no gates at all:
+    // boss goals, the talk before a boss and the Shortcut Safari lock are skipped.
+    noGates: function() {
+        const p = KC.state.profile;
+        return !!p && String(p.name || "").trim().toLowerCase() === "test1";
     },
     bossBeaten: function(deckID) {
         const recs = (KC.state.profile && KC.state.profile.mission_records) || {};
@@ -963,7 +969,7 @@ KC.hub = {
     },
 
     commsLocked: function(conv) {
-        if (!conv || !Array.isArray(conv.requires)) return false;
+        if (!conv || !Array.isArray(conv.requires) || this.noGates()) return false;
         const rec = this.commsRecord();
         return !conv.requires.every(id => rec.talked[id] === true);
     },
@@ -1113,7 +1119,7 @@ KC.hub = {
         const rec = this.incinRecord();
         if (row === "talk") return `Talk to Snippy: ${this.incinTalked() ? "talked" : "not talked yet"}`;
         if (row === "boss") {
-            if (!this.incinTalked()) return "The Incinerator: locked, talk to Snippy first";
+            if (!this.incinTalked() && !this.noGates()) return "The Incinerator: locked, talk to Snippy first";
             if (!this.bossOpen(0)) return "The Incinerator: " + this.bossLockText(0);
             return rec.access_card === true ? "The Incinerator: Access Card earned" : "The Incinerator: the boss";
         }
@@ -1135,7 +1141,7 @@ KC.hub = {
         this.incinIndex = ((this.incinIndex % n) + n) % n;
         const onStart = (this.incinCursor === n + 1);
         let startDetail = (rows[this.incinIndex] === "talk") ? "talk to Snippy" : "The Incinerator";
-        if (rows[this.incinIndex] === "boss" && (!this.incinTalked() || !this.bossOpen(0))) startDetail += ", locked";
+        if (rows[this.incinIndex] === "boss" && ((!this.incinTalked() && !this.noGates()) || !this.bossOpen(0))) startDetail += ", locked";
 
         let content = "THE INCINERATOR — GARBAGE DECK BOSS\n\n";
         content += "The garbage chute jammed. Vent the heat before the chamber melts down.\n\n";
@@ -1191,7 +1197,7 @@ KC.hub = {
             return;
         }
         if (row !== "boss") return;                           // S1
-        if (!this.incinTalked()) {
+        if (!this.incinTalked() && !this.noGates()) {
             if (KC.audio && KC.audio.playSound) KC.audio.playSound('error');
             KC.mission.incinerator._say("Locked. Talk to Snippy first.");
             return;
@@ -1245,7 +1251,7 @@ KC.hub = {
         const rec = this.coreRecord();
         if (row === "talk") return `Talk to V-Ger: ${this.coreTalked() ? "talked" : "not talked yet"}`;
         if (row === "boss") {
-            if (!this.coreTalked()) return "The Core: locked, talk to V-Ger first";
+            if (!this.coreTalked() && !this.noGates()) return "The Core: locked, talk to V-Ger first";
             if (!this.bossOpen(2)) return "The Core: " + this.bossLockText(2);
             return rec.core_stability === true ? "The Core: Core Stability earned" : "The Core: the boss";
         }
@@ -1267,7 +1273,7 @@ KC.hub = {
         this.coreIndex = ((this.coreIndex % n) + n) % n;
         const onStart = (this.coreCursor === n + 1);
         let startDetail = (rows[this.coreIndex] === "talk") ? "talk to V-Ger" : "The Core";
-        if (rows[this.coreIndex] === "boss" && (!this.coreTalked() || !this.bossOpen(2))) startDetail += ", locked";
+        if (rows[this.coreIndex] === "boss" && ((!this.coreTalked() && !this.noGates()) || !this.bossOpen(2))) startDetail += ", locked";
 
         let content = "THE CORE — ENGINEERING DECK BOSS\n\n";
         content += "The virus changed the Core's lock codes. Steady the Core before it breaches.\n\n";
@@ -1314,7 +1320,7 @@ KC.hub = {
             return;
         }
         if (row !== "boss") return;                           // S1
-        if (!this.coreTalked()) {
+        if (!this.coreTalked() && !this.noGates()) {
             if (KC.audio && KC.audio.playSound) KC.audio.playSound('error');
             KC.mission.core._say("Locked. Talk to V-Ger first.");
             return;

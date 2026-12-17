@@ -1771,6 +1771,7 @@ Object.assign(KC.hub, {
     sfExamMissing: function() {
         const p = KC.state && KC.state.profile, recs = (p && p.mission_records) || {};
         const cs = ((p && p.name) || "").toString();
+        if (KC.hub.noGates()) return [];                 // v3.146.1: the test1 profile
         if (cs.toUpperCase() === "BRIAN" || cs.toLowerCase().includes("bot")) return [];
         return GAME_DATA.safari.stations.filter(st => {
             const c = (recs[KC.mission.safari.recordId({ station: st.id, exam: false })] || {}).cleared || {};
