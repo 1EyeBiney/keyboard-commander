@@ -169,6 +169,318 @@ g = sorted(f[:-4] for f in os.listdir(os.path.join(ROOT, 'audio', 'mg_archive'))
 js.append('Object.assign(GAME_DATA.audio_bank, ' + json.dumps({k: f'audio/mg_archive/{k}.mp3' for k in g}, indent=1) + ');')
 for d, sc in rides.items():
     js.append(f'GAME_DATA.scenes.ride_{d} = ' + json.dumps(sc, indent=1, ensure_ascii=False) + ';')
+# v3.144.0 (Brian, 2026-12-17): the older tutorial clips re-recorded with the same words,
+# from voice/scripts/scenes_tut_old.txt. Each step plays its lines instead of the old mix.
+TUT_REDO = {
+ "D00-02": [
+  {
+   "clips": [
+    "tutr_d0002_1"
+   ],
+   "text": "Wow. Hello there. Welcome aboard. I'm Amelia, Amelia Circuit, but that's Commander Circuit to you, cadet, and I'm here to make sure you don't screw things up. Let's get you started with system calibration. You already know that Enter generally moves you forward in a mission or task, so let's talk about replaying audio. I know, I know, you'll want to hear my voice over and over as I repeat instructions and commands, and you can replay any character audio with Shift plus Enter. Let's try that now.",
+   "who": "Amelia"
+  }
+ ],
+ "D00-03": [
+  {
+   "clips": [
+    "tutr_d0003_1"
+   ],
+   "text": "Hey, good job. You really can follow orders. Now, normally, that would replay the audio, and you can try that now to see if it works from now on. Remember, Shift plus Enter replays audio, while Enter skips ahead.",
+   "who": "Amelia"
+  }
+ ],
+ "D00-05": [
+  {
+   "clips": [
+    "tutr_d0005_1"
+   ],
+   "text": "I am patching you into the ship's core. Warning, the AI is a bit glitchy since the attack. She takes her job very seriously. Hmm. Snippy, are you there?",
+   "who": "Amelia"
+  },
+  {
+   "clips": [
+    "tutr_d0005_2"
+   ],
+   "text": "Hi, I'm Snippy. I'm the ship. Well, I'm the AI that runs the ship, so same thing. Around here, things run a little different. I don't do what you type. No, you type what I tell you. Right now, I need to verify that you are human with a biometric scan.",
+   "who": "Snippy"
+  }
+ ],
+ "D00-06": [
+  {
+   "clips": [
+    "tutr_d0006_1"
+   ],
+   "text": "Security protocol alpha. We must verify you are human and not a chrome bot. I need to scan your index fingers. That means your pointer fingers. Place your left index finger on the F key. Place your right index finger on the J key. If you are lost, feel for the small raised bumps on those keys. Think of the keyboard as a tactile map, with the F and J keys as anchor points, and so they have small dots or lines on them. Find the bumps. Anchor your hands. Press Enter when you are in position.",
+   "who": "Snippy"
+  }
+ ],
+ "D00-07": [
+  {
+   "clips": [
+    "tutr_d0007_1"
+   ],
+   "text": "Scanning. Let's start with your left finger. Press F now.",
+   "who": "Snippy"
+  }
+ ],
+ "D00-08": [
+  {
+   "clips": [
+    "tutr_d0008_1"
+   ],
+   "text": "Good. Now for your right finger. Press J now.",
+   "who": "Snippy"
+  }
+ ],
+ "D00-09": [
+  {
+   "clips": [
+    "tutr_d0009_1"
+   ],
+   "text": "Good. Oh, wait. I forgot to save those files. Sorry, we need to do that again. Let's start with J this time. Use your right finger and hit J for me.",
+   "who": "Snippy"
+  }
+ ],
+ "D00-10": [
+  {
+   "clips": [
+    "tutr_d0010_1"
+   ],
+   "text": "Great. Now your left finger. Press F now.",
+   "who": "Snippy"
+  }
+ ],
+ "D00-11": [
+  {
+   "clips": [
+    "tutr_d0011_1"
+   ],
+   "text": "Identity verified. Bio-link established.",
+   "who": "Snippy"
+  },
+  {
+   "clips": [
+    "tutr_d0011_2"
+   ],
+   "text": "Oh, good. That's one less thing for HR to have to process. You are scheduled, by the way, to spend the second, fourth, and seventh month of this voyage down in HR, filling out onboarding paperwork. Their chairs are terrible. Bring something soft to sit on.",
+   "who": "Amelia"
+  },
+  {
+   "clips": [
+    "tutr_d0011_3"
+   ],
+   "text": "And something to read. You spend hours down there just waiting for a notary public to wander by.",
+   "who": "Snippy"
+  },
+  {
+   "clips": [
+    "tutr_d0011_4"
+   ],
+   "text": "Yeah, not fun. But thankfully, we've got some tasks around here that need done. It's a long story. You'll see later. But you're going to be asked to type a lot of things into the system. This is why you are here, after all, right? To learn how to type.",
+   "who": "Amelia"
+  },
+  {
+   "clips": [
+    "tutr_d0011_5"
+   ],
+   "text": "And we'll have lots of practice for you.",
+   "who": "Snippy"
+  },
+  {
+   "clips": [
+    "tutr_d0011_6"
+   ],
+   "text": "For sure. In fact, let's try one of our mission types right now, just so you get used to interacting with the system. Press Enter when you are ready to try System Control.",
+   "who": "Amelia"
+  }
+ ],
+ "D00-12": [
+  {
+   "clips": [
+    "tutr_d0012_1"
+   ],
+   "text": "Welcome to System Control. Due to the variety of virus attacks Snippy has faced, there is a degradation in her ability to effectively control all her systems. In fact, sometimes her messages are being routed to the completely wrong subsystems.",
+   "who": "Amelia"
+  },
+  {
+   "clips": [
+    "tutr_d0012_2"
+   ],
+   "text": "It is humiliating. Yesterday, I tried to fire the forward torpedoes, and instead, I flushed all the toilets on Deck Four. Simultaneously.",
+   "who": "Snippy"
+  },
+  {
+   "clips": [
+    "tutr_d0012_3"
+   ],
+   "text": "So we need a human in the loop to manually confirm the routing. When Snippy calls out a system, you need to hit the matching override key immediately. For example, when Snippy says Fuel, you hit F. When Snippy says Stabilizers, you hit S. This first diagnostic will only test your left hand, so make sure your left pointer finger is on F. Your other fingers will naturally fall into place: middle finger on D, ring finger on S, and your pinky on A.",
+   "who": "Amelia"
+  },
+  {
+   "clips": [
+    "tutr_d0012_4"
+   ],
+   "text": "I hope you can help me out here. My internal logic is basically spaghetti at this point.",
+   "who": "Snippy"
+  },
+  {
+   "clips": [
+    "tutr_d0012_5"
+   ],
+   "text": "I'm sure they'll do great. Okay, cadet, ready yourself. Press Enter when you are ready to stabilize the ship.",
+   "who": "Amelia"
+  }
+ ],
+ "D00-13": [
+  {
+   "clips": [
+    "tutr_d0013_1"
+   ],
+   "text": "Fuel.",
+   "who": "Snippy"
+  }
+ ],
+ "D00-14": [
+  {
+   "clips": [
+    "tutr_d0014_1"
+   ],
+   "text": "Drive.",
+   "who": "Snippy"
+  }
+ ],
+ "D00-15": [
+  {
+   "clips": [
+    "tutr_d0015_1"
+   ],
+   "text": "Stabilizers.",
+   "who": "Snippy"
+  }
+ ],
+ "D00-16": [
+  {
+   "clips": [
+    "tutr_d0016_1"
+   ],
+   "text": "Auxiliary.",
+   "who": "Snippy"
+  }
+ ],
+ "D00-18": [
+  {
+   "clips": [
+    "tutr_d0018_1"
+   ],
+   "text": "Diagnostic complete. Toilet flushing logic reset to normal parameters. Thank you.",
+   "who": "Snippy"
+  },
+  {
+   "clips": [
+    "tutr_d0018_2"
+   ],
+   "text": "No, really. Thank you.",
+   "who": "Amelia"
+  }
+ ],
+ "D00-20": [
+  {
+   "clips": [
+    "tutr_d0020_1"
+   ],
+   "text": "Accessing mainframe. The first passkey is sad. S, A, D. Type it now, and hit the space bar.",
+   "who": "Snippy"
+  }
+ ],
+ "D00-21": [
+  {
+   "clips": [
+    "tutr_d0021_1"
+   ],
+   "text": "Passkey accepted. The second passkey is fad. F, A, D. Type it now, and press the space bar.",
+   "who": "Snippy"
+  }
+ ],
+ "D00-22": [
+  {
+   "clips": [
+    "tutr_d0022_1"
+   ],
+   "text": "Passkey accepted. The final passkey is dad. D, A, D. Type dad now, and press the space bar.",
+   "who": "Snippy"
+  }
+ ],
+ "D00-23": [
+  {
+   "clips": [
+    "tutr_d0023_1"
+   ],
+   "text": "Processing. Error.",
+   "who": "Snippy"
+  },
+  {
+   "clips": [
+    "audio/sfx/archive_wrong.mp3"
+   ],
+   "text": "",
+   "who": "sfx"
+  },
+  {
+   "clips": [
+    "tutr_d0023_2"
+   ],
+   "text": "Checksum invalid. Oopsie. I might have read those in the wrong order. My apologies. Let's try that again. Maybe reverse order this time.",
+   "who": "Snippy"
+  },
+  {
+   "clips": [
+    "tutr_d0023_3"
+   ],
+   "text": "Snippy! Focus!",
+   "who": "Amelia"
+  },
+  {
+   "clips": [
+    "tutr_d0023_4"
+   ],
+   "text": "Resetting lock.",
+   "who": "Snippy"
+  },
+  {
+   "clips": [
+    "sfx_lock_reset"
+   ],
+   "text": "",
+   "who": "sfx"
+  },
+  {
+   "clips": [
+    "tutr_d0023_5"
+   ],
+   "text": "First word: dad. Don't forget the space bar.",
+   "who": "Snippy"
+  }
+ ],
+ "D00-25": [
+  {
+   "clips": [
+    "tutr_d0025_1"
+   ],
+   "text": "Second word: fad. Then the space bar.",
+   "who": "Snippy"
+  }
+ ],
+ "D00-26": [
+  {
+   "clips": [
+    "tutr_d0026_1"
+   ],
+   "text": "Third word: sad. And the space bar.",
+   "who": "Snippy"
+  }
+ ]
+}
 js.append('(function () {')
 js.append('  const L = GAME_DATA.lessons, T = ' + json.dumps(tut, indent=1, ensure_ascii=False) + ';')
 js.append('''  ["D00-04", "D00-19", "D00-27"].forEach(id => {
@@ -177,9 +489,16 @@ js.append('''  ["D00-04", "D00-19", "D00-27"].forEach(id => {
     if (T[id].image) o.image = T[id].image;
     if (id === "D00-27") o.briefing_prompt = "Press Enter to continue.";
   });
+  const R = ''' + json.dumps(TUT_REDO, ensure_ascii=False) + ''';
+  const said = ls => ls.filter(l => l.text).map(l => l.who + ": " + l.text).join("\\n\\n");
+  Object.keys(R).forEach(id => {
+    const o = L[id]; if (!o || id === "D00-05") return;
+    o.lines = R[id]; o.briefing = said(R[id]); delete o.audio_briefing;
+  });
   if (L["D00-05"] && T["D00-05"]) {
-    L["D00-05"].lines = [{ clips: ["audio/d00_tu_mix_01.mp3"], text: L["D00-05"].briefing, who: "mix" }].concat(T["D00-05"].lines);
-    L["D00-05"].briefing += "\\n\\n" + T["D00-05"].briefing;
+    L["D00-05"].lines = R["D00-05"].concat(T["D00-05"].lines);
+    L["D00-05"].briefing = said(R["D00-05"]) + "\\n\\n" + T["D00-05"].briefing;
+    delete L["D00-05"].audio_briefing;
     L["D00-05"].image = "art/scenes/web/03_snippy_garbage_deck.jpg";
   }
   // v3.124.0 (Brian): the blast doors open after "Blast doors opening".

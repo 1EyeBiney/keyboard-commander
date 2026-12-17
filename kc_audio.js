@@ -135,6 +135,26 @@ KC.audio = {
         } catch (err) { /* no audio context: silent */ }
     },
 
+    // v3.144.0 (Brian): a soft "your turn" chime when a cut scene is waiting for Enter.
+    // Two gentle bell-like sine notes, quiet so the screen reader stays on top.
+    playYourTurn: function() {
+        try {
+            if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+            if (this.ctx.state === 'suspended') this.ctx.resume();
+            const ctx = this.ctx, now = ctx.currentTime;
+            [[784, 0], [1047, 0.14]].forEach(([f, t]) => {
+                const osc = ctx.createOscillator(), gain = ctx.createGain();
+                osc.type = "sine";
+                osc.frequency.setValueAtTime(f, now + t);
+                gain.gain.setValueAtTime(0.0001, now + t);
+                gain.gain.exponentialRampToValueAtTime(0.06, now + t + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.0008, now + t + 0.6);
+                osc.connect(gain); gain.connect(ctx.destination);
+                osc.start(now + t); osc.stop(now + t + 0.65);
+            });
+        } catch (err) { /* no audio context: silent */ }
+    },
+
     playSynth: function(id) {
         if (!this.ctx) {
             this.ctx = new (window.AudioContext || window.webkitAudioContext)();

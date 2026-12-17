@@ -466,6 +466,7 @@ KC.scenes = {
         }
         bar.textContent = prompt.replace(/\.$/, "");
         bar.hidden = false;
+        if (KC.audio.playYourTurn) KC.audio.playYourTurn();   // v3.144.0 (Brian): soft chime
     },
 
     _showImage: function(step) {
