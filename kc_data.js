@@ -134,7 +134,7 @@ const GAME_DATA = {
         { label: "Data Dump", type: "mission", target_id: "ARC-STREAM-01", params: { regionMode: 4 }, desc: "Survival mode: Type a continuous stream of characters before the system overflows. Starts on the number row." },
         { label: "Launch Codes", type: "mission", target_id: "D00-MISSION-LAUNCH", desc: "Decrypt and type audio-dictated launch codes to defend against the Glitch Swarm." },
         { label: "Engine Tuning", type: "engine_mission", desc: "The virus knocked the engine's timing out. Hear Snippy's firing pattern, then play it back on the beat until the engine hums in tune." },
-        { label: "The Core, deck boss (not built yet)", type: "not_built", desc: "Type six digit codes to stabilise the Core and win Core Stability for the lift to Medbay. Not built yet." }
+        { label: "The Core, deck boss", type: "core_mission", desc: "The virus changed the Core's lock codes and a Glitch Swarm is jamming them. Talk to V-Ger, then steady the Core to win Core Stability for the lift to Medbay." }
       ]
     },
     3: {
@@ -179,7 +179,7 @@ const GAME_DATA = {
   deck_goals: {
     0: { boss: "The Incinerator", prize: "the Access Card for the Service Elevator", bribe: 150, bribeTo: "Snippy, as a processing fee" },
     1: { boss: "Lieutenant Deiter, in Crew Comms", prize: "the Security Badge for the lift to Engineering", bribe: 250, bribeTo: "Deiter, as a donation to the security fund. He refuses all bribes" },
-    2: { boss: "The Core", prize: "Core Stability for the lift to Medbay", bribe: 350, bribeTo: "V-Ger, for science", notBuilt: true },
+    2: { boss: "The Core", prize: "Core Stability for the lift to Medbay", bribe: 350, bribeTo: "V-Ger, for science. She buys Fluffernaut earmuffs" },
     3: { boss: "The Virus", prize: "the Antivirus Patch for the lift to Tactical", bribe: 450, bribeTo: "Doctor Didja, as a consultation fee", notBuilt: true },
     4: { boss: "The Armada's Advance Guard", prize: "the way to the Bridge", bribe: 550, bribeTo: "Snippy, as a war bond", notBuilt: true },
     5: { boss: "The Final Exam", prize: "the title Keyboard Commander", bribe: 0, notBuilt: true }
@@ -1576,6 +1576,8 @@ const GAME_DATA = {
             { name: "Crew Comms", type: "comms_mission", target_id: "D01-COMMS", reward_est: "up to 140", desc: "The crew have no hands, so you type their side of the talk. Learn what Lieutenant Deiter respects from Junie and Jerry, then win the Security Badge.", obj: "Listen, type the word for your reply, and press Enter. Space repeats the question." },
             // v3.65.0: Garbage Deck boss and its Snippy talk, in the arcade for testing.
             { name: "The Incinerator", type: "incinerator_mission", target_id: "D00-INCINERATOR", reward_est: "up to 120", desc: "The garbage chute jammed and the incinerator is overheating. Talk to Snippy, then vent the heat through three stages of home row typing to win the Access Card for the Service Elevator.", obj: "Type the home row keys Snippy calls. Right keys vent heat; a meltdown restarts only that stage." },
+            // v3.146.0: Engineering Deck boss and its V-Ger talk.
+            { name: "The Core", type: "core_mission", target_id: "D02-CORE", reward_est: "up to 120", desc: "The virus changed the Core's lock codes and a Glitch Swarm is jamming them. Talk to V-Ger, then steady the Core through three stages: bottom row relays, a swarm of numbers, and six digit lock codes. Win Core Stability for the lift to Medbay.", obj: "Type the keys and codes as they are called. Right keys steady the Core; a breach restarts only that stage." },
             // v3.66.0: Engineering Deck rhythm mission, in the arcade for testing.
             { name: "Engine Tuning", type: "engine_mission", target_id: "D02-ENGINE", reward_est: "up to 75", desc: "The virus knocked the engine's timing out. Each key fires one cylinder. Hear Snippy's firing pattern, then play it back on the beat until the engine hums in tune.", obj: "Press each key on its beat. The smoother the hum, the better your timing." },
             // v3.73.0: typing speed and accuracy test (SRF entry baseline), in the arcade for testing.

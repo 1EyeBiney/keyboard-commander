@@ -87,6 +87,11 @@ KC.economy = {
                     p.home_row_clears = p.home_row_clears || {};
                     p.home_row_clears[info.id] = (p.home_row_clears[info.id] || 0) + 1;
                 }
+                // v3.146.0 (Brian): Engineering Deck goal. Launch Codes runs count
+                // only on a number zone (Number Row or Numpad).
+                if (info.id === "D00-MISSION-LAUNCH" && /^Numbers \((Numpad|Number Row)\)$/.test(info.zone || "")) {
+                    p.number_code_runs = (p.number_code_runs || 0) + 1;
+                }
             }
             this._log(p, info, { result, keys, errors, acc, wpm, secs, blocks });
             if (KC.core && KC.core.saveProgress) KC.core.saveProgress();

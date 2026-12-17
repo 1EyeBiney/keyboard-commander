@@ -591,6 +591,23 @@ KC.input = {
             return;
         }
 
+        // --- CORE_SETUP (v3.146.0) --- same shape as INCIN_SETUP.
+        if (KC.state.status === "CORE_SETUP") {
+            if (e.repeat) return;                                // S4
+            e.preventDefault();
+            if (e.key === "ArrowRight" || e.key === "ArrowDown")   { KC.audio.playSound('click'); KC.hub.adjustCoreSetup(1); }
+            else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { KC.audio.playSound('click'); KC.hub.adjustCoreSetup(-1); }
+            else if (e.key === "Enter")     { this.flush(); KC.hub.selectCoreSetup(); }
+            else if (e.key === "x" || e.key === "X") { KC.hub.toggleCoreIntro(); }
+            else if (e.key === "Escape") {
+                if (KC.audio && KC.audio.stopIntro)        KC.audio.stopIntro();         // S6 step 1
+                if (KC.audio && KC.audio.stopActiveAudio)  KC.audio.stopActiveAudio();   // S6 step 2
+                this.flush();                                                            // S6 step 3
+                KC.hub.enterHub();                                                       // S6 step 4
+            }
+            return;
+        }
+
         // --- ENGINE_SETUP (v3.66.0) --- Up/Down rows, Left/Right values.
         if (KC.state.status === "ENGINE_SETUP") {
             if (e.repeat) return;                                // S4

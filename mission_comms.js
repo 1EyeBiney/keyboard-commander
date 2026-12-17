@@ -48,7 +48,8 @@ window.GAME_DATA = window.GAME_DATA || {};
 // Deck 1, Crew Quarters: home row and top row.
 GAME_DATA.comms_deckKeys = {
     0: "asdfghjkl",
-    1: "qwertyuiopasdfghjkl"
+    1: "qwertyuiopasdfghjkl",
+    2: "abcdefghijklmnopqrstuvwxyz"            // v3.146.0: Engineering, every letter
 };
 
 GAME_DATA.comms_conversations = {
@@ -96,6 +97,87 @@ GAME_DATA.comms_conversations = {
             bye: {
                 lines: [
                     ["Snippy", "Ash. Right. Go and cool my incinerator, Cadet. The Service Elevator stays locked until it's safe."]
+                ],
+                end: true
+            }
+        }
+    },
+
+    // ------------------------------------------------------------------
+    // v3.146.0: Engineering Deck talking task before The Core. Reached from
+    // The Core's setup screen (`setup`), saved in its record (`record`).
+    // A loud word makes Fluffernaut shriek (`sfx`) and asks again; nothing
+    // is lost. Plants the deck's clue: the virus was typed in by hand.
+    vger: {
+        id: "vger", name: "Commander V-Ger", title: "Science Officer", deck: 2, kind: "talk",
+        record: "D02-CORE", setup: "core",
+        start: "hello",
+        returnStart: "back",
+        learns: ["mellow", "medbay", "no", "earmuffs"],
+        nodes: {
+            back: {
+                lines: [
+                    ["V-Ger", "Back again, cadet? Quietly, please. Type words for a quick reminder, or talk to hear it all again."]
+                ],
+                choices: [ { word: "words", next: "words" }, { word: "talk", next: "hello" } ]
+            },
+            words: {
+                lines: [
+                    ["V-Ger", "A quick reminder. Calm words keep Fluffernaut calm. The virus was typed in at the main keyboard, with two fingers. And the Core wants six digit codes, typed quickly and cleanly. Off you go."]
+                ],
+                end: true, reminder: true
+            },
+            hello: {
+                lines: [
+                    ["V-Ger", "Greetings, cadet. Please keep your voice down. Fluffernaut has climbed onto the Core's console, and the Core is already very wobbly."],
+                    ["V-Ger", "Help me settle him. Which word shall I say to him, mellow or kaboom? Type one, then press Enter."]
+                ],
+                choices: [ { word: "mellow", next: "mellow" }, { word: "kaboom", next: "kaboom" } ]
+            },
+            kaboom: {
+                sfx: "eng_fluff_growl",
+                lines: [
+                    ["Fluffernaut", "A long, very high shriek."],
+                    ["V-Ger", "Fascinating. He did not care for kaboom. Let us try again, quietly. Mellow, or kaboom?"]
+                ],
+                choices: [ { word: "mellow", next: "mellow" }, { word: "kaboom", next: "kaboom" } ]
+            },
+            mellow: {
+                lines: [
+                    ["V-Ger", "Mellow. His fur is settling. Excellent."],
+                    ["V-Ger", "Now, the science. I have analysed the virus. It did not sneak in through the vents. It was typed in, at the ship's main keyboard. Slowly. With two fingers. Only one person on this ship types like that."],
+                    ["Commander Keyboard", "Lots of people type with two fingers. Snippy, for example."],
+                    ["Snippy", "I have no fingers."],
+                    ["V-Ger", "I will need more data. The trail leads to the deck with the doctor. Which deck is that? Type medbay, then press Enter."]
+                ],
+                answer: "medbay", next: "poem",
+                right: [["V-Ger", "Medbay. Correct. But the lift will not move while the Core is hiccuping."]]
+            },
+            poem: {
+                lines: [
+                    ["V-Ger", "One more thing, while I have your hands. Lieutenant Deiter has sent me a laminated poem. In Klingon. Eleven pages."],
+                    ["V-Ger", "I would like to reply politely. Please type my reply for me. It is the word no. Then press Enter."]
+                ],
+                answer: "no", next: "muffs",
+                right: [["V-Ger", "No. Short, polite, and scientifically accurate. Thank you."]]
+            },
+            muffs: {
+                lines: [
+                    ["V-Ger", "The Core needs its six digit lock codes, and Commander Keyboard has, scientifically speaking, forgotten them. So it will be noisy. What should Fluffernaut wear while you fight, earmuffs or a trumpet? Type one, then press Enter."]
+                ],
+                choices: [ { word: "earmuffs", next: "bye" }, { word: "trumpet", next: "trumpet" } ]
+            },
+            trumpet: {
+                sfx: "eng_fluff_growl",
+                lines: [
+                    ["Fluffernaut", "An even longer, even higher shriek."],
+                    ["V-Ger", "A trumpet. Bold. Wrong. Earmuffs, or trumpet?"]
+                ],
+                choices: [ { word: "earmuffs", next: "bye" }, { word: "trumpet", next: "trumpet" } ]
+            },
+            bye: {
+                lines: [
+                    ["V-Ger", "Earmuffs. Very wise. Go and steady the Core, cadet. Gently, but quickly. I will hold Fluffernaut. He will hold the toolbox."]
                 ],
                 end: true
             }
@@ -427,6 +509,7 @@ KC.mission.comms = {
     outcome:     null,       // "done" | "win" | "fail"
 
     IDLE_FIRST_MS:  12000,
+    SFX_WAIT_MS:    1800,           // v3.146.0: a node's opening sound plays this long first
     IDLE_REPEAT_MS: 20000,
 
     /* ====================================================================
@@ -465,7 +548,7 @@ KC.mission.comms = {
         }
         // v3.67.0: Deiter has his own music; the Snippy talk keeps the Incinerator's.
         if (KC.bgm && KC.bgm.switchToStyle) {
-            const style = { deiter: "deiter", snippy: "incinerator" }[this.conv.id] || "comms";
+            const style = { deiter: "deiter", snippy: "incinerator", vger: "sequence" }[this.conv.id] || "comms";
             KC.bgm.switchToStyle(style);
         }
         // Return visit (Brian, 2026-12-07): a crew member already talked to
@@ -508,6 +591,7 @@ KC.mission.comms = {
         if (KC.input && KC.input.flush)           KC.input.flush();
         // v3.65.0: a talk reached from another mission's setup goes back there.
         if (this.conv && this.conv.setup === "incinerator" && KC.hub && KC.hub.enterIncinSetup) { KC.hub.enterIncinSetup(true); return; }
+        if (this.conv && this.conv.setup === "core" && KC.hub && KC.hub.enterCoreSetup) { KC.hub.enterCoreSetup(true); return; }
         if (KC.hub && KC.hub.enterCommsSetup)     KC.hub.enterCommsSetup(true);
     },
 
@@ -524,7 +608,7 @@ KC.mission.comms = {
         }
         this.nodeId  = id;
         this.node    = nodes[id];
-        this.buffer  = "";
+        if (!this.sfxDone) this.buffer = "";   // v3.146.0: keep what was typed during a node's sound
         this.misses  = 0;
         this.slipped = false;
         this.nudged  = false;
@@ -532,6 +616,22 @@ KC.mission.comms = {
 
         const tok = this._newToken();
         this._render();
+
+        // v3.146.0: a node may open with a sound (Fluffernaut's shriek). The
+        // lines wait for it, so it never covers the screen reader.
+        // Typing stays open while it plays.
+        if (typeof this.node.sfx === "string" && !this.sfxDone && GAME_DATA.audio_bank && GAME_DATA.audio_bank[this.node.sfx] && KC.audio && KC.audio.playSFX) {
+            this.state = "LISTENING";
+            KC.audio.playSFX(this.node.sfx);
+            const t = setTimeout(() => {
+                if (this.dictationId !== tok) return;        // S2
+                this.sfxDone = true;
+                this._goNode(id);
+            }, this.SFX_WAIT_MS);
+            this.timeouts.push(t);
+            return;
+        }
+        this.sfxDone = false;
 
         if (this.node.end === true) {
             this.state = "SPEAKING";

@@ -44,6 +44,7 @@ KC.setupHelp = {
         ACOUSTIC_SETUP: function() { return { id: KC.hub.acousticIntroId, src: KC.hub.acousticIntroSrc, text: null, howto: true }; },
         COMMS_SETUP:    function() { return { id: KC.hub.commsIntroId,    src: KC.hub.commsIntroSrc,    text: null, howto: true }; },
         INCIN_SETUP:    function() { return { id: KC.hub.incinIntroId,    src: KC.hub.incinIntroSrc,    text: null, howto: true }; },
+        CORE_SETUP:     function() { return { id: KC.hub.coreIntroId,     src: KC.hub.coreIntroSrc,     text: KC.hub.coreIntroSrc ? null : KC.hub.coreIntroText, howto: true }; },   // v3.146.0
         TYPETEST_SETUP: function() {
             return { id: KC.hub.ttIntroId, src: KC.hub.ttIntroSrc || null, text: KC.hub.ttIntroSrc ? null : KC.hub.ttIntroText(), paused: KC.hub.ttPage !== null, howto: true };
         },
@@ -145,6 +146,18 @@ KC.setupHelp = {
             "Stage 2, Burn Queue. Letters drop into a queue, faster and faster. Type the one at the front. A long queue runs hotter.",
             "Stage 3, Heavy Trash. Type home row words, letter by letter. Tab spells the rest of the word, and Slash spells the whole word.",
             "Keys. Home row only: A S D F G H J K L. Space, Up Arrow or Shift Tab repeats the current call, letter or word and tells you the heat. Enter skips Snippy's briefing. Escape leaves with no penalty."
+        ],
+        // v3.146.0: The Core, the Engineering Deck boss.
+        core: [
+            "The goal. The virus changed the Core's lock codes, and a Glitch Swarm keeps jamming them. Talk to V-Ger first. Then steady the Core to win Core Stability, the pass for the lift to Medbay.",
+            "Stability. Core Stability starts high and falls on its own. Every right key pushes it back up. Misses, slow answers and a big swarm make it fall faster. Snippy warns you at 25 percent.",
+            "The hum. The Core hums two notes. When it is shaky they wobble apart and throb. When it is steady they come together into one calm note.",
+            "Breach. At zero the Core breaches, and only the stage you were on starts again.",
+            "Stage 1, Jammed Relays. Snippy calls an engine relay, such as Zenith or Vector, and you type its first letter before it sparks out. Some calls are just period or comma. Keys: Z X C V B N M, comma and period.",
+            "Stage 2, Glitch Swarm. Digits pour in, faster and faster. Type the one at the front to squash it. A big swarm drains stability faster.",
+            "Stage 3, Lock Codes. Six codes of six digits, read in two groups of three. Start typing whenever you like, even while the code is being read. A wrong digit tells you the next digit to type. Between codes, Commander Keyboard tries to remember the old codes. He doesn't.",
+            "Number keys. The number row works, and so does the numpad with Num Lock on.",
+            "Keys. Space, Up Arrow or Shift Tab repeats the current call, digit or code and tells you the stability. In Stage 3, Tab says the digits you still need, and Slash says the whole code. Enter skips a briefing. Escape leaves with no penalty."
         ]
     },
 

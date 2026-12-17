@@ -252,6 +252,7 @@ KC.hub = {
             // v3.123.0 (Brian): a locked boss says so in its row.
             if (item.type === "incinerator_mission" && !this.bossOpen(0)) return Object.assign({}, item, { label: item.label + " (locked)" });
             if (item.type === "comms_mission" && deckID === 1 && !this.bossOpen(1)) return Object.assign({}, item, { label: item.label + " (boss locked)" });
+            if (item.type === "core_mission" && !this.bossOpen(2)) return Object.assign({}, item, { label: item.label + " (locked)" });
             return item;
         });
     },
@@ -269,6 +270,7 @@ KC.hub = {
         const recs = (KC.state.profile && KC.state.profile.mission_records) || {};
         if (deckID === 0) return (recs["D00-INCINERATOR"] || {}).access_card === true;
         if (deckID === 1) return (recs["D01-COMMS"] || {}).badge === true;
+        if (deckID === 2) return (recs["D02-CORE"] || {}).core_stability === true;
         return false;
     },
     bossGoalMet: function(deckID) {
@@ -276,6 +278,7 @@ KC.hub = {
         const E = KC.economy;
         if (deckID === 0) return this.HOME_ROW_GOAL.every(m => this.homeRowClears(m.id) >= this.HOME_ROW_NEEDED);
         if (deckID === 1) return ((recs["D01-MISSION-ACOUSTIC"] || {}).completions || 0) >= 3;
+        if (deckID === 2) return this.numberCodeRuns() >= 3 && this.engineTuned();
         return false;
     },
     // v3.127.0 (Brian): the Garbage Deck boss opens after each standard game is
@@ -292,6 +295,18 @@ KC.hub = {
         return (p && p.home_row_clears && p.home_row_clears[id]) || 0;
     },
 
+    // v3.146.0 (Brian): the Engineering Deck goal. Only Launch Codes runs on a
+    // number zone (Number Row or Numpad) count, plus one Engine Tuning level
+    // fully tuned. KC.economy.pay counts profile.number_code_runs.
+    numberCodeRuns: function() {
+        const p = KC.state.profile;
+        return (p && p.number_code_runs) || 0;
+    },
+    engineTuned: function() {
+        const recs = (KC.state.profile && KC.state.profile.mission_records) || {};
+        return Object.keys(((recs["D02-ENGINE"] || {}).tuned) || {}).length > 0;
+    },
+
     bossBribed: function(deckID) {
         const p = KC.state.profile;
         return !!(p && p.boss_bribes && p.boss_bribes[deckID]);
@@ -302,7 +317,8 @@ KC.hub = {
     bossLockText: function(deckID) {
         const g = (GAME_DATA.deck_goals || {})[deckID] || {};
         const goal = deckID === 0 ? "finish System Override, Keyboard Commander and Data Dump twice each, on the Home Row, Medium length or longer"
-                   : deckID === 1 ? "finish 3 rounds of Acoustic Analysis" : "finish the special mission goal";
+                   : deckID === 1 ? "finish 3 rounds of Acoustic Analysis"
+                   : deckID === 2 ? "finish 3 Launch Codes runs on the Number Row or Numpad, and fully tune one Engine Tuning level" : "finish the special mission goal";
         return `Locked. To open it, ${goal}, or pay a bribe of ${g.bribe} Data Blocks from the Deck status row.`;
     },
 
@@ -314,6 +330,7 @@ KC.hub = {
         if (item.type === "acoustic_mission") { this.enterAcousticSetup(); return true; }
         if (item.type === "comms_mission") { this.enterCommsSetup(); return true; }
         if (item.type === "incinerator_mission") { this.enterIncinSetup(); return true; }
+        if (item.type === "core_mission") { this.enterCoreSetup(); return true; }
         if (item.type === "engine_mission") { this.enterEngineSetup(); return true; }
         if (item.type === "typetest_mission") { this.enterTypetestSetup(); return true; }
         if (item.type === "shift_mission") { this.enterShiftSetup(); return true; }
@@ -1192,6 +1209,129 @@ KC.hub = {
         KC.mission.incinerator.start();
     },
 
+    // --- THE CORE SETUP (v3.146.0) ---
+    // Engineering Deck boss. Same shape as The Incinerator's: How to play,
+    // Talk to V-Ger (the talking task), The Core, Start mission. The fight
+    // stays locked until V-Ger is talked to and the boss is open.
+    coreIndex:  0,
+    coreCursor: 0,             // 0 = How to play, 1..n = a row, n+1 = Start mission
+    coreRows:   ["talk", "boss"],
+    coreIntroId: "D02-CORE",
+    coreIntroSrc: null,        // no recording yet: the screen reader reads coreIntroText
+    coreIntroText: "The Core, the Engineering Deck boss. The virus changed the Core's lock codes, and a Glitch Swarm keeps jamming them. Talk to V-Ger first. Then steady the Core through three stages: bottom row relays, a swarm of numbers, and six digit lock codes. Core Stability falls on its own, and every right key pushes it back up. The Core hums two notes that wobble apart when it is shaky and come together when it is steady. If stability reaches zero, the Core breaches and only that stage starts again. Space repeats and tells you the stability. Beat it for Core Stability, the pass for the lift to Medbay.",
+
+    enterCoreSetup: function(replay = false) {
+        KC.state.status = "CORE_SETUP";
+        if (KC.bgm && KC.bgm.switchToStyle) KC.bgm.switchToStyle("sequence");   // until Brian's bmu_core songs exist
+        if (KC.input && KC.input.flush) KC.input.flush();
+        this.coreIndex = this.coreTalked() ? 1 : 0;
+        this.coreSkipIntro = (replay === true);
+        this.coreCursor = this.coreIndex + 1;
+        this.renderCoreSetup(true);
+        this.coreSkipIntro = false;
+    },
+
+    coreRecord: function() {
+        const p = KC.state.profile;
+        return (p && p.mission_records && p.mission_records["D02-CORE"]) ? p.mission_records["D02-CORE"] : {};
+    },
+
+    coreTalked: function() {
+        const rec = this.coreRecord();
+        return !!(rec.talked && rec.talked.vger === true);
+    },
+
+    coreRowText: function(row) {
+        const rec = this.coreRecord();
+        if (row === "talk") return `Talk to V-Ger: ${this.coreTalked() ? "talked" : "not talked yet"}`;
+        if (row === "boss") {
+            if (!this.coreTalked()) return "The Core: locked, talk to V-Ger first";
+            if (!this.bossOpen(2)) return "The Core: " + this.bossLockText(2);
+            return rec.core_stability === true ? "The Core: Core Stability earned" : "The Core: the boss";
+        }
+        return "";
+    },
+
+    isCoreIntroDisabled: function() {
+        const d = (KC.state.profile && KC.state.profile.disabled_intros) ? KC.state.profile.disabled_intros : {};
+        return d[this.coreIntroId] === true;
+    },
+
+    renderCoreSetup: function(isEntering = false) {
+        const rows = this.coreRows;
+        const n = rows.length;
+        const total = n + 2;
+        this.coreCursor = ((this.coreCursor % total) + total) % total;
+        const onHowto = (this.coreCursor === 0);
+        if (this.coreCursor >= 1 && this.coreCursor <= n) this.coreIndex = this.coreCursor - 1;
+        this.coreIndex = ((this.coreIndex % n) + n) % n;
+        const onStart = (this.coreCursor === n + 1);
+        let startDetail = (rows[this.coreIndex] === "talk") ? "talk to V-Ger" : "The Core";
+        if (rows[this.coreIndex] === "boss" && (!this.coreTalked() || !this.bossOpen(2))) startDetail += ", locked";
+
+        let content = "THE CORE — ENGINEERING DECK BOSS\n\n";
+        content += "The virus changed the Core's lock codes. Steady the Core before it breaches.\n\n";
+        content += `${onHowto ? "> " : "  "}${KC.setupHelp.HOWTO_ROW}\n`;
+        rows.forEach((row, i) => {
+            const mark = (i + 1 === this.coreCursor) ? "> " : ((onStart || onHowto) && i === this.coreIndex ? "* " : "  ");
+            content += `${mark}${this.coreRowText(row)}\n`;
+        });
+        content += `${onStart ? "> " : "  "}${this.startRowLabel(startDetail)}\n`;
+        content += "\n[Up/Down or Left/Right to choose, Enter to begin, Escape to return to the deck hub]";
+        KC.els.displayText.textContent = content;
+
+        const row = onStart
+            ? this.startRowSpeech(startDetail, total, total)
+            : `${onHowto ? KC.setupHelp.HOWTO_ROW : this.coreRowText(rows[this.coreIndex])}, ${this.coreCursor + 1} of ${total}.`;
+        const lead = isEntering ? `The Core setup. Use the arrow keys to choose, Enter to begin. Press X to hear the mission instructions. ${KC.setupHelp.HOWTO_NEW} ` : "";
+        const intro = (isEntering && !this.coreSkipIntro && !this.isCoreIntroDisabled()) ? this.coreIntroText + " " : "";
+        if (KC.audio && KC.audio.clearIntroCallback) KC.audio.clearIntroCallback();
+        KC.mission.core._say(`${intro}${lead}${row}`);
+    },
+
+    toggleCoreIntro: function() {
+        if (KC.setupHelp) KC.setupHelp.pressX();
+    },
+
+    adjustCoreSetup: function(dir) {
+        this.coreCursor += dir;
+        this.renderCoreSetup(false);
+    },
+
+    selectCoreSetup: function() {
+        if (this.coreCursor === 0) {
+            KC.setupHelp.openGuide("THE CORE", KC.setupHelp.howto.core, () => this.renderCoreSetup(false));
+            return;
+        }
+        const row = this.coreRows[this.coreIndex];
+        if (row === "talk") {
+            if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro();
+            KC.state.status = "ACTIVE_TYPING";
+            KC.mission.activeHandler = KC.handlers.comms;
+            if (KC.input && KC.input.flush) KC.input.flush();
+            KC.mission.comms.init({ conversation: "vger" });
+            KC.mission.comms.start();
+            return;
+        }
+        if (row !== "boss") return;                           // S1
+        if (!this.coreTalked()) {
+            if (KC.audio && KC.audio.playSound) KC.audio.playSound('error');
+            KC.mission.core._say("Locked. Talk to V-Ger first.");
+            return;
+        }
+        if (!this.bossOpen(2)) {
+            if (KC.audio && KC.audio.playSound) KC.audio.playSound('error');
+            KC.mission.core._say(this.bossLockText(2));
+            return;
+        }
+        if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro();
+        KC.state.status = "ACTIVE_TYPING";
+        KC.mission.activeHandler = KC.handlers.core;
+        if (KC.input && KC.input.flush) KC.input.flush();
+        KC.mission.core.init();
+        KC.mission.core.start();
+    },
+
     // --- ENGINE TUNING SETUP (v3.66.0) ---
     // Engineering Deck rhythm mission, in the Arcade for testing. Up/Down
     // move between rows, Left/Right change the value, Enter starts (or runs
@@ -1593,10 +1733,12 @@ KC.hub = {
             const n = Math.min(3, (recs["D01-MISSION-ACOUSTIC"] || {}).completions || 0);
             goalLines.push(`Acoustic Analysis rounds finished: ${n} of 3.`);
         } else if (deckID === 2) {
-            const n = Math.min(3, E.finishedCount("D00-MISSION-LAUNCH"));
-            const tuned = Object.keys(((recs["D02-ENGINE"] || {}).tuned) || {}).length > 0;
-            goalLines.push(`Launch Codes runs finished: ${n} of 3.`);
-            goalLines.push(`Engine Tuning, one level fully tuned: ${yes(tuned)}.`);
+            const r = recs["D02-CORE"] || {};
+            beaten = r.core_stability === true;
+            talkLines.push(`Talk to V-Ger: ${yes(r.talked && r.talked.vger)}.`);
+            const n = Math.min(3, this.numberCodeRuns());
+            goalLines.push(`Launch Codes runs finished on the Number Row or Numpad: ${n} of 3.`);
+            goalLines.push(`Engine Tuning, one level fully tuned: ${yes(this.engineTuned())}.`);
         } else if (deckID === 3) {
             const c = (recs["D03-SHIFT"] || {}).cleared || {};
             goalLines.push(`Shift Change, Level 1 cleared: ${yes(c.letters)}. Level 2 cleared: ${yes(c.names)}.`);
