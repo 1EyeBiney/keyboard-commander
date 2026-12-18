@@ -155,7 +155,8 @@ KC.setupHelp = {
             "Breach. At zero the Core breaches, and only the stage you were on starts again.",
             "Stage 1, Jammed Relays. Snippy calls an engine relay, such as Zenith or Vector, and you type its first letter before it sparks out. Some calls are just period or comma. Keys: Z X C V B N M, comma and period.",
             "Stage 2, Glitch Swarm. Digits pour in, faster and faster. Type the one at the front to squash it. A big swarm drains stability faster.",
-            "Stage 3, Lock Codes. Six codes of six digits, read in two groups of three. Start typing whenever you like, even while the code is being read. A wrong digit tells you the next digit to type. Between codes, Commander Keyboard tries to remember the old codes. He doesn't.",
+            "Stage 3, Lock Codes. Six codes of six digits, read in two groups of three. Start typing whenever you like, even while the code is being read. After a wrong digit, you hear the digit you need. Between codes, Commander Keyboard tries to remember the old codes. He doesn't.",
+            "Number pace. Row 4 of the setup screen. Steady leaves long pauses between the numbers of a code. Quick has short pauses, and pays 10 extra Data Blocks when you win. Left and Right change it.",
             "Number keys. The number row works, and so does the numpad with Num Lock on.",
             "Keys. Space, Up Arrow or Shift Tab repeats the current call, digit or code and tells you the stability. In Stage 3, Tab says the digits you still need, and Slash says the whole code. Enter skips a briefing. Escape leaves with no penalty."
         ]

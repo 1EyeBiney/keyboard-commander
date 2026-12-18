@@ -661,6 +661,7 @@ const GAME_DATA = {
       "sym_colonr_am": "audio/symbols/sym_colonr_am.mp3", "sym_colonr_ame": "audio/symbols/sym_colonr_ame.mp3",
       "sym_single_quote_am": "audio/symbols/sym_single_quote_am.mp3", "sym_single_quote_ame": "audio/symbols/sym_single_quote_ame.mp3",
       "sym_double_quote_am": "audio/symbols/sym_double_quote_am.mp3", "sym_double_quote_ame": "audio/symbols/sym_double_quote_ame.mp3",
+      "sym_comma_sn": "audio/symbols/sym_comma_sn.mp3", "sym_period_sn": "audio/symbols/sym_period_sn.mp3",   // v3.147.0: Snippy
       "sym_comma_am": "audio/symbols/sym_comma_am.mp3", "sym_comma_ame": "audio/symbols/sym_comma_ame.mp3",
       "sym_period_am": "audio/symbols/sym_period_am.mp3", "sym_period_ame": "audio/symbols/sym_period_ame.mp3",
       "sym_forward_slash_am": "audio/symbols/sym_forward_slash_am.mp3", "sym_forward_slash_ame": "audio/symbols/sym_forward_slash_ame.mp3",

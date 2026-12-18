@@ -595,8 +595,10 @@ KC.input = {
         if (KC.state.status === "CORE_SETUP") {
             if (e.repeat) return;                                // S4
             e.preventDefault();
-            if (e.key === "ArrowRight" || e.key === "ArrowDown")   { KC.audio.playSound('click'); KC.hub.adjustCoreSetup(1); }
-            else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { KC.audio.playSound('click'); KC.hub.adjustCoreSetup(-1); }
+            if (e.key === "ArrowDown")       { KC.audio.playSound('click'); KC.hub.adjustCoreSetup(1); }
+            else if (e.key === "ArrowUp")    { KC.audio.playSound('click'); KC.hub.adjustCoreSetup(-1); }
+            else if (e.key === "ArrowRight") { KC.audio.playSound('click'); KC.hub.changeCoreSetup(1); }
+            else if (e.key === "ArrowLeft")  { KC.audio.playSound('click'); KC.hub.changeCoreSetup(-1); }
             else if (e.key === "Enter")     { this.flush(); KC.hub.selectCoreSetup(); }
             else if (e.key === "x" || e.key === "X") { KC.hub.toggleCoreIntro(); }
             else if (e.key === "Escape") {

@@ -71,6 +71,8 @@ KC.economy = {
             personalBest = this._personalBest(info, acc, wpm);
             if (personalBest) { blocks += this.PERSONAL_BEST; parts.push(`${this.PERSONAL_BEST} for a new personal best`); }
             if (info.firstClear) { blocks += this.FIRST_CLEAR; parts.push(`${this.FIRST_CLEAR} for your first clear`); }
+            // v3.147.0: a mission's own extra, such as The Core's Quick number pace.
+            if (info.bonus > 0) { blocks += info.bonus; parts.push(`${info.bonus} for ${info.bonusLabel}`); }
         }
 
         if (p) {

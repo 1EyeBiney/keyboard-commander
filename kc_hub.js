@@ -1221,7 +1221,7 @@ KC.hub = {
     // stays locked until V-Ger is talked to and the boss is open.
     coreIndex:  0,
     coreCursor: 0,             // 0 = How to play, 1..n = a row, n+1 = Start mission
-    coreRows:   ["talk", "boss"],
+    coreRows:   ["talk", "boss", "pace"],   // v3.147.0: pace is a setting, the other two can be started
     coreIntroId: "D02-CORE",
     coreIntroSrc: null,        // no recording yet: the screen reader reads coreIntroText
     coreIntroText: "The Core, the Engineering Deck boss. The virus changed the Core's lock codes, and a Glitch Swarm keeps jamming them. Talk to V-Ger first. Then steady the Core through three stages: bottom row relays, a swarm of numbers, and six digit lock codes. Core Stability falls on its own, and every right key pushes it back up. The Core hums two notes that wobble apart when it is shaky and come together when it is steady. If stability reaches zero, the Core breaches and only that stage starts again. Space repeats and tells you the stability. Beat it for Core Stability, the pass for the lift to Medbay.",
@@ -1249,6 +1249,10 @@ KC.hub = {
 
     coreRowText: function(row) {
         const rec = this.coreRecord();
+        if (row === "pace") {
+            const c = KC.mission.core, p = c.PACES[c.savedPace()];
+            return `Number pace: ${p.name}. ${p.bonus ? `Short pauses in the codes, ${p.bonus} extra Data Blocks for a win` : "Long pauses in the codes"}. Left and Right change it`;
+        }
         if (row === "talk") return `Talk to V-Ger: ${this.coreTalked() ? "talked" : "not talked yet"}`;
         if (row === "boss") {
             if (!this.coreTalked() && !this.noGates()) return "The Core: locked, talk to V-Ger first";
@@ -1269,8 +1273,8 @@ KC.hub = {
         const total = n + 2;
         this.coreCursor = ((this.coreCursor % total) + total) % total;
         const onHowto = (this.coreCursor === 0);
-        if (this.coreCursor >= 1 && this.coreCursor <= n) this.coreIndex = this.coreCursor - 1;
-        this.coreIndex = ((this.coreIndex % n) + n) % n;
+        // The pace row keeps the talk or the fight chosen for Start mission.
+        if (this.coreCursor >= 1 && this.coreCursor <= n && rows[this.coreCursor - 1] !== "pace") this.coreIndex = this.coreCursor - 1;
         const onStart = (this.coreCursor === n + 1);
         let startDetail = (rows[this.coreIndex] === "talk") ? "talk to V-Ger" : "The Core";
         if (rows[this.coreIndex] === "boss" && ((!this.coreTalked() && !this.noGates()) || !this.bossOpen(2))) startDetail += ", locked";
@@ -1283,12 +1287,12 @@ KC.hub = {
             content += `${mark}${this.coreRowText(row)}\n`;
         });
         content += `${onStart ? "> " : "  "}${this.startRowLabel(startDetail)}\n`;
-        content += "\n[Up/Down or Left/Right to choose, Enter to begin, Escape to return to the deck hub]";
+        content += "\n[Up/Down to choose, Left/Right to change the number pace, Enter to begin, Escape to return to the deck hub]";
         KC.els.displayText.textContent = content;
 
         const row = onStart
             ? this.startRowSpeech(startDetail, total, total)
-            : `${onHowto ? KC.setupHelp.HOWTO_ROW : this.coreRowText(rows[this.coreIndex])}, ${this.coreCursor + 1} of ${total}.`;
+            : `${onHowto ? KC.setupHelp.HOWTO_ROW : this.coreRowText(rows[this.coreCursor - 1])}, ${this.coreCursor + 1} of ${total}.`;
         const lead = isEntering ? `The Core setup. Use the arrow keys to choose, Enter to begin. Press X to hear the mission instructions. ${KC.setupHelp.HOWTO_NEW} ` : "";
         const intro = (isEntering && !this.coreSkipIntro && !this.isCoreIntroDisabled()) ? this.coreIntroText + " " : "";
         if (KC.audio && KC.audio.clearIntroCallback) KC.audio.clearIntroCallback();
@@ -1297,6 +1301,15 @@ KC.hub = {
 
     toggleCoreIntro: function() {
         if (KC.setupHelp) KC.setupHelp.pressX();
+    },
+
+    // Left/Right on the Number pace row change it; everywhere else they move.
+    changeCoreSetup: function(dir) {
+        if (this.coreRows[this.coreCursor - 1] !== "pace") { this.adjustCoreSetup(dir); return; }
+        const s = KC.state.profile.settings = KC.state.profile.settings || {};
+        s.core = Object.assign({}, s.core, { pace: KC.mission.core.savedPace() === "quick" ? "steady" : "quick" });
+        if (KC.core && KC.core.saveProgress) KC.core.saveProgress();
+        this.renderCoreSetup(false);
     },
 
     adjustCoreSetup: function(dir) {
@@ -1309,6 +1322,7 @@ KC.hub = {
             KC.setupHelp.openGuide("THE CORE", KC.setupHelp.howto.core, () => this.renderCoreSetup(false));
             return;
         }
+        if (this.coreRows[this.coreCursor - 1] === "pace") { this.changeCoreSetup(1); return; }
         const row = this.coreRows[this.coreIndex];
         if (row === "talk") {
             if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro();

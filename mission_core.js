@@ -27,9 +27,8 @@
  *          mission_comms.js) unlocks the fight.
  * Audio  : every line has a clip key core_<line id>. Until a clip is in
  *          audio_bank the screen reader reads it. The hum is synthesised.
- *          Reused clips: Snippy's relay names (word_*), Amelia's digits
- *          (audio/numbers/num_N_am.mp3, as Launch Codes reads them) and
- *          symbols, Engine Tuning's stall and tuned sounds, the Incinerator
+ *          Reused clips: Snippy's relay names (word_*), period and comma
+ *          (sym_*_sn), Belle's digits (num_N_snu), Engine Tuning's stall and tuned sounds, the Incinerator
  *          alarm.
  *
  * Sentinel Compliance:
@@ -222,8 +221,18 @@ KC.mission.core = {
     TICK_MS: 100,
     WARN_AT: 25,
     WARN_RESET: 40,
-    DIGIT_MS: 500,           // as Launch Codes reads them
-    GROUP_MS: 300,
+    // v3.147.0 (Brian): Belle reads the digits. SAY_MS is how long her voice
+    // lasts in each clip (the clips end in silence), so the silence after every
+    // digit is the same. `digit` and `group` are those silences.
+    SAY_MS: [565, 290, 380, 360, 355, 360, 505, 575, 250, 595],
+    PACES: {
+        steady: { name: "Steady", digit: 400, group: 1000, bonus: 0 },
+        quick:  { name: "Quick",  digit: 130, group: 430,  bonus: 10 }
+    },
+    paceId:      "steady",
+    readCount:   0,
+    reading:     false,      // Stage 3: the code is still being read
+    firstRead:   false,      // ...for the first time (no Space yet)
 
     /* ====================================================================
      *  Lifecycle
@@ -244,8 +253,15 @@ KC.mission.core = {
         this.startTime   = Date.now();
         this.resultLines = null;
         this.ckLeft      = [];
+        this.paceId      = this.savedPace();
         this.state       = "IDLE";
         if (KC.els && KC.els.statusBar) KC.els.statusBar.textContent = "The Core";
+    },
+
+    // The Number pace row on the setup screen (profile.settings.core.pace).
+    savedPace: function() {
+        const s = KC.state && KC.state.profile && KC.state.profile.settings;
+        return (s && s.core && s.core.pace === "quick") ? "quick" : "steady";
     },
 
     start: function() {
@@ -364,6 +380,9 @@ KC.mission.core = {
 
         let rate = this._lerp(s.drainStart, s.drainEnd, p);
         if (s.kind === "stream") rate += s.perQueued * this.queue.length;
+        // v3.147.0: half speed while a new code is first read out, so the long
+        // pauses don't cost a player who hears the whole code before typing.
+        if (s.kind === "codes" && this.firstRead && this.reading && this.readId !== null) rate *= 0.5;
         this._lose(rate * dt / 1000);
         if (this.state !== "PLAYING") return;               // breached
 
@@ -511,7 +530,7 @@ KC.mission.core = {
 
     _speakCall: function() {
         const w = this.callWord;
-        const key = (w === "period" || w === "comma") ? "sym_" + w + "_am" : "word_" + w;
+        const key = (w === "period" || w === "comma") ? "sym_" + w + "_sn" : "word_" + w;
         if (w && this._hasSfx(key)) {
             KC.audio.playSFX(key);
         } else {
@@ -554,10 +573,10 @@ KC.mission.core = {
     },
 
     _digitPath: function(d) {
-        return "audio/numbers/num_" + d + "_am.mp3";
+        return "audio/numbers/num_" + d + "_snu.mp3";
     },
 
-    // One digit, in the voice Launch Codes uses.
+    // One digit, in Belle's voice.
     _speakDigit: function(d) {
         try {
             const a = new Audio(this._digitPath(d));
@@ -605,35 +624,34 @@ KC.mission.core = {
         this.code = c;
         this.pos = 0;
         this.issued += 1;
+        this.firstRead = true;
         this._render();
         this._readCode(c, 0);
     },
 
-    // Reads code digits from `from`, in groups of three, like Launch Codes.
+    // Reads code digits from `from`, in groups of three, at the chosen pace.
     // A new reading (Space) or the end of the code stops an old one.
     _readCode: function(c, from) {
         const rid = this._newReadId();
         const tok = this.dictationId;
-        const seq = [];
-        for (let i = from; i < c.length; i++) {
-            if (i > from && i % 3 === 0) seq.push(null);       // pause between groups
-            seq.push(c[i]);
-        }
-        let i = 0;
+        const pace = this.PACES[this.paceId];
+        let i = from;
+        this.reading = true;
         const step = () => {
             if (this.readId !== rid || this.dictationId !== tok) return;   // S2
-            if (i >= seq.length) return;
-            const d = seq[i];
+            if (i >= c.length) { this.reading = false; return; }
+            const d = c[i];
             i += 1;
-            if (d === null) { this._timer(this.GROUP_MS, step); return; }
             this._speakDigit(d);
-            this._timer(this.DIGIT_MS, step);
+            const gap = (i < c.length && i % 3 === 0) ? pace.group : pace.digit;
+            this._timer(this.SAY_MS[Number(d)] + gap, step);
         };
         this._timer(250, step);
     },
 
     _newReadId: function() {
-        this.readId = (this.readId || 0) + 1;
+        this.readCount += 1;                  // never reused, so an old reading can't wake up
+        this.readId = this.readCount;
         return this.readId;
     },
 
@@ -718,7 +736,9 @@ KC.mission.core = {
             } else {
                 this._miss(s.miss);
                 if (this.state === "PLAYING" && this.code) {
-                    this.readId = null;                       // stop the reading
+                    // Still being read: Belle picks up again from the digit
+                    // you need, so the rest of the code isn't lost.
+                    if (this.reading && this.readId !== null) { this._readCode(this.code, this.pos); return; }
                     this._say(`Next digit: ${this.code[this.pos]}.`);
                 }
             }
@@ -753,6 +773,7 @@ KC.mission.core = {
         } else if (s.kind === "codes" && this.code) {
             const typed = this.pos ? ` You have typed ${this.pos} of 6.` : "";
             this._say(`${h}${typed}`);
+            this.firstRead = false;
             this._readCode(this.code, 0);
         } else {
             this._say(h);
@@ -781,8 +802,9 @@ KC.mission.core = {
         this.state = "COMPLETE";
         const rec = this._getRecord();
         const firstTime = rec.core_stability !== true;
+        const pace = this.PACES[this.paceId];
         const pay = KC.economy.pay({
-            id: this.id, name: "The Core", keys: this.keys, errors: this.errors,
+            id: this.id, name: "The Core", level: this.paceId, bonus: pace.bonus, bonusLabel: `the ${pace.name} number pace`, keys: this.keys, errors: this.errors,
             durationMs: Date.now() - this.startTime, result: "cleared", firstClear: firstTime
         });
         const blocks = pay.blocks;
@@ -801,7 +823,8 @@ KC.mission.core = {
             `Lowest stability: ${Math.round(this.lowest)}%`,
             `Time: ${time}`,
             firstTime ? "Core Stability: earned" : "Core Stability: already yours",
-            `Earned ${blocks} Data Blocks`
+            `Number pace: ${pace.name}`,
+            `Earned ${blocks} Data Blocks${pace.bonus ? `, with ${pace.bonus} extra for the ${pace.name} pace` : ""}`
         ];
         this.resultLines.push(KC.RESULTS_EXIT_LINE);
         this.resultIndex = 0;
