@@ -106,7 +106,7 @@ GAME_DATA.comms_conversations = {
     // ------------------------------------------------------------------
     // v3.146.0: Engineering Deck talking task before The Core. Reached from
     // The Core's setup screen (`setup`), saved in its record (`record`).
-    // A loud word makes Fluffernaut shriek (`sfx`) and asks again; nothing
+    // A loud word makes Fluffernaut shriek (his clip) and asks again; nothing
     // is lost. Plants the deck's clue: the virus was typed in by hand.
     vger: {
         id: "vger", name: "Commander V-Ger", title: "Science Officer", deck: 2, kind: "talk",
@@ -135,7 +135,6 @@ GAME_DATA.comms_conversations = {
                 choices: [ { word: "mellow", next: "mellow" }, { word: "kaboom", next: "kaboom" } ]
             },
             kaboom: {
-                sfx: "eng_fluff_growl",
                 lines: [
                     ["Fluffernaut", "A long, very high shriek."],
                     ["V-Ger", "Fascinating. He did not care for kaboom. Let us try again, quietly. Mellow, or kaboom?"]
@@ -168,7 +167,6 @@ GAME_DATA.comms_conversations = {
                 choices: [ { word: "earmuffs", next: "bye" }, { word: "trumpet", next: "trumpet" } ]
             },
             trumpet: {
-                sfx: "eng_fluff_growl",
                 lines: [
                     ["Fluffernaut", "An even longer, even higher shriek."],
                     ["V-Ger", "A trumpet. Bold. Wrong. Earmuffs, or trumpet?"]
@@ -948,6 +946,7 @@ KC.mission.comms = {
     _finish: function(outcome) {
         this._newToken();
         this._clearIdle();
+        if (KC.input && KC.input.forgetTyped) KC.input.forgetTyped("Mission report");   // v3.148.0
         this.state = "COMPLETE";
         this.outcome = outcome;
         const firstTime = this._isFirstFinish(outcome);

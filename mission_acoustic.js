@@ -572,6 +572,7 @@ KC.mission.acoustic = {
     _onComplete: function() {
         this._newToken();
         this._clearIdle();
+        if (KC.input && KC.input.forgetTyped) KC.input.forgetTyped("Mission report");   // v3.148.0
         this.state = "COMPLETE";
         const msgs = this.queue.length;
         const gaps = this.totalGaps;

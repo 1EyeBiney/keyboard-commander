@@ -1073,6 +1073,7 @@ KC.mission.shift = {
         this._sfx(ready ? "sc_treated" : "sc_walkout", 0.6);
         const t = setTimeout(() => {
             if (this.dictationId !== tok) return;            // S2
+            if (KC.input && KC.input.forgetTyped) KC.input.forgetTyped("Mission report");   // v3.148.0
             this.state = "COMPLETE";
             this._renderResults();
             this._speak([this._D(whyId, why), this._D(vId, verdict), this._T(`${numbers} Press Enter to play again, Escape to return to the Hub, or Down Arrow to review the report.`)]);

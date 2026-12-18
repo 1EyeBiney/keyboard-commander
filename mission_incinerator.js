@@ -425,6 +425,7 @@ KC.mission.incinerator = {
     _stageCleared: function() {
         const tok = this._newToken();
         this._clearTyped();
+        if (KC.input && KC.input.forgetTyped) KC.input.forgetTyped("Stage clear");   // v3.148.0
         this.state = "CLEARED";
         this.target = null;
         this.word = null;
@@ -701,6 +702,7 @@ KC.mission.incinerator = {
         this._newToken();
         this._stopHeatAudio();
         this._clearTyped();
+        if (KC.input && KC.input.forgetTyped) KC.input.forgetTyped("Mission report");   // v3.148.0
         this.state = "COMPLETE";
         const rec = this._getRecord();
         const firstTime = rec.access_card !== true;

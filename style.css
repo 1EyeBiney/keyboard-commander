@@ -82,7 +82,7 @@ h1 { font-size: 1.5rem; letter-spacing: 2px; margin: 0; }
     overflow-y: auto;
 }
 
-#input-trap {
+#input-trap, .typed-out {
     opacity: 0; 
     position: absolute;
     top: 0; left: 0;

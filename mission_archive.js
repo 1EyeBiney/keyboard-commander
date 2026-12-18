@@ -648,6 +648,7 @@ KC.mission.archive = {
     // Enter (handled in KC.handlers.archive) or Esc returns to Hub, penalty-free.
     _onArchiveComplete: function() {
         this._newToken();
+        if (KC.input && KC.input.forgetTyped) KC.input.forgetTyped("Mission report");   // v3.148.0
         this.state = "COMPLETE";
         const words  = this.vocab.length;
         const misses = this.totalMisses;

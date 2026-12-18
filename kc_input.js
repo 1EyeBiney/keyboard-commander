@@ -6,6 +6,8 @@ KC.input = {
         if (KC.els.inputTrap) {
             KC.els.inputTrap.addEventListener('blur', (e) => this.handleFocusLoss(e));
         }
+        // Away from the window: give the field its own name back, unheard.
+        window.addEventListener('blur', () => { if (KC.els.inputTrap) KC.els.inputTrap.removeAttribute('aria-label'); });
         // v3.116.0: coming back to the tab (after F1 help, Alt+Tab, another tab)
         // puts the keyboard back in the game and says how to carry on.
         window.addEventListener('focus', () => this.handleReturn());
@@ -16,6 +18,41 @@ KC.input = {
         if (KC.els.inputTrap) {
             KC.els.inputTrap.value = "";
         }
+    },
+
+    /* v3.148.0 (Brian): NVDA's "speak typed words" keeps every letter and digit
+     * typed since the last Space, Enter or arrow key, and says them all as one
+     * word at the next Enter or Escape. Emptying the field does not help: the
+     * list is NVDA's own. It is only dropped when focus leaves the field, so
+     * the field is swapped for a fresh twin, named `label`, which the screen
+     * reader says ("Mission report, edit, blank") instead of the numbers.
+     * Does nothing when nothing was typed since the last such key. */
+    typedRun: 0,
+
+    countTyped: function(e) {
+        if (e.ctrlKey || e.altKey || e.metaKey || typeof e.key !== "string") return;
+        if (e.key === "Backspace") this.typedRun = Math.max(0, this.typedRun - 1);
+        else if (e.key.length === 1) this.typedRun = /[\p{L}\p{N}]/u.test(e.key) ? this.typedRun + 1 : 0;
+        else if (/^(Enter|Escape|Arrow)/.test(e.key)) this.typedRun = 0;
+    },
+
+    forgetTyped: function(label) {
+        const old = KC.els.inputTrap;
+        if (this.typedRun < 2 || !old || document.activeElement !== old) return;
+        this.typedRun = 0;
+        const twin = old.cloneNode(false);
+        twin.value = "";
+        twin.setAttribute("aria-label", label);
+        old.removeAttribute("id");
+        old.className = "typed-out";
+        old.tabIndex = -1;
+        old.parentNode.insertBefore(twin, old.nextSibling);
+        KC.els.inputTrap = twin;
+        twin.addEventListener('blur', (e) => this.handleFocusLoss(e));
+        this._swapping = true;                   // not a lost focus: no pause
+        twin.focus();
+        this._swapping = false;
+        setTimeout(() => old.remove(), 1500);    // after the screen reader has let go of it
     },
 
     // v3.131.0 (Brian): tabbed sub-menus no longer wrap. Returns the new tab,
@@ -31,6 +68,7 @@ KC.input = {
     handleGlobalKeys: function(e) {
         // v3.70.0: any key restarts the mission setup idle prompt clock.
         if (KC.setupHelp) KC.setupHelp.activity();
+        this.countTyped(e);
 
         // v3.73.0: Tab never moves focus out of the game (it dropped screen
         // readers out of focus mode). Screens that use Tab still receive it.
@@ -821,6 +859,7 @@ KC.input = {
     },
 
     handleFocusLoss: function() {
+        if (this._swapping) return;              // v3.148.0: forgetTyped
         // v3.69.0: a stray mouse click on the page (header, footer, margins)
         // drops focus to the body. Take it straight back so the keyboard keeps
         // working, and do not pause. Focus moved on purpose to another element

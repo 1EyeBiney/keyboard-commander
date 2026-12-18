@@ -781,6 +781,7 @@ KC.mission.engine = {
         if (this.pollTimer) clearInterval(this.pollTimer);
         this.pollTimer = null;
         this._clearTyped();
+        if (KC.input && KC.input.forgetTyped) KC.input.forgetTyped("Mission report");   // v3.148.0
         this.state = "COMPLETE";
         if (KC.bgm && KC.bgm.duck) KC.bgm.duck(false);
         this._fadeHum();

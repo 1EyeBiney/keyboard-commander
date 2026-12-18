@@ -872,6 +872,7 @@ KC.mission = {
     },
 
     showReportCard: function(acc, transmissionRate, maxStreak, grade, time, note, rewardLog) {
+        if (KC.input && KC.input.forgetTyped) KC.input.forgetTyped("Mission report");   // v3.148.0
         if (KC.input && KC.input.flush) KC.input.flush();
 
         // --- DATA ENGINE LOGGING ---

@@ -1223,7 +1223,7 @@ KC.hub = {
     coreCursor: 0,             // 0 = How to play, 1..n = a row, n+1 = Start mission
     coreRows:   ["talk", "boss", "pace"],   // v3.147.0: pace is a setting, the other two can be started
     coreIntroId: "D02-CORE",
-    coreIntroSrc: null,        // no recording yet: the screen reader reads coreIntroText
+    coreIntroSrc: "audio/intros/core.mp3",   // v3.148.0: Amelia
     coreIntroText: "The Core, the Engineering Deck boss. The virus changed the Core's lock codes, and a Glitch Swarm keeps jamming them. Talk to V-Ger first. Then steady the Core through three stages: bottom row relays, a swarm of numbers, and six digit lock codes. Core Stability falls on its own, and every right key pushes it back up. The Core hums two notes that wobble apart when it is shaky and come together when it is steady. If stability reaches zero, the Core breaches and only that stage starts again. Space repeats and tells you the stability. Beat it for Core Stability, the pass for the lift to Medbay.",
 
     enterCoreSetup: function(replay = false) {
@@ -1294,9 +1294,15 @@ KC.hub = {
             ? this.startRowSpeech(startDetail, total, total)
             : `${onHowto ? KC.setupHelp.HOWTO_ROW : this.coreRowText(rows[this.coreCursor - 1])}, ${this.coreCursor + 1} of ${total}.`;
         const lead = isEntering ? `The Core setup. Use the arrow keys to choose, Enter to begin. Press X to hear the mission instructions. ${KC.setupHelp.HOWTO_NEW} ` : "";
-        const intro = (isEntering && !this.coreSkipIntro && !this.isCoreIntroDisabled()) ? this.coreIntroText + " " : "";
+        // v3.148.0: Amelia's recorded intro; the announcement waits for it.
+        if (isEntering && !this.coreSkipIntro && !this.isCoreIntroDisabled() && KC.audio && KC.audio.playIntro) {
+            KC.audio.playIntro(this.coreIntroSrc, (prefix) => {
+                KC.core.announce(prefix ? `${prefix} ${lead}${row}` : `${lead}${row}`);
+            });
+            return;
+        }
         if (KC.audio && KC.audio.clearIntroCallback) KC.audio.clearIntroCallback();
-        KC.mission.core._say(`${intro}${lead}${row}`);
+        KC.mission.core._say(`${lead}${row}`);
     },
 
     toggleCoreIntro: function() {

@@ -1030,6 +1030,7 @@ KC.mission.typetest = {
         const clip = firstMet ? ["tt_passfirst_ck"] : (met ? ["tt_pass1_ck", "tt_pass2_ck"] : ["tt_notyet1_ck", "tt_notyet2_ck"]);
         this._ckMutter(clip, tok, () => {
             if (this.dictationId !== tok) return;            // S2
+            if (KC.input && KC.input.forgetTyped) KC.input.forgetTyped("Mission report");   // v3.148.0
             this.state = "COMPLETE";
             this._renderResults();
             this._say(`${summary} Press Enter to play again, Escape to return to the Hub, or Down Arrow to review the report.`);

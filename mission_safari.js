@@ -1622,6 +1622,7 @@ KC.mission.safari = {
         this._renderResults();
         this._later(() => {
             if (this.dictationId !== tok) return;
+            if (KC.input && KC.input.forgetTyped) KC.input.forgetTyped("Mission report");   // v3.148.0
             this.state = "COMPLETE";
             this._renderResults();
             this._say(summary);
