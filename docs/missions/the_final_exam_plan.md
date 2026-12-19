@@ -211,3 +211,5 @@ It plays the first time you start the boss. Enter skips a line. It has its own s
 - Difficulty: aim for a player who just passed the typing test to be shut down two or three times in a win (v3.158.0 simulated at about once every two wins). The harder options stay.
 - Target voice row (Belle, Amelia, screen reader), remembered per mission, on The Final Exam and The Advance Guard (borrows from Interception). The Virus borrows Belle or screen reader from Shift Change, so it gets its own row too. No other setup screen borrows a voice.
 - Belle's sentences and words are recorded (561 credits): `audio/mg_final`. The crew's dialog waits for his next test.
+
+**v3.160.0, after Brian's second round (19 December 2026):** all dialog recorded. Belle says "cap" and the punctuation in the whole sentence, not when the player reaches the word. Snippy and Belle both say to press Enter after the ship's name. Still to come: the credits and the Earth Archive teaser.

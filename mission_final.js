@@ -1,4 +1,4 @@
-/* mission_final.js - v0.2.0 (game v3.159.0)
+/* mission_final.js - v0.3.0 (game v3.160.0)
  *
  * "The Final Exam" — the Bridge Deck (Deck 5) boss, and the end of the Chrome
  * Armada story. Winning gives the title Keyboard Commander. Plan:
@@ -33,8 +33,9 @@
  * Audio  : every line has a clip key fin_<line id>; until a clip is in
  *          audio_bank the screen reader reads it. Letters, numbers and symbols
  *          are in the Target voice of this setup screen. Belle reads the
- *          sentences: audio/mg_final/fin_answer_<n>.mp3 whole, and
- *          fin_w_<word>.mp3 or fin_w_cap_<word>.mp3 word by word.
+ *          sentences: audio/mg_final/fin_answer_<n>.mp3 whole, with "cap" and
+ *          the punctuation by name (Brian, v3.160.0), and then fin_w_<word>.mp3
+ *          word by word. fin_w_cap_<word>.mp3 is for repeats and hints.
  *
  * KC.mission.finalexam inherits from KC.mission.advance (which inherits from
  * KC.mission.virus); both must load first.
@@ -123,7 +124,7 @@ GAME_DATA.final_lines = {
     cut_1:     ["Deiter", "This is highly suspicious. I have a theory about who"],
     cut_2:     ["Jerry", "Morale is still great, everybody! Let's all do a little"],
     cut_3:     ["Snippy", "They cannot switch me off. I am a twelve-thruster"],
-    stage6:    ["Snippy", "The Final Suggestion. The Armada gives a reason to switch off each of us, and you type our answer. You hear the whole line, then each word as you get to it. No need to press Enter."],
+    stage6:    ["Snippy", "The Final Suggestion. The Armada gives a reason to switch off each of us, and you type our answer. You hear the whole line first, with its capitals and punctuation, and then each word as you get to it. No need to press Enter, until the very end."],
     stage6_ck: ["Commander Keyboard", "If you slip, keep typing. A good typist never stops to stare at a mistake. I should know. I've never made one."],
 
     pitch_1:   ["The Armada", "We suggest switching off your navigator. Reason: too much laminating."],
@@ -141,10 +142,9 @@ GAME_DATA.final_lines = {
     final_in:  ["The Armada", "This is our final suggestion. Switch off the crew. To accept, type Yes."],
     final_sn:  ["Snippy", "Everybody is looking at you, Cadet. Type No, with a capital N and a period. Very firmly."],
     yes:       ["Snippy", "Not yes! They mean us! Type No, Cadet. Capital N, and a period."],
-    sign_1:    ["Snippy", "Now sign it with the ship's name. The Final Suggestion. A capital on each word. Those are the rules."],
+    sign_1:    ["Snippy", "Now sign it with the ship's name, The Final Suggestion. A capital on each word. Then press Enter to send it. Those are the rules."],
     sign_2:    ["Commander Keyboard", "I'll get it. I've signed for this ship for fifty years."],
     sign_3:    ["Commander Keyboard", "No. Hm. I'm putting my keyboard down. This one's yours, Cadet."],
-    send_1:    ["Snippy", "Signed. And, nothing. They are still here."],
     send_2:    ["Commander Keyboard", "You have to press Enter, Cadet. Fifty years, and they always forget Enter."],
 
     warn_1:    ["Snippy", "Shutdown at seventy five percent! My lights are going out!"],
@@ -329,8 +329,9 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
     // Belle's clips: each whole line, then every word once.
     _answerIds: function() {
         const all = GAME_DATA.final_answers.concat(GAME_DATA.final_sign, GAME_DATA.final_no, "Sit");
-        const words = all.join(" ").split(" ").map(w => this._wordClip(w));
-        return GAME_DATA.final_answers.map((t, i) => "fin_answer_" + (i + 1)).concat("fin_answer_sign", Array.from(new Set(words)));
+        const words = all.join(" ").split(" ");
+        const ids = words.map(w => this._wordClip(w)).concat(words.filter(w => w !== GAME_DATA.final_no && w !== "Sit").map(w => this._wordClip(w.toLowerCase())));
+        return GAME_DATA.final_answers.map((t, i) => "fin_answer_" + (i + 1)).concat("fin_answer_sign", "fin_enter", Array.from(new Set(ids)));
     },
 
     _wordClip: function(w) {
@@ -526,10 +527,10 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
             if (this.callElapsed >= this.callWindow) this._callTimeout();
         } else {
             this.idleMs += dt;                               // idle prompt: the target again
-            const last = this._isLine() && this.pos === this.target.length - 1;
+            const last = this.waitEnter || (this._isLine() && this.pos === this.target.length - 1);
             if (this.idleMs >= (last ? this.LAST_KEY_IDLE_MS : this.IDLE_MS)) {
                 this.idleMs = 0;
-                if (this.waitEnter) this._say("Press Enter to send it.");
+                if (this.waitEnter) this._askEnter();
                 else this._sayTarget();
             }
         }
@@ -701,21 +702,30 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
         this._render();
         this._lines(["final_in", "final_sn"], () => this._ask(GAME_DATA.final_no, () => {
             this._lines(["sign_1", "sign_2", "sign_3"], () => this._ask(GAME_DATA.final_sign, () => {
-                this._lines(["send_1", "send_2"], () => {
-                    this._newToken();
-                    this._resumeTick();
-                    this._setTarget(null);
-                    this.waitEnter = true;
-                    this._render();
-                    this._say("Press Enter to send it.");
-                });
+                this._newToken();
+                this._endHold();
+                this._resumeTick();
+                this._setTarget(null);
+                this.waitEnter = true;
+                this.enterAsks = 0;
+                this._render();
+                this._askEnter();
             }));
         }));
+    },
+
+    // Signed: Enter sends it. Commander Keyboard has a word with anyone who waits.
+    _askEnter: function() {
+        this.enterAsks += 1;
+        if (this.enterAsks === 2) { this._hold(this._readMs(this._lineText("send_2")), null); this._sayLine("send_2"); return; }
+        this._hold(this._voice([{ clip: "fin_enter", text: "Now press Enter to send it" }]), null);
     },
 
     _sent: function() {
         const tok = this._newToken();
         this.waitEnter = false;
+        this._vStop();
+        this._stopLine();
         this.winning = true;
         this.state = "CLEARED";
         if (this.tickTimer) clearInterval(this.tickTimer);
@@ -833,7 +843,7 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
         if (!this.ordering) this._cure(s.cureLetter * n);
         this._render();
         if (this.pos >= this.target.length) { this._whole(); return; }
-        if (line && this._wordStart() !== from) this._sayTarget();   // the next word
+        if (line && this._wordStart() !== from) this._sayTarget("word");   // the next word
     },
 
     // A word, a code or a line is complete.
@@ -887,12 +897,30 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
         return ch === " " ? { clip: null, text: "space" } : KC.mission.advance._keyItem.call(this, ch);
     },
 
-    // One word of a line, from position `at`: "cap" before a capital, and its
-    // punctuation by name.
+    // One word of a line, from position `at`, with "cap" before a capital and
+    // its punctuation by name.
     _wordItems: function(at) {
         const w = this.target.slice(at).split(" ")[0], word = w.replace(/[^A-Za-z0-9]/g, "");
         return [{ clip: this._wordClip(w), text: (/^[A-Z]/.test(w) ? "cap " : "") + word }]
             .concat(w.slice(word.length).split("").map(c => this._keyItem(c)));
+    },
+
+    // Every word from position `at` to the end.
+    _restItems: function(at) {
+        let items = [];
+        while (at < this.target.length) {
+            items = items.concat(this._wordItems(at));
+            const next = this.target.indexOf(" ", at);
+            if (next === -1) break;
+            at = next + 1;
+        }
+        return items;
+    },
+
+    // The word alone: the capitals and punctuation were said with the whole line.
+    _plainWord: function() {
+        const w = this.target.slice(this._wordStart()).split(" ")[0].replace(/[^A-Za-z0-9]/g, "");
+        return { clip: this._wordClip(w.toLowerCase()), text: w };
     },
 
     _wordStart: function() {
@@ -921,33 +949,32 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
             this._hold(buf ? buf.duration * 1000 + 100 : this._readMs(t), null);
             return;
         }
-        // A sentence: all of it the first time, and then the word the player is on.
-        const items = this._wordItems(this._wordStart());
-        if (whole === true && this._isLine()) {
+        if (!this._isLine()) { this._hold(this._voice(this._wordItems(0)), null); return; }   // "No." and "Sit"
+        if (whole === true) {                                // all of it, then the word the player is on
             const i = GAME_DATA.final_answers.indexOf(t);
-            items.unshift({ clip: i !== -1 ? "fin_answer_" + (i + 1) : "fin_answer_sign", text: t.replace(/[^A-Za-z0-9 ]/g, ""), gap: 0.45 });
+            const clip = i !== -1 ? "fin_answer_" + (i + 1) : "fin_answer_sign";
+            const all = this._buffer(clip) ? [{ clip: clip, text: t }]
+                : this._restItems(0).concat(i === -1 ? { clip: null, text: "then press Enter" } : []);
+            all[all.length - 1].gap = 0.45;
+            this._hold(this._voice(all.concat(this._plainWord())), null);
+            return;
         }
-        this._hold(this._voice(items), null);
+        // On reaching a word, only the word. After a pause, also what is easy to
+        // forget: a capital, or the punctuation that comes next.
+        const pause = whole !== "word";
+        this._hold(this._voice(pause && /[^A-Za-z0-9 ]/.test(want) ? [this._keyItem(want)]
+            : pause && /[A-Z]/.test(want) ? this._wordItems(this._wordStart()) : [this._plainWord()]), null);
     },
 
     // The rest of a sentence, word by word.
-    _sayRest: function() {
-        let items = [], at = this._wordStart();
-        while (at < this.target.length) {
-            items = items.concat(this._wordItems(at));
-            const next = this.target.indexOf(" ", at);
-            if (next === -1) break;
-            at = next + 1;
-        }
-        this._hold(this._voice(items), null);
-    },
+    _sayRest: function() { this._hold(this._voice(this._restItems(this._wordStart())), null); },
 
     _infText: function() { return `Shutdown ${Math.round(this.infection)} percent.`; },
 
     // Space (not in lines), Up Arrow, Shift Tab: the meter, then the target.
     _repeat: function() {
         this.idleMs = 0;
-        if (this.waitEnter) { this._say("Press Enter to send it."); return; }
+        if (this.waitEnter) { this._hold(this._voice([{ clip: "fin_enter", text: "Now press Enter to send it" }]), null); return; }
         if (this.holdThen || !this._wanted()) return;        // already being said
         let h = this.ordering ? "" : this._infText();
         if (this.stage.kind === "queue") h += ` ${this.queue.length} waiting.`;
@@ -1130,7 +1157,7 @@ if (KC.hub) Object.assign(KC.hub, {
     finalCursor: 0,            // 0 = How to play, 1..n = a row, n+1 = Start mission
     finalRows:   ["chair", "boss", "voice", "speed", "hints", "chance"],   // the last four are options
     finalIntroId: "D05-FINAL",
-    finalIntroSrc: "",         // not recorded yet: the screen reader reads finalIntroText
+    finalIntroSrc: "audio/intros/final.mp3",   // v3.160.0: Amelia (script: finalIntroText)
     finalIntroText: "The Final Exam, the Bridge Deck boss. The whole Chrome Armada is here, and it wants to switch off the crew. Take the Captain's Chair, and win back the ship in six stages. System Override: hear a system, type its first letter. A race: type each word before the Armada's autopilot does. Data Dump: letters and numbers pile up, and you type the oldest. Reboot codes: four numbers at a time. Interception: one ship at a time, one symbol each. And the Final Suggestion: the Armada gives a reason to switch off each of the crew, and you type the answer, word by word. The shutdown rises on its own, and every right key brings it down. You hear it as light switches clicking off: the faster they click, the worse it is. At 100 percent the crew is switched off, and you go back to the stage or the sentence you were on. Win, and you are the Keyboard Commander.",
 
     enterFinalSetup: function(replay = false) {
