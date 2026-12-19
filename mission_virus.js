@@ -711,6 +711,7 @@ KC.mission.virus = {
 
         this._endHold();
         this._vStop();
+        this._stopLine();
         const zapped = this._handWrong(want);
         if (zapped) {
             this.zaps += 1;
@@ -857,9 +858,9 @@ KC.mission.virus = {
         // A new word of the order: the word, then its first letter.
         const word = this.target;
         this._vStop();
-        if (this._hasSfx("virus_word_" + word.toLowerCase())) KC.audio.playSFX("virus_word_" + word.toLowerCase());
+        if (this.cfg.belle && this._hasSfx("virus_word_" + word.toLowerCase())) KC.audio.playSFX("virus_word_" + word.toLowerCase());
         else this._say(`Type cap ${word}.`);
-        if (this.spells) this._later(1700, () => { if (this.target === word && this.pos === 0) this._voice([this._letterItem(want)]); });
+        if (this.spells) this._later(2300, () => { if (this.target === word && this.pos === 0) this._voice([this._letterItem(want)]); });
     },
 
     _infText: function() {
@@ -937,7 +938,7 @@ KC.mission.virus = {
      *  Bubbles (Web Audio): the infection meter.
      * ==================================================================== */
 
-    BUBBLE_GAIN: 0.035,
+    BUBBLE_GAIN: 0.0525,     // v3.152.0 (Brian): 50 percent louder, was 0.035
 
     _bubbles: function(dt) {
         this.nextBubble -= dt;
@@ -1141,8 +1142,15 @@ KC.mission.virus = {
     // A line said during play (the caller holds the fight for it).
     _sayLine: function(id) {
         const key = "virus_" + id;
-        if (this._hasSfx(key)) KC.audio.playSFX(key);
+        if (this._hasSfx(key) && KC.audio.playAudio) { this.lineOn = true; KC.audio.playAudio(key, this._lineText(id), () => { this.lineOn = false; }); }
         else this._say(this._lineText(id));
+    },
+
+    // A key press ends a warning clip, so it never talks over Belle.
+    _stopLine: function() {
+        if (!this.lineOn) return;
+        this.lineOn = false;
+        if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
     },
 
     // Run fn after ms, only if still playing the same stretch.
@@ -1185,7 +1193,7 @@ if (KC.hub) Object.assign(KC.hub, {
     virusCursor: 0,            // 0 = How to play, 1..n = a row, n+1 = Start mission
     virusRows:   ["talk", "boss", "spelling", "speed", "strict"],   // the last three are options (v3.150.2)
     virusIntroId: "D03-VIRUS",
-    virusIntroSrc: null,       // no recording yet: the screen reader reads virusIntroText
+    virusIntroSrc: "audio/intros/virus.mp3",   // v3.152.0: Amelia (script: virusIntroText)
     virusIntroText: "The Virus, the Medbay Deck boss. The virus is cornered in Medbay quarantine. It eats small letters, but capitals are too big for it to swallow, so capitals are the medicine. Talk to Doctor Didja first. Then cure the ship in three stages: pop the bubbles with capitals, hold back an outbreak of capitals and small letters, and give eight patients their names back. The infection rises on its own, and every right key brings it down. You hear it as bubbles: the faster they come, the worse it is. At 100 percent there is an outbreak, and only that stage starts again. Space repeats and tells you the infection. Beat it for the Antivirus Patch, the pass for the lift to Tactical.",
 
     enterVirusSetup: function(replay = false) {

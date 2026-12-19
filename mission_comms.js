@@ -199,6 +199,7 @@ GAME_DATA.comms_conversations = {
             ["Doctor Didja", "Small letters! That is how the virus talks! Once more, with a capital at the front."],
             ["Doctor Didja", "I heard only whispering. Viruses whisper. The first letter must be big."]
         ],
+        capsLock: ["Doctor Didja", "I saw that! No Caps Lock!"],
         shout: ["Doctor Didja", "Why are we shouting? One capital, at the front. The rest, small."],
         nodes: {
             back: {
@@ -237,12 +238,13 @@ GAME_DATA.comms_conversations = {
                     ["Commander Keyboard", "Bad line. Can't hear you. Crackle, crackle."],
                     ["Doctor Didja", "Suspicious. He needs my best advice, the advice I give to everybody. Reboot! Type Reboot, with a capital R, then press Enter."]
                 ],
-                answer: "Reboot", next: "shout",
+                answer: "Reboot", next: "nurse",
                 right: [["Doctor Didja", "Reboot! Ah. I feel better already."]]
             },
             // v3.150.0 (Brian): the one shouted word. `shout`: every letter is
             // checked as it is typed, for its capital and its Shift key.
-            shout: {
+            // (Named nurse, not shout: cc_didja_shout_1 is the "why are we shouting" clip.)
+            nurse: {
                 lines: [
                     ["Doctor Didja", "Now I must call the nurse. I did try. But my message came out in small letters. It said, help, very quietly. The nurse wrote back, no rush, I am eating a sandwich."],
                     ["Doctor Didja", "So, for this one word only, we shout! In typing, a shout is a word in all capitals. Type HELP, with all four letters big. No Caps Lock! Caps Lock is how you shout by accident. Hold Shift for every letter, on the other hand, then press Enter."]
@@ -1138,6 +1140,7 @@ KC.mission.comms = {
         this._newToken();
         this._clearIdle();
         if (!quiet) this._knock();
+        else if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
         this.misses += 1;
         this.totalMisses += 1;
         this._say(text);
@@ -1149,7 +1152,11 @@ KC.mission.comms = {
         this._clearIdle();
         if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
         if (on) {
-            this._say("Doctor Didja: I saw that! No Caps Lock. Caps Lock is on. Turn it off, and hold Shift for each letter.");
+            const tok = this.dictationId;
+            this._playLine(this.conv.capsLock, "caps", 0, "Caps Lock is on. Turn it off, and hold Shift for each letter.", tok, () => {
+                if (this.dictationId === tok) this._armIdle(this.IDLE_FIRST_MS);   // S2
+            });
+            return;
         } else {
             const ch = this.node.answer[this.buffer.length];
             this._say(ch ? `Caps Lock is off. Next, capital ${this._shoutPart(ch)}.` : `Caps Lock is off. ${this._shoutCue()}`);
@@ -1181,6 +1188,7 @@ KC.mission.comms = {
         }
         this.shoutZaps = 0;
         this._newToken();                                    // a letter typed over the lines
+        if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
         this._typeChar(ch);
         return true;
     },
