@@ -7,7 +7,11 @@
 const fs = require("fs");
 global.window = global; global.KC = { handlers: {}, mission: {} }; global.GAME_DATA = {};
 eval(fs.readFileSync(__dirname + "/../mission_virus.js", "utf8"));
-const S = GAME_DATA.virus_stages, DT = 0.05, CAP = 1.3, ZAP = KC.mission.virus.ZAP_RISE;
+// Infection speed: node tools/virus_sim.js fast
+const SPEED = GAME_DATA.virus_options.speed.choices.find(c => c.id === (process.argv[2] || "steady"));
+const S = GAME_DATA.virus_stages.map(s => Object.assign({}, s, {
+  riseStart: s.riseStart * SPEED.rise, riseEnd: s.riseEnd * SPEED.rise, perQueued: (s.perQueued || 0) * SPEED.rise,
+  windowStart: s.windowStart * SPEED.window, windowEnd: s.windowEnd * SPEED.window, dropStart: s.dropStart * SPEED.drop, dropEnd: s.dropEnd * SPEED.drop })), DT = 0.05, CAP = 1.3, ZAP = KC.mission.virus.ZAP_RISE;
 const lerp = (a, b, p) => a + (b - a) * p;
 function stage(s, secs, miss, zap) {
   let inf = s.start, hi = inf, t = 0, done = 0, issued = 0, q = 0, drop = 0, callT = 0, gap = 0, pos = 0;

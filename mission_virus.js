@@ -77,6 +77,21 @@ GAME_DATA.virus_stages = [
     }
 ];
 
+// v3.150.2 (Brian): harder options, each a setup row with its own extra Data
+// Blocks for a win. The easier choice comes first and is the default.
+// Saved as profile.settings.virus = { spelling, speed, strict }.
+GAME_DATA.virus_options = {
+    spelling: { name: "Spelling help", choices: [
+        { id: "on",     name: "On",  bonus: 0,  text: "Belle spells every name and word" },
+        { id: "off",    name: "Off", bonus: 10, text: "Belle says each name and word, and does not spell it", label: "Spelling help off" } ] },
+    speed: { name: "Infection speed", choices: [
+        { id: "steady", name: "Steady", bonus: 0,  text: "the normal speed", rise: 1, window: 1, drop: 1 },
+        { id: "fast",   name: "Fast",   bonus: 10, text: "the infection rises faster, and the letters come sooner", label: "Fast infection", rise: 1.5, window: 0.85, drop: 0.75 } ] },
+    strict: { name: "Strict Shift", choices: [
+        { id: "off",    name: "Off", bonus: 0,  text: "a wrong Shift key still types the letter" },
+        { id: "on",     name: "On",  bonus: 10, text: "a wrong Shift key does not count, and you type the letter again", label: "Strict Shift" } ] }
+};
+
 // The program's full name, as the uninstall order.
 GAME_DATA.virus_order = ["Uninstall", "Relaxing", "Aquarium", "Deluxe"];
 
@@ -87,6 +102,7 @@ GAME_DATA.virus_lines = {
     stage2:    ["Snippy", "Stage two. The outbreak. Capitals and small letters, all mixed up. Type the one at the front. If Belle says cap, use Shift. If she doesn't, let go of it."],
     stage2_in: ["The Virus", "You seem tense. Let me relax your whole ship."],
     stage3:    ["Snippy", "Stage three. The cure. The virus has made eight patients' names small. Type each name with its capital to cure them. Belle will spell it for you. No need to press Enter."],
+    stage3_off: ["Snippy", "Stage three. The cure. The virus has made eight patients' names small. Type each name with its capital to cure them. Spelling help is off, so listen closely. No need to press Enter."],
     stage3_in: ["The Virus", "Names are so heavy. Let them float away."],
     retry:     ["Snippy", "Quarantine restored. Same stage, from the top."],
     warn_1:    ["Snippy", "Infection at seventy five percent! Capitals, Cadet!"],
@@ -100,6 +116,7 @@ GAME_DATA.virus_lines = {
     order_1:   ["Snippy", "Patients cured. Now I can uninstall it for good. I just need the program's full name. Does anybody know its full name? Anybody?"],
     order_2:   ["Commander Keyboard", "Hypothetically. If somebody had installed some fish. It might have been called Relaxing Aquarium Deluxe."],
     order_3:   ["Snippy", "Hypothetically, I am writing that down. Cadet, type the uninstall order, one word at a time, with a capital on each. Belle will spell it for you. The infection is holding still."],
+    order_3_off: ["Snippy", "Hypothetically, I am writing that down. Cadet, type the uninstall order, one word at a time, with a capital on each. The infection is holding still."],
     beg_1:     ["The Virus", "Let us not rush into this."],
     beg_2:     ["The Virus", "I do not feel relaxed."],
     beg_3:     ["The Virus", "Not the little castle!"],
@@ -236,10 +253,21 @@ KC.mission.virus = {
      *  Lifecycle
      * ==================================================================== */
 
+    // The chosen setting of one option; the first (easier) when none is saved.
+    savedOption: function(key) {
+        const s = (KC.state && KC.state.profile && KC.state.profile.settings && KC.state.profile.settings.virus) || {};
+        const list = GAME_DATA.virus_options[key].choices;
+        return list.find(c => c.id === s[key]) || list[0];
+    },
+
     init: function() {
         this.stop();                                         // S3
         const s = (KC.state && KC.state.profile && KC.state.profile.settings && KC.state.profile.settings.shift) || {};
         this.cfg = { shocks: s.shocks !== false, belle: s.voice !== "reader", didja: s.didja !== false };
+        this.opt = {};
+        Object.keys(GAME_DATA.virus_options).forEach(k => { this.opt[k] = this.savedOption(k); });
+        this.spells = this.opt.spelling.id === "on";
+        this.strict = this.opt.strict.id === "on";
         this.isActive    = true;
         this.stageIdx    = 0;
         this.infection   = 0;
@@ -333,7 +361,7 @@ KC.mission.virus = {
         this._render();
 
         const n = this.stage.id;
-        const lines = isRetry ? ["retry"] : ["stage" + n, "stage" + n + "_in"];
+        const lines = isRetry ? ["retry"] : [(n === 3 && !this.spells) ? "stage3_off" : "stage" + n, "stage" + n + "_in"];
         this._brief(lines, () => this._go());
     },
 
@@ -425,7 +453,7 @@ KC.mission.virus = {
         if (!this.ordering) {
             let rate = this._lerp(s.riseStart, s.riseEnd, this._progress());
             if (s.kind === "stream") rate += s.perQueued * this.queue.length;
-            this._rise(rate * dt / 1000);
+            this._rise(rate * this.opt.speed.rise * dt / 1000);
             if (this.state !== "PLAYING") return;           // outbreak
             if (this.holdMs > 0) return;                    // a warning is being said
         }
@@ -435,7 +463,7 @@ KC.mission.virus = {
             if (this.callElapsed >= this.callWindow) this._callTimeout();
         } else if (s.kind === "stream" && this.issued < s.count) {
             this.dropAcc += dt;
-            const interval = this._lerp(s.dropStart, s.dropEnd, this.issued / s.count);
+            const interval = this.opt.speed.drop * this._lerp(s.dropStart, s.dropEnd, this.issued / s.count);
             if (this.dropAcc >= interval) { this.dropAcc = 0; this._drop(); }
         }
 
@@ -558,7 +586,7 @@ KC.mission.virus = {
         this.target = this.plan[this.issued];
         this.issued += 1;
         this.callElapsed = 0;
-        this.callWindow = this._lerp(s.windowStart, s.windowEnd, (this.issued - 1) / Math.max(1, s.count - 1));
+        this.callWindow = this.opt.speed.window * this._lerp(s.windowStart, s.windowEnd, (this.issued - 1) / Math.max(1, s.count - 1));
         this._sayTarget();
         this._render();
     },
@@ -620,7 +648,7 @@ KC.mission.virus = {
         this.ordering = true;
         this.orderIdx = 0;
         this._render();
-        this._brief(["order_1", "order_2", "order_3"], () => this._nextWord());
+        this._brief(["order_1", "order_2", this.spells ? "order_3" : "order_3_off"], () => this._nextWord());
     },
 
     _nextWord: function() {
@@ -679,6 +707,8 @@ KC.mission.virus = {
             return false;
         }
 
+        if (this.strict && this._handWrong(want)) { this._refuse(want); return false; }
+
         this._endHold();
         this._vStop();
         const zapped = this._handWrong(want);
@@ -703,6 +733,8 @@ KC.mission.virus = {
             if (!this.ordering) this._cure(s.cureLetter);
             if (this.pos >= this.target.length) {
                 this._after(zapped, want, 0, () => this._wordDone());
+            } else if (!this.spells) {
+                this._after(zapped, want, 0, null);
             } else {
                 // Belle gives the next letter once the key's echo has begun.
                 // (v3.150.1, Brian: patients' names too, not only the order.)
@@ -712,6 +744,20 @@ KC.mission.virus = {
         }
         this._render();
         return true;
+    },
+
+    // Strict Shift: the wrong Shift key is a miss. A zap, then the letter and
+    // the Shift it needs, while the fight waits.
+    _refuse: function(ch) {
+        this.errors += 1;
+        this.zaps += 1;
+        this._countCapMiss(ch);
+        KC.mission.shift._sfx(Math.random() < 0.5 ? "sc_zap1" : "sc_zap2", 0.25);
+        if (!this.ordering) this._rise(this.ZAP_RISE);
+        this._render();
+        if (this.state !== "PLAYING" || this.holdThen) return;   // outbreak, or a line has the floor
+        const left = this._shiftFor(ch) === "Left Shift";
+        this._hold(this._voice([this._letterItem(ch), { id: left ? "sb_hold_left" : "sb_hold_right", text: `Hold ${this._shiftFor(ch)}.` }]), null);
     },
 
     // What follows a right letter. After a wrong Shift, Didja's zap is heard
@@ -759,7 +805,7 @@ KC.mission.virus = {
 
     // True when a capital was typed with the Shift on its own hand.
     _handWrong: function(ch) {
-        if (!this.cfg.shocks || !/[A-Z]/.test(ch)) return false;
+        if ((!this.cfg.shocks && !this.strict) || !/[A-Z]/.test(ch)) return false;
         const l = this.shiftHeld.left, r = this.shiftHeld.right;
         if (!l && !r) return false;                          // unknown
         return !(this._shiftFor(ch) === "Right Shift" ? r : l);
@@ -803,16 +849,17 @@ KC.mission.virus = {
         if (!this.ordering && (this.pos === 0 || whole === true)) {
             // A name, then its next letter. The fight waits while Belle says
             // them; a right key ends the wait, so nobody has to listen.
-            this._hold(this._voice([{ id: `sb_n_${this.target.toLowerCase()}`, text: `cap ${this.target}.` }, this._letterItem(want)]), null);
+            this._hold(this._voice([{ id: `sb_n_${this.target.toLowerCase()}`, text: `cap ${this.target}.` }].concat(this.spells ? [this._letterItem(want)] : [])), null);
             return;
         }
-        if (this.pos > 0) { this._voice([this._letterItem(want)]); return; }
+        if (!this.ordering && !this.spells) { this._voice([{ id: `sb_n_${this.target.toLowerCase()}`, text: `cap ${this.target}.` }]); return; }
+        if (this.pos > 0 && this.spells) { this._voice([this._letterItem(want)]); return; }
         // A new word of the order: the word, then its first letter.
         const word = this.target;
         this._vStop();
         if (this._hasSfx("virus_word_" + word.toLowerCase())) KC.audio.playSFX("virus_word_" + word.toLowerCase());
         else this._say(`Type cap ${word}.`);
-        this._later(1700, () => { if (this.target === word && this.pos === 0) this._voice([this._letterItem(want)]); });
+        if (this.spells) this._later(1700, () => { if (this.target === word && this.pos === 0) this._voice([this._letterItem(want)]); });
     },
 
     _infText: function() {
@@ -826,6 +873,7 @@ KC.mission.virus = {
         if (this.holdThen) return;                           // already being said, or a warning or zap is
         let h = this._infText();
         if (this.stage.kind === "stream") h += ` ${this.queue.length} waiting.`;
+        if (this.stage.kind === "names" && !this.spells && this.pos > 0) h += ` You have typed ${this.target.slice(0, this.pos).toUpperCase().split("").join(", ")}.`;
         this._vStop();
         this._say(h);
         this._hold(500 + h.length * 55, () => this._sayTarget(true));
@@ -836,7 +884,7 @@ KC.mission.virus = {
 
     _spellHelp: function(from) {
         this.idleMs = 0;
-        if (this.stage.kind !== "names" || !this.target) { this._repeat(); return; }
+        if (this.stage.kind !== "names" || !this.target || !this.spells) { this._repeat(); return; }   // no spelling when the option is off
         if (this.holdThen) return;
         this._hold(this._voice(this._spellItems(this.target.slice(from))), null);
     },
@@ -931,8 +979,13 @@ KC.mission.virus = {
         this.state = "COMPLETE";
         const firstTime = this._getRecord().antivirus_patch !== true;
         const ms = Date.now() - this.startTime;
+        // v3.150.2: each harder option pays its own extra.
+        const hard = Object.keys(this.opt).map(k => this.opt[k]).filter(c => c.bonus > 0);
+        const extra = hard.reduce((sum, c) => sum + c.bonus, 0);
+        const names = hard.map(c => c.label);
+        const hardText = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : (names[0] || "");
         const blocks = KC.economy.pay({
-            id: this.id, name: "The Virus", keys: this.keys, errors: this.errors,
+            id: this.id, name: "The Virus", level: hard.length ? names.join(" + ") : undefined, bonus: extra, bonusLabel: hardText, keys: this.keys, errors: this.errors,
             durationMs: ms, result: "cleared", firstClear: firstTime
         }).blocks;
         this._recordWin();
@@ -950,19 +1003,19 @@ KC.mission.virus = {
             `Accuracy: ${acc}%`,
             `Highest infection: ${Math.round(this.highest)}%`
         ];
-        if (this.cfg.shocks) this.resultLines.push(`Wrong Shift keys: ${this.zaps}`);
+        if (this.cfg.shocks || this.strict) this.resultLines.push(`Wrong Shift keys: ${this.zaps}`);
         this.resultLines.push(
             `Capitals missed most: ${worst.length ? worst.join(", ") : "none"}`,
             `Time: ${time}`,
             firstTime ? "Antivirus Patch: earned" : "Antivirus Patch: already yours",
-            `Earned ${blocks} Data Blocks`,
+            `Earned ${blocks} Data Blocks${extra ? `, with ${extra} extra for ${hardText}` : ""}`,
             KC.RESULTS_EXIT_LINE
         );
         this.resultIndex = 0;
         this._renderResults();
         const bText = b === 0 ? "with no outbreaks" : `with ${b} ${b === 1 ? "outbreak" : "outbreaks"}`;
         const prize = firstTime ? "You earned the Antivirus Patch and" : "You earned";
-        this._say(`The virus is uninstalled, ${bText}. Accuracy ${acc} percent. ${prize} ${blocks} Data Blocks. Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`);
+        this._say(`The virus is uninstalled, ${bText}. Accuracy ${acc} percent. ${prize} ${blocks} Data Blocks${extra ? `, with ${extra} extra for ${hardText}` : ""}. Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`);
     },
 
     _renderResults: function() {
@@ -1130,7 +1183,7 @@ KC.mission.virus = {
 if (KC.hub) Object.assign(KC.hub, {
     virusIndex:  0,
     virusCursor: 0,            // 0 = How to play, 1..n = a row, n+1 = Start mission
-    virusRows:   ["talk", "boss"],
+    virusRows:   ["talk", "boss", "spelling", "speed", "strict"],   // the last three are options (v3.150.2)
     virusIntroId: "D03-VIRUS",
     virusIntroSrc: null,       // no recording yet: the screen reader reads virusIntroText
     virusIntroText: "The Virus, the Medbay Deck boss. The virus is cornered in Medbay quarantine. It eats small letters, but capitals are too big for it to swallow, so capitals are the medicine. Talk to Doctor Didja first. Then cure the ship in three stages: pop the bubbles with capitals, hold back an outbreak of capitals and small letters, and give eight patients their names back. The infection rises on its own, and every right key brings it down. You hear it as bubbles: the faster they come, the worse it is. At 100 percent there is an outbreak, and only that stage starts again. Space repeats and tells you the infection. Beat it for the Antivirus Patch, the pass for the lift to Tactical.",
@@ -1157,6 +1210,11 @@ if (KC.hub) Object.assign(KC.hub, {
     virusTalkNeeded: function() { return !this.virusTalked() && !this.noGates(); },
 
     virusRowText: function(row) {
+        const o = GAME_DATA.virus_options[row];
+        if (o) {
+            const c = KC.mission.virus.savedOption(row);
+            return `${o.name}: ${c.name}, ${c.bonus ? `plus ${c.bonus} Data Blocks for a win` : "no extra Data Blocks"}. ${c.text[0].toUpperCase()}${c.text.slice(1)}. Left and Right change it`;
+        }
         if (row === "talk") return `Talk to Doctor Didja: ${this.virusTalked() ? "talked" : "not talked yet"}`;
         if (this.virusTalkNeeded()) return "The Virus: locked, talk to Doctor Didja first";
         if (!this.bossOpen(3)) return "The Virus: " + this.bossLockText(3);
@@ -1170,7 +1228,8 @@ if (KC.hub) Object.assign(KC.hub, {
         this.virusCursor = ((this.virusCursor % total) + total) % total;
         const onHowto = (this.virusCursor === 0);
         const onStart = (this.virusCursor === n + 1);
-        if (!onHowto && !onStart) this.virusIndex = this.virusCursor - 1;
+        // An option row keeps the talk or the fight chosen for Start mission.
+        if (!onHowto && !onStart && !GAME_DATA.virus_options[rows[this.virusCursor - 1]]) this.virusIndex = this.virusCursor - 1;
         const onTalk = rows[this.virusIndex] === "talk";
         let startDetail = onTalk ? "talk to Doctor Didja" : "The Virus";
         if (!onTalk && (this.virusTalkNeeded() || !this.bossOpen(3))) startDetail += ", locked";
@@ -1183,12 +1242,12 @@ if (KC.hub) Object.assign(KC.hub, {
             content += `${mark}${this.virusRowText(row)}\n`;
         });
         content += `${onStart ? "> " : "  "}${this.startRowLabel(startDetail)}\n`;
-        content += "\n[Up/Down or Left/Right to choose, Enter to begin, Escape to return to the deck hub]";
+        content += "\n[Up/Down to choose, Left/Right to change an option, Enter to begin, Escape to return to the deck hub]";
         KC.els.displayText.textContent = content;
 
         const row = onStart
             ? this.startRowSpeech(startDetail, total, total)
-            : `${onHowto ? KC.setupHelp.HOWTO_ROW : this.virusRowText(rows[this.virusIndex])}, ${this.virusCursor + 1} of ${total}.`;
+            : `${onHowto ? KC.setupHelp.HOWTO_ROW : this.virusRowText(rows[this.virusCursor - 1])}, ${this.virusCursor + 1} of ${total}.`;
         const lead = isEntering ? `The Virus setup. Use the arrow keys to choose, Enter to begin. Press X to hear the mission instructions. ${KC.setupHelp.HOWTO_NEW} ` : "";
         const off = (KC.state.profile && KC.state.profile.disabled_intros) || {};
         const wantIntro = isEntering && !skipIntro && off[this.virusIntroId] !== true;
@@ -1207,7 +1266,21 @@ if (KC.hub) Object.assign(KC.hub, {
         this.renderVirusSetup(false);
     },
 
+    // Left/Right on an option row change it; everywhere else they move.
+    changeVirusSetup: function(dir) {
+        const row = this.virusRows[this.virusCursor - 1];
+        const o = GAME_DATA.virus_options[row];
+        if (!o) { this.adjustVirusSetup(dir); return; }
+        const i = o.choices.indexOf(KC.mission.virus.savedOption(row));
+        const n = o.choices.length;
+        const s = KC.state.profile.settings = KC.state.profile.settings || {};
+        s.virus = Object.assign({}, s.virus, { [row]: o.choices[(i + dir + n) % n].id });
+        if (KC.core && KC.core.saveProgress) KC.core.saveProgress();
+        this.renderVirusSetup(false);
+    },
+
     selectVirusSetup: function() {
+        if (GAME_DATA.virus_options[this.virusRows[this.virusCursor - 1]]) { this.changeVirusSetup(1); return; }
         if (this.virusCursor === 0) {
             KC.setupHelp.openGuide("THE VIRUS", KC.setupHelp.howto.virus, () => this.renderVirusSetup(false));
             return;

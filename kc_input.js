@@ -653,8 +653,10 @@ KC.input = {
         if (KC.state.status === "VIRUS_SETUP") {
             if (e.repeat) return;                                // S4
             e.preventDefault();
-            if (e.key === "ArrowRight" || e.key === "ArrowDown")   { KC.audio.playSound('click'); KC.hub.adjustVirusSetup(1); }
-            else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { KC.audio.playSound('click'); KC.hub.adjustVirusSetup(-1); }
+            if (e.key === "ArrowDown")       { KC.audio.playSound('click'); KC.hub.adjustVirusSetup(1); }
+            else if (e.key === "ArrowUp")    { KC.audio.playSound('click'); KC.hub.adjustVirusSetup(-1); }
+            else if (e.key === "ArrowRight") { KC.audio.playSound('click'); KC.hub.changeVirusSetup(1); }
+            else if (e.key === "ArrowLeft")  { KC.audio.playSound('click'); KC.hub.changeVirusSetup(-1); }
             else if (e.key === "Enter")     { this.flush(); KC.hub.selectVirusSetup(); }
             else if (e.key === "x" || e.key === "X") { KC.setupHelp.pressX(); }
             else if (e.key === "Escape") {
