@@ -2,17 +2,18 @@
 // A simulated player takes `secs` per key (+-40%), counted from the end of the
 // prompt, and misses `miss` of keys. The meter is frozen while anything is
 // said, as in the game. Prints how often each stage restarts, and the highest
-// meter. Letters and digits in Stage 3 take the same time as symbols.
+// meter. Add "fast" for the harder Upgrade speed. Letters and digits in Stage 3 take the same time as symbols.
 const fs = require("fs");
 global.window = global; global.KC = { handlers: {}, mission: { virus: {} } }; global.GAME_DATA = {};
 eval(fs.readFileSync(__dirname + "/../mission_advance.js", "utf8"));
+const FAST = process.argv[2] === "fast", RISE = FAST ? 1.5 : 1, WIN = FAST ? 0.85 : 1;   // kc_boss_options.js
 const S = GAME_DATA.advance_stages, lerp = (a, b, p) => a + (b - a) * p;
 function stage(s, secs, miss) {
   let m = s.start, hi = m;
   const key = () => secs * (0.6 + Math.random() * 0.8);
   const add = x => { m = Math.max(0, m + x); hi = Math.max(hi, m); return m >= 100; };
   for (let i = 0; i < s.count; i++) {
-    const rate = lerp(s.riseStart, s.riseEnd, i / s.count);
+    const rate = RISE * lerp(s.riseStart, s.riseEnd, i / s.count);
     if (s.kind === "orders") {
       const len = 2 + Math.floor(Math.random() * 3);
       for (let k = 0; k < len; k++) {
@@ -22,7 +23,7 @@ function stage(s, secs, miss) {
       add(-s.cureName); if (add(rate * 0.6)) return { out: 1, hi: 100 };
       continue;
     }
-    const win = lerp(s.windowStart, s.windowEnd, i / (s.count - 1)) / 1000;
+    const win = WIN * lerp(s.windowStart, s.windowEnd, i / (s.count - 1)) / 1000;
     for (let t = 0; t < (s.kind === "duet" ? 2 : 1); t++) {
       let left = win, ok = false;
       while (true) {

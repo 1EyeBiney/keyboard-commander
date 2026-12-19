@@ -21,6 +21,8 @@
  *                                   exclamation point that fires the cannon.
  *                                   The meter holds still for the last part.
  * Clock  : never runs while a target is being said.
+ * Options: three harder setup rows (kc_boss_options.js, v3.153.0), 10 extra Data
+ *          Blocks each.
  * Keys   : either Shift will do. Slash and the question mark are targets, so
  *          Tab (where the next key is) replaces spelling. Space, Up Arrow or
  *          Shift Tab repeats. Enter skips a briefing. Escape leaves.
@@ -112,7 +114,7 @@ GAME_DATA.advance_lines = {
     stage2:    ["Snippy", "Stage two. Side by side. We are sending them a reply. Commander Keyboard types the words, and you add the symbol at the end."],
     stage2_ck: ["Commander Keyboard", "I'd do the symbols myself, but my Shift finger has retired. Keep up, Cadet."],
     stage2_in: ["The Armada", "This call may be recorded, for training your replacement."],
-    stage3:    ["Snippy", "Stage three. The cannon. The laminated one. It takes short orders, with letters, capitals, numbers and symbols. You hear the order, and then each key. No need to press Enter."],
+    stage3:    ["Snippy", "Stage three. The cannon. The laminated one. It takes short orders, with letters, capitals, numbers and symbols. You hear the order, and you type it. No need to press Enter."],
     stage3_in: ["The Armada", "We see that you have not upgraded. Would you like to hear our offers again?"],
     retry:     ["Snippy", "I am back. That was horrible. I said please. Same stage, from the top."],
     warn_1:    ["Snippy", "Upgrades at seventy five percent! Symbols, Cadet!"],
@@ -214,6 +216,8 @@ KC.mission.advance = Object.assign(Object.create(KC.mission.virus), {
         this.stop();                                         // S3
         const voice = (KC.hub && KC.hub.icSettings) ? KC.hub.icSettings().voice : "belle";
         this.cfg = { voice: voice };
+        this.opt = KC.bossOptions.all("advance");            // v3.153.0: harder options
+        this.keyHelp = this.opt.keyhelp.id === "on";
         this.isActive    = true;
         this.stageIdx    = 0;
         this.stage       = null;
@@ -346,7 +350,7 @@ KC.mission.advance = Object.assign(Object.create(KC.mission.virus), {
         }
         const s = this.stage;
         if (!this.ordering) {
-            this._rise(this._lerp(s.riseStart, s.riseEnd, this._progress()) * dt / 1000);
+            this._rise(this.opt.speed.rise * this._lerp(s.riseStart, s.riseEnd, this._progress()) * dt / 1000);
             if (this.state !== "PLAYING" || this.holdMs > 0) return;   // optimised, or a warning
         }
         if (s.kind !== "orders") {
@@ -356,7 +360,7 @@ KC.mission.advance = Object.assign(Object.create(KC.mission.virus), {
             }
         } else {
             this.idleMs += dt;                               // idle prompt: the target again
-            if (this.idleMs >= this.IDLE_MS) { this.idleMs = 0; this._sayTarget(true); }
+            if (this.idleMs >= this.IDLE_MS) { this.idleMs = 0; if (this.keyHelp || this.ordering) this._sayTarget(true); }
         }
         this._render();
     },
@@ -376,16 +380,17 @@ KC.mission.advance = Object.assign(Object.create(KC.mission.virus), {
         if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
         for (let i = 0; i < 4; i++) this._blip(i * 0.3, 1);
         this._render();
-        this._say(`Upgrades at 100 percent. Snippy is optimised. Stage ${this.stage.id} restarts.`);
+        const back = this.opt.chance.id === "on" && this.stageIdx > 0;   // One chance
+        this._say(`Upgrades at 100 percent. Snippy is optimised. ${back ? "One chance is on, so you go back to stage 1." : `Stage ${this.stage.id} restarts.`}`);
         const id = "out_" + ((this.outIndex % 3) + 1);
         this.outIndex += 1;
         this.timeouts.push(setTimeout(() => {
             if (this.dictationId !== tok) return;            // S2
             this._playLine(id, tok, () => {
                 if (this.dictationId !== tok) return;        // S2
-                this._startStage(this.stageIdx, true);
+                if (back) this._startStage(0, false); else this._startStage(this.stageIdx, true);
             });
-        }, 4600));
+        }, back ? 6000 : 4600));
     },
 
     _stageCleared: function() {
@@ -436,7 +441,7 @@ KC.mission.advance = Object.assign(Object.create(KC.mission.virus), {
         const item = this.plan[this.issued];
         this.issued += 1;
         this.target = s.kind === "duet" ? item[1] : item;
-        if (s.kind !== "orders") this.callWindow = this._lerp(s.windowStart, s.windowEnd, (this.issued - 1) / Math.max(1, s.count - 1));
+        if (s.kind !== "orders") this.callWindow = this.opt.speed.window * this._lerp(s.windowStart, s.windowEnd, (this.issued - 1) / Math.max(1, s.count - 1));
         this._render();
         if (s.kind === "duet") this._hold(this._clacks(item[0].length), () => this._sayTarget());
         else this._sayTarget();
@@ -500,6 +505,7 @@ KC.mission.advance = Object.assign(Object.create(KC.mission.virus), {
     },
 
     _orderDone: function() {
+        this._vStop();
         if (KC.audio && KC.audio.playSound) KC.audio.playSound('success');
         this.target = null;
         if (this.ordering) {
@@ -538,18 +544,18 @@ KC.mission.advance = Object.assign(Object.create(KC.mission.virus), {
             if (!this.ordering) this._rise(s.miss);
             this._render();
             // The fight waits while the player hears where the key is.
-            if (this.state === "PLAYING" && !this.holdThen) this._hold(this._voice([{ text: this._where(want, ch) }]), null);
+            if (this.state === "PLAYING" && !this.holdThen) this._sayWhere(want, ch);
             return false;
         }
 
         this._endHold();
-        this._vStop();
+        if (this.keyHelp || !this.orderTalk) this._vStop();  // with no key help, the rest of the order must still be heard
         if (s.kind === "orders") {
             if (KC.audio && KC.audio.playSound) KC.audio.playSound('click');
             this.pos += 1;
             if (!this.ordering) this._cure(s.cureLetter);
             if (this.pos >= this.target.length) this._orderDone();
-            else {
+            else if (this.keyHelp) {
                 const at = this.pos, word = this.target;
                 this._soon(150, () => { if (this.target === word && this.pos === at) this._sayTarget(); });
             }
@@ -647,11 +653,19 @@ KC.mission.advance = Object.assign(Object.create(KC.mission.virus), {
         }
         if (this.ordering) {
             const step = GAME_DATA.advance_firing[this.orderIdx];
-            if (whole !== true || !step.ck) { this._voice([this._keyItem(want)]); return; }
+            if (!step.ck || (whole !== true && this.keyHelp)) { this._voice([this._keyItem(want)]); return; }
             const text = `Commander Keyboard types ${step.ck}. You type ${step.type}.`;
             this._vStop();
             this._say(text);
-            this._hold(this._readMs(text), () => this._sayTarget());
+            this.orderTalk = true;
+            this._hold(this._readMs(text), this.keyHelp ? () => this._sayTarget() : null);
+            return;
+        }
+        if (!this.keyHelp) {                                 // the order once, and no key by key help
+            const ms = this._voice(this._orderItems(this.target));
+            this.orderTalk = true;
+            this.orderEnds = Date.now() + ms;
+            this._hold(ms, null);
             return;
         }
         if (this.pos > 0 && whole !== true) { this._voice([this._keyItem(want)]); return; }
@@ -667,13 +681,33 @@ KC.mission.advance = Object.assign(Object.create(KC.mission.virus), {
         this.idleMs = 0;
         const want = this._wanted();
         if (!want || this.holdThen) return;
-        this._hold(this._voice([{ text: this._where(want) }]), null);
+        this._sayWhere(want);
+    },
+
+    // Where a key is. With key help off, an order this cuts short is said again.
+    _sayWhere: function(want, got) {
+        const cut = !this.keyHelp && this.orderTalk && !this.ordering && this.orderEnds > Date.now();
+        this._hold(this._voice([{ text: this._where(want, got) }]), cut ? () => this._sayTarget(true) : null);
+    },
+
+    // Space: the upgrades, what is typed so far if key help is off, the target.
+    _repeat: function() {
+        this.idleMs = 0;
+        if (this.holdThen) return;                           // already being said, or a warning is
+        let h = this._infText();
+        if (!this.keyHelp && this.stage.kind === "orders" && this.target && this.pos > 0) {
+            h += ` You have typed ${this.target.slice(0, this.pos).split("").map(c => this._keyItem(c).text).join(", ")}.`;
+        }
+        this._vStop();
+        this._say(h);
+        this._hold(this._readMs(h), () => this._sayTarget(true));
     },
 
     // Plays items back to back, all as clips or all by the screen reader, and
     // returns how long that takes in ms.
     _voice: function(items) {
         this._vStop();
+        this.orderTalk = false;
         const ctx = KC.mission.intercept._ctx();
         if (!ctx || !items.every(it => this._buffer(it.clip))) {
             const text = items.map(it => it.text + (it.join ? " " : ", ")).join("").replace(/[., ]+$/, "") + ".";
@@ -757,8 +791,9 @@ KC.mission.advance = Object.assign(Object.create(KC.mission.virus), {
         this.state = "COMPLETE";
         const firstTime = this._getRecord().bridge_pass !== true;
         const ms = Date.now() - this.startTime;
+        const hard = KC.bossOptions.pay(this.opt);           // each harder option pays its own extra
         const blocks = KC.economy.pay({
-            id: this.id, name: "The Armada's Advance Guard", keys: this.keys, errors: this.errors,
+            id: this.id, name: "The Armada's Advance Guard", level: hard.names.length ? hard.names.join(" + ") : undefined, bonus: hard.extra, bonusLabel: hard.text, keys: this.keys, errors: this.errors,
             durationMs: ms, result: "cleared", firstClear: firstTime
         }).blocks;
         this._recordWin();
@@ -777,14 +812,14 @@ KC.mission.advance = Object.assign(Object.create(KC.mission.virus), {
             `Symbols missed most: ${worst.length ? worst.join(", ") : "none"}`,
             `Time: ${mins} ${mins === 1 ? "minute" : "minutes"} ${rest} ${rest === 1 ? "second" : "seconds"}`,
             firstTime ? "Bridge Pass: earned" : "Bridge Pass: already yours",
-            `Earned ${blocks} Data Blocks`,
+            `Earned ${blocks} Data Blocks${hard.tail}`,
             KC.RESULTS_EXIT_LINE
         ];
         this.resultIndex = 0;
         this._renderResults();
         const bText = b === 0 ? "with no restarts" : `with ${b} ${b === 1 ? "restart" : "restarts"}`;
         const prize = firstTime ? "You earned the Bridge Pass and" : "You earned";
-        this._say(`The Advance Guard is on the run, ${bText}. Accuracy ${acc} percent. ${prize} ${blocks} Data Blocks. Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`);
+        this._say(`The Advance Guard is on the run, ${bText}. Accuracy ${acc} percent. ${prize} ${blocks} Data Blocks${hard.tail}. Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`);
     },
 
     // mission_records["D04-ADVANCE"] = { talked: {orders}, bridge_pass, tries,
@@ -855,7 +890,7 @@ KC.mission.advance = Object.assign(Object.create(KC.mission.virus), {
 if (KC.hub) Object.assign(KC.hub, {
     advanceIndex:  0,
     advanceCursor: 0,          // 0 = How to play, 1..n = a row, n+1 = Start mission
-    advanceRows:   ["talk", "boss"],
+    advanceRows:   ["talk", "boss", "speed", "keyhelp", "chance"],   // the last three are options (v3.153.0)
     advanceIntroId: "D04-ADVANCE",
     advanceIntroSrc: null,     // no recording yet: the screen reader reads advanceIntroText
     advanceIntroText: "The Armada's Advance Guard, the Tactical Deck boss. The Chrome Armada's first ships are here, and they are selling smart upgrades that switch the crew off. Talk to Snippy first. Then fight in three stages. Warning shots: type each symbol as it is called. Side by side: Commander Keyboard types a word and you add the symbol. The laminated cannon: type short orders, and then the order to fire. The upgrades rise on their own, and every right key brings them down. You hear them as a polite sales chime: the faster it rings, the worse it is. At 100 percent Snippy is optimised, and only that stage starts again. Space repeats, and Tab tells you where the key is. Win for the Bridge Pass.",
@@ -882,6 +917,7 @@ if (KC.hub) Object.assign(KC.hub, {
     advanceTalkNeeded: function() { return !this.advanceTalked() && !this.noGates(); },
 
     advanceRowText: function(row) {
+        if (KC.bossOptions.find("advance", row)) return KC.bossOptions.rowText("advance", row);
         if (row === "talk") return `Talk to Snippy: ${this.advanceTalked() ? "talked" : "not talked yet"}`;
         if (this.advanceTalkNeeded()) return "The Advance Guard: locked, talk to Snippy first";
         if (!this.bossOpen(4)) return "The Advance Guard: " + this.bossLockText(4);
@@ -895,7 +931,8 @@ if (KC.hub) Object.assign(KC.hub, {
         this.advanceCursor = ((this.advanceCursor % total) + total) % total;
         const onHowto = (this.advanceCursor === 0);
         const onStart = (this.advanceCursor === n + 1);
-        if (!onHowto && !onStart) this.advanceIndex = this.advanceCursor - 1;
+        // An option row keeps the talk or the fight chosen for Start mission.
+        if (!onHowto && !onStart && !KC.bossOptions.find("advance", rows[this.advanceCursor - 1])) this.advanceIndex = this.advanceCursor - 1;
         const onTalk = rows[this.advanceIndex] === "talk";
         let startDetail = onTalk ? "talk to Snippy" : "The Advance Guard";
         if (!onTalk && (this.advanceTalkNeeded() || !this.bossOpen(4))) startDetail += ", locked";
@@ -908,12 +945,12 @@ if (KC.hub) Object.assign(KC.hub, {
             content += `${mark}${this.advanceRowText(row)}\n`;
         });
         content += `${onStart ? "> " : "  "}${this.startRowLabel(startDetail)}\n`;
-        content += "\n[Up/Down or Left/Right to choose, Enter to begin, Escape to return to the deck hub]";
+        content += "\n[Up/Down to choose, Left/Right to change an option, Enter to begin, Escape to return to the deck hub]";
         KC.els.displayText.textContent = content;
 
         const row = onStart
             ? this.startRowSpeech(startDetail, total, total)
-            : `${onHowto ? KC.setupHelp.HOWTO_ROW : this.advanceRowText(rows[this.advanceIndex])}, ${this.advanceCursor + 1} of ${total}.`;
+            : `${onHowto ? KC.setupHelp.HOWTO_ROW : this.advanceRowText(rows[this.advanceCursor - 1])}, ${this.advanceCursor + 1} of ${total}.`;
         const lead = isEntering ? `The Advance Guard setup. Use the arrow keys to choose, Enter to begin. Press X to hear the mission instructions. ${KC.setupHelp.HOWTO_NEW} ` : "";
         const off = (KC.state.profile && KC.state.profile.disabled_intros) || {};
         const wantIntro = isEntering && !skipIntro && off[this.advanceIntroId] !== true;
@@ -932,7 +969,16 @@ if (KC.hub) Object.assign(KC.hub, {
         this.renderAdvanceSetup(false);
     },
 
+    // Left/Right on an option row change it; everywhere else they move.
+    changeAdvanceSetup: function(dir) {
+        const row = this.advanceRows[this.advanceCursor - 1];
+        if (!KC.bossOptions.find("advance", row)) { this.adjustAdvanceSetup(dir); return; }
+        KC.bossOptions.change("advance", row, dir);
+        this.renderAdvanceSetup(false);
+    },
+
     selectAdvanceSetup: function() {
+        if (KC.bossOptions.find("advance", this.advanceRows[this.advanceCursor - 1])) { this.changeAdvanceSetup(1); return; }
         if (this.advanceCursor === 0) {
             KC.setupHelp.openGuide("THE ARMADA'S ADVANCE GUARD", KC.setupHelp.howto.advance, () => this.renderAdvanceSetup(false));
             return;

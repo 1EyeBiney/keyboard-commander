@@ -172,6 +172,7 @@ KC.setupHelp = {
             "Stage 1, Warning Shots. You hear a symbol, such as percent. Type it before the time runs out. The time starts after the symbol has been said.",
             "Stage 2, Side by Side. Commander Keyboard types some words, and you add the symbol at the end. If he types Surrender and you hear question mark, type a question mark.",
             "Stage 3, The Laminated Cannon. Type eight short orders, such as 50 percent, or Go with an exclamation point. If a word needs a capital, you hear cap first, such as cap Go. You hear the order, then each key as you type. Then type the firing order in turns with Commander Keyboard, while the upgrades hold still. You never need to press Enter.",
+            "Harder options, for extra Data Blocks. Three rows on the setup screen, each worth 10 extra when you win. Upgrade speed Fast: the upgrades rise faster, and you have less time for each symbol. Key by key help Off: in stage 3 you hear each order once, and then you type it on your own. Space repeats it, and Tab still tells you where the next key is. One chance On: at 100 percent you go back to stage 1. Left and Right change them.",
             "Finding a key. Press Tab to hear where the next key is, such as Shift and 5. You also hear it after a miss. Either Shift key will do.",
             "Caps Lock. If Caps Lock is on, the fight pauses until you turn it off.",
             "The voice. The symbols use the Target voice you chose in Interception: Belle, Amelia or your screen reader.",

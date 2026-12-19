@@ -1,7 +1,7 @@
 /* kc_boss_options.js - v3.151.1
  *
  * Harder options for the older bosses (Brian, 2026-12-19): The Incinerator,
- * The Core and Lieutenant Deiter. Each is a row on the setup screen worth 10
+ * The Core and Lieutenant Deiter; The Advance Guard since v3.153.0. Each is a row on the setup screen worth 10
  * extra Data Blocks for a win. The easier choice comes first and is the
  * default. Same wording and keys as The Virus (GAME_DATA.virus_options).
  * Saved as profile.settings[boss][option]. The Core's Number pace row
@@ -35,6 +35,17 @@ GAME_DATA.boss_options = {
         timer: { name: "Deiter's answer timer", choices: [
             { id: "off", name: "Off", bonus: 0,  text: "take as long as you like", seconds: 0 },
             { id: "on",  name: "On",  bonus: 10, text: "you have 10 seconds to answer each question", label: "Answer timer", seconds: 10 } ] }
+    },
+    advance: {
+        speed: { name: "Upgrade speed", choices: [
+            { id: "steady", name: "Steady", bonus: 0,  text: "the normal speed", rise: 1, window: 1 },
+            { id: "fast",   name: "Fast",   bonus: 10, text: "the upgrades rise faster, and you have less time for each symbol", label: "Fast upgrades", rise: 1.5, window: 0.85 } ] },
+        keyhelp: { name: "Key by key help", choices: [
+            { id: "on",  name: "On",  bonus: 0,  text: "in stage 3 you hear each order, then each key as you type" },
+            { id: "off", name: "Off", bonus: 10, text: "in stage 3 you hear each order once, and no key by key help. Space still repeats it", label: "Key by key help off" } ] },
+        chance: { name: "One chance", choices: [
+            { id: "off", name: "Off", bonus: 0,  text: "at 100 percent only that stage starts again" },
+            { id: "on",  name: "On",  bonus: 10, text: "at 100 percent you go back to stage 1", label: "One chance" } ] }
     }
 };
 
