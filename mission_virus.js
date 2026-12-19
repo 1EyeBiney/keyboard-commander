@@ -97,7 +97,7 @@ GAME_DATA.virus_order = ["Uninstall", "Relaxing", "Aquarium", "Deluxe"];
 
 // Voice lines: [speaker, text]. Clip key = "virus_" + id.
 GAME_DATA.virus_lines = {
-    stage1:    ["Snippy", "Stage one. Pop the bubbles. The virus eats small letters, but capitals get stuck in its throat. Belle calls a capital, and you type it before the bubble gets away. Shift on the other hand."],
+    stage1:    ["Snippy", "Stage one. Pop the bubbles. The virus eats small letters, but capitals get stuck in its throat. Belle calls a capital, and you type it before the bubble gets away. Remember to hold Shift with your other hand."],
     stage1_in: ["The Virus", "Welcome to your calm place. Breathe in. Breathe out. Delete your files."],
     stage2:    ["Snippy", "Stage two. The outbreak. Capitals and small letters, all mixed up. Type the one at the front. If Belle says cap, use Shift. If she doesn't, let go of it."],
     stage2_in: ["The Virus", "You seem tense. Let me relax your whole ship."],
@@ -115,8 +115,8 @@ GAME_DATA.virus_lines = {
     cleared2:  ["Snippy", "Outbreak contained. One stage left. The patients need their names back."],
     order_1:   ["Snippy", "Patients cured. Now I can uninstall it for good. I just need the program's full name. Does anybody know its full name? Anybody?"],
     order_2:   ["Commander Keyboard", "Hypothetically. If somebody had installed some fish. It might have been called Relaxing Aquarium Deluxe."],
-    order_3:   ["Snippy", "Hypothetically, I am writing that down. Cadet, type the uninstall order, one word at a time, with a capital on each. Belle will spell it for you. The infection is holding still."],
-    order_3_off: ["Snippy", "Hypothetically, I am writing that down. Cadet, type the uninstall order, one word at a time, with a capital on each. The infection is holding still."],
+    order_3:   ["Snippy", "Hypothetically, I am writing that down. Cadet, type the uninstall order, one word at a time, with a capital on each. Belle will spell it for you. The infection is holding still. Start with Uninstall. Capitalized, of course."],
+    order_3_off: ["Snippy", "Hypothetically, I am writing that down. Cadet, type the uninstall order, one word at a time, with a capital on each. The infection is holding still. Start with Uninstall. Capitalized, of course."],
     beg_1:     ["The Virus", "Let us not rush into this."],
     beg_2:     ["The Virus", "I do not feel relaxed."],
     beg_3:     ["The Virus", "Not the little castle!"],
@@ -938,7 +938,7 @@ KC.mission.virus = {
      *  Bubbles (Web Audio): the infection meter.
      * ==================================================================== */
 
-    BUBBLE_GAIN: 0.0525,     // v3.152.0 (Brian): 50 percent louder, was 0.035
+    BUBBLE_GAIN: 0.14,       // v3.153.1 (Brian): twice as loud to the ear, was 0.0525
 
     _bubbles: function(dt) {
         this.nextBubble -= dt;
@@ -948,7 +948,7 @@ KC.mission.virus = {
         this._blip(0, w);
     },
 
-    // One bubble: a short rising blip. Half as loud while Belle is talking.
+    // One bubble: a short rising blip. Softer while Belle is talking.
     _blip: function(delay, w) {
         const ctx = KC.audio && KC.audio.ctx;
         if (!ctx || ctx.state === "suspended") return;
@@ -956,7 +956,7 @@ KC.mission.virus = {
             const now = ctx.currentTime + delay;
             const f = this._lerp(220, 750, w) * (0.75 + Math.random() * 0.5);
             const osc = ctx.createOscillator(), g = ctx.createGain();
-            const vol = this.BUBBLE_GAIN * (this.voiceEnds > Date.now() ? 0.5 : 1);
+            const vol = this.BUBBLE_GAIN * (this.voiceEnds > Date.now() ? 0.6 : 1);
             osc.type = "sine";
             osc.frequency.setValueAtTime(f, now);
             osc.frequency.exponentialRampToValueAtTime(f * 2.2, now + 0.09);
