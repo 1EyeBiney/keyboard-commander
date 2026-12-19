@@ -138,6 +138,7 @@ KC.setupHelp = {
             "Help with Junie and Jerry. Miss once and you hear the question again. Miss twice and you get the first letter. Miss three times and the word is spelled for you.",
             "Remember your words. The words you type for Junie and Jerry are the ones Lieutenant Deiter respects, and he asks for every one.",
             "Deiter's Deductions. It unlocks after you talk to Junie and Jerry. No timer and no hints. Three wrong answers and you are out. A one-letter slip gets Precision! and no strike. Beat him for the Security Badge.",
+            "Harder options, for extra Data Blocks. Two rows after the crew, each worth 10 extra when you beat Deiter. Strikes One: the first wrong answer ends it, but a one-letter slip is still forgiven once on each question. Answer timer On: you have 10 seconds once he stops talking, with a tick for each of the last three. Running out counts as a wrong answer. Left and Right change them.",
             "Escape leaves any conversation, with no penalty."
         ],
         incinerator: [
@@ -147,6 +148,7 @@ KC.setupHelp = {
             "Stage 1, Sort the Trash. Snippy calls a system, such as Fuel or Grid. Type its first letter before the call burns up.",
             "Stage 2, Burn Queue. Letters drop into a queue, faster and faster. Type the one at the front. A long queue runs hotter.",
             "Stage 3, Heavy Trash. Type home row words, letter by letter. Tab spells the rest of the word, and Slash spells the whole word.",
+            "Harder options, for extra Data Blocks. Two rows on the setup screen, each worth 10 extra when you win. Fire speed Fast: heat climbs faster, and the letters come sooner. One chance On: a meltdown sends you back to stage 1. Left and Right change them.",
             "Keys. Home row only: A S D F G H J K L. Space, Up Arrow or Shift Tab repeats the current call, letter or word and tells you the heat. Enter skips Snippy's briefing. Escape leaves with no penalty."
         ],
         // v3.149.0: The Virus, the Medbay Deck boss.
@@ -184,7 +186,7 @@ KC.setupHelp = {
             "Stage 1, Jammed Relays. Snippy calls an engine relay, such as Zenith or Vector, and you type its first letter before it sparks out. Some calls are just period or comma. Keys: Z X C V B N M, comma and period.",
             "Stage 2, Glitch Swarm. Digits pour in, faster and faster. Type the one at the front to squash it. A big swarm drains stability faster.",
             "Stage 3, Lock Codes. Six codes of six digits, read in two groups of three. Start typing whenever you like, even while the code is being read. After a wrong digit, you hear the digit you need. Between codes, Commander Keyboard tries to remember the old codes. He doesn't.",
-            "Number pace. Row 4 of the setup screen. Steady leaves long pauses between the numbers of a code. Quick has short pauses, and pays 10 extra Data Blocks when you win. Left and Right change it.",
+            "Harder options, for extra Data Blocks. Three rows on the setup screen, each worth 10 extra when you win. Number pace Quick: short pauses between the numbers of a code. Swarm speed Fast: the glitches in stage 2 come sooner. Codes read once On: Belle reads each code once, and no key repeats it. If you forget a digit, a wrong guess tells you the one you need. Left and Right change them.",
             "Number keys. The number row works, and so does the numpad with Num Lock on.",
             "Keys. Space, Up Arrow or Shift Tab repeats the current call, digit or code and tells you the stability. In Stage 3, Tab says the digits you still need, and Slash says the whole code. Enter skips a briefing. Escape leaves with no penalty."
         ]

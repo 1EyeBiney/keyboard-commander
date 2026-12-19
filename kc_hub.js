@@ -978,6 +978,12 @@ KC.hub = {
         return { talked: rec.talked || {}, badge: rec.badge === true };
     },
 
+    commsOptions: ["strikes", "timer"],   // v3.151.1: Deiter's harder options, rows after the crew
+
+    commsOptionAt: function(cursor) {
+        return this.commsOptions[cursor - 1 - (GAME_DATA.comms_order || []).length] || null;
+    },
+
     commsLocked: function(conv) {
         if (!conv || !Array.isArray(conv.requires) || this.noGates()) return false;
         const rec = this.commsRecord();
@@ -1008,12 +1014,13 @@ KC.hub = {
         const order = GAME_DATA.comms_order || [];
         const n = order.length;
         if (n === 0) { KC.core.announce("Crew Comms offline."); return; }
-        const total = n + 2;                                  // v3.76.0: How to play + characters + Start mission
+        const total = n + this.commsOptions.length + 2;       // How to play + characters + Deiter's options + Start mission
         this.commsCursor = ((this.commsCursor % total) + total) % total;
         const onHowto = (this.commsCursor === 0);
         if (this.commsCursor >= 1 && this.commsCursor <= n) this.commsIndex = this.commsCursor - 1;
         this.commsIndex = ((this.commsIndex % n) + n) % n;
-        const onStart = (this.commsCursor === n + 1);
+        const onStart = (this.commsCursor === total - 1);
+        const opt = this.commsOptionAt(this.commsCursor);
         const chosen = GAME_DATA.comms_conversations[order[this.commsIndex]];
         let startDetail = chosen ? `talk to ${chosen.name}` : "";
         if (chosen && (this.commsLocked(chosen) || (chosen.kind === "boss" && !this.bossOpen(1)))) startDetail += ", locked";
@@ -1026,13 +1033,16 @@ KC.hub = {
             const mark = (i + 1 === this.commsCursor) ? "> " : ((onStart || onHowto) && i === this.commsIndex ? "* " : "  ");
             content += `${mark}${this.commsRowText(id)}\n`;
         });
+        this.commsOptions.forEach(o => {
+            content += `${o === opt ? "> " : "  "}${KC.bossOptions.rowText("deiter", o)}\n`;
+        });
         content += `${onStart ? "> " : "  "}${this.startRowLabel(startDetail)}\n`;
-        content += "\n[Up/Down or Left/Right to choose, Enter to talk, Escape to return to the deck hub]";
+        content += "\n[Up/Down to choose, Left/Right to change an option, Enter to talk, Escape to return to the deck hub]";
         KC.els.displayText.textContent = content;
 
         const row = onStart
             ? this.startRowSpeech(startDetail, total, total)
-            : `${onHowto ? KC.setupHelp.HOWTO_ROW : this.commsRowText(order[this.commsIndex])}, ${this.commsCursor + 1} of ${total}.`;
+            : `${onHowto ? KC.setupHelp.HOWTO_ROW : (opt ? KC.bossOptions.rowText("deiter", opt) : this.commsRowText(order[this.commsIndex]))}, ${this.commsCursor + 1} of ${total}.`;
         // v3.69.0 (Brian): tell players the Junie and Jerry answers come back with Deiter.
         // v3.69.1: Amelia's recorded intro now says it, so the spoken line is only
         // used when her intro is not playing.
@@ -1058,6 +1068,14 @@ KC.hub = {
         if (KC.setupHelp) KC.setupHelp.pressX();
     },
 
+    // Left/Right on an option row change it; everywhere else they move.
+    changeCommsSetup: function(dir) {
+        const opt = this.commsOptionAt(this.commsCursor);
+        if (!opt) { this.adjustCommsSetup(dir); return; }
+        KC.bossOptions.change("deiter", opt, dir);
+        this.renderCommsSetup(false);
+    },
+
     adjustCommsSetup: function(dir) {
         this.commsCursor += dir;
         this.renderCommsSetup(false);
@@ -1068,6 +1086,7 @@ KC.hub = {
             KC.setupHelp.openGuide("CREW COMMS", KC.setupHelp.howto.comms, () => this.renderCommsSetup(false));
             return;
         }
+        if (this.commsOptionAt(this.commsCursor)) { this.changeCommsSetup(1); return; }
         const order = GAME_DATA.comms_order || [];
         const id = order[this.commsIndex];
         const conv = GAME_DATA.comms_conversations[id];
@@ -1099,7 +1118,7 @@ KC.hub = {
     // Escape returns. The plan's 500 Data Blocks unlock is not enforced yet.
     incinIndex:  0,
     incinCursor: 0,            // v3.76.0: 0 = How to play, 1..n = a row, n+1 = Start mission
-    incinRows:   ["talk", "boss"],
+    incinRows:   ["talk", "boss", "speed", "chance"],   // v3.151.1: the last two are options
     incinIntroId: "D00-INCINERATOR",
     incinIntroSrc: "audio/intros/incinerator.mp3",            // v3.65.2: Amelia's recorded intro
     incinIntroText: "The Incinerator, the Garbage Deck boss. The garbage chute jammed and the incinerator is overheating. Talk to Snippy first. Then type home row keys to vent the heat through three stages: single keys, a burn queue, and whole words. A crackling drone rises with the heat. If it reaches the top, the chamber melts down and only that stage starts again. Space repeats the target and tells you the heat. Beat it for the Access Card to the Service Elevator.",
@@ -1126,6 +1145,7 @@ KC.hub = {
     },
 
     incinRowText: function(row) {
+        if (KC.bossOptions.find("incinerator", row)) return KC.bossOptions.rowText("incinerator", row);
         const rec = this.incinRecord();
         if (row === "talk") return `Talk to Snippy: ${this.incinTalked() ? "talked" : "not talked yet"}`;
         if (row === "boss") {
@@ -1147,7 +1167,8 @@ KC.hub = {
         const total = n + 2;                                  // v3.76.0: How to play + rows + Start mission
         this.incinCursor = ((this.incinCursor % total) + total) % total;
         const onHowto = (this.incinCursor === 0);
-        if (this.incinCursor >= 1 && this.incinCursor <= n) this.incinIndex = this.incinCursor - 1;
+        // An option row keeps the talk or the fight chosen for Start mission.
+        if (this.incinCursor >= 1 && this.incinCursor <= n && !KC.bossOptions.find("incinerator", rows[this.incinCursor - 1])) this.incinIndex = this.incinCursor - 1;
         this.incinIndex = ((this.incinIndex % n) + n) % n;
         const onStart = (this.incinCursor === n + 1);
         let startDetail = (rows[this.incinIndex] === "talk") ? "talk to Snippy" : "The Incinerator";
@@ -1161,12 +1182,12 @@ KC.hub = {
             content += `${mark}${this.incinRowText(row)}\n`;
         });
         content += `${onStart ? "> " : "  "}${this.startRowLabel(startDetail)}\n`;
-        content += "\n[Up/Down or Left/Right to choose, Enter to begin, Escape to return to the deck hub]";
+        content += "\n[Up/Down to choose, Left/Right to change an option, Enter to begin, Escape to return to the deck hub]";
         KC.els.displayText.textContent = content;
 
         const row = onStart
             ? this.startRowSpeech(startDetail, total, total)
-            : `${onHowto ? KC.setupHelp.HOWTO_ROW : this.incinRowText(rows[this.incinIndex])}, ${this.incinCursor + 1} of ${total}.`;
+            : `${onHowto ? KC.setupHelp.HOWTO_ROW : this.incinRowText(rows[this.incinCursor - 1])}, ${this.incinCursor + 1} of ${total}.`;
         const lead = isEntering ? `Incinerator setup. Use the arrow keys to choose, Enter to begin. Press X to hear the mission instructions. ${KC.setupHelp.HOWTO_NEW} ` : "";
         const announceText = `${lead}${row}`;
         // v3.65.2: Amelia's recorded intro, like the other missions' setup
@@ -1186,6 +1207,14 @@ KC.hub = {
         if (KC.setupHelp) KC.setupHelp.pressX();
     },
 
+    // Left/Right on an option row change it; everywhere else they move.
+    changeIncinSetup: function(dir) {
+        const row = this.incinRows[this.incinCursor - 1];
+        if (!KC.bossOptions.find("incinerator", row)) { this.adjustIncinSetup(dir); return; }
+        KC.bossOptions.change("incinerator", row, dir);
+        this.renderIncinSetup(false);
+    },
+
     adjustIncinSetup: function(dir) {
         this.incinCursor += dir;
         this.renderIncinSetup(false);
@@ -1196,6 +1225,7 @@ KC.hub = {
             KC.setupHelp.openGuide("THE INCINERATOR", KC.setupHelp.howto.incinerator, () => this.renderIncinSetup(false));
             return;
         }
+        if (KC.bossOptions.find("incinerator", this.incinRows[this.incinCursor - 1])) { this.changeIncinSetup(1); return; }
         const row = this.incinRows[this.incinIndex];
         if (row === "talk") {
             if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro();
@@ -1231,7 +1261,7 @@ KC.hub = {
     // stays locked until V-Ger is talked to and the boss is open.
     coreIndex:  0,
     coreCursor: 0,             // 0 = How to play, 1..n = a row, n+1 = Start mission
-    coreRows:   ["talk", "boss", "pace"],   // v3.147.0: pace is a setting, the other two can be started
+    coreRows:   ["talk", "boss", "pace", "swarm", "once"],   // v3.147.0: pace is a setting, the other two can be started
     coreIntroId: "D02-CORE",
     coreIntroSrc: "audio/intros/core.mp3",   // v3.148.0: Amelia
     coreIntroText: "The Core, the Engineering Deck boss. The virus changed the Core's lock codes, and a Glitch Swarm keeps jamming them. Talk to V-Ger first. Then steady the Core through three stages: bottom row relays, a swarm of numbers, and six digit lock codes. Core Stability falls on its own, and every right key pushes it back up. The Core hums two notes that wobble apart when it is shaky and come together when it is steady. If stability reaches zero, the Core breaches and only that stage starts again. Space repeats and tells you the stability. Beat it for Core Stability, the pass for the lift to Medbay.",
@@ -1257,11 +1287,15 @@ KC.hub = {
         return !!(rec.talked && rec.talked.vger === true);
     },
 
+    // The rows Start mission can start; the others are settings.
+    coreIsStart: function(row) { return row === "talk" || row === "boss"; },
+
     coreRowText: function(row) {
         const rec = this.coreRecord();
+        if (KC.bossOptions.find("core", row)) return KC.bossOptions.rowText("core", row);   // v3.151.1
         if (row === "pace") {
             const c = KC.mission.core, p = c.PACES[c.savedPace()];
-            return `Number pace: ${p.name}. ${p.bonus ? `Short pauses in the codes, ${p.bonus} extra Data Blocks for a win` : "Long pauses in the codes"}. Left and Right change it`;
+            return `Number pace: ${p.name}, ${p.bonus ? `plus ${p.bonus} Data Blocks for a win. Short` : "no extra Data Blocks. Long"} pauses in the codes. Left and Right change it`;
         }
         if (row === "talk") return `Talk to V-Ger: ${this.coreTalked() ? "talked" : "not talked yet"}`;
         if (row === "boss") {
@@ -1284,7 +1318,7 @@ KC.hub = {
         this.coreCursor = ((this.coreCursor % total) + total) % total;
         const onHowto = (this.coreCursor === 0);
         // The pace row keeps the talk or the fight chosen for Start mission.
-        if (this.coreCursor >= 1 && this.coreCursor <= n && rows[this.coreCursor - 1] !== "pace") this.coreIndex = this.coreCursor - 1;
+        if (this.coreCursor >= 1 && this.coreCursor <= n && this.coreIsStart(rows[this.coreCursor - 1])) this.coreIndex = this.coreCursor - 1;
         const onStart = (this.coreCursor === n + 1);
         let startDetail = (rows[this.coreIndex] === "talk") ? "talk to V-Ger" : "The Core";
         if (rows[this.coreIndex] === "boss" && ((!this.coreTalked() && !this.noGates()) || !this.bossOpen(2))) startDetail += ", locked";
@@ -1297,7 +1331,7 @@ KC.hub = {
             content += `${mark}${this.coreRowText(row)}\n`;
         });
         content += `${onStart ? "> " : "  "}${this.startRowLabel(startDetail)}\n`;
-        content += "\n[Up/Down to choose, Left/Right to change the number pace, Enter to begin, Escape to return to the deck hub]";
+        content += "\n[Up/Down to choose, Left/Right to change an option, Enter to begin, Escape to return to the deck hub]";
         KC.els.displayText.textContent = content;
 
         const row = onStart
@@ -1319,9 +1353,11 @@ KC.hub = {
         if (KC.setupHelp) KC.setupHelp.pressX();
     },
 
-    // Left/Right on the Number pace row change it; everywhere else they move.
+    // Left/Right on an option row change it; everywhere else they move.
     changeCoreSetup: function(dir) {
-        if (this.coreRows[this.coreCursor - 1] !== "pace") { this.adjustCoreSetup(dir); return; }
+        const opt = this.coreRows[this.coreCursor - 1];
+        if (KC.bossOptions.find("core", opt)) { KC.bossOptions.change("core", opt, dir); this.renderCoreSetup(false); return; }
+        if (opt !== "pace") { this.adjustCoreSetup(dir); return; }
         const s = KC.state.profile.settings = KC.state.profile.settings || {};
         s.core = Object.assign({}, s.core, { pace: KC.mission.core.savedPace() === "quick" ? "steady" : "quick" });
         if (KC.core && KC.core.saveProgress) KC.core.saveProgress();
@@ -1338,7 +1374,7 @@ KC.hub = {
             KC.setupHelp.openGuide("THE CORE", KC.setupHelp.howto.core, () => this.renderCoreSetup(false));
             return;
         }
-        if (this.coreRows[this.coreCursor - 1] === "pace") { this.changeCoreSetup(1); return; }
+        if (this.coreCursor <= this.coreRows.length && !this.coreIsStart(this.coreRows[this.coreCursor - 1])) { this.changeCoreSetup(1); return; }
         const row = this.coreRows[this.coreIndex];
         if (row === "talk") {
             if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro();

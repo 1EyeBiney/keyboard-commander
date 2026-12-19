@@ -223,6 +223,7 @@ KC.mission.incinerator = {
 
     init: function() {
         this.stop();                                         // S3
+        this.opt         = KC.bossOptions.all("incinerator");   // v3.151.1
         this.isActive    = true;
         this.stageIdx    = 0;
         this.heat        = 0;
@@ -352,7 +353,7 @@ KC.mission.incinerator = {
 
         let rate = this._lerp(s.passiveStart, s.passiveEnd, p);
         if (s.kind === "stream") rate += s.perQueued * this.queue.length;
-        this._addHeat(rate * dt / 1000);
+        this._addHeat(rate * this.opt.speed.rise * dt / 1000);
         if (this.state !== "PLAYING") return;               // melted down
 
         if (s.kind === "calls" && this.target) {
@@ -360,7 +361,7 @@ KC.mission.incinerator = {
             if (this.callElapsed >= this.callWindow) this._callTimeout();
         } else if (s.kind === "stream" && this.issued < s.count) {
             this.dropAcc += dt;
-            const interval = this._lerp(s.dropStart, s.dropEnd, this.issued / s.count);
+            const interval = this.opt.speed.drop * this._lerp(s.dropStart, s.dropEnd, this.issued / s.count);
             if (this.dropAcc >= interval) { this.dropAcc = 0; this._drop(); }
         }
         this._render();
@@ -409,16 +410,17 @@ KC.mission.incinerator = {
         else if (this._hasSfx("explode_" + ex)) KC.audio.playSFX("explode_" + ex);
         else if (KC.audio && KC.audio.playSound) KC.audio.playSound('failure');
         this._render();
-        this._say(`Meltdown! Stage ${this.stage.id} restarts.`);
+        const back = this.opt.chance.id === "on" && this.stageIdx > 0;   // v3.151.1: One chance
+        this._say(back ? "Meltdown! One chance is on, so you go back to stage 1." : `Meltdown! Stage ${this.stage.id} restarts.`);
         const id = "melt_" + ((this.meltIndex % 3) + 1);
         this.meltIndex += 1;
         const t = setTimeout(() => {
             if (this.dictationId !== tok) return;            // S2
             this._playLine(id, tok, () => {
                 if (this.dictationId !== tok) return;        // S2
-                this._startStage(this.stageIdx, true);
+                if (back) this._startStage(0, false); else this._startStage(this.stageIdx, true);
             });
-        }, 1800);
+        }, back ? 3200 : 1800);
         this.timeouts.push(t);
     },
 
@@ -473,7 +475,7 @@ KC.mission.incinerator = {
         this.callWord = this._systemWord(k);
         this.issued += 1;
         this.callElapsed = 0;
-        this.callWindow = this._lerp(s.windowStart, s.windowEnd, (this.issued - 1) / Math.max(1, s.count - 1));
+        this.callWindow = this.opt.speed.window * this._lerp(s.windowStart, s.windowEnd, (this.issued - 1) / Math.max(1, s.count - 1));
         this._speakCall();
         this._render();
     },
@@ -707,8 +709,9 @@ KC.mission.incinerator = {
         const rec = this._getRecord();
         const firstTime = rec.access_card !== true;
         // v3.120.0: one payout rule (KC.economy).
+        const hard = KC.bossOptions.pay(this.opt);               // v3.151.1
         const pay = KC.economy.pay({
-            id: this.id, name: "The Incinerator", keys: this.keys, errors: this.errors,
+            id: this.id, name: "The Incinerator", level: hard.names.length ? hard.names.join(" + ") : undefined, bonus: hard.extra, bonusLabel: hard.text, keys: this.keys, errors: this.errors,
             durationMs: Date.now() - this.startTime, result: "cleared", firstClear: firstTime,
             missed: this.missMap
         });
@@ -728,14 +731,14 @@ KC.mission.incinerator = {
             `Peak heat: ${Math.round(this.peakHeat)}%`,
             `Time: ${time}`,
             firstTime ? "Access Card: earned" : "Access Card: already yours",
-            `Earned ${blocks} Data Blocks`
+            `Earned ${blocks} Data Blocks${hard.tail}`
         ];
         this.resultLines.push(KC.RESULTS_EXIT_LINE);   // v3.94.0: the last review line is the exit instruction
         this.resultIndex = 0;
         this._renderResults();
         const meltText = melts === 0 ? "with no meltdowns" : `with ${melts} ${melts === 1 ? "meltdown" : "meltdowns"}`;
         const card = firstTime ? "You earned the Access Card and" : "You earned";
-        this._say(`The Incinerator is cool, ${meltText}. Accuracy ${acc} percent. ${card} ${blocks} Data Blocks. Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`);
+        this._say(`The Incinerator is cool, ${meltText}. Accuracy ${acc} percent. ${card} ${blocks} Data Blocks${hard.tail}. Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`);
     },
 
     _renderResults: function() {

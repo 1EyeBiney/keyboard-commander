@@ -613,6 +613,7 @@ KC.handlers.comms = {
         if (m.state !== "LISTENING") {
             // A reaction line is playing: ignore keys.
             e.preventDefault();
+            if (e.key === "Enter" && m.rulesSkip) { m.rulesSkip(); return; }   // v3.151.1
             if (KC.audio && KC.audio.playSound) KC.audio.playSound('wait');
             return;
         }
@@ -732,6 +733,7 @@ KC.mission.comms = {
         this.shoutZaps   = 0;
         this.outcome     = null;
         this.resultLines = null;
+        this.opt         = (this.conv && this.conv.kind === "boss") ? KC.bossOptions.all(this.conv.id) : {};   // v3.151.1
         this.state       = "IDLE";
         this._renderStatusBar();
     },
@@ -755,12 +757,64 @@ KC.mission.comms = {
         // offers a quick reminder of their words instead of the whole talk.
         const rec = this._getRecord();
         const back = (typeof this.conv.returnStart === "string" && rec.talked[this.conv.id] === true);
-        this._goNode(back ? this.conv.returnStart : this.conv.start);
+        const first = back ? this.conv.returnStart : this.conv.start;
+        // v3.151.1: Deiter's recording says three mistakes, so his harder
+        // rules are read before he starts.
+        const rules = this._hardRules();
+        if (rules) {
+            const tok = this._newToken();
+            this._say(rules);
+            this.rulesSkip = () => {                        // Enter, or when they have been read
+                if (this.dictationId !== tok) return;        // S2
+                this.rulesSkip = null;
+                this._goNode(first);
+            };
+            this.timeouts.push(setTimeout(() => { if (this.rulesSkip) this.rulesSkip(); }, 1200 + rules.length * 65));
+            return;
+        }
+        this._goNode(first);
+    },
+
+    /* --------------------------------------------------------------------
+     *  v3.151.1 (Brian): Deiter's harder options, One strike and the timer.
+     * -------------------------------------------------------------------- */
+    CLOCK_WARN_MS: 3000,       // a tick each second for the last three
+
+    maxStrikes: function() { return (this.opt && this.opt.strikes) ? this.opt.strikes.strikes : this.conv.strikes; },
+
+    _hardRules: function() {
+        const o = this.opt || {}, parts = [];
+        if (o.strikes && o.strikes.strikes === 1) parts.push("One wrong answer ends it.");
+        if (o.timer && o.timer.seconds) parts.push(`${o.timer.seconds} seconds for each answer, once he stops talking. Repeats don't stop the clock.`);
+        return parts.length ? "Harder rules. " + parts.join(" ") + " Press Enter to begin." : "";
+    },
+
+    // Starts once the question has been heard; does nothing if it is running.
+    _startClock: function() {
+        if (this.clockTimer || !this.opt || !this.opt.timer || !this.opt.timer.seconds) return;
+        if (!this.node || this.node.end === true || this.state !== "LISTENING") return;
+        this.clockLeft = this.opt.timer.seconds * 1000;
+        let last = Date.now(), ticks = Math.ceil(this.CLOCK_WARN_MS / 1000);
+        this.clockTimer = setInterval(() => {
+            const now = Date.now(), dt = Math.min(500, now - last);
+            last = now;
+            if (!KC.state || KC.state.status !== "ACTIVE_TYPING" || this.state !== "LISTENING") return;   // paused
+            this.clockLeft -= dt;
+            if (this.clockLeft <= 0) { this._stopClock(); this._onWrongBoss("", true); return; }
+            if (this.clockLeft <= ticks * 1000) { ticks -= 1; if (KC.audio && KC.audio.playSound) KC.audio.playSound('wait'); }
+        }, 100);
+    },
+
+    _stopClock: function() {
+        if (this.clockTimer) clearInterval(this.clockTimer);
+        this.clockTimer = null;
     },
 
     stop: function() {
         this.state = "EXITING";
         this.dictationId = null;
+        this.rulesSkip = null;
+        this._stopClock();
         if (Array.isArray(this.timeouts)) this.timeouts.forEach(clearTimeout);
         this.timeouts = [];
         this._clearIdle();
@@ -811,6 +865,7 @@ KC.mission.comms = {
         }
         this.nodeId  = id;
         this.node    = nodes[id];
+        this._stopClock();
         if (!this.sfxDone) this.buffer = "";   // v3.146.0: keep what was typed during a node's sound
         this.misses  = 0;
         this.slipped = false;
@@ -856,6 +911,7 @@ KC.mission.comms = {
         this.state = "LISTENING";
         this._playLines(this.node.lines, id, true, tok, () => {
             if (this.dictationId !== tok) return;            // S2
+            this._startClock();
             this._armIdle(this.IDLE_FIRST_MS);
         });
     },
@@ -868,6 +924,7 @@ KC.mission.comms = {
         const last = lines.length - 1;
         this._playLine(lines[last], this.nodeId, last, this._cue(), tok, () => {
             if (this.dictationId !== tok) return;            // S2
+            this._startClock();
             this._armIdle(this.IDLE_FIRST_MS);
         });
     },
@@ -900,6 +957,7 @@ KC.mission.comms = {
         } else {
             this._say("Nothing typed yet.");
         }
+        this._startClock();
         this._armIdle(this.IDLE_FIRST_MS);
     },
 
@@ -912,7 +970,7 @@ KC.mission.comms = {
             return `Type ${words.slice(0, -1).join(", ")}, or ${words[words.length - 1]}.`;
         }
         if (typeof this.node.answer === "string" && this.conv.kind === "boss" && this.strikes > 0) {
-            return `Strikes: ${this.strikes} of ${this.conv.strikes}.`;
+            return `Strikes: ${this.strikes} of ${this.maxStrikes()}.`;
         }
         return "";
     },
@@ -1232,14 +1290,16 @@ KC.mission.comms = {
     },
 
     // Deiter: a one-letter slip is forgiven once per question; otherwise a
-    // strike, a retort, and the question again. Three strikes ends it.
-    _onWrongBoss: function(typed) {
+    // strike, a retort, and the question again. The last strike (3, or 1) ends it.
+    // `late`: the answer timer ran out (v3.151.1).
+    _onWrongBoss: function(typed, late) {
+        this._stopClock();
         const tok = this._newToken();
         this._knock();
         this.buffer = "";
         if (KC.input && KC.input.flush) KC.input.flush();
 
-        if (!this.slipped && this._oneOff(typed, this.node.answer)) {
+        if (!late && !this.slipped && this._oneOff(typed, this.node.answer)) {
             this.slipped = true;
             this.state = "REACTING";
             this._render();
@@ -1262,7 +1322,8 @@ KC.mission.comms = {
         this.strikes += 1;
         this.state = "REACTING";
         this._render();
-        this._say(`You typed ${typed}. Strike ${this.strikes} of ${this.conv.strikes}.`);
+        const max = this.maxStrikes();
+        this._say(`${late ? "Time is up." : `You typed ${typed}.`} ${max === 1 ? "One strike, and you are out." : `Strike ${this.strikes} of ${max}.`}`);
 
         const wrongs = Array.isArray(this.conv.wrong) ? this.conv.wrong : [];
         const line = wrongs.length ? wrongs[this.wrongIndex % wrongs.length] : null;
@@ -1271,8 +1332,10 @@ KC.mission.comms = {
 
         const t = setTimeout(() => {
             if (this.dictationId !== tok) return;            // S2
-            if (this.strikes >= this.conv.strikes) {
-                this._goNode("fail");
+            if (this.strikes >= max) {
+                // His "three mistakes" line only fits the normal rule.
+                if (max === 1 && line) this._playLines([line], "wrong" + (lineNo + 1), false, tok, () => { if (this.dictationId === tok) this._finish("fail"); });
+                else this._goNode("fail");
                 return;
             }
             const back = () => {
@@ -1312,11 +1375,13 @@ KC.mission.comms = {
     _finish: function(outcome) {
         this._newToken();
         this._clearIdle();
+        this._stopClock();
         if (KC.input && KC.input.forgetTyped) KC.input.forgetTyped("Mission report");   // v3.148.0
         this.state = "COMPLETE";
         this.outcome = outcome;
         const firstTime = this._isFirstFinish(outcome);
         const blocks = this._payReward(outcome, firstTime);
+        const hard = KC.bossOptions.pay(this.opt);           // v3.151.1
         this._record(outcome);
         if (outcome === "win" && this.conv.kind === "boss" && KC.hub && KC.hub.showVictory) KC.hub.showVictory("deiter");   // v3.145.0
 
@@ -1327,17 +1392,17 @@ KC.mission.comms = {
             if (outcome === "win") {
                 this.resultLines = [
                     "Deiter's Deductions: passed",
-                    `Strikes: ${this.strikes} of ${this.conv.strikes}`,
+                    `Strikes: ${this.strikes} of ${this.maxStrikes()}`,
                     `First try: ${this.firstTry} of ${this.asked}`,
                     "Security Badge: earned",
-                    `Earned ${blocks} Data Blocks`
+                    `Earned ${blocks} Data Blocks${hard.tail}`
                 ];
-                summary = `You passed Deiter's Deductions with ${this.strikes} of ${this.conv.strikes} strikes. You earned the Security Badge and ${blocks} Data Blocks.`;
+                summary = `You passed Deiter's Deductions with ${this.strikes} of ${this.maxStrikes()} strikes. You earned the Security Badge and ${blocks} Data Blocks${hard.tail}.`;
             } else {
                 this.resultLines = [
                     "Deiter's Deductions: thrown out",
                     `Questions passed: ${Math.max(0, this.asked - 1)}`,
-                    `Strikes: ${this.strikes} of ${this.conv.strikes}`
+                    `Strikes: ${this.strikes} of ${this.maxStrikes()}`
                 ];
                 const passed = Math.max(0, this.asked - 1);
                 summary = `Deiter threw you out after ${passed} ${passed === 1 ? "question" : "questions"}. Talk to Junie and Jerry again if you need the answers.`;
@@ -1411,8 +1476,9 @@ KC.mission.comms = {
         const boss = this.conv.kind === "boss";
         const finished = boss ? outcome === "win" : true;
         const acc = this.asked ? (100 * this.firstTry / this.asked) : undefined;
+        const hard = KC.bossOptions.pay(this.opt);           // v3.151.1
         const pay = KC.economy.pay({
-            id: this.conv.record || this.id, name: `Crew Comms: ${this.conv.name}`, level: this.conv.id,
+            id: this.conv.record || this.id, name: `Crew Comms: ${this.conv.name}`, level: [this.conv.id].concat(hard.names).join(" + "), bonus: hard.extra, bonusLabel: hard.text,
             accuracy: acc, result: finished ? (boss ? "cleared" : "finished") : "failed",
             firstClear: finished && firstTime
         });
@@ -1470,7 +1536,7 @@ KC.mission.comms = {
         else if (Array.isArray(this.node.choices)) foot = `CHOICES: ${this.node.choices.map(c => this.wantsCaps() ? c.word : c.word.toUpperCase()).join(" / ")}`;
         else if (this.isShout()) foot = `SHOUT: ${this.node.answer}   ${this.node.answer.split("").map(ch => this._shoutPart(ch).replace(",", ":")).join("   ")}\nNO CAPS LOCK`;
         else foot = this.wantsSymbols() ? "REPLY, WITH ITS PUNCTUATION" : "REPLY WITH ONE WORD";
-        const strikes = (this.conv.kind === "boss") ? `   STRIKES ${this.strikes}/${this.conv.strikes}` : "";
+        const strikes = (this.conv.kind === "boss") ? `   STRIKES ${this.strikes}/${this.maxStrikes()}` : "";
         const box = (this.node.end === true) ? "" : `\n\n${foot}${strikes}\n> ${this.buffer}_\n\n[Type a word, Enter to send, Space or Up Arrow to repeat the question, Tab for the choices, Slash to spell, Esc to leave]`;
         KC.els.displayText.textContent = `CREW COMMS — ${this.conv.name.toUpperCase()}\n\n${said}${box}`;
     },

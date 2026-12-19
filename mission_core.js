@@ -254,6 +254,7 @@ KC.mission.core = {
         this.resultLines = null;
         this.ckLeft      = [];
         this.paceId      = this.savedPace();
+        this.opt         = KC.bossOptions.all("core");      // v3.151.1
         this.state       = "IDLE";
         if (KC.els && KC.els.statusBar) KC.els.statusBar.textContent = "The Core";
     },
@@ -391,7 +392,7 @@ KC.mission.core = {
             if (this.callElapsed >= this.callWindow) this._callTimeout();
         } else if (s.kind === "stream" && this.issued < s.count) {
             this.dropAcc += dt;
-            const interval = this._lerp(s.dropStart, s.dropEnd, this.issued / s.count);
+            const interval = this.opt.swarm.drop * this._lerp(s.dropStart, s.dropEnd, this.issued / s.count);
             if (this.dropAcc >= interval) { this.dropAcc = 0; this._drop(); }
         }
         this._render();
@@ -660,6 +661,12 @@ KC.mission.core = {
         return c.slice(0, 3).split("").join(" ") + ", " + c.slice(3).split("").join(" ");
     },
 
+    // On screen: the code, or with Codes read once, hidden after the reading.
+    _codeShown: function() {
+        const c = (this.opt.once.id === "on" && !this.reading) ? "??????" : this.code;
+        return c.slice(0, 3) + " " + c.slice(3);
+    },
+
     _codeDone: function() {
         this.readId = null;
         this.code = null;
@@ -773,6 +780,7 @@ KC.mission.core = {
             }
         } else if (s.kind === "codes" && this.code) {
             const typed = this.pos ? ` You have typed ${this.pos} of 6.` : "";
+            if (this.opt.once.id === "on") { this._say(`${h}${typed} Codes are read once.`); return; }   // v3.151.1
             this._say(`${h}${typed}`);
             this.firstRead = false;
             this._readCode(this.code, 0);
@@ -784,6 +792,8 @@ KC.mission.core = {
     // Stage 3. Tab (restOnly) says the digits still to type; Slash the whole code.
     _spellCode: function(restOnly) {
         if (!this.code) return;
+        // v3.151.1: a wrong digit still tells you the one you need.
+        if (this.opt.once.id === "on") { this._say(`Codes are read once. You have typed ${this.pos} of 6. If you forget, guess, and you hear the digit you need.`); return; }
         this.readId = null;
         if (restOnly && this.pos > 0) {
             this._say(`Digits left: ${this.code.slice(this.pos).split("").join(" ")}.`);
@@ -805,8 +815,9 @@ KC.mission.core = {
         const rec = this._getRecord();
         const firstTime = rec.core_stability !== true;
         const pace = this.PACES[this.paceId];
+        const hard = KC.bossOptions.pay(this.opt, [{ bonus: pace.bonus, label: `${pace.name} number pace` }]);   // v3.151.1
         const pay = KC.economy.pay({
-            id: this.id, name: "The Core", level: this.paceId, bonus: pace.bonus, bonusLabel: `the ${pace.name} number pace`, keys: this.keys, errors: this.errors,
+            id: this.id, name: "The Core", level: [this.paceId].concat(KC.bossOptions.pay(this.opt).names).join(" + "), bonus: hard.extra, bonusLabel: hard.text, keys: this.keys, errors: this.errors,
             durationMs: Date.now() - this.startTime, result: "cleared", firstClear: firstTime
         });
         const blocks = pay.blocks;
@@ -826,14 +837,14 @@ KC.mission.core = {
             `Time: ${time}`,
             firstTime ? "Core Stability: earned" : "Core Stability: already yours",
             `Number pace: ${pace.name}`,
-            `Earned ${blocks} Data Blocks${pace.bonus ? `, with ${pace.bonus} extra for the ${pace.name} pace` : ""}`
+            `Earned ${blocks} Data Blocks${hard.tail}`
         ];
         this.resultLines.push(KC.RESULTS_EXIT_LINE);
         this.resultIndex = 0;
         this._renderResults();
         const bText = b === 0 ? "with no breaches" : `with ${b} ${b === 1 ? "breach" : "breaches"}`;
         const prize = firstTime ? "You earned Core Stability and" : "You earned";
-        this._say(`The Core is stable, ${bText}. Accuracy ${acc} percent. ${prize} ${blocks} Data Blocks. Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`);
+        this._say(`The Core is stable, ${bText}. Accuracy ${acc} percent. ${prize} ${blocks} Data Blocks${hard.tail}. Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`);
     },
 
     _renderResults: function() {
@@ -961,12 +972,12 @@ KC.mission.core = {
         if (this.state === "BREACH") body = "!!! CORE BREACH !!!\nREBOOTING. STAGE RESTARTS.";
         else if (s.kind === "calls") body = `TARGET: ${this.target ? this._keyName(this.target).toUpperCase() + "  (" + this.callWord.toUpperCase().replace(/_/g, " ") + ")" : "..."}\nCALLS: ${this.issued} / ${s.count}`;
         else if (s.kind === "stream") body = `SWARM: [ ${this.queue.join(" ")} ]  ${this.queue.length} / ${s.maxQueue}\nSQUASHED: ${this.done} / ${s.count}`;
-        else if (s.kind === "codes") body = `CODE: ${this.code ? this.code.slice(0, 3) + " " + this.code.slice(3) : "..."}\nTYPED: ${this.code ? this.code.slice(0, this.pos) : ""}_\nCODES: ${this.done} / ${s.count}`;
+        else if (s.kind === "codes") body = `CODE: ${!this.code ? "..." : this._codeShown()}\nTYPED: ${this.code ? this.code.slice(0, this.pos) : ""}_\nCODES: ${this.done} / ${s.count}`;
         const keys = s.kind === "calls" ? "Bottom row keys, period and comma" : "Number keys";
         KC.els.displayText.textContent =
             `THE CORE — STAGE ${s.id} OF 3: ${s.name.toUpperCase()}\n\n` +
             `STABILITY [${bar}] ${st}%\nBREACHES: ${this.breaches}\n\n${body}\n\n` +
-            `[${keys}. Space or Up Arrow: repeat and stability. Tab: digits left. Slash: the whole code. Esc: leave]`;
+            `[${keys}. Space or Up Arrow: repeat and stability. ${this.opt.once.id === "on" ? "" : "Tab: digits left. "}${this.opt.once.id === "on" ? "" : "Slash: the whole code. "}Esc: leave]`;
     },
 
     // Briefing lines in turn; Enter skips to `then`.

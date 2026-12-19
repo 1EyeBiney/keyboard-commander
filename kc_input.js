@@ -600,8 +600,10 @@ KC.input = {
         if (KC.state.status === "COMMS_SETUP") {
             if (e.repeat) return;                                // S4
             e.preventDefault();
-            if (e.key === "ArrowRight" || e.key === "ArrowDown")   { KC.audio.playSound('click'); KC.hub.adjustCommsSetup(1); }
-            else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { KC.audio.playSound('click'); KC.hub.adjustCommsSetup(-1); }
+            if (e.key === "ArrowDown")       { KC.audio.playSound('click'); KC.hub.adjustCommsSetup(1); }
+            else if (e.key === "ArrowUp")    { KC.audio.playSound('click'); KC.hub.adjustCommsSetup(-1); }
+            else if (e.key === "ArrowRight") { KC.audio.playSound('click'); KC.hub.changeCommsSetup(1); }
+            else if (e.key === "ArrowLeft")  { KC.audio.playSound('click'); KC.hub.changeCommsSetup(-1); }
             else if (e.key === "Enter")     { this.flush(); KC.hub.selectCommsSetup(); }
             else if (e.key === "x" || e.key === "X") { KC.hub.toggleCommsIntro(); }
             else if (e.key === "Escape") {
@@ -617,8 +619,10 @@ KC.input = {
         if (KC.state.status === "INCIN_SETUP") {
             if (e.repeat) return;                                // S4
             e.preventDefault();
-            if (e.key === "ArrowRight" || e.key === "ArrowDown")   { KC.audio.playSound('click'); KC.hub.adjustIncinSetup(1); }
-            else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { KC.audio.playSound('click'); KC.hub.adjustIncinSetup(-1); }
+            if (e.key === "ArrowDown")       { KC.audio.playSound('click'); KC.hub.adjustIncinSetup(1); }
+            else if (e.key === "ArrowUp")    { KC.audio.playSound('click'); KC.hub.adjustIncinSetup(-1); }
+            else if (e.key === "ArrowRight") { KC.audio.playSound('click'); KC.hub.changeIncinSetup(1); }
+            else if (e.key === "ArrowLeft")  { KC.audio.playSound('click'); KC.hub.changeIncinSetup(-1); }
             else if (e.key === "Enter")     { this.flush(); KC.hub.selectIncinSetup(); }
             else if (e.key === "x" || e.key === "X") { KC.hub.toggleIncinIntro(); }
             else if (e.key === "Escape") {
