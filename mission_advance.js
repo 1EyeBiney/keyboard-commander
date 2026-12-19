@@ -258,17 +258,23 @@ KC.mission.advance = Object.assign(Object.create(KC.mission.virus), {
         const ctx = ic._ctx();
         if (!ctx || typeof fetch !== "function" || this.cfg.voice === "reader") return;
         KC.mission.shift.preloadVoices();                    // Belle's "cap A" clips
+        this._loadClip("sb_cap", "audio/mg_shift/vo/sb_cap.mp3");   // her "cap" on its own, for words
         const all = GAME_DATA.advance_orders.concat(GAME_DATA.advance_firing.map(s => s.type)).join("").toLowerCase();
         Array.from(new Set(all.match(/[a-z0-9]/g))).forEach(ch => {
             const c = ic._partIds(ch, this.cfg.voice);
-            if (ic._buf[c.id] !== undefined) return;
-            ic._buf[c.id] = null;
-            fetch(c.path)
-                .then(r => { if (!r.ok) throw new Error("missing"); return r.arrayBuffer(); })
-                .then(b => new Promise((res, rej) => ctx.decodeAudioData(b, res, rej)))
-                .then(buf => { ic._buf[c.id] = buf; })
-                .catch(() => { ic._buf[c.id] = false; });
+            this._loadClip(c.id, c.path);
         });
+    },
+
+    _loadClip: function(id, path) {
+        const ic = KC.mission.intercept, ctx = ic._ctx();
+        if (!ctx || ic._buf[id] !== undefined) return;
+        ic._buf[id] = null;
+        fetch(path)
+            .then(r => { if (!r.ok) throw new Error("missing"); return r.arrayBuffer(); })
+            .then(b => new Promise((res, rej) => ctx.decodeAudioData(b, res, rej)))
+            .then(buf => { ic._buf[id] = buf; })
+            .catch(() => { ic._buf[id] = false; });
     },
 
     /* ====================================================================
@@ -605,10 +611,19 @@ KC.mission.advance = Object.assign(Object.create(KC.mission.virus), {
         return { clip: ic._partIds(ch, v).id, text: ch.toUpperCase() };
     },
 
-    // A whole order: words as words, the rest key by key.
+    // A whole order: words as words, the rest key by key. v3.152.1 (Brian):
+    // "cap Go" when the word starts with a capital. Only Belle has the clip.
     _orderItems: function(t) {
-        const ic = KC.mission.intercept;
-        return ic._parts(t).map(p => p.length > 1 ? { clip: ic._partIds(p, this.cfg.voice).id, text: p } : this._keyItem(p));
+        const ic = KC.mission.intercept, v = this.cfg.voice, out = [];
+        ic._parts(t).forEach(p => {
+            if (p.length === 1) { out.push(this._keyItem(p)); return; }
+            const word = { clip: ic._partIds(p, v).id, text: p };
+            if (/^[A-Z]/.test(p)) {
+                out.push({ clip: v === "belle" ? "sb_cap" : null, text: "cap", gap: 0.02, join: true });
+            }
+            out.push(word);
+        });
+        return out;
     },
 
     _buffer: function(id) {
@@ -661,7 +676,7 @@ KC.mission.advance = Object.assign(Object.create(KC.mission.virus), {
         this._vStop();
         const ctx = KC.mission.intercept._ctx();
         if (!ctx || !items.every(it => this._buffer(it.clip))) {
-            const text = items.map(it => it.text).join(", ").replace(/\.$/, "") + ".";
+            const text = items.map(it => it.text + (it.join ? " " : ", ")).join("").replace(/[., ]+$/, "") + ".";
             this._say(text);
             const ms = this._readMs(text);
             this.voiceEnds = Date.now() + ms;

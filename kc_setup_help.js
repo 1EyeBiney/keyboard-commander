@@ -171,7 +171,7 @@ KC.setupHelp = {
             "Optimised. At 100 percent Snippy is optimised, and only the stage you were on starts again.",
             "Stage 1, Warning Shots. You hear a symbol, such as percent. Type it before the time runs out. The time starts after the symbol has been said.",
             "Stage 2, Side by Side. Commander Keyboard types some words, and you add the symbol at the end. If he types Surrender and you hear question mark, type a question mark.",
-            "Stage 3, The Laminated Cannon. Type eight short orders, such as 50 percent, or Go with an exclamation point. You hear the order, then each key as you type. Then type the firing order in turns with Commander Keyboard, while the upgrades hold still. You never need to press Enter.",
+            "Stage 3, The Laminated Cannon. Type eight short orders, such as 50 percent, or Go with an exclamation point. If a word needs a capital, you hear cap first, such as cap Go. You hear the order, then each key as you type. Then type the firing order in turns with Commander Keyboard, while the upgrades hold still. You never need to press Enter.",
             "Finding a key. Press Tab to hear where the next key is, such as Shift and 5. You also hear it after a miss. Either Shift key will do.",
             "Caps Lock. If Caps Lock is on, the fight pauses until you turn it off.",
             "The voice. The symbols use the Target voice you chose in Interception: Belle, Amelia or your screen reader.",
