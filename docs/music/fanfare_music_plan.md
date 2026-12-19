@@ -54,7 +54,7 @@ File name: `victory_parade v1.mp3` and so on.
 
 One fanfare each, used on every deck. It plays the first time a key set is finished at Medium length or longer with at least 85 percent accuracy.
 
-System Override and Data Dump use styles Brian chose. For the Keyboard Commander race I have no style notes, and I cannot hear the songs, so paste your own song's style words first. The song names saved inside your files are given below.
+System Override and Data Dump use styles Brian chose. The Keyboard Commander race uses his own style notes for that music.
 
 ### System Override
 
@@ -66,9 +66,9 @@ File name: `fan_reflex.mp3`
 
 ### Keyboard Commander race
 
-Changed 2026-12-19. First paste the style words of your own song, Keyboard1, from your Suno library, then this after them:
+Changed again 2026-12-19, from Brian's own style notes for this music. The prompt is complete, with nothing to paste in front.
 
-`instrumental short race winner fanfare version, immediate big opening, cheeky triumphant melody, fast and proud, warm rounded sound, strong final chord, 150 bpm, no vocals, no crowd noise`
+`instrumental short race winner fanfare, fast whimsical acoustic folk-jazz, fast clarinet lead, staccato oboe, fluttering flute trills, driving woodblocks, fast plucked strings, bright optimistic, quirky and clumsy but triumphant, immediate big opening, strong final chord, 150 bpm, no vocals`
 
 File name: `fan_race.mp3`
 
@@ -102,9 +102,9 @@ File name: `fan_acoustic.mp3`
 
 ### Launch Codes (Engineering Deck)
 
-Changed 2026-12-19. First paste the style words of your own song, Launch31, from your Suno library, then this after them:
+Changed again 2026-12-19, from Brian's own style notes for this music. The prompt is complete, with nothing to paste in front.
 
-`instrumental short victory fanfare version, immediate big opening, thrilling rising hook, very deep heavy bass, dark and powerful turning triumphant, strong final chord, 120 bpm, no vocals, no countdown, no sirens, no explosions`
+`instrumental short victory fanfare, quirky chamber orchestra, pizzicato strings, staccato clarinet, oboe, ticking clockwork percussion, mischievous and sneaky turning triumphant, polished cinematic sound, immediate big opening, grand final chord, 120 bpm, no vocals, no countdown, no explosions`
 
 File name: `fan_launch.mp3`
 
