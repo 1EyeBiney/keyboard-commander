@@ -259,6 +259,9 @@ KC.audio = {
         };
 
         audio.play().catch(e => {
+            // Stopped or replaced while still loading: not an error, and the
+            // callback now belongs to the next clip.
+            if (this.activeAudio !== audio) return;
             console.warn("Audio Play Error:", e);
             KC.core.announce(fallbackText);
             if (this.audioCallback) this.audioCallback();
