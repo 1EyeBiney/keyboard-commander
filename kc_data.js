@@ -146,7 +146,7 @@ const GAME_DATA = {
         { label: "Keyboard Commander", type: "mission", target_id: "D00-MISSION-RACE", params: { regionMode: 5 }, desc: "Race Commander Keyboard by typing words as fast as you can. Starts on all letters; capitals are not built yet." },
         { label: "Data Dump", type: "mission", target_id: "ARC-STREAM-01", params: { regionMode: 3 }, desc: "Survival mode: Type a continuous stream of characters before the system overflows. Starts on all letters; capitals are not built yet." },
         { label: "Shift Change", type: "shift_mission", desc: "Doctor Didja Reboot has no hands, so you type his patient charts, with a capital on every name." },
-        { label: "The Virus, deck boss (not built yet)", type: "not_built", desc: "The virus is cornered in Medbay quarantine. Talk with Doctor Didja, then beat it to win the Antivirus Patch for the lift to Tactical. Not built yet." }
+        { label: "The Virus, deck boss", type: "virus_mission", desc: "The virus is cornered in Medbay quarantine. Talk to Doctor Didja, then beat it with capital letters to win the Antivirus Patch for the lift to Tactical." }
       ]
     },
     4: {
@@ -180,7 +180,7 @@ const GAME_DATA = {
     0: { boss: "The Incinerator", prize: "the Access Card for the Service Elevator", bribe: 150, bribeTo: "Snippy, as a processing fee" },
     1: { boss: "Lieutenant Deiter, in Crew Comms", prize: "the Security Badge for the lift to Engineering", bribe: 250, bribeTo: "Deiter, as a donation to the security fund. He refuses all bribes" },
     2: { boss: "The Core", prize: "Core Stability for the lift to Medbay", bribe: 350, bribeTo: "V-Ger, for science. She buys Fluffernaut earmuffs" },
-    3: { boss: "The Virus", prize: "the Antivirus Patch for the lift to Tactical", bribe: 450, bribeTo: "Doctor Didja, as a consultation fee", notBuilt: true },
+    3: { boss: "The Virus", prize: "the Antivirus Patch for the lift to Tactical", bribe: 450, bribeTo: "Doctor Didja, as a consultation fee" },
     4: { boss: "The Armada's Advance Guard", prize: "the way to the Bridge", bribe: 550, bribeTo: "Snippy, as a war bond", notBuilt: true },
     5: { boss: "The Final Exam", prize: "the title Keyboard Commander", bribe: 0, notBuilt: true }
   },
@@ -1628,6 +1628,8 @@ const GAME_DATA = {
             { name: "Typing Certification", type: "typetest_mission", target_id: "D00-TYPETEST", reward_est: "10 to 50", desc: "The crew are AIs with no hands, so Commander Keyboard is the ship's typist, and he wants proof before he gives up the job. He reads a line; you type it.", obj: "Type each line exactly and press Enter. Only typing time counts. Target: 25 words per minute at 85 percent accuracy." },
             // v3.80.0: Medbay Deck Shift key mission, in the arcade for testing.
             { name: "Shift Change", type: "shift_mission", target_id: "D03-SHIFT", reward_est: "10 to 50", desc: "Doctor Didja Reboot has no hands, so you type his patient charts, with a capital on every name. Use the Shift key on the other hand, or his Reboot Paddles zap your keyboard.", obj: "Type each patient's chart exactly before the waiting room fills. Left hand letters take Right Shift, right hand letters take Left Shift." },
+            // v3.149.0: Medbay Deck boss and its Doctor Didja talk.
+            { name: "The Virus", type: "virus_mission", target_id: "D03-VIRUS", reward_est: "20 to 50", desc: "The virus is cornered in Medbay quarantine. It eats small letters, but capitals are too big to swallow. Talk to Doctor Didja, then cure the ship in three stages: pop bubbles with capitals, hold back an outbreak of mixed letters, and give the patients their names back. Win the Antivirus Patch for the lift to Tactical.", obj: "Type the capitals and small letters as Belle calls them. Right keys bring the infection down; an outbreak restarts only that stage." },
             // v3.95.0: Tactical Deck symbols mission, in the arcade for testing.
             { name: "Interception", type: "intercept_mission", target_id: "D04-INTERCEPT", reward_est: "10 to 50", desc: "Chrome Armada drones want to upgrade the ship and switch the crew off. Snippy fires alphabet soup from her noodle cannons: type each drone's symbol to splat its screen.", obj: "Splat every drone before five of them dock. Level 1 punctuation, Level 2 Shift symbols, Level 3 short words with a symbol." },
             // v3.101.0: Bridge Deck shortcut mission, in the arcade for testing.

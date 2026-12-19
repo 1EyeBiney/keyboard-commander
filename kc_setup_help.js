@@ -45,6 +45,7 @@ KC.setupHelp = {
         COMMS_SETUP:    function() { return { id: KC.hub.commsIntroId,    src: KC.hub.commsIntroSrc,    text: null, howto: true }; },
         INCIN_SETUP:    function() { return { id: KC.hub.incinIntroId,    src: KC.hub.incinIntroSrc,    text: null, howto: true }; },
         CORE_SETUP:     function() { return { id: KC.hub.coreIntroId,     src: KC.hub.coreIntroSrc,     text: KC.hub.coreIntroSrc ? null : KC.hub.coreIntroText, howto: true }; },   // v3.146.0
+        VIRUS_SETUP:    function() { return { id: KC.hub.virusIntroId,    src: KC.hub.virusIntroSrc,    text: KC.hub.virusIntroSrc ? null : KC.hub.virusIntroText, howto: true }; },   // v3.149.0
         TYPETEST_SETUP: function() {
             return { id: KC.hub.ttIntroId, src: KC.hub.ttIntroSrc || null, text: KC.hub.ttIntroSrc ? null : KC.hub.ttIntroText(), paused: KC.hub.ttPage !== null, howto: true };
         },
@@ -146,6 +147,18 @@ KC.setupHelp = {
             "Stage 2, Burn Queue. Letters drop into a queue, faster and faster. Type the one at the front. A long queue runs hotter.",
             "Stage 3, Heavy Trash. Type home row words, letter by letter. Tab spells the rest of the word, and Slash spells the whole word.",
             "Keys. Home row only: A S D F G H J K L. Space, Up Arrow or Shift Tab repeats the current call, letter or word and tells you the heat. Enter skips Snippy's briefing. Escape leaves with no penalty."
+        ],
+        // v3.149.0: The Virus, the Medbay Deck boss.
+        virus: [
+            "The goal. The virus is cornered in Medbay quarantine. It eats small letters, but capitals are too big for it to swallow, so capitals are the medicine. Talk to Doctor Didja first. Then beat the virus to win the Antivirus Patch, the pass for the lift to Tactical.",
+            "Infection. It starts low and rises on its own. Every right key brings it down. Misses and slow answers push it up. Snippy warns you at 75 percent. You hear it as bubbles: slow and low is good, fast and high is bad.",
+            "Outbreak. At 100 percent there is an outbreak, and only the stage you were on starts again.",
+            "The right Shift key. Use Shift on the other hand. Left hand letters take Right Shift, and right hand letters take Left Shift. The wrong Shift key still types the letter, but Doctor Didja zaps you and the infection goes up a little. To turn the zaps off, set Shift Shocks to Off in Shift Change.",
+            "Stage 1, Pop the Bubbles. Belle calls a capital, such as cap F. Type it before the bubble gets away.",
+            "Stage 2, The Outbreak. Capitals and small letters pour in, mixed together. Type the one at the front. If Belle says cap, use Shift. If she only says the letter, let go of Shift.",
+            "Stage 3, The Cure. Type eight patients' names, each with its capital. Then type the uninstall order, one word at a time. Belle spells it letter by letter, and the infection holds still. You never need to press Enter.",
+            "Caps Lock. If Caps Lock is on, the fight pauses until you turn it off.",
+            "Keys. Space, Up Arrow or Shift Tab tells you the infection and repeats what to type. In Stage 3, Tab spells the rest of the word, and Slash spells the whole word. Enter skips a briefing. Escape leaves with no penalty."
         ],
         // v3.146.0: The Core, the Engineering Deck boss.
         core: [

@@ -253,6 +253,7 @@ KC.hub = {
             if (item.type === "incinerator_mission" && !this.bossOpen(0)) return Object.assign({}, item, { label: item.label + " (locked)" });
             if (item.type === "comms_mission" && deckID === 1 && !this.bossOpen(1)) return Object.assign({}, item, { label: item.label + " (boss locked)" });
             if (item.type === "core_mission" && !this.bossOpen(2)) return Object.assign({}, item, { label: item.label + " (locked)" });
+            if (item.type === "virus_mission" && !this.bossOpen(3)) return Object.assign({}, item, { label: item.label + " (locked)" });
             return item;
         });
     },
@@ -277,6 +278,7 @@ KC.hub = {
         if (deckID === 0) return (recs["D00-INCINERATOR"] || {}).access_card === true;
         if (deckID === 1) return (recs["D01-COMMS"] || {}).badge === true;
         if (deckID === 2) return (recs["D02-CORE"] || {}).core_stability === true;
+        if (deckID === 3) return (recs["D03-VIRUS"] || {}).antivirus_patch === true;
         return false;
     },
     bossGoalMet: function(deckID) {
@@ -285,6 +287,7 @@ KC.hub = {
         if (deckID === 0) return this.HOME_ROW_GOAL.every(m => this.homeRowClears(m.id) >= this.HOME_ROW_NEEDED);
         if (deckID === 1) return ((recs["D01-MISSION-ACOUSTIC"] || {}).completions || 0) >= 3;
         if (deckID === 2) return this.numberCodeRuns() >= 3 && this.engineTuned();
+        if (deckID === 3) { const c = (recs["D03-SHIFT"] || {}).cleared || {}; return !!c.letters && !!c.names; }   // v3.149.0
         return false;
     },
     // v3.127.0 (Brian): the Garbage Deck boss opens after each standard game is
@@ -324,7 +327,8 @@ KC.hub = {
         const g = (GAME_DATA.deck_goals || {})[deckID] || {};
         const goal = deckID === 0 ? "finish System Override, Keyboard Commander and Data Dump twice each, on the Home Row, Medium length or longer"
                    : deckID === 1 ? "finish 3 rounds of Acoustic Analysis"
-                   : deckID === 2 ? "finish 3 Launch Codes runs on the Number Row or Numpad, and fully tune one Engine Tuning level" : "finish the special mission goal";
+                   : deckID === 2 ? "finish 3 Launch Codes runs on the Number Row or Numpad, and fully tune one Engine Tuning level"
+                   : deckID === 3 ? "clear Shift Change Level 1 and Level 2" : "finish the special mission goal";
         return `Locked. To open it, ${goal}, or pay a bribe of ${g.bribe} Data Blocks from the Deck status row.`;
     },
 
@@ -337,6 +341,7 @@ KC.hub = {
         if (item.type === "comms_mission") { this.enterCommsSetup(); return true; }
         if (item.type === "incinerator_mission") { this.enterIncinSetup(); return true; }
         if (item.type === "core_mission") { this.enterCoreSetup(); return true; }
+        if (item.type === "virus_mission") { this.enterVirusSetup(); return true; }
         if (item.type === "engine_mission") { this.enterEngineSetup(); return true; }
         if (item.type === "typetest_mission") { this.enterTypetestSetup(); return true; }
         if (item.type === "shift_mission") { this.enterShiftSetup(); return true; }
@@ -533,7 +538,7 @@ KC.hub = {
         ["Save and Exit", "art/rows/web/07_row_save_exit.jpg"],
         ["Call Commander Keyboard", "art/rows/web/08_row_call_commander.jpg"]
     ],
-    // v3.145.0: shown on a boss's results screen after a win. The last four wait for their bosses.
+    // v3.145.0: shown on a boss's results screen after a win. The last two wait for their bosses.
     VICTORY_IMAGES: {
         incinerator: "art/victories/web/09_win_incinerator.jpg",
         deiter: "art/victories/web/10_win_deiter.jpg",
@@ -1766,6 +1771,9 @@ KC.hub = {
             goalLines.push(`Launch Codes runs finished on the Number Row or Numpad: ${n} of 3.`);
             goalLines.push(`Engine Tuning, one level fully tuned: ${yes(this.engineTuned())}.`);
         } else if (deckID === 3) {
+            const r = recs["D03-VIRUS"] || {};
+            beaten = r.antivirus_patch === true;
+            talkLines.push(`Talk to Doctor Didja: ${yes(r.talked && r.talked.didja)}.`);
             const c = (recs["D03-SHIFT"] || {}).cleared || {};
             goalLines.push(`Shift Change, Level 1 cleared: ${yes(c.letters)}. Level 2 cleared: ${yes(c.names)}.`);
         } else if (deckID === 4) {

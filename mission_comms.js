@@ -49,7 +49,8 @@ window.GAME_DATA = window.GAME_DATA || {};
 GAME_DATA.comms_deckKeys = {
     0: "asdfghjkl",
     1: "qwertyuiopasdfghjkl",
-    2: "abcdefghijklmnopqrstuvwxyz"            // v3.146.0: Engineering, every letter
+    2: "abcdefghijklmnopqrstuvwxyz",           // v3.146.0: Engineering, every letter
+    3: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"   // v3.149.0: Medbay, capitals too
 };
 
 GAME_DATA.comms_conversations = {
@@ -176,6 +177,84 @@ GAME_DATA.comms_conversations = {
             bye: {
                 lines: [
                     ["V-Ger", "Earmuffs. Very wise. Go and steady the Core, cadet. Gently, but quickly. I will hold Fluffernaut. He will hold the toolbox."]
+                ],
+                end: true
+            }
+        }
+    },
+
+    // ------------------------------------------------------------------
+    // v3.149.0: Medbay Deck talking task before The Virus. Reached from The
+    // Virus's setup screen. `caps`: replies need their capital. The right
+    // word in small letters (or all capitals) gets a line from Didja and the
+    // question again; nothing is lost.
+    didja: {
+        id: "didja", name: "Doctor Didja Reboot", title: "Ship's Doctor", deck: 3, kind: "talk",
+        record: "D03-VIRUS", setup: "virus", caps: true,
+        start: "hello",
+        returnStart: "back",
+        learns: ["Hello", "Please", "Reboot", "Brave"],
+        small: [
+            ["Doctor Didja", "Small letters! That is how the virus talks! Once more, with a capital at the front."],
+            ["Doctor Didja", "I heard only whispering. Viruses whisper. The first letter must be big."]
+        ],
+        shout: ["Doctor Didja", "Why are we shouting? One capital, at the front. The rest, small."],
+        nodes: {
+            back: {
+                lines: [
+                    ["Doctor Didja", "Who is it? Oh, it is you. Type Words for a quick reminder, or Talk to hear it all again. With a capital, please. I am still nervous."]
+                ],
+                choices: [ { word: "Words", next: "words" }, { word: "Talk", next: "hello" } ]
+            },
+            words: {
+                lines: [
+                    ["Doctor Didja", "A quick reminder. The virus eats small letters. Capitals make it choke. Shift on the other hand, or I zap you, with love. Go, go."]
+                ],
+                end: true, reminder: true
+            },
+            hello: {
+                lines: [
+                    ["Doctor Didja", "Go away! There is nobody in here! This is an empty supply cupboard!"],
+                    ["Doctor Didja", "Wait. Are you a patient, or are you the virus? The virus only uses small letters. Polite people use a capital. Prove it. Type Hello, with a capital H, then press Enter."]
+                ],
+                answer: "Hello", next: "please",
+                right: [["Doctor Didja", "A capital H! Beautiful. You are not the virus."]]
+            },
+            please: {
+                lines: [
+                    ["Doctor Didja", "The virus is in my quarantine room. I rebooted it. It said thank you, that was very relaxing. What sort of monster enjoys a reboot?"],
+                    ["Doctor Didja", "I will open the door, but first, the password. It is the polite word. It starts with a capital P. Type it, then press Enter."]
+                ],
+                answer: "Please", next: "clue",
+                right: [["Doctor Didja", "Such manners. I have opened the door. One centimetre."]]
+            },
+            clue: {
+                lines: [
+                    ["Doctor Didja", "Now listen. The thing in quarantine keeps asking for Commander Keyboard, by name. It wants to know if he is feeling relaxed. And did he feed the fish."],
+                    ["Commander Keyboard", "What fish? Nobody said anything about fish."],
+                    ["Snippy", "The doctor did. Just now."],
+                    ["Commander Keyboard", "Bad line. Can't hear you. Crackle, crackle."],
+                    ["Doctor Didja", "Suspicious. He needs my best advice, the advice I give to everybody. You know what it is. Type it, with a capital R, then press Enter."]
+                ],
+                answer: "Reboot", next: "brave",
+                right: [["Doctor Didja", "Reboot! Ah. I feel better already."]]
+            },
+            brave: {
+                lines: [
+                    ["Doctor Didja", "Here is the medicine. The virus eats small letters like popcorn. But a capital is too big. It gets stuck, and the virus chokes. So somebody must go in there and type capitals at it."],
+                    ["Doctor Didja", "I would go myself, but I have no hands. How are you feeling, Brave or Sleepy? Type one, then press Enter."]
+                ],
+                choices: [ { word: "Brave", next: "bye" }, { word: "Sleepy", next: "sleepy" } ]
+            },
+            sleepy: {
+                lines: [
+                    ["Doctor Didja", "Sleepy? I prescribe a nap. Afterwards. First, the saving of the ship. Brave, or Sleepy?"]
+                ],
+                choices: [ { word: "Brave", next: "bye" }, { word: "Sleepy", next: "sleepy" } ]
+            },
+            bye: {
+                lines: [
+                    ["Doctor Didja", "Brave! Excellent. Go, go. Use the Shift key on the other hand. If you use the wrong one, I will zap you from in here, through the door, for your health. Good luck. I am closing the cupboard now."]
                 ],
                 end: true
             }
@@ -470,7 +549,7 @@ KC.handlers.comms = {
         }
 
         if (typeof e.key === "string" && e.key.length === 1 && /^[a-zA-Z]$/.test(e.key)) {
-            m._typeChar(e.key.toLowerCase());
+            m._typeChar(m.wantsCaps() ? e.key : e.key.toLowerCase());   // v3.149.0
             return;
         }
         if (typeof e.key === "string" && e.key.length === 1) e.preventDefault();
@@ -514,6 +593,11 @@ KC.mission.comms = {
      *  Lifecycle
      * ==================================================================== */
 
+    // v3.149.0: this talk's replies need their capital (Doctor Didja).
+    wantsCaps: function() {
+        return !!(this.conv && this.conv.caps === true);
+    },
+
     init: function(config) {
         this.stop();                                         // S3
         const all = GAME_DATA.comms_conversations || {};
@@ -530,6 +614,7 @@ KC.mission.comms = {
         this.asked       = 0;
         this.firstTry    = 0;
         this.totalMisses = 0;
+        this.caseSlips   = 0;
         this.outcome     = null;
         this.resultLines = null;
         this.state       = "IDLE";
@@ -546,7 +631,7 @@ KC.mission.comms = {
         }
         // v3.67.0: Deiter has his own music; the Snippy talk keeps the Incinerator's.
         if (KC.bgm && KC.bgm.switchToStyle) {
-            const style = { deiter: "deiter", snippy: "incinerator", vger: "sequence" }[this.conv.id] || "comms";
+            const style = { deiter: "deiter", snippy: "incinerator", vger: "sequence", didja: "shift" }[this.conv.id] || "comms";
             KC.bgm.switchToStyle(style);
         }
         // Return visit (Brian, 2026-12-07): a crew member already talked to
@@ -590,6 +675,7 @@ KC.mission.comms = {
         // v3.65.0: a talk reached from another mission's setup goes back there.
         if (this.conv && this.conv.setup === "incinerator" && KC.hub && KC.hub.enterIncinSetup) { KC.hub.enterIncinSetup(true); return; }
         if (this.conv && this.conv.setup === "core" && KC.hub && KC.hub.enterCoreSetup) { KC.hub.enterCoreSetup(true); return; }
+        if (this.conv && this.conv.setup === "virus" && KC.hub && KC.hub.enterVirusSetup) { KC.hub.enterVirusSetup(true); return; }
         if (KC.hub && KC.hub.enterCommsSetup)     KC.hub.enterCommsSetup(true);
     },
 
@@ -700,7 +786,7 @@ KC.mission.comms = {
     _cue: function() {
         if (!this.node) return "";
         if (Array.isArray(this.node.choices)) {
-            const words = this.node.choices.map(c => c.word);
+            const words = this.node.choices.map(c => this._sayWord(c.word));
             return `Type ${words.slice(0, -1).join(", ")}, or ${words[words.length - 1]}.`;
         }
         if (typeof this.node.answer === "string" && this.conv.kind === "boss" && this.strikes > 0) {
@@ -759,11 +845,18 @@ KC.mission.comms = {
 
     _submit: function() {
         this._clearIdle();
-        const typed = this.buffer.trim().toLowerCase();
+        const typed = this.wantsCaps() ? this.buffer.trim() : this.buffer.trim().toLowerCase();
         if (typed === "") {
             this._say("Type your reply first, then press Enter. Space repeats the question.");
             this._armIdle(this.IDLE_FIRST_MS);
             return;
+        }
+
+        // v3.149.0: the right word without its capital is not a miss.
+        if (this.wantsCaps()) {
+            const words = this._replyWords();
+            const near = words.find(w => w.toLowerCase() === typed.toLowerCase());
+            if (near && words.indexOf(typed) === -1) { this._onWrongCase(typed, near); return; }
         }
 
         // Choice node: any listed word moves on.
@@ -816,7 +909,33 @@ KC.mission.comms = {
     },
 
     _spell: function(word) {
+        if (this.wantsCaps()) return word.split("").map(ch => /[A-Z]/.test(ch) ? `cap ${ch}` : ch.toUpperCase()).join(", ");
         return word.toUpperCase().split("").join(" ");
+    },
+
+    // v3.149.0: "cap Hello" where the capital matters.
+    _sayWord: function(word) {
+        return (this.wantsCaps() && /^[A-Z]/.test(word)) ? `cap ${word}` : word;
+    },
+
+    // v3.149.0: right word, wrong case. Didja complains, then which Shift.
+    _onWrongCase: function(typed, word) {
+        const tok = this._newToken();
+        this._knock();
+        this.buffer = "";
+        if (KC.input && KC.input.flush) KC.input.flush();
+        this._render();
+        const shout = typed.length > 1 && typed === typed.toUpperCase();
+        const n = this.caseSlips;
+        this.caseSlips += 1;
+        const small = this.conv.small;
+        const hint = `Type ${this._sayWord(word)}. Hold ${KC.mission.shift.shiftFor(word[0])} for the ${word[0]}.`;
+        const done = () => {
+            if (this.dictationId !== tok) return;            // S2
+            this._armIdle(this.IDLE_FIRST_MS);
+        };
+        if (shout) this._playLine(this.conv.shout, "shout", 0, hint, tok, done);
+        else this._playLine(small[n % small.length], "small", n % small.length, hint, tok, done);
     },
 
     // Choice node miss: the choices again; from the 2nd miss, spelled.
@@ -830,7 +949,7 @@ KC.mission.comms = {
         this._render();
         let msg = `You typed ${typed}. ${this._cue()}`;
         if (this.misses >= 2) {
-            msg = `You typed ${typed}. Choose one: ` + this.node.choices.map(c => `${c.word}, spelled ${this._spell(c.word)}`).join(". Or ") + ".";
+            msg = `You typed ${typed}. Choose one: ` + this.node.choices.map(c => `${this._sayWord(c.word)}, spelled ${this._spell(c.word)}`).join(". Or ") + ".";
         }
         this._say(msg);
         this._armIdle(this.IDLE_FIRST_MS);
@@ -858,7 +977,7 @@ KC.mission.comms = {
             return;
         }
         if (this.misses === 2) {
-            this._say(`You typed ${typed}. The word starts with ${word[0].toUpperCase()}, and has ${word.length} letters.`);
+            this._say(`You typed ${typed}. The word starts with ${this.wantsCaps() ? "cap " : ""}${word[0].toUpperCase()}, and has ${word.length} letters.`);
         } else {
             this._say(`You typed ${typed}. The word is ${word}, spelled ${this._spell(word)}. Type ${word} and press Enter.`);
         }
@@ -1092,7 +1211,7 @@ KC.mission.comms = {
         const said = this.node.lines.map(l => `${l[0].toUpperCase()}: ${l[1]}`).join("\n\n");
         let foot = "";
         if (this.node.end === true) foot = "";
-        else if (Array.isArray(this.node.choices)) foot = `CHOICES: ${this.node.choices.map(c => c.word.toUpperCase()).join(" / ")}`;
+        else if (Array.isArray(this.node.choices)) foot = `CHOICES: ${this.node.choices.map(c => this.wantsCaps() ? c.word : c.word.toUpperCase()).join(" / ")}`;
         else foot = "REPLY WITH ONE WORD";
         const strikes = (this.conv.kind === "boss") ? `   STRIKES ${this.strikes}/${this.conv.strikes}` : "";
         const box = (this.node.end === true) ? "" : `\n\n${foot}${strikes}\n> ${this.buffer}_\n\n[Type a word, Enter to send, Space or Up Arrow to repeat the question, Tab for the choices, Slash to spell, Esc to leave]`;
