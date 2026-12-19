@@ -191,7 +191,7 @@ It plays the first time you start the boss. Enter skips a line. It has its own s
 5. Is it OK to build the fight first, and the credits and Archive teaser right after your test?
 6. Who should be named in the credits? This can wait until step 3.
 
-## Revision 2, after Brian's test of v3.158.0 (19 December 2026): proposal, not approved
+## Revision 2, after Brian's test of v3.158.0 (19 December 2026): approved and built in v3.159.0
 
 **What Brian said:** too easy at times. Use the standard missions' mechanics: System Override for stage 1, then the next two. No key sets limited to one row. Interception for symbols. In the sentences he forgot words or got lost, so consider Belle reading each word. More numbers, as 4-digit codes, not six digits in two groups. A voice row here, and on every setup screen that borrows the voice from another mission.
 
@@ -207,7 +207,7 @@ It plays the first time you start the boss. Enter skips a line. It has its own s
 | 6 | The Final Suggestion | sentences, then No. and the ship's name | everything, with capitals and punctuation |
 
 - Stage 5 replaces The Whole Fleet. The one-row waves, the six-digit code and the Medbay names go.
-- Sentences: the whole line once, then each word as the player reaches it, with "cap" and punctuation. The meter waits while a word is said. Six sentences in place of nine.
+- Sentences: the whole line once, then each word as the player reaches it, with "cap" and punctuation. The meter waits while a word is said. All nine sentences stay (Brian: this is the last boss fight for keys before Shortcut Safari, so he does not mind that it takes longer).
 - Difficulty: aim for a player who just passed the typing test to be shut down two or three times in a win (v3.158.0 simulated at about once every two wins). The harder options stay.
 - Target voice row (Belle, Amelia, screen reader), remembered per mission, on The Final Exam and The Advance Guard (borrows from Interception). The Virus borrows Belle or screen reader from Shift Change, so it gets its own row too. No other setup screen borrows a voice.
-- None of the 41 words in the nine sentences has a recording, so Belle cannot read them until they are made.
+- Belle's sentences and words are recorded (561 credits): `audio/mg_final`. The crew's dialog waits for his next test.

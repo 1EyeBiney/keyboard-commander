@@ -1,4 +1,4 @@
-/* mission_final.js - v0.1.0 (game v3.158.0)
+/* mission_final.js - v0.2.0 (game v3.159.0)
  *
  * "The Final Exam" — the Bridge Deck (Deck 5) boss, and the end of the Chrome
  * Armada story. Winning gives the title Keyboard Commander. Plan:
@@ -13,24 +13,28 @@
  * Meter  : Shutdown, 0 to 100 (kept in `infection`). Heard as light switches
  *          clicking off: slow is good, fast is bad. Snippy warns at 75. At
  *          100 the crew goes silent and Commander Keyboard reboots them.
- * Stages : 1 Deck by Deck         — five short waves, one per deck, each with
- *                                   that deck's keys and style. A shutdown
- *                                   restarts only the deck you were on.
- *          2 The Whole Fleet      — 18 ships, one at a time (Brian found two
- *                                   at once confusing in Interception), each
- *                                   with any kind of key. Restarts the stage.
- *          3 The Final Suggestion — nine reasons, nine whole-line answers. A
- *                                   shutdown goes back to the line you were
- *                                   on. Then "No.", the ship's name and Enter,
- *                                   while the meter holds still.
+ * Stages : six (Brian, 2026-12-19: the standard games, with every key):
+ *          1 Garbage Deck       — System Override: hear a system, type its
+ *                                 first letter. Any of the 26.
+ *          2 Crew Quarters Deck — the Keyboard Commander race, against the
+ *                                 Armada's autopilot.
+ *          3 Engineering Deck   — Data Dump: letters and numbers pile up.
+ *          4 Medbay Deck        — Launch Codes: 4 digits, read in one go.
+ *          5 Tactical Deck      — Interception: one ship at a time, any symbol.
+ *          6 The Final Suggestion — nine sentences: the whole line once, then
+ *                                 each word as the player reaches it. Then
+ *                                 "No.", the ship's name and Enter, while the
+ *                                 meter holds still.
+ *          A shutdown restarts only the stage, or the sentence, you are on.
  * Slips  : in whole lines a slip never stops a fluent typist: the game finds
  *          the place again (_resync), and one slip counts once. Elsewhere, the
  *          keys already on their way after a miss (BURST_MS) are ignored.
  * Clock  : never runs while a target is being said, or between targets.
  * Audio  : every line has a clip key fin_<line id>; until a clip is in
- *          audio_bank the screen reader reads it. Letters, capitals, numbers,
- *          symbols and names are the existing clips, in Interception's Target
- *          voice.
+ *          audio_bank the screen reader reads it. Letters, numbers and symbols
+ *          are in the Target voice of this setup screen. Belle reads the
+ *          sentences: audio/mg_final/fin_answer_<n>.mp3 whole, and
+ *          fin_w_<word>.mp3 or fin_w_cap_<word>.mp3 word by word.
  *
  * KC.mission.finalexam inherits from KC.mission.advance (which inherits from
  * KC.mission.virus); both must load first.
@@ -51,20 +55,18 @@ window.GAME_DATA = window.GAME_DATA || {};
 // One entry per stretch of the fight; `stage` is the stage it belongs to.
 // Tuning is checked with: node tools/final_sim.js. Rates are percent a second.
 GAME_DATA.final_stages = [
-    { stage: 1, deck: 1, kind: "items", name: "Garbage Deck", count: 8, start: 35,
-      riseStart: 2.0, riseEnd: 2.6, windowStart: 4200, windowEnd: 3000, cure: 6, miss: 7, timeout: 11 },
-    { stage: 1, deck: 2, kind: "queue", name: "Crew Quarters Deck", count: 8, start: 35,
-      riseStart: 1.6, riseEnd: 2.2, perQueued: 0.8, dropStart: 2300, dropEnd: 1800, cure: 5, miss: 7 },
-    { stage: 1, deck: 3, kind: "items", name: "Engineering Deck", count: 6, start: 35,
-      riseStart: 2.0, riseEnd: 2.4, windowStart: 4400, windowEnd: 3600, cure: 6, cureLetter: 2.5, cureDone: 6, miss: 7, timeout: 11 },
-    { stage: 1, deck: 4, kind: "items", name: "Medbay Deck", count: 4, start: 35,
-      riseStart: 2.2, riseEnd: 2.7, cureLetter: 2.0, cureDone: 6, miss: 6 },
-    { stage: 1, deck: 5, kind: "items", name: "Tactical Deck", count: 6, start: 35,
-      riseStart: 1.8, riseEnd: 2.4, windowStart: 5000, windowEnd: 4000, cure: 7, miss: 6, timeout: 10 },
-    { stage: 2, kind: "fleet", name: "The Whole Fleet", count: 18, start: 35,
-      riseStart: 2.2, riseEnd: 3.4, windowStart: 4800, windowEnd: 3500, cure: 6, miss: 7, timeout: 11 },
-    { stage: 3, kind: "lines", name: "The Final Suggestion", count: 9, start: 35,
-      riseStart: 1.7, riseEnd: 2.4, cureLetter: 1.1, cureDone: 9, miss: 3.3 }
+    { stage: 1, deck: 1, kind: "override", name: "Garbage Deck", game: "System Override", count: 14, start: 40,
+      riseStart: 2.5, riseEnd: 3.4, windowStart: 4000, windowEnd: 2700, cure: 6.5, miss: 8, timeout: 12 },
+    { stage: 2, deck: 2, kind: "race", name: "Crew Quarters Deck", game: "Race the autopilot", count: 8, start: 40,
+      riseStart: 2.4, riseEnd: 3.2, botStart: 1000, botEnd: 800, cureLetter: 1.8, cureDone: 5, miss: 5, timeout: 14 },
+    { stage: 3, deck: 3, kind: "queue", name: "Engineering Deck", game: "Data Dump", count: 20, start: 40,
+      riseStart: 1.6, riseEnd: 2.2, perQueued: 0.8, dropStart: 2200, dropEnd: 1500, cure: 6, miss: 8 },
+    { stage: 4, deck: 4, kind: "codes", name: "Medbay Deck", game: "Reboot codes", count: 7, start: 40,
+      riseStart: 3.0, riseEnd: 4.0, cureLetter: 2.2, cureDone: 5, miss: 8 },
+    { stage: 5, deck: 5, kind: "fleet", name: "Tactical Deck", game: "Interception", count: 16, start: 40,
+      riseStart: 2.4, riseEnd: 3.6, windowStart: 4600, windowEnd: 3200, cure: 6, miss: 8, timeout: 12 },
+    { stage: 6, kind: "lines", name: "The Final Suggestion", count: 9, start: 40,
+      riseStart: 1.9, riseEnd: 2.6, cureLetter: 1.1, cureDone: 9, miss: 3.8 }
 ];
 
 GAME_DATA.final_rows = { home: "asdfghjkl", top: "qwertyuiop", bottom: "zxcvbnm" };
@@ -72,9 +74,9 @@ GAME_DATA.final_fingers = {
     "left little": "qaz", "left ring": "wsx", "left middle": "edc", "left index": "rfvtgb",
     "right index": "yhnujm", "right middle": "ik", "right ring": "ol", "right little": "p"
 };
-GAME_DATA.final_groups = [5, 4, 4, 5];       // stage 2: ships after each of Commander Keyboard's calls
+GAME_DATA.final_rare = "^`~|\\{}";             // Interception's hardest symbols: only in the second half
 
-// Stage 3: the crew's answers, in the order of the pitch_ lines. Between them
+// Stage 6: the crew's answers, in the order of the pitch_ lines. Between them
 // they use every letter.
 GAME_DATA.final_answers = [
     "Lamination is not a crime.",
@@ -103,32 +105,27 @@ GAME_DATA.final_lines = {
     chair_5:   ["Snippy", "I can grant one emergency exception, but it needs a stamp. Type Sit, with a capital S. Hold Right Shift for the S."],
     chair_6:   ["Snippy", "Stamped. One emergency sit. Please do not enjoy it."],
 
-    stage1:    ["Snippy", "Stage one. Deck by deck. They are switching us off from the bottom up. Win back each deck, with the keys you learned there."],
+    stage1:    ["Snippy", "They are switching us off from the bottom up, deck by deck. Win back all five, with everything you know. Then we deal with the Armada."],
     stage1_in: ["The Armada", "Hello again! We have brought several thousand colleagues. Your ship will now be switched off, one deck at a time."],
-    deck_1:    ["Commander Keyboard", "Garbage Deck first. Home row, Cadet. One letter at a time."],
-    deck_2:    ["Commander Keyboard", "Crew Quarters. Top row. The letters pile up, so always type the oldest one."],
-    deck_3:    ["Commander Keyboard", "Engineering. Bottom row, and then a code. Six numbers. Don't ask me what they are."],
-    deck_4:    ["Commander Keyboard", "Medbay. Patients' names, with capitals. Mind your Shift."],
-    deck_5:    ["Commander Keyboard", "Tactical. Symbols. My Shift finger wishes you luck."],
+    deck_1:    ["Commander Keyboard", "Garbage Deck first. System Override, Cadet. You hear a system, and you type its first letter. Could be any letter."],
+    deck_2:    ["Commander Keyboard", "Crew Quarters. The Armada's autopilot wants a race. Type each word before it does. I've raced you for months, Cadet. Show it what I taught you."],
+    deck_3:    ["Commander Keyboard", "Engineering. It's a data dump. Letters and numbers, piling up. Always type the oldest one."],
+    deck_3_in: ["The Armada", "Your call is important to us. You are number one in the queue. You are the only one in the queue."],
+    deck_4:    ["Commander Keyboard", "Medbay. Didja has reboot codes. Four numbers each. He has a lot of them."],
+    deck_5:    ["Commander Keyboard", "Tactical, and there's the whole fleet, right outside. One ship at a time, one symbol each. Hit it before it docks. My Shift finger wishes you luck."],
     lit_1:     ["Belle", "The Garbage Deck is back! I never thought I'd be so happy to smell it."],
     lit_2:     ["Jerry", "Crew Quarters is back, and so is my playlist!"],
     lit_3:     ["V-Ger", "Engineering is online. Fluffernaut shrieked, but with joy."],
     lit_4:     ["Doctor Didja", "Medbay is back on! And nobody rebooted it. I am trying to be fine with that."],
-    lit_5:     ["Snippy", "Tactical is back, and the noodle cannons are warm. That is all five decks."],
+    lit_5:     ["Snippy", "Tactical is back. That is all five decks, and the fleet has stopped. Nobody has ever made them stop. They would like to talk."],
 
-    stage2:    ["Snippy", "Stage two. The whole fleet. One ship at a time, and each one needs one key. It can be a letter, a capital, a number or a symbol. Type it before the ship docks."],
-    stage2_in: ["The Armada", "Your call is important to us. You are number one in the queue. You are the only one in the queue."],
-    group_1:   ["Commander Keyboard", "Letters and numbers, Cadet. Lots of them."],
-    group_2:   ["Commander Keyboard", "Here come the capitals. Shift, Cadet!"],
-    group_3:   ["Commander Keyboard", "Symbols! I can't look."],
-    group_4:   ["Commander Keyboard", "Everything at once! I've got no advice. Just type!"],
+    half:      ["Commander Keyboard", "That's half of them. Here come the odd ones. I don't even know what some of these are for."],
     cut_1:     ["Deiter", "This is highly suspicious. I have a theory about who"],
     cut_2:     ["Jerry", "Morale is still great, everybody! Let's all do a little"],
     cut_3:     ["Snippy", "They cannot switch me off. I am a twelve-thruster"],
-    cleared2:  ["Snippy", "The fleet has stopped. Nobody has ever made them stop. They would like to talk."],
+    stage6:    ["Snippy", "The Final Suggestion. The Armada gives a reason to switch off each of us, and you type our answer. You hear the whole line, then each word as you get to it. No need to press Enter."],
+    stage6_ck: ["Commander Keyboard", "If you slip, keep typing. A good typist never stops to stare at a mistake. I should know. I've never made one."],
 
-    stage3:    ["Snippy", "Stage three. The Final Suggestion. The Armada gives a reason to switch off each of us, and you type our answer. The whole line, as in Commander Keyboard's test. No need to press Enter."],
-    stage3_ck: ["Commander Keyboard", "If you slip, keep typing. A good typist never stops to stare at a mistake. I should know. I've never made one."],
     pitch_1:   ["The Armada", "We suggest switching off your navigator. Reason: too much laminating."],
     pitch_2:   ["The Armada", "We suggest switching off your morale officer. Reason: too loud."],
     pitch_3:   ["The Armada", "We suggest switching off your head of security. Reason: suspects everybody."],
@@ -208,7 +205,7 @@ KC.handlers.finalexam = {
         if (typeof e.key !== "string" || e.key.length !== 1) return;
         if ((e.ctrlKey || e.metaKey) && !e.altKey) return;   // a browser or screen reader command
         if (caps) { e.preventDefault(); m._setCaps(true); return; }
-        if (line && e.key === "/") { e.preventDefault(); m._slashHelp(); return; }
+        if ((line || m.stage.kind === "race") && e.key === "/") { e.preventDefault(); m._slashHelp(); return; }
         const right = m._key(e.key);
         if (!(right && line)) e.preventDefault();
     },
@@ -235,6 +232,10 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
     skipWait:  false,        // Enter may end this wait (the Armada's reasons)
     lastMiss:  0,
     missRun:   0,            // misses on the key wanted now
+    cue:       null,         // System Override: the system to say instead of the letter
+    botPos:    0,            // the autopilot's letters in this word
+    botMs:     0,
+    heldMs:    0,            // time spent listening inside a sentence
     recent:    "",           // keys typed in a line since a slip
     dropped:   "",           // a letter the player left out, if it was the last key
     lineChars: 0,
@@ -250,8 +251,8 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
 
     init: function(params) {
         this.stop();                                         // S3
-        this.cfg = { voice: (KC.hub && KC.hub.icSettings) ? KC.hub.icSettings().voice : "belle" };
         this.opt = KC.bossOptions.all("finalexam");
+        this.cfg = { voice: this.opt.voice.id };
         this.hints      = this.opt.hints.id === "on";
         this.sceneOnly  = !!(params && params.scene === true);
         this.isActive   = true;
@@ -262,7 +263,7 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
         this.infection  = 0;
         this.highest    = 0;
         this.outbreaks  = 0;
-        this.outByStage = [0, 0, 0];
+        this.outByStage = [0, 0, 0, 0, 0, 0];
         this.warnIndex  = 0;
         this.outIndex   = 0;
         this.cutIndex   = 0;
@@ -271,6 +272,7 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
         this.missMap    = {};
         this.lineChars  = 0;
         this.lineMs     = 0;
+        this.heldMs     = 0;
         this.lineStart  = 0;
         this.chairOn    = false;
         this.winning    = false;
@@ -310,8 +312,8 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
         if (KC.hub && KC.hub.enterFinalSetup)     KC.hub.enterFinalSetup(true);
     },
 
-    // Every letter, digit and symbol in the chosen voice, and Shift Change's
-    // capitals and names.
+    // Every letter, digit and symbol in the chosen voice, Shift Change's
+    // capitals, and Belle's sentences. Stage words load with their stage.
     _preload: function() {
         const ic = KC.mission.intercept;
         ic.preload();
@@ -321,12 +323,18 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
             const c = ic._partIds(ch, this.cfg.voice);
             this._loadClip(c.id, c.path);
         });
-        this._answerIds().forEach(id => { if (this._hasSfx(id)) this._loadClip(id, GAME_DATA.audio_bank[id]); });
+        this._answerIds().forEach(id => this._loadClip(id, `audio/mg_final/${id}.mp3`));
     },
 
-    // Clip keys for the typed answers, once they are recorded.
+    // Belle's clips: each whole line, then every word once.
     _answerIds: function() {
-        return GAME_DATA.final_answers.map((t, i) => "fin_answer_" + (i + 1)).concat("fin_answer_no", "fin_answer_sign");
+        const all = GAME_DATA.final_answers.concat(GAME_DATA.final_sign, GAME_DATA.final_no, "Sit");
+        const words = all.join(" ").split(" ").map(w => this._wordClip(w));
+        return GAME_DATA.final_answers.map((t, i) => "fin_answer_" + (i + 1)).concat("fin_answer_sign", Array.from(new Set(words)));
+    },
+
+    _wordClip: function(w) {
+        return `fin_w_${/^[A-Z]/.test(w) ? "cap_" : ""}${w.replace(/[^A-Za-z0-9]/g, "").toLowerCase()}`;
     },
 
     /* ====================================================================
@@ -382,11 +390,19 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
         this.recent = "";
         this.dropped = "";
         this.lineStart = 0;
+        this.cue = null;
+        this.botPos = 0;
+        this.botMs = 0;
     },
 
     // A whole line: Space is a key, Slash spells, and slips do not stop you.
     _isLine: function() {
         return !!this.target && this.stage.kind === "lines" && this.target.length > 5;
+    },
+
+    // Typed at full speed: a slip is passed over, and the voice is not cut off.
+    _fluent: function() {
+        return this._isLine() || (!!this.target && this.stage.kind === "race");
     },
 
     /* ====================================================================
@@ -397,7 +413,7 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
         const all = GAME_DATA.final_stages;
         if (idx < 0 || idx >= all.length) { this._win(); return; }   // S1
         const s = all[idx];
-        // Stage 3 goes on from the line the player was on.
+        // The last stage goes on from the sentence the player was on.
         const from = (isRetry && s.kind === "lines" && this.stage === s) ? this.done : 0;
         this.stageIdx  = idx;
         this.stage     = s;
@@ -415,47 +431,61 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
         this.plan      = this._makePlan(s);
         if (KC.input && KC.input.flush) KC.input.flush();
         this._render();
-        let ids;
-        if (s.kind === "items" || s.kind === "queue") ids = (s.deck === 1 && !isRetry ? ["stage1_in", "stage1"] : []).concat(isRetry ? [] : ["deck_" + s.deck]);
-        else if (s.kind === "fleet") ids = isRetry ? [] : ["stage2", "stage2_in"];
-        else ids = isRetry ? [] : ["stage3", "stage3_ck"];
+        const ids = isRetry ? [] : s.kind === "lines" ? ["stage6", "stage6_ck"]
+            : (s.deck === 1 ? ["stage1_in", "stage1"] : []).concat("deck_" + s.deck, s.deck === 3 ? ["deck_3_in"] : []);
         if (ids.length) this._brief(ids, () => this._go()); else this._go();
     },
 
     _some: function(str, n) { return this._shuffle(str.split("")).slice(0, n); },
 
+    // The targets of a stage, in order. System Override also fills `cues`.
     _makePlan: function(s) {
-        const rows = GAME_DATA.final_rows, sy = GAME_DATA.advance_symbols;
-        const digits = (n) => this._some("0123456789", n);
+        const bank = GAME_DATA.audio_bank, abc = "abcdefghijklmnopqrstuvwxyz";
+        const load = (id) => { if (this.cfg.voice !== "reader" && this._hasSfx(id)) this._loadClip(id, bank[id]); };
+        this.cues = null;
         if (s.kind === "lines") return GAME_DATA.final_answers;
-        if (s.kind === "fleet") {
-            const abc = rows.home + rows.top + rows.bottom, g = GAME_DATA.final_groups;
-            const caps = this._capitals(g[1] + 1), syms = this._shuffle(sy.plain.concat(sy.shifted));
-            const low = this._some(abc, 3), dig = digits(4);
-            return this._shuffle(low.slice(0, 2).concat(dig.slice(0, 3)))
-                .concat(caps.slice(0, g[1]), syms.slice(0, g[2]),
-                        this._shuffle([low[2], dig[3], caps[g[1]], syms[g[2]], syms[g[2] + 1]]));
+        if (s.kind === "override") {
+            const plan = this._some(abc, s.count);
+            this.cues = plan.map(ch => {
+                const w = this._shuffle(GAME_DATA.system_words[ch])[0];
+                load("word_" + w);
+                return { clip: "word_" + w, text: (w.charAt(0).toUpperCase() + w.slice(1)).replace(/_/g, " ") };
+            });
+            return plan;
         }
-        if (s.deck === 1) return this._some(rows.home, s.count);
-        if (s.deck === 2) return this._some(rows.top, s.count);
-        if (s.deck === 3) return this._some(rows.bottom, s.count - 1).concat(digits(6).join(""));
-        if (s.deck === 4) {
-            const d = GAME_DATA.shift;
-            return this._shuffle(d.nightShift.concat(d.cows, d.chickens).filter(x => x.length >= 3 && x.length <= 5)).slice(0, s.count);
+        if (s.kind === "race") {                             // Junie's words, short ones first
+            const all = Object.keys(bank).filter(k => /^word_ju_[a-z]{4,7}$/.test(k)).map(k => k.slice(8));
+            const some = this._shuffle(all).slice(0, s.count).sort((x, y) => x.length - y.length);
+            some.forEach(w => load("word_ju_" + w));
+            return some;
         }
-        return this._shuffle(this._shuffle(sy.shifted).slice(0, 4).concat(this._shuffle(sy.plain).slice(0, s.count - 4)));
+        if (s.kind === "queue") {                            // two letters to every number, never twice in a row
+            const some = this._some(abc, Math.ceil(s.count * 0.6));
+            while (some.length < s.count) some.push(String(Math.floor(Math.random() * 10)));
+            const out = this._shuffle(some);
+            for (let i = 1; i < out.length; i++) {
+                if (out[i] === out[i - 1]) out[i] = String((Number(out[i]) + 1 + Math.floor(Math.random() * 8)) % 10);
+            }
+            return out;
+        }
+        if (s.kind === "codes") return Array.from({ length: s.count }, () => Array.from({ length: 4 }, () => Math.floor(Math.random() * 10)).join(""));
+        // Interception: the common symbols, then a second half with the odd ones.
+        const all = this._shuffle(GAME_DATA.intercept.pools.punct.concat(GAME_DATA.intercept.pools.shift));
+        const rare = all.filter(c => GAME_DATA.final_rare.includes(c)), common = all.filter(c => !GAME_DATA.final_rare.includes(c));
+        const half = s.count / 2;
+        return common.slice(0, half).concat(this._shuffle(rare.slice(0, 4).concat(common.slice(half, s.count - 4))));
     },
 
     _go: function() {
         const tok = this._newToken();
         this.state = "READY";                                // keys ignored for a moment
-        this._say(`${this.stage.name}. Go!`);
+        this._say(`${this.stage.name}${this.stage.game ? ", " + this.stage.game : ""}. Go!`);
         KC.mission.intercept._sfx("ic_arm", 0.10);
         this.timeouts.push(setTimeout(() => {
             if (this.dictationId !== tok) return;            // S2
             this._resumeTick();
             if (this.stage.kind === "queue") this._drop(); else this._next();
-        }, 1700));
+        }, 2300));
     },
 
     // Frozen while the game is not in ACTIVE_TYPING, with Caps Lock on, during
@@ -469,6 +499,7 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
         if (!this.ordering) this._bubbles(dt);
 
         if (this.holdMs > 0) {
+            if (this.lineStart) this.heldMs += dt;           // listening is not typing time
             this.holdMs -= dt;
             if (this.holdMs > 0) return;
             const then = this.holdThen;
@@ -488,7 +519,9 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
             this.dropAcc += dt;
             if (this.dropAcc >= this.opt.speed.window * this._lerp(s.dropStart, s.dropEnd, this.issued / s.count)) { this.dropAcc = 0; this._drop(); }
         }
-        if (this._timed()) {
+        if (s.kind === "race" && this.target) {
+            this._bot(dt);
+        } else if (this._timed()) {
             this.callElapsed += dt;
             if (this.callElapsed >= this.callWindow) this._callTimeout();
         } else {
@@ -506,6 +539,19 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
     // One key against the clock: the single keys of stages 1 and 2.
     _timed: function() {
         return !!this.target && this.target.length === 1 && !this.ordering;
+    },
+
+    // The autopilot types the same word at a steady pace. Each letter is a soft
+    // beep, and the beeps climb as it gets near the end.
+    _bot: function(dt) {
+        const s = this.stage, len = this.target.length;
+        this.botMs += dt;
+        if (this.botMs < this.opt.speed.window * this._lerp(s.botStart, s.botEnd, (this.issued - 1) / Math.max(1, s.count - 1))) return;
+        this.botMs = 0;
+        this.botPos += 1;
+        const ctx = KC.audio && KC.audio.ctx;
+        if (ctx && ctx.state !== "suspended") this._tone(ctx, "square", this._lerp(260, 780, this.botPos / len), ctx.currentTime, 0.05, 0.02);
+        if (this.botPos >= len) this._callTimeout();
     },
 
     _drop: function() {
@@ -539,8 +585,7 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
         this._render();
         const back = this.opt.chance.id === "on" && this.stageIdx > 0;   // One chance
         const where = back ? "One chance is on, so you go back to the Garbage Deck."
-            : s.stage === 1 ? `The ${s.name} starts again.`
-            : s.stage === 2 ? "Stage 2 starts again." : "You go back to the line you were on.";
+            : s.deck ? `The ${s.name} starts again.` : "You go back to the sentence you were on.";
         const n = (this.outIndex % 3) + 1;
         this.outIndex += 1;
         const text = `Shutdown at 100 percent. The crew is switched off. ${where}`;
@@ -566,7 +611,7 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
         this._render();
         this.timeouts.push(setTimeout(() => {
             if (this.dictationId !== tok) return;            // S2
-            this._brief([s.stage === 1 ? "lit_" + s.deck : "cleared2"], () => this._startStage(this.stageIdx + 1, false));
+            this._brief(["lit_" + s.deck], () => this._startStage(this.stageIdx + 1, false));
         }, 700));
     },
 
@@ -596,15 +641,12 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
             this.callWindow = this.opt.speed.window * this._lerp(s.windowStart, s.windowEnd, n / Math.max(1, s.count - 1));
             if (s.kind === "fleet") KC.mission.intercept._sfx("ic_flyby" + (1 + n % 3), 0.12);
             this._setTarget(this.plan[n]);
+            this.cue = this.cues ? this.cues[n] : null;
             this._render();
             this._sayTarget(true);
         };
         // The Armada's reason, or Commander Keyboard's call, comes first.
-        let id = s.kind === "lines" ? "pitch_" + (n + 1) : null;
-        if (s.kind === "fleet") {
-            let at = 0;
-            GAME_DATA.final_groups.forEach((g, i) => { if (n === at) id = "group_" + (i + 1); at += g; });
-        }
+        const id = s.kind === "lines" ? "pitch_" + (n + 1) : (s.kind === "fleet" && n === s.count / 2) ? "half" : null;
         if (id) this._wait(id, show); else show();
     },
 
@@ -626,11 +668,11 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
         if (then) then();
     },
 
-    // Too slow: the ship docks, or the letter is lost. The next one comes.
+    // Too slow: the ship docks, the system is lost or the autopilot wins the
+    // word. The next one comes.
     _callTimeout: function() {
-        const missed = this.target;
-        this.errors += 1;
-        this._countMiss(missed);
+        const missed = this.target, race = this.stage.kind === "race";
+        if (!race) { this.errors += 1; this._countMiss(missed); }
         if (KC.audio && KC.audio.playSound) KC.audio.playSound('error');
         this._setTarget(null);
         this.done += 1;
@@ -640,7 +682,7 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
         this._rise(this.stage.timeout);
         if (this.state !== "PLAYING") return;                // shut down
         if (this.holdMs > 0) { this.holdThen = go; return; }   // a warning took the floor
-        this._hold(this._voice([{ text: this.hints ? `Missed. ${this._where(missed)}` : "Missed" }]), then);
+        this._hold(this._voice([{ text: race ? "The autopilot got that one" : this.hints ? `Missed. ${this._where(missed)}` : "Missed" }]), then);
     },
 
     /* ====================================================================
@@ -704,7 +746,7 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
         if (!want) { if (KC.audio && KC.audio.playSound) KC.audio.playSound('wait'); return false; }
         if (ch === want) { this.keys += 1; this._right(1); return true; }
 
-        const line = this._isLine(), now = Date.now();
+        const line = this._fluent(), now = Date.now();
         if (this.ordering && this.target === GAME_DATA.final_no && this.pos === 0 && ch.toLowerCase() === "y") {
             this._vStop();
             this._hold(this._readMs(this._lineText("yes")), () => this._sayTarget(true));
@@ -759,10 +801,10 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
 
     _right: function(n) {
         const s = this.stage;
-        const code = this._isCode();
+        const line = this._isLine(), keep = this._fluent() || this._isCode(), from = line ? this._wordStart() : 0;
         this._endHold();
         this._stopLine();
-        if (!code) this._vStop();                            // a code can be typed while it is read
+        if (!keep) this._vStop();                            // a code, a word or a line can be typed while it is read
         this.missRun = 0;
         this.recent = "";
         this.dropped = "";
@@ -785,19 +827,16 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
             this._soon(400, () => this._next());
             return;
         }
-        const line = this._isLine();
-        if (line && this.pos === 0) this.lineStart = Date.now();
+        if (line && this.pos === 0) { this.lineStart = Date.now(); this.heldMs = 0; }
         if (!line && KC.audio && KC.audio.playSound) KC.audio.playSound('click');
         this.pos += n;
         if (!this.ordering) this._cure(s.cureLetter * n);
         this._render();
         if (this.pos >= this.target.length) { this._whole(); return; }
-        if (line || code) return;
-        const at = this.pos, word = this.target;             // names: the next letter
-        this._soon(150, () => { if (this.target === word && this.pos === at) this._sayTarget(); });
+        if (line && this._wordStart() !== from) this._sayTarget();   // the next word
     },
 
-    // A name, a code or a line is complete.
+    // A word, a code or a line is complete.
     _whole: function() {
         const s = this.stage;
         this._vStop();
@@ -811,7 +850,8 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
             return;
         }
         if (s.kind === "lines" && this.lineStart) {
-            this.lineMs += Date.now() - this.lineStart;
+            this.lineMs += Date.now() - this.lineStart - this.heldMs;
+            this.heldMs = 0;
             this.lineChars += this.target.length - 1;        // the clock starts at the first key
         }
         this._setTarget(null);
@@ -823,7 +863,7 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
         else this._soon(600, () => this._next());
     },
 
-    _isCode: function() { return !!this.target && /^[0-9]{6}$/.test(this.target); },
+    _isCode: function() { return !!this.target && /^[0-9]{4}$/.test(this.target); },
 
     _countMiss: function(ch) {
         if (ch) this.missMap[ch] = (this.missMap[ch] || 0) + 1;
@@ -847,26 +887,16 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
         return ch === " " ? { clip: null, text: "space" } : KC.mission.advance._keyItem.call(this, ch);
     },
 
-    // A line as it is spoken: "cap" before a capital, marks by name.
-    _lineSpeech: function(t) {
-        return t.split(" ").filter(Boolean).map(w => {
-            const m = /^([A-Za-z0-9]*)([^A-Za-z0-9]*)$/.exec(w);
-            const marks = m[2].split("").map(c => KC.mission.intercept.sym(c).name).join(", ");
-            return (/^[A-Z]/.test(m[1]) ? "cap " : "") + m[1] + (marks ? (m[1] ? ", " : "") + marks + "," : "");
-        }).join(" ").replace(/,$/, "");
+    // One word of a line, from position `at`: "cap" before a capital, and its
+    // punctuation by name.
+    _wordItems: function(at) {
+        const w = this.target.slice(at).split(" ")[0], word = w.replace(/[^A-Za-z0-9]/g, "");
+        return [{ clip: this._wordClip(w), text: (/^[A-Z]/.test(w) ? "cap " : "") + word }]
+            .concat(w.slice(word.length).split("").map(c => this._keyItem(c)));
     },
 
     _wordStart: function() {
-        return this.target.lastIndexOf(" ", Math.max(0, this.pos - 1)) + (this.pos > 0 ? 1 : 0);
-    },
-
-    // Screen reader text with no mark after it: "period." can be read twice.
-    _read: function(text) {
-        this._vStop();
-        this._say(text);
-        const ms = this._readMs(text);
-        this.voiceEnds = Date.now() + ms;
-        return ms;
+        return this.target.lastIndexOf(" ", this.pos - 1) + 1;
     },
 
     // What to type. The clock waits until it has been said; a right key ends
@@ -874,28 +904,42 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
     _sayTarget: function(whole) {
         const want = this._wanted();
         if (!want || this.state !== "PLAYING") return;
-        const t = this.target;
-        if (this.stage.kind === "queue" || t.length === 1) { this._hold(this._voice([this._keyItem(want)]), null); return; }
+        const t = this.target, k = this.stage.kind;
+        if (k === "queue" || t.length === 1) { this._hold(this._voice([this.cue || this._keyItem(want)]), null); return; }
         if (this._isCode()) {
             const items = t.slice(whole === true ? 0 : this.pos).split("").map(d => this._keyItem(d));
-            const half = items.length - 3;
-            items.forEach((it, i) => { it.gap = (i === half - 1) ? 0.6 : 0.2; });
+            items.forEach(it => { it.gap = 0.12; });
             this._hold(this._voice(items), null);
             return;
         }
-        if (this.stage.kind === "lines") {                   // an answer, "Sit", or the last answer
-            const i = GAME_DATA.final_answers.indexOf(t);
-            const clip = i !== -1 ? "fin_answer_" + (i + 1) : t === GAME_DATA.final_no ? "fin_answer_no" : t === GAME_DATA.final_sign ? "fin_answer_sign" : "";
-            const all = whole === true || this.pos === 0;
-            this._hold(all && this._buffer(clip) ? this._voice([{ clip: clip, text: t }])
-                : this._read(this._lineSpeech(all ? t : t.slice(this._isLine() ? this._wordStart() : this.pos))), null);
+        if (k === "race") {                                  // the word, then its letters while the race is on
+            const spell = t.slice(whole === true ? 0 : this.pos).split("").map(c => Object.assign(this._keyItem(c), { gap: 0.12 }));
+            if (whole !== true) { this._voice(spell); return; }
+            const word = { clip: "word_ju_" + t, text: t, gap: 0.2 };
+            this._voice([word].concat(spell));
+            const buf = this._buffer(word.clip);
+            this._hold(buf ? buf.duration * 1000 + 100 : this._readMs(t), null);
             return;
         }
-        // A patient's name, then its next letter.
-        const next = this._keyItem(want);
-        if (this.pos > 0 && whole !== true) { this._voice([next]); return; }
-        const name = { clip: this.cfg.voice === "belle" ? `sb_n_${t.toLowerCase()}` : null, text: `cap ${t}`, gap: 0.35 };
-        this._hold(this._voice([name, next]), null);
+        // A sentence: all of it the first time, and then the word the player is on.
+        const items = this._wordItems(this._wordStart());
+        if (whole === true && this._isLine()) {
+            const i = GAME_DATA.final_answers.indexOf(t);
+            items.unshift({ clip: i !== -1 ? "fin_answer_" + (i + 1) : "fin_answer_sign", text: t.replace(/[^A-Za-z0-9 ]/g, ""), gap: 0.45 });
+        }
+        this._hold(this._voice(items), null);
+    },
+
+    // The rest of a sentence, word by word.
+    _sayRest: function() {
+        let items = [], at = this._wordStart();
+        while (at < this.target.length) {
+            items = items.concat(this._wordItems(at));
+            const next = this.target.indexOf(" ", at);
+            if (next === -1) break;
+            at = next + 1;
+        }
+        this._hold(this._voice(items), null);
     },
 
     _infText: function() { return `Shutdown ${Math.round(this.infection)} percent.`; },
@@ -918,17 +962,18 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
         this.idleMs = 0;
         const want = this._wanted();
         if (!want || this.holdThen) return;
-        if (this._isLine() || this._isCode()) { this._sayTarget(); return; }
+        if (this._isLine()) { this._sayRest(); return; }
+        if (this._isCode() || this.stage.kind === "race") { this._sayTarget(); return; }
         this._sayWhere(want);
     },
 
-    // Slash, in a line: spells the word being typed.
+    // Slash, in a line or the race: spells the word being typed.
     _slashHelp: function() {
         this.idleMs = 0;
         if (!this._wanted() || this.holdThen) return;
-        const at = this._wordStart();
+        const at = this._isLine() ? this._wordStart() : 0;
         const word = this.target.slice(at).split(" ")[0];
-        this._hold(this._read(word.split("").map(c => this._keyItem(c).text).join(", ")), null);
+        this._hold(this._voice(word.split("").map(c => this._keyItem(c))), null);
     },
 
     _sayWhere: function(want, got) {
@@ -991,9 +1036,9 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
         this.resultLines = [
             "The Final Exam: passed",
             firstTime ? "Title: Keyboard Commander, earned" : "Title: Keyboard Commander, already yours",
-            `Restarts: ${b} (stage 1: ${this.outByStage[0]}, stage 2: ${this.outByStage[1]}, stage 3: ${this.outByStage[2]})`,
+            `Restarts: ${b}${b ? ` (${GAME_DATA.final_stages.filter(s => this.outByStage[s.stage - 1]).map(s => `${s.name} ${this.outByStage[s.stage - 1]}`).join(", ")})` : ""}`,
             `Accuracy: ${acc}%`,
-            `Speed on the stage 3 lines: ${wpm} words per minute`,
+            `Speed on the sentences: ${wpm} words per minute`,
             `Highest shutdown: ${Math.round(this.highest)}%`,
             `Keys missed most: ${worst.length ? worst.join(", ") : "none"}`,
             `Time: ${mins} ${mins === 1 ? "minute" : "minutes"} ${rest} ${rest === 1 ? "second" : "seconds"}`,
@@ -1003,7 +1048,7 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
         this.resultIndex = 0;
         this._renderResults();
         const bText = b === 0 ? "with no restarts" : `with ${b} ${b === 1 ? "restart" : "restarts"}`;
-        this._say(`You passed The Final Exam, ${bText}. ${firstTime ? "You are now the Keyboard Commander. " : ""}Accuracy ${acc} percent. ${wpm} words per minute on the stage 3 lines. You earned ${blocks} Data Blocks${hard.tail}. Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`);
+        this._say(`You passed The Final Exam, ${bText}. ${firstTime ? "You are now the Keyboard Commander. " : ""}Accuracy ${acc} percent. ${wpm} words per minute on the sentences. You earned ${blocks} Data Blocks${hard.tail}. Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`);
     },
 
     // mission_records["D05-FINAL"] = { chair_seen, commander, tries, wins,
@@ -1031,16 +1076,17 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
         if (this.state === "OUTBREAK") body = "THE CREW IS SWITCHED OFF.\nCOMMANDER KEYBOARD IS REBOOTING THEM.";
         else if (this.waitEnter) body = `${GAME_DATA.final_no} ${GAME_DATA.final_sign}\n\nPRESS ENTER TO SEND IT`;
         else if (s.kind === "queue") body = `TYPE THE FIRST: [ ${this.queue.join(" ")} ]\nWON BACK: ${this.done} / ${s.count}`;
-        else if (s.kind === "lines" || (this.target && this.target.length > 1)) {
+        else if (s.kind === "lines" || s.kind === "race" || s.kind === "codes") {
             body = `TYPE: ${this.target || "..."}\nTYPED: ${this.target ? this.target.slice(0, this.pos) : ""}_` + (want ? `\nNEXT: ${want === " " ? "Space" : want + "   " + this._where(want)}` : "");
+            if (s.kind === "race") body += `\nAUTOPILOT: ${this.target ? this.target.slice(0, this.botPos) : ""}_`;
             if (!this.ordering) body += `\n${s.kind === "lines" ? "ANSWERS" : "DONE"}: ${this.done} / ${s.count}`;
-        } else body = `TYPE: ${want ? `${want}   ${this._where(want)}` : "..."}\n${s.kind === "fleet" ? "SHIPS" : "KEYS"}: ${this.issued} / ${s.count}`;
-        const lit = s.stage === 1 ? s.deck - 1 : s.stage === 0 ? 0 : 5;
+        } else body = `TYPE: ${want ? `${this.cue ? this.cue.text + ": " : ""}${want}   ${this._where(want)}` : "..."}\n${s.kind === "fleet" ? "SHIPS" : "KEYS"}: ${this.issued} / ${s.count}`;
+        const lit = s.deck ? s.deck - 1 : s.stage === 0 ? 0 : 5;
         const decks = this.chairOn ? "" : "DECKS: " + ["Garbage", "Crew", "Engineering", "Medbay", "Tactical"].map((d, i) => `${d} ${i < lit ? "ON" : "off"}`).join(" | ") + "\n";
         const meter = this.chairOn ? "" : `SHUTDOWN [${"#".repeat(filled)}${"-".repeat(20 - filled)}] ${up}%${this.ordering ? " (holding still)" : ""}\nRESTARTS: ${this.outbreaks}\n\n`;
         const keys = s.kind === "lines" ? "Up Arrow: repeat. Tab: the rest of the line. Slash: spell the word. Esc: leave" : "Space or Up Arrow: repeat and shutdown. Tab: where the key is. Esc: leave";
         KC.els.displayText.textContent =
-            `THE FINAL EXAM — ${this.chairOn ? "" : `STAGE ${s.stage} OF 3: `}${s.name.toUpperCase()}\n\n${decks}${meter}${body}${this.capsPaused ? "\n\nCAPS LOCK IS ON: fight paused" : ""}\n\n[${keys}]`;
+            `THE FINAL EXAM — ${this.chairOn ? "" : `STAGE ${s.stage} OF 6: `}${s.name.toUpperCase()}${s.game ? ", " + s.game.toUpperCase() : ""}\n\n${decks}${meter}${body}${this.capsPaused ? "\n\nCAPS LOCK IS ON: fight paused" : ""}\n\n[${keys}]`;
     },
 
     _lineText: function(id) {
@@ -1076,16 +1122,16 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
 
 /* =========================================================================
  *  4. SETUP SCREEN — KC.hub (status FINAL_SETUP)
- *  How to play, Taking the chair (the opening scene), the boss, three
+ *  How to play, Taking the chair (the opening scene), the boss, four
  *  options, Start mission. Locked until the typing test is passed.
  * ========================================================================= */
 if (KC.hub) Object.assign(KC.hub, {
     finalIndex:  1,
     finalCursor: 0,            // 0 = How to play, 1..n = a row, n+1 = Start mission
-    finalRows:   ["chair", "boss", "speed", "hints", "chance"],   // the last three are options
+    finalRows:   ["chair", "boss", "voice", "speed", "hints", "chance"],   // the last four are options
     finalIntroId: "D05-FINAL",
     finalIntroSrc: "",         // not recorded yet: the screen reader reads finalIntroText
-    finalIntroText: "The Final Exam, the Bridge Deck boss. The whole Chrome Armada is here, and it wants to switch off the crew. Take the Captain's Chair and fight in three stages. Deck by deck: win back each deck with the keys you learned there. The whole fleet: one ship at a time, with any key on the keyboard. The final suggestion: the Armada gives a reason to switch off each of the crew, and you type the answer, a whole line at a time. The shutdown rises on its own, and every right key brings it down. You hear it as light switches clicking off: the faster they click, the worse it is. At 100 percent the crew is switched off, and you go back to the deck, the stage or the line you were on. Win, and you are the Keyboard Commander.",
+    finalIntroText: "The Final Exam, the Bridge Deck boss. The whole Chrome Armada is here, and it wants to switch off the crew. Take the Captain's Chair, and win back the ship in six stages. System Override: hear a system, type its first letter. A race: type each word before the Armada's autopilot does. Data Dump: letters and numbers pile up, and you type the oldest. Reboot codes: four numbers at a time. Interception: one ship at a time, one symbol each. And the Final Suggestion: the Armada gives a reason to switch off each of the crew, and you type the answer, word by word. The shutdown rises on its own, and every right key brings it down. You hear it as light switches clicking off: the faster they click, the worse it is. At 100 percent the crew is switched off, and you go back to the stage or the sentence you were on. Win, and you are the Keyboard Commander.",
 
     enterFinalSetup: function(replay = false) {
         KC.state.status = "FINAL_SETUP";

@@ -11,6 +11,13 @@
 window.KC = window.KC || {};
 window.GAME_DATA = window.GAME_DATA || {};
 
+// v3.159.0 (Brian): each boss has its own voice row, and no longer borrows the one
+// chosen in Interception or Shift Change. `plain` rows pay nothing.
+GAME_DATA.boss_voice = { name: "Target voice", plain: true, choices: [
+    { id: "belle",  name: "Belle",         bonus: 0, text: "she names the keys and symbols" },
+    { id: "amelia", name: "Amelia",        bonus: 0, text: "she names the keys and symbols" },
+    { id: "reader", name: "Screen reader", bonus: 0, text: "it names the keys and symbols" } ] };
+
 GAME_DATA.boss_options = {
     incinerator: {
         speed: { name: "Fire speed", choices: [
@@ -37,6 +44,7 @@ GAME_DATA.boss_options = {
             { id: "on",  name: "On",  bonus: 10, text: "you have 10 seconds to answer each question", label: "Answer timer", seconds: 10 } ] }
     },
     advance: {
+        voice: GAME_DATA.boss_voice,
         speed: { name: "Upgrade speed", choices: [
             { id: "steady", name: "Steady", bonus: 0,  text: "the normal speed", rise: 1, window: 1 },
             { id: "fast",   name: "Fast",   bonus: 10, text: "the upgrades rise faster, and you have less time for each symbol", label: "Fast upgrades", rise: 1.5, window: 0.85 } ] },
@@ -48,6 +56,7 @@ GAME_DATA.boss_options = {
             { id: "on",  name: "On",  bonus: 10, text: "at 100 percent you go back to stage 1", label: "One chance" } ] }
     },
     finalexam: {
+        voice: GAME_DATA.boss_voice,
         speed: { name: "Shutdown speed", choices: [
             { id: "steady", name: "Steady", bonus: 0,  text: "the normal speed", rise: 1, window: 1 },
             { id: "fast",   name: "Fast",   bonus: 10, text: "the shutdown rises faster, and you have less time for each key", label: "Fast shutdown", rise: 1.5, window: 0.85 } ] },
@@ -55,7 +64,7 @@ GAME_DATA.boss_options = {
             { id: "on",  name: "On",  bonus: 0,  text: "after a miss you hear where the right key is" },
             { id: "off", name: "Off", bonus: 10, text: "a miss only buzzes. Tab still tells you where the key is", label: "Key hints off" } ] },
         chance: { name: "One chance", choices: [
-            { id: "off", name: "Off", bonus: 0,  text: "at 100 percent you go back to the deck, the stage or the line you were on" },
+            { id: "off", name: "Off", bonus: 0,  text: "at 100 percent you go back to the stage or the sentence you were on" },
             { id: "on",  name: "On",  bonus: 10, text: "at 100 percent you go back to the Garbage Deck", label: "One chance" } ] }
     }
 };
@@ -71,7 +80,8 @@ KC.bossOptions = {
         const st = (KC.state && KC.state.profile && KC.state.profile.settings) || {};
         const s = st[boss] || {};
         const list = this.find(boss, row).choices;
-        return list.find(c => c.id === s[row]) || list[0];
+        const pv = this.find(boss, row).plain ? String(st.preferred_voice || "").toLowerCase() : "";
+        return list.find(c => c.id === s[row]) || list.find(c => c.id === pv) || list[0];
     },
 
     // Every option's choice, for a mission's init: { speed: {...}, ... }.
@@ -82,8 +92,12 @@ KC.bossOptions = {
     },
 
     rowText: function(boss, row) {
-        const c = this.saved(boss, row);
-        return `${this.find(boss, row).name}: ${c.name}, ${c.bonus ? `plus ${c.bonus} Data Blocks for a win` : "no extra Data Blocks"}. ${c.text[0].toUpperCase()}${c.text.slice(1)}. Left and Right change it`;
+        return this.describe(this.find(boss, row), this.saved(boss, row));
+    },
+
+    describe: function(o, c) {
+        if (o.plain) return `${o.name}: ${c.name}. ${c.text[0].toUpperCase()}${c.text.slice(1)}. Left and Right change it`;
+        return `${o.name}: ${c.name}, ${c.bonus ? `plus ${c.bonus} Data Blocks for a win` : "no extra Data Blocks"}. ${c.text[0].toUpperCase()}${c.text.slice(1)}. Left and Right change it`;
     },
 
     change: function(boss, row, dir) {

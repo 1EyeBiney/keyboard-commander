@@ -81,6 +81,9 @@ GAME_DATA.virus_stages = [
 // Blocks for a win. The easier choice comes first and is the default.
 // Saved as profile.settings.virus = { spelling, speed, strict }.
 GAME_DATA.virus_options = {
+    voice: { name: "Prompt voice", plain: true, choices: [   // v3.159.0: no longer borrowed from Shift Change
+        { id: "belle",  name: "Belle",         bonus: 0, text: "she says what to type" },
+        { id: "reader", name: "Screen reader", bonus: 0, text: "it says what to type" } ] },
     spelling: { name: "Spelling help", choices: [
         { id: "on",     name: "On",  bonus: 0,  text: "Belle spells every name and word" },
         { id: "off",    name: "Off", bonus: 10, text: "Belle says each name and word, and does not spell it", label: "Spelling help off" } ] },
@@ -264,7 +267,7 @@ KC.mission.virus = {
     init: function() {
         this.stop();                                         // S3
         const s = (KC.state && KC.state.profile && KC.state.profile.settings && KC.state.profile.settings.shift) || {};
-        this.cfg = { shocks: s.shocks !== false, belle: s.voice !== "reader", didja: s.didja !== false };
+        this.cfg = { shocks: s.shocks !== false, belle: this.savedOption("voice").id !== "reader", didja: true };
         this.opt = {};
         Object.keys(GAME_DATA.virus_options).forEach(k => { this.opt[k] = this.savedOption(k); });
         this.spells = this.opt.spelling.id === "on";
@@ -1208,7 +1211,7 @@ KC.mission.virus = {
 if (KC.hub) Object.assign(KC.hub, {
     virusIndex:  0,
     virusCursor: 0,            // 0 = How to play, 1..n = a row, n+1 = Start mission
-    virusRows:   ["talk", "boss", "spelling", "speed", "strict"],   // the last three are options (v3.150.2)
+    virusRows:   ["talk", "boss", "voice", "spelling", "speed", "strict"],   // the last four are options (v3.159.0)
     virusIntroId: "D03-VIRUS",
     virusIntroSrc: "audio/intros/virus.mp3",   // v3.152.0: Amelia (script: virusIntroText)
     virusIntroText: "The Virus, the Medbay Deck boss. The virus is cornered in Medbay quarantine. It eats small letters, but capitals are too big for it to swallow, so capitals are the medicine. Talk to Doctor Didja first. Then cure the ship in three stages: pop the bubbles with capitals, hold back an outbreak of capitals and small letters, and give eight patients their names back. The infection rises on its own, and every right key brings it down. You hear it as bubbles: the faster they come, the worse it is. At 100 percent there is an outbreak, and only that stage starts again. Space repeats and tells you the infection. Beat it for the Antivirus Patch, the pass for the lift to Tactical.",
@@ -1237,8 +1240,7 @@ if (KC.hub) Object.assign(KC.hub, {
     virusRowText: function(row) {
         const o = GAME_DATA.virus_options[row];
         if (o) {
-            const c = KC.mission.virus.savedOption(row);
-            return `${o.name}: ${c.name}, ${c.bonus ? `plus ${c.bonus} Data Blocks for a win` : "no extra Data Blocks"}. ${c.text[0].toUpperCase()}${c.text.slice(1)}. Left and Right change it`;
+            return KC.bossOptions.describe(o, KC.mission.virus.savedOption(row));
         }
         if (row === "talk") return `Talk to Doctor Didja: ${this.virusTalked() ? "talked" : "not talked yet"}`;
         if (this.virusTalkNeeded()) return "The Virus: locked, talk to Doctor Didja first";

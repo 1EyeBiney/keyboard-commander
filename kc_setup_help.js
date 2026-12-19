@@ -162,6 +162,7 @@ KC.setupHelp = {
             "Stage 2, The Outbreak. Capitals and small letters pour in, mixed together. Type the one at the front. If Belle says cap, use Shift. If she only says the letter, let go of Shift.",
             "Stage 3, The Cure. Type eight patients' names, each with its capital. Belle spells every name letter by letter as you type. Then type the uninstall order, one word at a time. There is no timer there: only mistakes raise the infection. Belle spells these words too, and if you pause, she gives you the next letter. You never need to press Enter.",
             "Caps Lock. If Caps Lock is on, the fight pauses until you turn it off.",
+            "The voice. The Prompt voice row on the setup screen chooses who says what to type: Belle or your screen reader.",
             "Harder options, for extra Data Blocks. Three rows on the setup screen, each worth 10 extra when you win. Spelling help Off: Belle says each name and word but does not spell it, and Tab and Slash don't either. If you miss a letter, she tells you that letter, and she still helps if you pause in the uninstall order. Infection speed Fast: the infection rises faster, and the letters come sooner. Strict Shift On: a wrong Shift key does not count, and you type the letter again. Left and Right change them.",
             "Keys. Space, Up Arrow or Shift Tab tells you the infection and repeats what to type. In Stage 3, Tab spells the rest of the word, and Slash spells the whole word. Enter skips a briefing. Escape goes back to the setup screen. The fight is saved as unfinished and counts as a try, and it earns no Data Blocks."
         ],
@@ -176,7 +177,7 @@ KC.setupHelp = {
             "Harder options, for extra Data Blocks. Three rows on the setup screen, each worth 10 extra when you win. Upgrade speed Fast: the upgrades rise faster, and you have less time for each symbol. Key by key help Off: in stage 3 you hear each order once, and then you type it on your own. Space repeats it, and Tab still tells you where the next key is. One chance On: at 100 percent you go back to stage 1. Left and Right change them.",
             "Finding a key. Press Tab to hear where the next key is, such as Shift and 5. You also hear it after a miss. Either Shift key will do.",
             "Caps Lock. If Caps Lock is on, the fight pauses until you turn it off.",
-            "The voice. The symbols use the Target voice you chose in Interception: Belle, Amelia or your screen reader.",
+            "The voice. The Target voice row on the setup screen chooses who names the symbols: Belle, Amelia or your screen reader.",
             "Keys. Space, Up Arrow or Shift Tab tells you the upgrades and repeats what to type. Enter skips a briefing. Escape goes back to the setup screen. The fight is saved as unfinished and counts as a try, and it earns no Data Blocks."
         ],
         // v3.158.0: The Final Exam, the Bridge Deck boss.
@@ -184,15 +185,18 @@ KC.setupHelp = {
             "The goal. The whole Chrome Armada is here, and its final suggestion is to switch off the crew. Take the Captain's Chair, send the Armada away, and you are the Keyboard Commander.",
             "Opening it. Pass Typing Certification at 25 words per minute and 85 percent accuracy, on Level 2 or Level 3.",
             "Shutdown. It rises on its own. Every right key brings it down. Misses and slow answers push it up. Snippy warns you at 75 percent. You hear it as light switches clicking off: slow is good, fast is bad.",
-            "At 100 percent. The crew is switched off, and Commander Keyboard reboots them. You go back to the deck, the stage or the line you were on, not to the beginning.",
-            "Stage 1, Deck by Deck. Win back five decks, each with the keys you learned there. Garbage Deck: home row letters, one at a time. Crew Quarters: top row letters that pile up, so type the oldest one. Engineering: bottom row letters, then a code of six numbers. Medbay: four names, each with its capital. Tactical: symbols.",
-            "Stage 2, The Whole Fleet. Eighteen ships, one at a time. Each one needs one key, and it can be a letter, a capital, a number or a symbol. Commander Keyboard tells you which kind is coming. Type it before the ship docks.",
-            "Stage 3, The Final Suggestion. The Armada gives a reason to switch off each of the crew. You hear the answer, and you type the whole line, with its capitals, spaces and punctuation. You hear cap before a capital. If you slip, keep typing: the game finds your place again, and one slip counts once. You do not press Enter after a line.",
+            "At 100 percent. The crew is switched off, and Commander Keyboard reboots them. You go back to the stage or the sentence you were on, not to the beginning.",
+            "Stage 1, Garbage Deck: System Override. You hear a system, such as Fuel or Grid. Type its first letter before the time runs out. It can be any letter.",
+            "Stage 2, Crew Quarters: the race. You hear a word, and then its letters. Type it before the Armada's autopilot does. Each beep is one of its letters, and the beeps climb as it gets close. You do not press Space or Enter.",
+            "Stage 3, Engineering: Data Dump. Letters and numbers pile up, faster and faster. Always type the oldest one.",
+            "Stage 4, Medbay: reboot codes. Seven codes of four numbers. Start typing as soon as you like, even while the code is being read.",
+            "Stage 5, Tactical: Interception. Sixteen ships, one at a time, and each one needs one symbol. The second half has the odd ones, such as caret and curly braces.",
+            "Stage 6, The Final Suggestion. The Armada gives a reason to switch off each of the crew, and you type the answer: nine sentences, with capitals, spaces and punctuation. You hear the whole sentence once, then each word as you get to it, with cap before a capital. If you slip, keep typing: the game finds your place again, and one slip counts once. You do not press Enter after a sentence.",
             "The last answer. Type No, with a capital and a period. Then sign it with the ship's name. The shutdown holds still, so take your time.",
             "Harder options, for extra Data Blocks. Three rows on the setup screen, each worth 10 extra when you win. Shutdown speed Fast: the shutdown rises faster, and you have less time for each key. Key hints Off: a miss only buzzes, and Tab still tells you where the key is. One chance On: at 100 percent you go back to the Garbage Deck. Left and Right change them.",
             "Caps Lock. If Caps Lock is on, the fight pauses until you turn it off. Either Shift key will do.",
-            "The voice. Letters, numbers and symbols use the Target voice you chose in Interception: Belle, Amelia or your screen reader.",
-            "Keys. Up Arrow or Shift Tab tells you the shutdown and repeats what to type. Space does too, except in a line, where it is a key you type. Tab tells you where the next key is, or reads the rest of a line or a code. In a line, Slash spells the word. Enter skips whatever the crew or the Armada is saying. Escape goes back to the setup screen. The fight is saved as unfinished and counts as a try, and it earns no Data Blocks."
+            "The voice. The Target voice row on the setup screen chooses who names the letters, numbers and symbols: Belle, Amelia or your screen reader. With Amelia, Belle still reads the sentences.",
+            "Keys. Up Arrow or Shift Tab tells you the shutdown and repeats what to type. Space does too, except in a sentence, where it is a key you type. Tab tells you where the next key is, or reads the rest of a sentence, a code or a race word. In a sentence or the race, Slash spells the word. Enter skips whatever the crew or the Armada is saying. Escape goes back to the setup screen. The fight is saved as unfinished and counts as a try, and it earns no Data Blocks."
         ],
         // v3.146.0: The Core, the Engineering Deck boss.
         core: [

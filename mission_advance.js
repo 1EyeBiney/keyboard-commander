@@ -31,7 +31,7 @@
  * Audio  : every line has a clip key adv_<line id>; until a clip is in
  *          audio_bank the screen reader reads it. Symbols, digits, words and
  *          letters are the Interception and Shift Change clips, in the voice
- *          chosen on Interception's Target voice row.
+ *          chosen on this boss's own Target voice row (v3.159.0).
  *
  * KC.mission.advance inherits from KC.mission.virus, which must load first:
  * the meter (kept in `infection`), holds, briefings, results review and
@@ -214,7 +214,7 @@ KC.mission.advance = Object.assign(Object.create(KC.mission.virus), {
 
     init: function() {
         this.stop();                                         // S3
-        const voice = (KC.hub && KC.hub.icSettings) ? KC.hub.icSettings().voice : "belle";
+        const voice = KC.bossOptions.saved("advance", "voice").id;
         this.cfg = { voice: voice };
         this.opt = KC.bossOptions.all("advance");            // v3.153.0: harder options
         this.keyHelp = this.opt.keyhelp.id === "on";
@@ -904,7 +904,7 @@ KC.mission.advance = Object.assign(Object.create(KC.mission.virus), {
 if (KC.hub) Object.assign(KC.hub, {
     advanceIndex:  0,
     advanceCursor: 0,          // 0 = How to play, 1..n = a row, n+1 = Start mission
-    advanceRows:   ["talk", "boss", "speed", "keyhelp", "chance"],   // the last three are options (v3.153.0)
+    advanceRows:   ["talk", "boss", "voice", "speed", "keyhelp", "chance"],   // the last four are options (v3.159.0)
     advanceIntroId: "D04-ADVANCE",
     advanceIntroSrc: "audio/intros/advance.mp3",   // v3.154.0: Amelia (script: advanceIntroText)
     advanceIntroText: "The Armada's Advance Guard, the Tactical Deck boss. The Chrome Armada's first ships are here, and they are selling smart upgrades that switch the crew off. Talk to Snippy first. Then fight in three stages. Warning shots: type each symbol as it is called. Side by side: Commander Keyboard types a word and you add the symbol. The laminated cannon: type short orders, and then the order to fire. The upgrades rise on their own, and every right key brings them down. You hear them as a polite sales chime: the faster it rings, the worse it is. At 100 percent Snippy is optimised, and only that stage starts again. Space repeats, and Tab tells you where the key is. Win for the Bridge Pass.",
