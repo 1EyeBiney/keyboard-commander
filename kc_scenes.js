@@ -48,6 +48,7 @@ KC.scenes = {
             if (opts.onDone) opts.onDone();
             return;
         }
+        if (scene.custom) { scene.custom(opts.onDone || (() => KC.hub.enterHub())); return; }   // v3.163.0: a boss's own scene
         this.sceneId = sceneId;
         this.scene = scene;
         this.steps = (scene.steps || []).map(s => typeof s === "string" ? GAME_DATA.lessons[s] : s).filter(Boolean);
@@ -70,7 +71,7 @@ KC.scenes = {
 
     // Scenes the Archive's replay list offers: the tutorial always, the rest once seen.
     // v3.135.0 (Brian): in the order the player meets them, with short labels.
-    REPLAY_ORDER: ["tutorial", "hub_0", "ride_1", "hub_1", "ride_2", "hub_2", "ride_3", "hub_3", "ride_4", "hub_4", "ride_5", "hub_5"],
+    REPLAY_ORDER: ["tutorial", "hub_0", "ride_1", "hub_1", "ride_2", "hub_2", "ride_3", "hub_3", "ride_4", "hub_4", "ride_5", "hub_5", "final_chair", "final_ending"],
     REPLAY_LABELS: {
         tutorial: "Tutorial: Welcome aboard",
         hub_0: "Amelia's Garbage Deck briefing",

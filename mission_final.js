@@ -1,4 +1,4 @@
-/* mission_final.js - v0.4.0 (game v3.161.0)
+/* mission_final.js - v0.5.0 (game v3.163.0)
  *
  * "The Final Exam" — the Bridge Deck (Deck 5) boss, and the end of the Chrome
  * Armada story. Winning gives the title Keyboard Commander. Plan:
@@ -95,8 +95,21 @@ GAME_DATA.final_sign = "The Final Suggestion";
 
 // Voice lines: [speaker, text]. Clip key = "fin_" + id.
 GAME_DATA.final_lines = {
-    // Taking the chair. One of the Captain's three excuses, picked at random.
-    chair_1:   ["Snippy", "Red alert. The whole Chrome Armada is here. Somebody must sit in the Captain's Chair. It is the only place that commands every deck at once."],
+    // Taking the chair (Brian, 2026-12-19: like the start of a film). A line
+    // that ends on a dash is cut off as the power goes.
+    open_1:    ["Snippy", "Red alert! Red alert! All hands to battle stations! I know we have no hands. Go anyway!"],
+    open_2:    ["Commander Keyboard", "Look at the viewscreen, Cadet. See all those stars moving? Those aren't stars. That's the Chrome Armada. All of it."],
+    open_3:    ["The Armada", "Attention, valued teaching ship. Your free trial of having a crew has ended. We will now switch you off, one deck at a time. No action is required."],
+    roll_1:    ["Snippy", "All decks, report!"],
+    roll_2:    ["Belle", "Garbage Deck here! It's pitch black, and something down here is still moving. Cadet, if you can hear me, whatever you do, don't—"],
+    roll_3:    ["Jerry", "Crew Quarters, still smiling! The lights are out, the music is out, but jazz hands work in the dar—"],
+    roll_4:    ["V-Ger", "Engineering. We are losing main power. I am holding Fluffernaut. Fluffernaut is holding me. Tell the Bridge that we—"],
+    roll_5:    ["Doctor Didja", "Medbay! I did not turn it off! For once, it was not me! Somebody, please, turn it back—"],
+    roll_6:    ["Snippy", "Tactical is dark. That is my deck. They switched off my cannon. Nobody switches off my cannon."],
+    dark_1:    ["Amelia", "That's every deck but this one."],
+    dark_2:    ["Commander Keyboard", "Listen to that. Fifty years on this ship, and I've never once heard it quiet."],
+    dark_3:    ["Snippy", "There is one chair that commands every deck at once. That one. Somebody has to sit in it."],
+    // One of the Captain's three excuses, picked at random.
     chair_cap_1: ["The Captain", "This is the Captain. I'd do it myself, but I'm letting my knuckles air-dry. Cadet, take the chair. That's an order."],
     chair_cap_2: ["The Captain", "This is the Captain. I'd do it myself, but my keyboard is Bluetoothed to the toaster, and the toaster won't let go. Cadet, take the chair. That's an order."],
     chair_cap_3: ["The Captain", "This is the Captain. I'd do it myself, but my fingers are in a software update. Cadet, take the chair. That's an order."],
@@ -104,10 +117,15 @@ GAME_DATA.final_lines = {
     chair_3:   ["Deiter", "You have the right to remain seated. Anything you type can and will be filed."],
     chair_4:   ["Commander Keyboard", "Fifty years, and they never once let me sit in it. Go on, Cadet. I'll stand right here and tell you what's coming."],
     chair_5:   ["Snippy", "I can grant one emergency exception, but it needs a stamp. Type Sit, with a capital S. Hold Right Shift for the S."],
+    chair_7:   ["Junie", "Oh, for goodness' sake. Go on, Cadet. Sit on the sign if you must. But do not peel it."],
     chair_6:   ["Snippy", "Stamped. One emergency sit. Please do not enjoy it."],
 
-    stage1:    ["Snippy", "They are switching us off from the bottom up, deck by deck. Win back all five, with everything you know. Then we deal with the Armada."],
-    stage1_in: ["The Armada", "Hello again! We have brought several thousand colleagues. Your ship will now be switched off, one deck at a time."],
+    up_1:      ["Amelia", "Home row. Top row. Bottom row. Numbers, capitals, symbols. You learned every single key for this."],
+    up_2:      ["Commander Keyboard", "This is the last fight, Cadet. Them or us. Fingers on F and J."],
+
+    // The opening of every fight.
+    fight_in:  ["The Armada", "Hello, Cadet! We see you are sitting down. There are several thousand of us, and we are not worried. Please hold still while we switch off your crew."],
+    fight_sn:  ["Snippy", "Five dark decks. Win them back from the bottom up, with everything you know. Then we deal with the Armada. Nobody switches off my crew!"],
     deck_1:    ["Commander Keyboard", "Garbage Deck first. System Override, Cadet. You hear a system, and you type its first letter. Could be any letter."],
     deck_2:    ["Commander Keyboard", "Crew Quarters. The Armada's autopilot wants a race. Type each word before it does. I've raced you for months, Cadet. Show it what I taught you."],
     deck_3:    ["Commander Keyboard", "Engineering. It's a data dump. Letters and numbers, piling up. Always type the oldest one."],
@@ -161,7 +179,35 @@ GAME_DATA.final_lines = {
     win_sn:    ["Snippy", "They have switched themselves off. The whole Armada. It was the only suggestion left."],
     win_ck:    ["Commander Keyboard", "Well. I'm Commander Keyboard. Turn that around, and it's yours. Keyboard Commander. Don't let it go to your head. I'm retiring to the Earth Archive, for some peace and quiet."],
     win_am:    ["Amelia", "I knew it from your very first F and J. Congratulations, Keyboard Commander!"],
-    win:       ["Junie", "Wonderful. We are all very proud. Now please get out of the chair."]
+    win:       ["Junie", "Wonderful. We are all very proud. Now please get out of the chair."],
+
+    // The full ending, once, on the first win. The decks light up from the bottom.
+    joy_1:     ["Belle", "Garbage Deck, all lights on! It still smells terrible! I love it!"],
+    joy_2:     ["Jerry", "Crew Quarters! Jazz hands! Everybody! Jazz hands!"],
+    joy_3:     ["V-Ger", "Engineering. Fluffernaut is purring. The engine is also purring. I can no longer tell which is which."],
+    joy_4:     ["Doctor Didja", "Medbay! Every patient is well! I rebooted them all, just to be sure!"],
+    joy_5:     ["Deiter", "Tactical. I have no suspects. Not one. I do not know what to do with myself."],
+    joy_6:     ["The Captain", "Captain here. Splendid work, Cadet. I'd clap, but I already did my clapping for this year."],
+    gift:      ["Commander Keyboard", "Here. Take my old keyboard. The E sticks. Be patient with it. People were patient with me."],
+    rank:      ["Snippy", "Attention, all decks! Keyboard Commander on the Bridge!"],
+    typo_1:    ["Commander Keyboard", "Fifty years. And not one single typo."],
+    typo_2:    ["Snippy", "I have a list."],
+
+    cred_1:    ["Amelia", "Keyboard Commander. Created by Brian Clark, of First Aid for the Blind."],
+    cred_2:    ["Amelia", "Starring Commander Keyboard, as himself. He asked to be listed first."],
+    cred_3:    ["Snippy", "Also starring a twelve-thruster tactical vessel, as the ship."],
+    cred_4:    ["Amelia", "With Junie, Jerry, Belle, Lieutenant Deiter, Commander V-Ger and Doctor Didja."],
+    cred_5:    ["Snippy", "Fluffernaut did all of his own shrieking."],
+    cred_6:    ["Amelia", "The Captain's hands were not available for this production."],
+    cred_7:    ["Snippy", "No drones were harmed. They switched themselves off."],
+    cred_8:    ["Amelia", "And in the Captain's Chair..."],
+    cred_9:    ["Amelia", "Thank you for typing."],
+
+    tease_1:   ["Commander Keyboard", "Hello? Hello? Is this thing on? I've been retired for four minutes."],
+    tease_2:   ["Commander Keyboard", "That was a cow, Cadet. The cow just quacked. Something's wrong with the Archive, and I can't find the door—"],
+    tease_3:   ["The Armada", "Your free upgrade is now installing."],
+    tease_4:   ["Amelia", "Oh no. He's trapped in there. I think I know how to save him."],
+    tease_5:   ["Junie", "Amelia. No singing."]
 };
 
 /* =========================================================================
@@ -251,10 +297,14 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
 
     init: function(params) {
         this.stop();                                         // S3
+        this._soundOn();
         this.opt = KC.bossOptions.all("finalexam");
         this.cfg = { voice: this.opt.voice.id };
         this.hints      = this.opt.hints.id === "on";
-        this.sceneOnly  = !!(params && params.scene === true);
+        this.sceneOnly  = params && params.scene ? (params.scene === true ? "chair" : params.scene) : null;   // "chair" | "ending"
+        this.sceneCb    = (params && params.onDone) || null;
+        this.settled    = null;
+        this.film       = null;
         this.isActive   = true;
         this.stageIdx   = 0;
         this.stage      = null;
@@ -288,9 +338,9 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
 
     start: function() {
         if (!this.isActive) return;
-        if (KC.bgm && KC.bgm.switchToStyle) KC.bgm.switchToStyle("spacebattle");
         this._preload();
-        if (this.sceneOnly || this._getRecord().chair_seen !== true) this._startChair();
+        if (this.sceneOnly === "ending") this._win();
+        else if (this.sceneOnly || this._getRecord().opening_seen !== true) this._startChair();
         else this._startFight();
     },
 
@@ -300,7 +350,12 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
         this.startTime = Date.now();
         this.keys = 0; this.errors = 0; this.missMap = {};
         this._countTry();
-        this._startStage(0, false);
+        this._opening();
+    },
+
+    stop: function() {
+        KC.mission.virus.stop.call(this);
+        this._soundOff();
     },
 
     replayFromResults: function() {
@@ -351,22 +406,157 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
         step(0);
     },
 
+    /* -------- Film scenes: lines, sounds and music in step (v3.163.0) --------
+     * A step is one of { line: id }, { say: text }, { sfx: key, vol, ms },
+     * { wait: ms } or { do: function }. Enter goes on to the next line at once;
+     * `skipTo` sends it to a later step instead. */
+    _play: function(steps, then, skipTo) {
+        this.state = "BRIEFING";
+        this.won = false;
+        let at = 0, fast = false;
+        const pause = (ms, tok) => this.timeouts.push(setTimeout(() => { if (this.dictationId === tok) go(); }, ms));   // S2
+        const go = () => {
+            const tok = this._newToken();
+            while (at < steps.length) {
+                const s = steps[at++];
+                if (s.do) { s.do(); continue; }
+                if (s.line || s.say) {
+                    fast = false;
+                    this.film = s.line ? this._lineText(s.line) : s.say;
+                    this._render();
+                    if (s.line) { this._playLine(s.line, tok, go); return; }
+                    this._say(s.say);
+                    pause(1200 + s.say.length * 70, tok);
+                    return;
+                }
+                if (fast) continue;
+                if (s.sfx) this._sfx(s.sfx, s.vol, s.rate);
+                const ms = s.wait || s.ms;
+                if (ms) { pause(ms, tok); return; }
+            }
+            this.film = null;
+            this.briefSkip = null;
+            then();
+        };
+        this.briefSkip = () => {
+            if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
+            this._sfxStop();
+            fast = true;
+            if (skipTo !== undefined && at < skipTo) {
+                while (at < skipTo) { const s = steps[at++]; if (s.do) s.do(); }
+                fast = false;
+            }
+            go();
+        };
+        go();
+    },
+
     _startChair: function() {
         this.chairOn  = true;
         this.ordering = true;                                // no meter
         this.stage    = { stage: 0, kind: "lines", name: "Taking the chair", count: 1, start: 0 };
         this.infection = 0;
         if (KC.input && KC.input.flush) KC.input.flush();
-        this._render();
+        // One deck goes dark, and one layer of the hum goes with it.
+        const dark = (n) => [{ sfx: "fin_sfx_dark", vol: 0.9 }, { do: () => this._hum(0.5 - n * 0.08, 1 - n * 0.06) }, { wait: 1500 }];
         const excuse = "chair_cap_" + (1 + Math.floor(Math.random() * 3));
-        this._lines(["chair_1", excuse, "chair_2", "chair_3", "chair_4", "chair_5"], () => this._ask("Sit", () => {
-            this._lines(["chair_6"], () => {
-                const rec = this._getRecord();
-                rec.chair_seen = true;
-                this._saveRecord(rec);
-                if (this.sceneOnly) this.replayFromResults(); else this._startFight();
-            });
+        this._play([
+            { do: () => this._hum(0.5, 1) }, { wait: 3000 },
+            { do: () => this._blip(0, 0.3) }, { wait: 500 }, { do: () => this._hum(0, 1) }, { wait: 1000 },
+            { do: () => { this._hum(0.5, 1); this._music("battle", 2.5); } }, { sfx: "sfx_klaxon", ms: 2600 },
+            { do: () => { this._musicTo(1, 600); this._loop("klaxon", "sfx_klaxon_loop", 0.6); } },
+            { line: "open_1" }, { line: "open_2" }, { sfx: "sfx_broadcast", vol: 0.7, ms: 1200 }, { line: "open_3" },
+            { line: "roll_1" }, { line: "roll_2" }].concat(dark(1), [{ line: "roll_3" }], dark(2),
+            [{ line: "roll_4" }, { sfx: "sfx_shriek", vol: 0.8, ms: 900 }, { do: () => this._sfxStop() }], dark(3), [{ line: "roll_5" }], dark(4), dark(5), [{ line: "roll_6" },
+            { do: () => { this._loopStop("klaxon"); this._musicStop(0); } }, { wait: 2000 },
+            { line: "dark_1" }, { line: "dark_2" }, { line: "dark_3" }, { sfx: "sfx_intercom", vol: 0.7, ms: 900 },
+            { line: excuse }, { line: "chair_2" }, { line: "chair_3" }, { line: "chair_7" }, { line: "chair_4" }, { line: "chair_5" }
+        ]), () => this._ask("Sit", () => {
+            this._vStop();
+            this._play([
+                { sfx: "fin_sfx_chair", ms: 3400 }, { do: () => this._hum(0.5, 1) }, { line: "chair_6" },
+                { do: () => { this._music("battle", 0.4); this._musicTo(1.6, 16000); } },
+                { line: "up_1" }, { line: "up_2" }
+            ], () => this._chairDone());
         }));
+    },
+
+    // The scene is over, or Escape skipped it: the fight, or back to where it was chosen.
+    _chairDone: function() {
+        const rec = this._getRecord();
+        rec.chair_seen = rec.opening_seen = true;
+        this._saveRecord(rec);
+        this._sceneSeen("final_chair");
+        this._newToken();
+        if (this.tickTimer) clearInterval(this.tickTimer);
+        this.tickTimer = null;
+        this._endHold();
+        this._vStop();
+        this._clearTyped();
+        this._sfxStop();
+        this._loopStop("klaxon");
+        this._loopStop("hum");
+        if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
+        this.film = null;
+        if (this.sceneOnly) this._sceneDone(); else this._startFight();
+    },
+
+    _skipScene: function() { if (this.chairOn) this._chairDone(); else this._sceneDone(); },
+
+    _sceneDone: function() {
+        const cb = this.sceneCb;
+        if (!cb) { this.replayFromResults(); return; }
+        this.stop();
+        KC.mission.activeHandler = null;
+        if (KC.input && KC.input.flush) KC.input.flush();
+        cb();
+    },
+
+    // Story scenes in the Archive (kc_scenes.js lists a scene once it is seen).
+    _sceneSeen: function(id) {
+        const p = KC.state && KC.state.profile;
+        if (!p) return;
+        if (!p.scenes_seen) p.scenes_seen = {};
+        p.scenes_seen[id] = true;
+        if (KC.core && KC.core.saveProgress) KC.core.saveProgress();
+    },
+
+    playScene: function(which, onDone) {
+        if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro();
+        KC.state.status = "ACTIVE_TYPING";
+        KC.mission.activeHandler = KC.handlers.finalexam;
+        if (KC.input && KC.input.flush) KC.input.flush();
+        this.init({ scene: which, onDone: onDone });
+        this.start();
+    },
+
+    // The start of every fight. Once it has been heard, one Enter goes to the countdown.
+    _opening: function() {
+        this.stageIdx = 0;
+        this.stage = GAME_DATA.final_stages[0];
+        this.done = 0;
+        this.infection = this.stage.start;
+        this._setTarget(null);
+        this._render();
+        const rec = this._getRecord(), heard = rec.fight_seen === true;
+        const ctx = KC.audio && KC.audio.ctx;
+        const beat = (n) => [{ sfx: "num_sn_" + n }, { do: () => {
+            if (!ctx || ctx.state === "suspended") return;
+            this._tone(ctx, "sine", 62, ctx.currentTime, 0.45, 0.6);
+            this._tone(ctx, "triangle", 124, ctx.currentTime, 0.12, 0.3);
+        } }, { wait: 850 }];
+        const steps = [
+            { do: () => { if (this.musicKind !== "battle") this._music("battle", 2.5); else this._musicTo(2.5, 400); } },
+            { sfx: "sfx_klaxon", ms: 2400 }, { do: () => this._musicTo(1, 500) },
+            { sfx: "sfx_broadcast", vol: 0.6, ms: 900 }, { line: "fight_in" }, { line: "fight_sn" }, { line: "deck_1" }];
+        const count = steps.length;
+        this._play(steps.concat([{ do: () => { this.film = "THREE. TWO. ONE."; this._render(); } }], beat(3), beat(2), beat(1)), () => {
+            const r = this._getRecord();
+            r.fight_seen = true;
+            this._saveRecord(r);
+            this.startTime = Date.now();
+            this._startStage(0, false, true);
+        }, heard ? count : undefined);
     },
 
     // A target outside the waves: no meter, no clock. `then` runs when typed.
@@ -410,7 +600,7 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
      *  Stages
      * ==================================================================== */
 
-    _startStage: function(idx, isRetry) {
+    _startStage: function(idx, isRetry, opened) {
         const all = GAME_DATA.final_stages;
         if (idx < 0 || idx >= all.length) { this._win(); return; }   // S1
         const s = all[idx];
@@ -432,8 +622,10 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
         this.plan      = this._makePlan(s);
         if (KC.input && KC.input.flush) KC.input.flush();
         this._render();
-        const ids = isRetry ? [] : s.kind === "lines" ? ["stage6", "stage6_ck"]
-            : (s.deck === 1 ? ["stage1_in", "stage1"] : []).concat("deck_" + s.deck, s.deck === 3 ? ["deck_3_in"] : []);
+        if (this.musicKind !== "battle") this._music("battle", 1);
+        this._musicTo(1 + 0.12 * idx, 1500);                 // a little louder with every deck won
+        const ids = isRetry || opened ? [] : s.kind === "lines" ? ["stage6", "stage6_ck"]
+            : ["deck_" + s.deck].concat(s.deck === 3 ? ["deck_3_in"] : []);
         if (ids.length) this._brief(ids, () => this._go()); else this._go();
     },
 
@@ -608,19 +800,53 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
         this.target = null;
         if (this.tickTimer) clearInterval(this.tickTimer);
         this.tickTimer = null;
-        if (KC.audio && KC.audio.playSound) KC.audio.playSound('success');
+        this._sfx("fin_sfx_up", 0.8);                        // the deck powers up
         this._render();
         this.timeouts.push(setTimeout(() => {
             if (this.dictationId !== tok) return;            // S2
             this._brief(["lit_" + s.deck], () => this._startStage(this.stageIdx + 1, false));
-        }, 700));
+        }, 1900));
     },
 
+    // The first win gets the whole ending, once; later wins get the Armada's
+    // goodbye and the start of the victory music. Story scenes plays it again.
+    FANFARE_MS: 10000,
     _win: function() {
         this.winning = true;                                 // Escape from here on shows the results
+        this.ordering = true;
         this.infection = 0;
-        this._render();
-        this._lines(["win_in", "win_sn", "win_ck", "win_am", "win"], () => this._finish());
+        this.waitEnter = false;
+        if (!this.stage) this.stage = GAME_DATA.final_stages[5];
+        this._setTarget(null);
+        if (!this.sceneOnly) this._settle();                 // the win is saved before the ending, not after it
+        const full = !!this.sceneOnly || this._getRecord().ending_seen !== true;
+        const line = (id) => ({ line: id }), music = (x, ms) => ({ do: () => this._musicTo(x, ms) });
+        const fanfare = [{ do: () => this._music("victory", 2.5) }, { wait: this.FANFARE_MS }, music(1, 1200)];
+        if (!full) { this._play([line("win_in")].concat(fanfare), () => this._finish()); return; }
+        let joy = [];
+        for (let n = 1; n <= 5; n++) joy = joy.concat({ sfx: "fin_sfx_up", vol: 0.6, ms: 1000 }, { sfx: "sfx_small_cheer", vol: 0.3 + n * 0.1, ms: 500 }, line("joy_" + n));
+        const credits = [];
+        for (let n = 1; n <= 8; n++) credits.push(line("cred_" + n), { wait: 700 });
+        const name = (KC.state.profile && KC.state.profile.name) || "Cadet";
+        this._play([line("win_in"), line("win_sn")].concat(fanfare, joy, [
+            { sfx: "sfx_intercom", vol: 0.6, ms: 900 }, line("joy_6"),
+            music(0.6, 1500), { wait: 800 }, line("win_ck"), line("gift"), line("win_am"), line("rank"),
+            music(2, 400), { sfx: "fin_sfx_cheer", ms: 5500 }, music(0.8, 1200), line("win"),
+            { sfx: "sfx_lift_open", vol: 0.7, ms: 1600 }, line("typo_1"), line("typo_2"), { sfx: "sfx_lift_close", vol: 0.7, ms: 2200 },
+            music(2, 1000), { wait: 3500 }, music(1, 800)], credits, [
+            { say: `${name}. Keyboard Commander.` }, { wait: 600 }, line("cred_9"),
+            music(2, 800), { wait: 4000 }, { do: () => this._musicStop(3000) }, { wait: 7000 },
+            // After the credits: the Earth Archive.
+            { sfx: "sfx_intercom", ms: 1300 }, line("tease_1"), { sfx: "sfx_animal_duck", ms: 1500 }, line("tease_2"),
+            { sfx: "sfx_signal_fizzle", ms: 2200 }, line("tease_3"), { wait: 900 }, line("tease_4"), line("tease_5"), { wait: 1800 }
+        ]), () => { this._endingSeen(); if (this.sceneOnly) this._sceneDone(); else this._finish(); });
+    },
+
+    _endingSeen: function() {
+        const rec = this._getRecord();
+        rec.ending_seen = true;
+        this._saveRecord(rec);
+        this._sceneSeen("final_ending");
     },
 
     /* ====================================================================
@@ -700,6 +926,7 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
         this.tickTimer = null;
         this.target = null;
         this.ordering = true;
+        this._musicStop(1500);                               // the last answer is typed in silence
         this._render();
         this._lines(["final_in", "final_sn"], () => this._ask(GAME_DATA.final_no, () => {
             this._lines(["sign_1", "sign_2", "sign_3"], () => this._ask(GAME_DATA.final_sign, () => {
@@ -731,14 +958,16 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
         this.state = "CLEARED";
         if (this.tickTimer) clearInterval(this.tickTimer);
         this.tickTimer = null;
-        if (KC.audio && KC.audio.playSound) KC.audio.playSound('success');
-        if (KC.audio && KC.audio.playSynth) KC.audio.playSynth(18);   // the fleet powers down
-        for (let i = 0; i < 10; i++) this._blip(0.4 + i * 0.16, 1 - i / 10);
         this._render();
-        this.timeouts.push(setTimeout(() => {
-            if (this.dictationId !== tok) return;            // S2
-            this._win();
-        }, 2400));
+        const at = (ms, fn) => this.timeouts.push(setTimeout(() => { if (this.dictationId === tok) fn(); }, ms));   // S2
+        // The loudest Enter key in space, and its echo. Then the fleet goes out, ship by ship.
+        [1, 0.5, 0.25, 0.12].forEach((v, i) => at(i * 260, () => this._sfx("sfx_lock_clunk", v)));
+        at(1900, () => {
+            if (KC.audio && KC.audio.playSynth) KC.audio.playSynth(18);
+            for (let i = 0; i < 12; i++) this._blip(0.2 + i * 0.22, 1 - i / 12);
+        });
+        [1.3, 1, 0.75].forEach((r, i) => at(1900 + i * 900, () => this._sfx("inc_sfx_powerdown", 0.8, r)));
+        at(6000, () => this._win());
     },
 
     /* ====================================================================
@@ -1014,6 +1243,113 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
      *  Sounds (Web Audio): light switches clicking off are the meter.
      * ==================================================================== */
 
+    // Film sound (v3.163.0): this boss plays its own music, so it can crash in,
+    // drop under speech and stop dead. The game's music waits (ducked) until the
+    // boss is left. Volume is the player's own music volume times `level`.
+    // Brian's victory song goes in audio/music/bmu_victory.mp3; until it is
+    // there, one of his Space Wonder songs plays.
+    VICTORY_SRC: "audio/music/bmu_victory.mp3",
+    HUM_SRC: "audio/mg_engine/eng_sfx_room.mp3",
+
+    _soundOn: function() {
+        this._soundOff();
+        this.ownSound = true;
+        if (KC.bgm && KC.bgm.duck) KC.bgm.duck(true);
+    },
+
+    _soundOff: function() {
+        this._musicStop(0);
+        Object.keys(this.loops || {}).forEach(k => this._loopStop(k));
+        this._sfxStop();
+        if (this.ownSound && KC.bgm && KC.bgm.duck) KC.bgm.duck(false);
+        this.ownSound = false;
+    },
+
+    _run: function(a) {
+        const p = a.play();
+        if (p && typeof p.catch === "function") p.catch(() => {});
+        return a;
+    },
+
+    _musicVol: function(level) {
+        const b = KC.bgm, base = b && b.volumeStages ? b.volumeStages[b.currentVolumeIndex] : 0.1;
+        return Math.max(0, Math.min(0.7, base * level));
+    },
+
+    _music: function(kind, level) {
+        this._musicStop(0);
+        const song = (style) => `audio/music/mu_${style}${1 + Math.floor(Math.random() * 8)}.mp3`;
+        const a = new Audio(kind === "victory" ? this.VICTORY_SRC : song("spacebattle"));
+        if (kind === "victory") {
+            a.loop = true;
+            a.onerror = () => { a.onerror = null; if (this.musicA === a) { a.src = song("spacewonder"); this._run(a); } };
+        } else a.onended = () => { if (this.musicA === a) { a.src = song("spacebattle"); this._run(a); } };
+        a.volume = this._musicVol(level);
+        this.musicA = this._run(a);
+        this.musicKind = kind;
+        this.musicLevel = level;
+    },
+
+    _musicTo: function(level, ms, then) {
+        const a = this.musicA, from = this.musicLevel, n = Math.max(1, Math.round(ms / 50));
+        if (this.musicTimer) clearInterval(this.musicTimer);
+        this.musicTimer = null;
+        if (!a) return;
+        let i = 0;
+        this.musicTimer = setInterval(() => {
+            i += 1;
+            this.musicLevel = from + (level - from) * i / n;
+            a.volume = this._musicVol(this.musicLevel);
+            if (i >= n) { clearInterval(this.musicTimer); this.musicTimer = null; if (then) then(); }
+        }, 50);
+    },
+
+    _musicStop: function(ms) {
+        const end = () => {
+            if (this.musicTimer) clearInterval(this.musicTimer);
+            this.musicTimer = null;
+            if (this.musicA) { this.musicA.onended = this.musicA.onerror = null; this.musicA.pause(); }
+            this.musicA = null;
+            this.musicKind = null;
+        };
+        if (ms && this.musicA) this._musicTo(0, ms, end); else end();
+    },
+
+    // Sounds that can be stopped.
+    _sfx: function(key, vol, rate) {
+        const path = GAME_DATA.audio_bank[key];
+        if (!path) return;
+        const a = new Audio(path);
+        a.volume = vol === undefined ? 1 : vol;
+        if (rate) { a.preservesPitch = false; a.playbackRate = rate; }
+        this.sfxOn = (this.sfxOn || []).filter(x => !x.ended && !x.paused).concat(a);
+        this._run(a);
+    },
+    _sfxStop: function() { (this.sfxOn || []).forEach(a => a.pause()); this.sfxOn = []; },
+
+    _loop: function(name, key, vol) {
+        this._loopStop(name);
+        const a = new Audio(GAME_DATA.audio_bank[key] || key);
+        a.loop = true;
+        a.volume = vol;
+        this.loops = this.loops || {};
+        this.loops[name] = this._run(a);
+    },
+    _loopStop: function(name) {
+        if (!this.loops || !this.loops[name]) return;
+        this.loops[name].pause();
+        delete this.loops[name];
+    },
+
+    // The ship's hum: quieter and lower as decks go dark.
+    _hum: function(vol, rate) {
+        if (!this.loops || !this.loops.hum) this._loop("hum", this.HUM_SRC, vol);
+        const a = this.loops.hum;
+        a.volume = vol;
+        a.preservesPitch = false;
+        a.playbackRate = rate;
+    },
+
     CLICK_GAIN: 0.5,         // Brian, 2026-12-19: as loud as The Virus's bubbles, was 0.09
 
     _bubbles: function(dt) {
@@ -1061,12 +1397,9 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
      *  Results
      * ==================================================================== */
 
-    _finish: function() {
-        this._newToken();
-        this._vStop();
-        this._clearTyped();
-        if (KC.input && KC.input.forgetTyped) KC.input.forgetTyped("Mission report");
-        this.state = "COMPLETE";
+    // The run is won: pay and save it once, before the ending plays.
+    _settle: function() {
+        if (this.settled) return this.settled;
         const firstTime = this._getRecord().commander !== true;
         const ms = Date.now() - this.startTime;
         const acc = this.keys ? Math.round(100 * Math.max(0, this.keys - this.errors) / this.keys) : 100;
@@ -1078,6 +1411,25 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
             durationMs: ms, result: "cleared", firstClear: firstTime
         }).blocks;
         this._recordWin();
+        this.settled = { firstTime: firstTime, ms: ms, acc: acc, wpm: wpm, hard: hard, blocks: blocks };
+        return this.settled;
+    },
+
+    _finish: function() {
+        const { firstTime, ms, acc, wpm, hard, blocks } = this._settle();
+        this._endingSeen();                                  // Escape skips the rest of it
+        this._newToken();
+        this._vStop();
+        if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
+        this._sfxStop();
+        this._loopStop("klaxon");
+        this._loopStop("hum");
+        if (this.musicKind === "victory") this._musicTo(1, 800); else this._soundOff();
+        this.film = null;
+        this.briefSkip = null;
+        this._clearTyped();
+        if (KC.input && KC.input.forgetTyped) KC.input.forgetTyped("Mission report");
+        this.state = "COMPLETE";
         if (KC.hub && KC.hub.showVictory) KC.hub.showVictory("final_exam");
 
         const secs = Math.round(ms / 1000);
@@ -1120,6 +1472,7 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
     // Visual only: the decks' lights, the target, where its key is, the meter.
     _render: function() {
         if (!KC.els || !KC.els.displayText || !this.stage) return;
+        if (this.film) { KC.els.displayText.textContent = `THE FINAL EXAM\n\n${this.film}\n\n[Enter: next line. Esc: ${this.chairOn || this.winning ? "skip the scene" : "leave"}]`; return; }
         const s = this.stage;
         const up = Math.round(this.infection), filled = Math.round(up / 5);
         const want = (this.state === "PLAYING") ? this._wanted() : null;
@@ -1201,7 +1554,7 @@ if (KC.hub) Object.assign(KC.hub, {
     finalRowText: function(row) {
         if (KC.bossOptions.find("finalexam", row)) return KC.bossOptions.rowText("finalexam", row);
         const open = this.bossOpen(5);
-        if (row === "chair") return `Taking the chair, the opening scene: ${!open ? "locked" : this.finalRecord().chair_seen === true ? "hear it again" : "not played yet. It also plays before your first fight"}`;
+        if (row === "chair") return `Taking the chair, the opening scene: ${!open ? "locked" : this.finalRecord().opening_seen === true ? "hear it again" : "not played yet. It also plays before your first fight"}`;
         if (!open) return "The Final Exam: " + this.bossLockText(5);
         return this.finalRecord().commander === true ? "The Final Exam: passed, Keyboard Commander" : "The Final Exam: the boss";
     },
@@ -1276,3 +1629,8 @@ if (KC.hub) Object.assign(KC.hub, {
         KC.mission.finalexam.start();
     }
 });
+
+// Story scenes in the Archive: the opening and the ending, once heard.
+GAME_DATA.scenes = GAME_DATA.scenes || {};
+GAME_DATA.scenes.final_chair  = { title: "The Final Exam: Taking the Chair", custom: (done) => KC.mission.finalexam.playScene("chair", done) };
+GAME_DATA.scenes.final_ending = { title: "The Final Exam: the ending", custom: (done) => KC.mission.finalexam.playScene("ending", done) };

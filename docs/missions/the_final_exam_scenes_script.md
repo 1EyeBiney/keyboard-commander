@@ -1,6 +1,6 @@
 # The Final Exam: new opening and ending (script, draft 1)
 
-**Status: for Brian's review, 19 December 2026. Nothing here is recorded or built yet.**
+**Status: approved by Brian, 19 December 2026. Recorded and built in v3.163.0. The credits say: Created by Brian Clark, of First Aid for the Blind. His victory song is still to come (audio/music/bmu_victory.mp3).**
 
 How to read it: every spoken line starts with New or Already recorded. New lines cost credits. Sounds and music are on their own lines.
 

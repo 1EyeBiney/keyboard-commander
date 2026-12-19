@@ -245,7 +245,7 @@ KC.abandon.missions = {
     advance: KC.abandon._boss("The Armada's Advance Guard", "advance_stages"),
     finalexam: {
         info: KC.abandon._boss("The Final Exam", "final_stages").info,
-        over: (m) => m.winning ? () => m._finish() : null,
-        skip: (m) => m.chairOn                                // the opening scene is not a run
+        over: (m) => (m.chairOn || m.sceneOnly) ? () => m._skipScene() : m.winning ? () => m._finish() : null,
+        skip: (m) => m.chairOn || !!m.sceneOnly               // a scene is not a run
     }
 };
