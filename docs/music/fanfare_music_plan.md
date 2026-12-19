@@ -54,29 +54,29 @@ File name: `victory_parade v1.mp3` and so on.
 
 One fanfare each, used on every deck. It plays the first time a key set is finished at Medium length or longer with at least 85 percent accuracy.
 
-To match the mission's own music even more closely, find that song in your Suno library and copy its style words in front of my prompt. The song names saved inside your files are given below.
+I have no style notes for these songs, and I cannot hear them. I measured their speed and how much bass they have, but not their instruments. So paste your own song's style words first: that is what makes the fanfare match. The song names saved inside your files are given below.
 
 ### System Override
 
-Mood: ship systems coming back on. Your mission music: Systems7.
+Changed 2026-12-19. First paste the style words of your own song, Systems7, from your Suno library, then this after them:
 
-`instrumental short triumphant sci fi fanfare, bright synth brass, rising electronic arpeggio, punchy drums, ship systems powering up, confident, immediate big opening, strong final chord, 120 bpm, no vocals, no alarms, no beeps`
+`instrumental short victory fanfare version, immediate big opening, rising triumphant hook, deep heavy bass, bright crisp highs, strong final chord, 100 bpm, no vocals, no alarms, no beeps`
 
 File name: `fan_reflex.mp3`
 
 ### Keyboard Commander race
 
-Mood: crossing the finish line ahead of a grumpy rival. Your mission music: Keyboard1.
+Changed 2026-12-19. First paste the style words of your own song, Keyboard1, from your Suno library, then this after them:
 
-`instrumental short race winner fanfare, energetic trumpets and electric organ, fast snare roll, finish line celebration, cheeky and proud, immediate big opening, strong final chord, 140 bpm, no vocals, no crowd noise`
+`instrumental short race winner fanfare version, immediate big opening, cheeky triumphant melody, fast and proud, warm rounded sound, strong final chord, 150 bpm, no vocals, no crowd noise`
 
 File name: `fan_race.mp3`
 
 ### Data Dump
 
-Mood: the flood of data is beaten. Your mission music: Data1.
+Changed 2026-12-19. First paste the style words of your own song, Data1, from your Suno library, then this after them:
 
-`instrumental short electronic victory fanfare, fast sparkling synth arpeggios, deep punchy bass, crisp drums, rush of relief and energy, immediate big opening, strong final chord, 130 bpm, no vocals, no glitch noise, no beeps`
+`instrumental short victory fanfare version, immediate big opening, rush of relief and energy, punchy bass, bright sparkling highs, strong final chord, 140 bpm, no vocals, no glitch noise, no beeps`
 
 File name: `fan_stream.mp3`
 
@@ -102,9 +102,9 @@ File name: `fan_acoustic.mp3`
 
 ### Launch Codes (Engineering Deck)
 
-Mood: the launch worked. Your mission music: Launch31.
+Changed 2026-12-19. First paste the style words of your own song, Launch31, from your Suno library, then this after them:
 
-`instrumental short heroic rocket launch fanfare, bold brass, big drums, soaring synth, thrilling and proud, immediate big opening, strong final chord, 125 bpm, no vocals, no countdown, no sirens, no explosions`
+`instrumental short victory fanfare version, immediate big opening, thrilling rising hook, very deep heavy bass, dark and powerful turning triumphant, strong final chord, 120 bpm, no vocals, no countdown, no sirens, no explosions`
 
 File name: `fan_launch.mp3`
 
@@ -142,9 +142,9 @@ File name: `fan_typetest.mp3`
 
 ### Shortcut Safari and the Bridge stations (Bridge Deck)
 
-One fanfare for all the stations.
+Changed 2026-12-19. One fanfare for all the stations. They have no music of their own, so this matches your Space Wonder songs, which the Bridge starts on, with a small touch of safari.
 
-`instrumental short joyful african safari fanfare, bright marimba and kalimba, lively hand drums, warm brass, sunny adventure, immediate big opening, happy final chord, 120 bpm, no vocals, no chanting, no animal sounds`
+`instrumental short orchestral space wonder fanfare, soaring strings, warm brass, sparkling marimba accents, sense of awe and adventure, immediate big opening, strong final chord, 150 bpm, no vocals, no choir, no chanting, no animal sounds`
 
 File name: `fan_safari.mp3`
 
@@ -170,9 +170,9 @@ File name: `fan_deiter.mp3`
 
 ### The Core (Engineering Deck)
 
-The ship's heart is steady again.
+Changed 2026-12-19, to match the calm crystal music this fight plays now (your Launch Codes Sequence songs).
 
-`instrumental big majestic sci fi fanfare, deep round synth bass, shimmering crystal arpeggios, noble brass, everything locking into perfect harmony, immediate huge opening, glowing final chord, 100 bpm, no vocals, no alarms, no beeps`
+`instrumental big ambient electronic victory fanfare, crystalline synth arpeggios bursting into full bloom, soft evolving pads swelling wide, deep warm bass, everything locking into perfect harmony, immediate huge opening, glowing final chord, 80 bpm, no vocals, no alarms, no beeps`
 
 File name: `fan_core.mp3`
 
