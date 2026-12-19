@@ -1,4 +1,4 @@
-/* mission_final.js - v0.3.1 (game v3.160.1)
+/* mission_final.js - v0.4.0 (game v3.161.0)
  *
  * "The Final Exam" — the Bridge Deck (Deck 5) boss, and the end of the Chrome
  * Armada story. Winning gives the title Keyboard Commander. Plan:
@@ -57,11 +57,11 @@ window.GAME_DATA = window.GAME_DATA || {};
 // Tuning is checked with: node tools/final_sim.js. Rates are percent a second.
 GAME_DATA.final_stages = [
     { stage: 1, deck: 1, kind: "override", name: "Garbage Deck", game: "System Override", count: 14, start: 40,
-      riseStart: 2.5, riseEnd: 3.4, windowStart: 4000, windowEnd: 2700, cure: 6.5, miss: 8, timeout: 12 },
+      riseStart: 2.5, riseEnd: 3.4, windowStart: 4000, windowEnd: 2700, cure: 6.5, miss: 13, timeout: 12 },
     { stage: 2, deck: 2, kind: "race", name: "Crew Quarters Deck", game: "Race the autopilot", count: 8, start: 40,
-      riseStart: 2.4, riseEnd: 3.2, botStart: 1000, botEnd: 800, cureLetter: 1.8, cureDone: 5, miss: 5, timeout: 14 },
+      riseStart: 2.4, riseEnd: 3.2, botStart: 1000, botEnd: 800, cureLetter: 1.8, cureDone: 5, miss: 10, timeout: 14 },
     { stage: 3, deck: 3, kind: "queue", name: "Engineering Deck", game: "Data Dump", count: 20, start: 40,
-      riseStart: 1.6, riseEnd: 2.2, perQueued: 0.8, dropStart: 2200, dropEnd: 1500, cure: 6, miss: 8 },
+      riseStart: 1.6, riseEnd: 2.2, perQueued: 0.8, dropStart: 2200, dropEnd: 1500, cure: 6, miss: 12 },
     { stage: 4, deck: 4, kind: "codes", name: "Medbay Deck", game: "Reboot codes", count: 7, start: 40,
       riseStart: 3.0, riseEnd: 4.0, cureLetter: 2.2, cureDone: 5, miss: 8 },
     { stage: 5, deck: 5, kind: "fleet", name: "Tactical Deck", game: "Interception", count: 16, start: 40,
@@ -682,6 +682,7 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
         const then = (fleet && this.cutIndex < 3) ? () => { this.cutIndex += 1; this._wait("cut_" + this.cutIndex, go); } : go;
         this._rise(this.stage.timeout);
         if (this.state !== "PLAYING") return;                // shut down
+        this._hurt();
         if (this.holdMs > 0) { this.holdThen = go; return; }   // a warning took the floor
         this._hold(this._voice([{ text: race ? "The autopilot got that one" : this.hints ? `Missed. ${this._where(missed)}` : "Missed" }]), then);
     },
@@ -805,7 +806,7 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
         this.lastMiss = Date.now();
         this._countMiss(want);
         if (KC.audio && KC.audio.playSound) KC.audio.playSound('error');
-        if (!this.ordering) this._rise(this.stage.miss);
+        if (!this.ordering) { this._rise(this.stage.miss); this._hurt(); }
         this._render();
     },
 
@@ -1023,12 +1024,21 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
         this._blip(0, w);
     },
 
+    // A mistake: a quick run of switches, at full volume even during speech, so
+    // the damage is heard at once (Brian, 2026-12-19).
+    _hurt: function() {
+        if (this.state !== "PLAYING") return;                // shut down: that has its own clicks
+        const w = this.infection / 100;
+        for (let i = 0; i < 4; i++) this._blip(0.12 + i * 0.1, w, true);
+        this.nextBubble = 520 + this._lerp(2800, 320, Math.pow(w, 0.8));
+    },
+
     // One switch: click, clack. Quieter while something is being said. The fade
     // is slow for its length: a sound this short gets louder by lasting longer.
-    _blip: function(delay, w) {
+    _blip: function(delay, w, full) {
         const ctx = KC.audio && KC.audio.ctx;
         if (!ctx || ctx.state === "suspended") return;
-        const vol = this.CLICK_GAIN * (this.voiceEnds > Date.now() ? 0.55 : 1);
+        const vol = this.CLICK_GAIN * (!full && this.voiceEnds > Date.now() ? 0.55 : 1);
         const at = ctx.currentTime + delay;
         const tick = (f, t, len) => {
             const osc = ctx.createOscillator(), g = ctx.createGain();

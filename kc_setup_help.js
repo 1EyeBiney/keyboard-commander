@@ -184,7 +184,7 @@ KC.setupHelp = {
         finalexam: [
             "The goal. The whole Chrome Armada is here, and its final suggestion is to switch off the crew. Take the Captain's Chair, send the Armada away, and you are the Keyboard Commander.",
             "Opening it. Pass Typing Certification at 25 words per minute and 85 percent accuracy, on Level 2 or Level 3.",
-            "Shutdown. It rises on its own. Every right key brings it down. Misses and slow answers push it up. Snippy warns you at 75 percent. You hear it as light switches clicking off: slow is good, fast is bad.",
+            "Shutdown. It rises on its own. Every right key brings it down. Misses and slow answers push it up. Snippy warns you at 75 percent. You hear it as light switches clicking off: slow is good, fast is bad. A quick run of clicks means a mistake, or a key you were too slow for.",
             "At 100 percent. The crew is switched off, and Commander Keyboard reboots them. You go back to the stage or the sentence you were on, not to the beginning.",
             "Stage 1, Garbage Deck: System Override. You hear a system, such as Fuel or Grid. Type its first letter before the time runs out. It can be any letter.",
             "Stage 2, Crew Quarters: the race. You hear a word, and then its letters. Type it before the Armada's autopilot does. Each beep is one of its letters, and the beeps climb as it gets close. You do not press Space or Enter.",
