@@ -248,6 +248,7 @@ KC.mission.virus = {
     ZAP_RISE: 3,
     ZAP_LECTURES: 3,         // per stage; later zaps are just the sound
     IDLE_MS: 8000,
+    HINT_MS: 6000,           // uninstall order: a pause this long and Belle gives the next letter
 
     /* ====================================================================
      *  Lifecycle
@@ -450,6 +451,7 @@ KC.mission.virus = {
         }
 
         const s = this.stage;
+        // The uninstall order has no timer (Brian): only mistakes raise it.
         if (!this.ordering) {
             let rate = this._lerp(s.riseStart, s.riseEnd, this._progress());
             if (s.kind === "stream") rate += s.perQueued * this.queue.length;
@@ -470,7 +472,7 @@ KC.mission.virus = {
         // Idle prompt: the target again, as in the other missions.
         if (s.kind !== "calls") {
             this.idleMs += dt;
-            if (this.idleMs >= this.IDLE_MS) { this.idleMs = 0; this._sayTarget(); }
+            if (this.idleMs >= (this.ordering ? this.HINT_MS : this.IDLE_MS)) { this.idleMs = 0; this._sayTarget(false, this.ordering); }
         }
         this._render();
     },
@@ -527,13 +529,22 @@ KC.mission.virus = {
         if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
         for (let i = 0; i < 14; i++) this._blip(i * 0.07, 1);
         this._render();
-        this._say(`Outbreak! Stage ${this.stage.id} restarts.`);
+        // In the uninstall order only the order restarts, not the patients.
+        const order = this.ordering;
+        this._say(order ? "Outbreak! The uninstall order restarts." : `Outbreak! Stage ${this.stage.id} restarts.`);
         const id = "out_" + ((this.outIndex % 3) + 1);
         this.outIndex += 1;
         const t = setTimeout(() => {
             if (this.dictationId !== tok) return;            // S2
             this._playLine(id, tok, () => {
                 if (this.dictationId !== tok) return;        // S2
+                if (order) {
+                    this.orderIdx = 0;
+                    this.infection = this.stage.start;
+                    this.warned = false;
+                    this._nextWord();
+                    return;
+                }
                 this._startStage(this.stageIdx, true);
             });
         }, 2600);
@@ -647,6 +658,9 @@ KC.mission.virus = {
         this.target = null;
         this.ordering = true;
         this.orderIdx = 0;
+        // Mistakes count here too, so nobody starts the order close to an outbreak.
+        this.infection = Math.min(this.infection, this.stage.start);
+        this.warned = false;
         this._render();
         this._brief(["order_1", "order_2", this.spells ? "order_3" : "order_3_off"], () => this._nextWord());
     },
@@ -701,7 +715,7 @@ KC.mission.virus = {
             this.errors += 1;
             this._countCapMiss(want);
             if (KC.audio && KC.audio.playSound) KC.audio.playSound('error');
-            if (!this.ordering) this._rise(s.miss);
+            this._rise(s.miss);
             this._render();
             if (this.state === "PLAYING" && !this.holdThen) this._correct(ch, want);
             return false;
@@ -731,7 +745,7 @@ KC.mission.virus = {
             this._after(zapped, want, 0, this.done >= s.count ? () => this._stageCleared() : () => this._sayTarget());
         } else {
             this.pos += 1;
-            if (!this.ordering) this._cure(s.cureLetter);
+            this._cure(s.cureLetter);
             if (this.pos >= this.target.length) {
                 this._after(zapped, want, 0, () => this._wordDone());
             } else if (!this.spells) {
@@ -754,7 +768,7 @@ KC.mission.virus = {
         this.zaps += 1;
         this._countCapMiss(ch);
         KC.mission.shift._sfx(Math.random() < 0.5 ? "sc_zap1" : "sc_zap2", 0.25);
-        if (!this.ordering) this._rise(this.ZAP_RISE);
+        this._rise(this.ZAP_RISE);
         this._render();
         if (this.state !== "PLAYING" || this.holdThen) return;   // outbreak, or a line has the floor
         const left = this._shiftFor(ch) === "Left Shift";
@@ -770,7 +784,7 @@ KC.mission.virus = {
             return;
         }
         KC.mission.shift._sfx(Math.random() < 0.5 ? "sc_zap1" : "sc_zap2", 0.25);
-        if (!this.ordering) this._rise(this.ZAP_RISE);
+        this._rise(this.ZAP_RISE);
         if (this.state !== "PLAYING") return;                // outbreak
         if (this.holdMs > 0) { if (then) this.holdThen = then; return; }   // a warning took the floor
         let wait = 400;
@@ -843,7 +857,8 @@ KC.mission.virus = {
 
     // What to type now, in Belle's voice.
     // `whole`: say a patient's name again too, not only its next letter.
-    _sayTarget: function(whole) {
+    // `hint`: the next letter, even with spelling help off.
+    _sayTarget: function(whole, hint) {
         const want = this._wanted();
         if (!want || this.state !== "PLAYING") return;
         if (this.stage.kind !== "names") { this._voice([this._letterItem(want)]); return; }
@@ -854,13 +869,13 @@ KC.mission.virus = {
             return;
         }
         if (!this.ordering && !this.spells) { this._voice([{ id: `sb_n_${this.target.toLowerCase()}`, text: `cap ${this.target}.` }]); return; }
-        if (this.pos > 0 && this.spells) { this._voice([this._letterItem(want)]); return; }
+        if (this.pos > 0 && (this.spells || hint)) { this._voice([this._letterItem(want)]); return; }
         // A new word of the order: the word, then its first letter.
         const word = this.target;
         this._vStop();
         if (this.cfg.belle && this._hasSfx("virus_word_" + word.toLowerCase())) KC.audio.playSFX("virus_word_" + word.toLowerCase());
         else this._say(`Type cap ${word}.`);
-        if (this.spells) this._later(2300, () => { if (this.target === word && this.pos === 0) this._voice([this._letterItem(want)]); });
+        if (this.spells || hint) this._later(2300, () => { if (this.target === word && this.pos === 0) this._voice([this._letterItem(want)]); });
     },
 
     _infText: function() {
@@ -1091,7 +1106,7 @@ KC.mission.virus = {
             (this.ordering ? `WORDS: ${this.orderIdx} / ${GAME_DATA.virus_order.length}` : `CURED: ${this.done} / ${s.count}`);
         KC.els.displayText.textContent =
             `THE VIRUS — STAGE ${s.id} OF 3: ${s.name.toUpperCase()}\n\n` +
-            `INFECTION [${bar}] ${inf}%${this.ordering ? " (holding still)" : ""}\nOUTBREAKS: ${this.outbreaks}\n\n${body}${this.capsPaused ? "\n\nCAPS LOCK IS ON: fight paused" : ""}\n\n` +
+            `INFECTION [${bar}] ${inf}%${this.ordering ? " (only mistakes raise it)" : ""}\nOUTBREAKS: ${this.outbreaks}\n\n${body}${this.capsPaused ? "\n\nCAPS LOCK IS ON: fight paused" : ""}\n\n` +
             `[Space or Up Arrow: repeat and infection. Tab: the rest of the word. Slash: spell it. Esc: leave]`;
     },
 
