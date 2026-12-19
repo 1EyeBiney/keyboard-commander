@@ -254,6 +254,7 @@ KC.hub = {
             if (item.type === "comms_mission" && deckID === 1 && !this.bossOpen(1)) return Object.assign({}, item, { label: item.label + " (boss locked)" });
             if (item.type === "core_mission" && !this.bossOpen(2)) return Object.assign({}, item, { label: item.label + " (locked)" });
             if (item.type === "virus_mission" && !this.bossOpen(3)) return Object.assign({}, item, { label: item.label + " (locked)" });
+            if (item.type === "advance_mission" && !this.bossOpen(4)) return Object.assign({}, item, { label: item.label + " (locked)" });
             return item;
         });
     },
@@ -279,6 +280,7 @@ KC.hub = {
         if (deckID === 1) return (recs["D01-COMMS"] || {}).badge === true;
         if (deckID === 2) return (recs["D02-CORE"] || {}).core_stability === true;
         if (deckID === 3) return (recs["D03-VIRUS"] || {}).antivirus_patch === true;
+        if (deckID === 4) return (recs["D04-ADVANCE"] || {}).bridge_pass === true;
         return false;
     },
     bossGoalMet: function(deckID) {
@@ -288,6 +290,7 @@ KC.hub = {
         if (deckID === 1) return ((recs["D01-MISSION-ACOUSTIC"] || {}).completions || 0) >= 3;
         if (deckID === 2) return this.numberCodeRuns() >= 3 && this.engineTuned();
         if (deckID === 3) { const c = (recs["D03-SHIFT"] || {}).cleared || {}; return !!c.letters && !!c.names; }   // v3.149.0
+        if (deckID === 4) { const c = (recs["D04-INTERCEPT"] || {}).cleared || {}; return !!c.punct && !!c.shift; }   // v3.151.0
         return false;
     },
     // v3.127.0 (Brian): the Garbage Deck boss opens after each standard game is
@@ -328,7 +331,8 @@ KC.hub = {
         const goal = deckID === 0 ? "finish System Override, Keyboard Commander and Data Dump twice each, on the Home Row, Medium length or longer"
                    : deckID === 1 ? "finish 3 rounds of Acoustic Analysis"
                    : deckID === 2 ? "finish 3 Launch Codes runs on the Number Row or Numpad, and fully tune one Engine Tuning level"
-                   : deckID === 3 ? "clear Shift Change Level 1 and Level 2" : "finish the special mission goal";
+                   : deckID === 3 ? "clear Shift Change Level 1 and Level 2"
+                   : deckID === 4 ? "clear Interception Level 1 and Level 2" : "finish the special mission goal";
         return `Locked. To open it, ${goal}, or pay a bribe of ${g.bribe} Data Blocks from the Deck status row.`;
     },
 
@@ -342,6 +346,7 @@ KC.hub = {
         if (item.type === "incinerator_mission") { this.enterIncinSetup(); return true; }
         if (item.type === "core_mission") { this.enterCoreSetup(); return true; }
         if (item.type === "virus_mission") { this.enterVirusSetup(); return true; }
+        if (item.type === "advance_mission") { this.enterAdvanceSetup(); return true; }
         if (item.type === "engine_mission") { this.enterEngineSetup(); return true; }
         if (item.type === "typetest_mission") { this.enterTypetestSetup(); return true; }
         if (item.type === "shift_mission") { this.enterShiftSetup(); return true; }
@@ -1777,6 +1782,9 @@ KC.hub = {
             const c = (recs["D03-SHIFT"] || {}).cleared || {};
             goalLines.push(`Shift Change, Level 1 cleared: ${yes(c.letters)}. Level 2 cleared: ${yes(c.names)}.`);
         } else if (deckID === 4) {
+            const r = recs["D04-ADVANCE"] || {};
+            beaten = r.bridge_pass === true;
+            talkLines.push(`Talk to Snippy about the battle orders: ${yes(r.talked && r.talked.orders)}.`);
             const c = (recs["D04-INTERCEPT"] || {}).cleared || {};
             goalLines.push(`Interception, Level 1 cleared: ${yes(c.punct)}. Level 2 cleared: ${yes(c.shift)}.`);
         } else if (deckID === 5) {

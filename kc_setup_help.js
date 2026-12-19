@@ -46,6 +46,7 @@ KC.setupHelp = {
         INCIN_SETUP:    function() { return { id: KC.hub.incinIntroId,    src: KC.hub.incinIntroSrc,    text: null, howto: true }; },
         CORE_SETUP:     function() { return { id: KC.hub.coreIntroId,     src: KC.hub.coreIntroSrc,     text: KC.hub.coreIntroSrc ? null : KC.hub.coreIntroText, howto: true }; },   // v3.146.0
         VIRUS_SETUP:    function() { return { id: KC.hub.virusIntroId,    src: KC.hub.virusIntroSrc,    text: KC.hub.virusIntroSrc ? null : KC.hub.virusIntroText, howto: true }; },   // v3.149.0
+        ADVANCE_SETUP:  function() { return { id: KC.hub.advanceIntroId,  src: KC.hub.advanceIntroSrc,  text: KC.hub.advanceIntroSrc ? null : KC.hub.advanceIntroText, howto: true }; },   // v3.151.0
         TYPETEST_SETUP: function() {
             return { id: KC.hub.ttIntroId, src: KC.hub.ttIntroSrc || null, text: KC.hub.ttIntroSrc ? null : KC.hub.ttIntroText(), paused: KC.hub.ttPage !== null, howto: true };
         },
@@ -160,6 +161,19 @@ KC.setupHelp = {
             "Caps Lock. If Caps Lock is on, the fight pauses until you turn it off.",
             "Harder options, for extra Data Blocks. Three rows on the setup screen, each worth 10 extra when you win. Spelling help Off: Belle says each name and word but does not spell it, and Tab and Slash don't either. If you miss a letter, she tells you that letter. Infection speed Fast: the infection rises faster, and the letters come sooner. Strict Shift On: a wrong Shift key does not count, and you type the letter again. Left and Right change them.",
             "Keys. Space, Up Arrow or Shift Tab tells you the infection and repeats what to type. In Stage 3, Tab spells the rest of the word, and Slash spells the whole word. Enter skips a briefing. Escape leaves with no penalty."
+        ],
+        // v3.151.0: The Armada's Advance Guard, the Tactical Deck boss.
+        advance: [
+            "The goal. The Chrome Armada's first ships are selling smart upgrades that switch the crew off. Talk to Snippy first. Then send the Advance Guard running to win the Bridge Pass, the pass for the lift to the Bridge.",
+            "Upgrades. They start low and rise on their own. Every right key brings them down. Misses and slow answers push them up. Snippy warns you at 75 percent. You hear them as a polite sales chime: slow and low is good, fast and high is bad.",
+            "Optimised. At 100 percent Snippy is optimised, and only the stage you were on starts again.",
+            "Stage 1, Warning Shots. You hear a symbol, such as percent. Type it before the time runs out. The time starts after the symbol has been said.",
+            "Stage 2, Side by Side. Commander Keyboard types some words, and you add the symbol at the end. If he types Surrender and you hear question mark, type a question mark.",
+            "Stage 3, The Laminated Cannon. Type eight short orders, such as 50 percent, or Go with an exclamation point. You hear the order, then each key as you type. Then type the firing order in turns with Commander Keyboard, while the upgrades hold still. You never need to press Enter.",
+            "Finding a key. Press Tab to hear where the next key is, such as Shift and 5. You also hear it after a miss. Either Shift key will do.",
+            "Caps Lock. If Caps Lock is on, the fight pauses until you turn it off.",
+            "The voice. The symbols use the Target voice you chose in Interception: Belle, Amelia or your screen reader.",
+            "Keys. Space, Up Arrow or Shift Tab tells you the upgrades and repeats what to type. Enter skips a briefing. Escape leaves with no penalty."
         ],
         // v3.146.0: The Core, the Engineering Deck boss.
         core: [

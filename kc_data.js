@@ -158,7 +158,7 @@ const GAME_DATA = {
         { label: "Keyboard Commander", type: "mission", target_id: "D00-MISSION-RACE", params: { regionMode: 5 }, desc: "Race Commander Keyboard by typing words as fast as you can. Starts on all letters; words with symbols are not built yet." },
         { label: "Data Dump", type: "mission", target_id: "ARC-STREAM-01", params: { regionMode: 6 }, desc: "Survival mode: Type a continuous stream of characters before the system overflows. Starts on punctuation and brackets." },
         { label: "Interception", type: "intercept_mission", desc: "Chrome Armada drones want to upgrade the ship and switch the crew off. Type each drone's symbol to splat its screen." },
-        { label: "The Armada's Advance Guard, deck boss (not built yet)", type: "not_built", desc: "The first skirmish with the Chrome Armada. A five minute endurance fight mixing everything you know. Not built yet." }
+        { label: "The Armada's Advance Guard, deck boss", type: "advance_mission", desc: "The Chrome Armada's first ships are selling upgrades that switch the crew off. Talk to Snippy, then type symbols side by side with Commander Keyboard to win the Bridge Pass." }
       ]
     },
     5: {
@@ -181,7 +181,7 @@ const GAME_DATA = {
     1: { boss: "Lieutenant Deiter, in Crew Comms", prize: "the Security Badge for the lift to Engineering", bribe: 250, bribeTo: "Deiter, as a donation to the security fund. He refuses all bribes" },
     2: { boss: "The Core", prize: "Core Stability for the lift to Medbay", bribe: 350, bribeTo: "V-Ger, for science. She buys Fluffernaut earmuffs" },
     3: { boss: "The Virus", prize: "the Antivirus Patch for the lift to Tactical", bribe: 450, bribeTo: "Doctor Didja, as a consultation fee" },
-    4: { boss: "The Armada's Advance Guard", prize: "the way to the Bridge", bribe: 550, bribeTo: "Snippy, as a war bond", notBuilt: true },
+    4: { boss: "The Armada's Advance Guard", prize: "the Bridge Pass for the lift to the Bridge", bribe: 550, bribeTo: "Snippy, as a war bond" },
     5: { boss: "The Final Exam", prize: "the title Keyboard Commander", bribe: 0, notBuilt: true }
   },
 
@@ -1632,6 +1632,8 @@ const GAME_DATA = {
             { name: "The Virus", type: "virus_mission", target_id: "D03-VIRUS", reward_est: "20 to 50", desc: "The virus is cornered in Medbay quarantine. It eats small letters, but capitals are too big to swallow. Talk to Doctor Didja, then cure the ship in three stages: pop bubbles with capitals, hold back an outbreak of mixed letters, and give the patients their names back. Win the Antivirus Patch for the lift to Tactical.", obj: "Type the capitals and small letters as Belle calls them. Right keys bring the infection down; an outbreak restarts only that stage." },
             // v3.95.0: Tactical Deck symbols mission, in the arcade for testing.
             { name: "Interception", type: "intercept_mission", target_id: "D04-INTERCEPT", reward_est: "10 to 50", desc: "Chrome Armada drones want to upgrade the ship and switch the crew off. Snippy fires alphabet soup from her noodle cannons: type each drone's symbol to splat its screen.", obj: "Splat every drone before five of them dock. Level 1 punctuation, Level 2 Shift symbols, Level 3 short words with a symbol." },
+            // v3.151.0: Tactical Deck boss and its Snippy talk.
+            { name: "The Armada's Advance Guard", type: "advance_mission", target_id: "D04-ADVANCE", reward_est: "20 to 50", desc: "The Chrome Armada's first ships are selling smart upgrades that switch the crew off. Talk to Snippy, then fight in three stages: type each symbol as it is called, finish Commander Keyboard's words with a symbol, and load the laminated cannon with short orders. Win the Bridge Pass.", obj: "Type the symbols and orders as they are called. Right keys bring the upgrades down; at 100 percent only that stage restarts." },
             // v3.101.0: Bridge Deck shortcut mission, in the arcade for testing.
             { name: "Bridge station: Text Editing and Navigation", type: "safari_station", station: "edit", target_id: "D05-ST-EDIT", reward_est: "10 to 40", desc: "Lieutenant Junie's station. Moving, selecting and editing text, the keys that work the same in an edit box, Notepad and Word.", obj: "Field Guide, Call signs, Captain's Orders and Full watch." },
             { name: "Bridge station: Office", type: "safari_station", station: "office", target_id: "D05-ST-OFFICE", reward_est: "10 to 40", desc: "Word, Excel and a little PowerPoint, or Google Docs, Sheets and Slides. Choose Microsoft or Google on the Platform row.", obj: "Field Guide, Call signs and the Cargo manifest room." },

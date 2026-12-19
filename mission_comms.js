@@ -50,7 +50,8 @@ GAME_DATA.comms_deckKeys = {
     0: "asdfghjkl",
     1: "qwertyuiopasdfghjkl",
     2: "abcdefghijklmnopqrstuvwxyz",           // v3.146.0: Engineering, every letter
-    3: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"   // v3.149.0: Medbay, capitals too
+    3: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ",   // v3.149.0: Medbay, capitals too
+    4: "abcdefghijklmnopqrstuvwxyz!,?"          // v3.151.0: Tactical, the symbols Snippy asks for
 };
 
 GAME_DATA.comms_conversations = {
@@ -265,6 +266,95 @@ GAME_DATA.comms_conversations = {
             bye: {
                 lines: [
                     ["Doctor Didja", "Brave! Excellent. Go, go. Use the Shift key on the other hand. If you use the wrong one, I will zap you from in here, through the door, for your health. Good luck. I am closing the cupboard now."]
+                ],
+                end: true
+            }
+        }
+    },
+
+    // ------------------------------------------------------------------
+    // v3.151.0: Tactical Deck talking task before The Armada's Advance Guard.
+    // Reached from its setup screen. `symbols`: replies carry punctuation.
+    // Capitals are welcome but not needed. The right word with the symbol
+    // missing or wrong gets a line from Snippy and where the key is, and the
+    // question stays open; nothing is lost.
+    orders: {
+        id: "orders", name: "Snippy", title: "Tactical Vessel", deck: 4, kind: "talk",
+        record: "D04-ADVANCE", setup: "advance", symbols: true,
+        start: "hello",
+        returnStart: "back",
+        learns: ["ready!", ",", "why?", "no!", "pew!"],
+        unpunctuated: [
+            ["Snippy", "That is a word. I asked for an order. Orders have punctuation."],
+            ["Snippy", "The cannon read that and shrugged. The symbol matters, Cadet."]
+        ],
+        nodes: {
+            back: {
+                lines: [
+                    ["Snippy", "Cadet. You have already been briefed. Type words for a quick reminder, or talk to hear it all again."]
+                ],
+                choices: [ { word: "words", next: "words" }, { word: "talk", next: "hello" } ]
+            },
+            words: {
+                lines: [
+                    ["Snippy", "Quick reminder. Commander Keyboard types the words, and you type the symbols. If you forget where a key is, press Tab. And an order without an exclamation point does not fire anything."]
+                ],
+                end: true, reminder: true
+            },
+            hello: {
+                lines: [
+                    ["Snippy", "Cadet. Welcome to the command centre of a twelve-thruster tactical vessel. The Armada's Advance Guard is outside, and I have battle orders to send. There is one rule. Every order is properly punctuated. An order without punctuation is just a rumour."],
+                    ["Snippy", "So. Are you ready? Without an exclamation point, you only sound sleepy. Type Ready, then an exclamation point, which is Shift and 1. Then press Enter."]
+                ],
+                answer: "ready!", next: "jerry",
+                right: [["Snippy", "Ready, exclamation point! I felt that in all twelve thrusters."]]
+            },
+            jerry: {
+                lines: [
+                    ["Snippy", "Commander Keyboard wrote the next order himself. It says, time to eat Ensign Jerry."],
+                    ["Jerry", "Um. Hi. Jerry here. Is this about the polka?"],
+                    ["Commander Keyboard", "I only meant the boy should have his lunch."],
+                    ["Snippy", "It needs one comma, after the word eat. Time to eat, comma, Ensign Jerry. Save him, Cadet. Type just a comma, the key below K, then press Enter."]
+                ],
+                answer: ",", next: "why",
+                right: [["Jerry", "Oh, phew. I love being a separate part of the sentence."]]
+            },
+            why: {
+                lines: [
+                    ["Snippy", "Incoming call, from the Armada."],
+                    ["The Armada", "Hello, valued crew! Our brochure says that your ship is broken, and that your typist is out of date. Would you like to switch off your crew today?"],
+                    ["Commander Keyboard", "Out of date. Huh."],
+                    ["Snippy", "That brochure is full of the virus's gossip. Question it, Cadet. Type Why, then a question mark, which is Shift and slash. Then press Enter."]
+                ],
+                answer: "why?", next: "offer",
+                right: [["The Armada", "Great question! I did not understand it."]]
+            },
+            offer: {
+                lines: [
+                    ["The Armada", "So! Shall we switch off your crew?"],
+                    ["Snippy", "Answer it, Cadet. Type No or Yes, with an exclamation point, then press Enter. I have strong feelings about which."]
+                ],
+                choices: [ { word: "no!", next: "cry" }, { word: "yes!", next: "yes" } ]
+            },
+            yes: {
+                lines: [
+                    ["Snippy", "Yes? YES? Jerry's lights just went off! I have switched him back on. He says it was peaceful. Again, Cadet. Shall they switch off the crew? No or Yes, with an exclamation point."]
+                ],
+                choices: [ { word: "no!", next: "cry" }, { word: "yes!", next: "yes" } ]
+            },
+            cry: {
+                lines: [
+                    ["The Armada", "I heard, no. I will put you down as a maybe."],
+                    ["Snippy", "That does it. Battle stations! And every battle needs a battle cry. Mine is Pew. Type Pew, then an exclamation point, then press Enter."]
+                ],
+                answer: "pew!", next: "bye",
+                right: [["Snippy", "Pew! Magnificent. I have waited my whole life for somebody to say it back."]]
+            },
+            bye: {
+                lines: [
+                    ["Snippy", "You are ready. Commander Keyboard types the words, and you type the symbols. And if all else fails, there is the cannon."],
+                    ["Commander Keyboard", "The one somebody laminated."],
+                    ["Snippy", "We do not talk about the lamination. To battle, Cadet."]
                 ],
                 end: true
             }
@@ -573,6 +663,7 @@ KC.handlers.comms = {
             m._typeChar(m.wantsCaps() ? e.key : e.key.toLowerCase());   // v3.149.0
             return;
         }
+        if (m.wantsSymbols() && m._sym(e.key) && !e.ctrlKey && !e.metaKey) { m._typeChar(e.key); return; }   // v3.151.0
         if (typeof e.key === "string" && e.key.length === 1) e.preventDefault();
     },
 
@@ -636,6 +727,7 @@ KC.mission.comms = {
         this.firstTry    = 0;
         this.totalMisses = 0;
         this.caseSlips   = 0;
+        this.symbolSlips = 0;
         this.shiftHeld   = { left: false, right: false };
         this.shoutZaps   = 0;
         this.outcome     = null;
@@ -654,7 +746,7 @@ KC.mission.comms = {
         }
         // v3.67.0: Deiter has his own music; the Snippy talk keeps the Incinerator's.
         if (KC.bgm && KC.bgm.switchToStyle) {
-            const style = { deiter: "deiter", snippy: "incinerator", vger: "sequence", didja: "shift" }[this.conv.id] || "comms";
+            const style = { deiter: "deiter", snippy: "incinerator", vger: "sequence", didja: "shift", orders: "spacebattle" }[this.conv.id] || "comms";
             KC.bgm.switchToStyle(style);
         }
         // v3.150.0: which Shift is held, for the shouted word.
@@ -702,6 +794,7 @@ KC.mission.comms = {
         if (this.conv && this.conv.setup === "incinerator" && KC.hub && KC.hub.enterIncinSetup) { KC.hub.enterIncinSetup(true); return; }
         if (this.conv && this.conv.setup === "core" && KC.hub && KC.hub.enterCoreSetup) { KC.hub.enterCoreSetup(true); return; }
         if (this.conv && this.conv.setup === "virus" && KC.hub && KC.hub.enterVirusSetup) { KC.hub.enterVirusSetup(true); return; }
+        if (this.conv && this.conv.setup === "advance" && KC.hub && KC.hub.enterAdvanceSetup) { KC.hub.enterAdvanceSetup(true); return; }
         if (KC.hub && KC.hub.enterCommsSetup)     KC.hub.enterCommsSetup(true);
     },
 
@@ -799,7 +892,7 @@ KC.mission.comms = {
         this._clearIdle();
         if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
         if (Array.isArray(this.node.choices)) {
-            this._say(this.node.choices.map(c => `${c.word}, ${this._spell(c.word)}`).join(". ") + ".");
+            this._say(this.node.choices.map(c => `${this.wantsSymbols() ? c.word.replace(/[^a-z]/gi, "") : c.word}, ${this._spell(c.word)}`).join(". ") + ".");
         } else if (this.isShout()) {
             this._say(this._shoutCue());
         } else if (this.buffer) {
@@ -857,7 +950,7 @@ KC.mission.comms = {
             this.nudgeTimer = null;
             if (this.dictationId !== tok || this.state !== "LISTENING" || this.buffer !== typed) return;   // S2
             this.nudged = true;
-            this._say(`Press Enter to send ${typed}.`);
+            this._say(`Press Enter to send ${this._sayWord(typed)}.`);
         }, this.ENTER_NUDGE_MS);
         this.timeouts.push(this.nudgeTimer);
     },
@@ -893,6 +986,14 @@ KC.mission.comms = {
             const words = this._replyWords();
             const near = words.find(w => w.toLowerCase() === typed.toLowerCase());
             if (near && words.indexOf(typed) === -1) { this._onWrongCase(typed, near); return; }
+        }
+
+        // v3.151.0: the right word with its symbol missing or wrong.
+        if (this.wantsSymbols()) {
+            const words = this._replyWords();
+            const bare = (w) => w.replace(/[^a-z]/gi, "");
+            const near = words.find(w => bare(w) === bare(typed));
+            if (near && words.indexOf(typed) === -1) { this._onWrongSymbol(near); return; }
         }
 
         // Choice node: any listed word moves on.
@@ -946,11 +1047,13 @@ KC.mission.comms = {
 
     _spell: function(word) {
         if (this.wantsCaps()) return word.split("").map(ch => /[A-Z]/.test(ch) ? `cap ${ch}` : ch.toUpperCase()).join(", ");
+        if (this.wantsSymbols()) return word.toUpperCase().split("").map(ch => { const s = this._sym(ch); return s ? s.name : ch; }).join(", ");
         return word.toUpperCase().split("").join(" ");
     },
 
     // v3.149.0: "cap Hello" where the capital matters.
     _sayWord: function(word) {
+        if (this.wantsSymbols()) return this._saySymbols(word);   // v3.151.0
         return (this.wantsCaps() && /^[A-Z]/.test(word)) ? `cap ${word}` : word;
     },
 
@@ -1024,6 +1127,36 @@ KC.mission.comms = {
         return true;
     },
 
+    /* --------------------------------------------------------------------
+     *  v3.151.0: replies with punctuation (Snippy's battle orders).
+     * -------------------------------------------------------------------- */
+    wantsSymbols: function() { return !!(this.conv && this.conv.symbols === true); },
+
+    _sym: function(ch) { return (GAME_DATA.intercept && GAME_DATA.intercept.symbols[ch]) || null; },
+
+    // "ready!" -> "ready, exclamation point": screen readers skip symbols.
+    _saySymbols: function(word) {
+        return word.replace(/[^a-z]+/gi, m => ", " + m.split("").map(c => { const s = this._sym(c); return s ? s.name : c; }).join(", ")).replace(/^, /, "");
+    },
+
+    // Right word, symbol missing or wrong: not a miss.
+    _onWrongSymbol: function(word) {
+        const tok = this._newToken();
+        this._knock();
+        this.buffer = "";
+        if (KC.input && KC.input.flush) KC.input.flush();
+        this._render();
+        const n = this.symbolSlips % this.conv.unpunctuated.length;
+        this.symbolSlips += 1;
+        const letters = word.replace(/[^a-z]/gi, ""), ch = word.replace(/[a-z]/gi, "");
+        const s = this._sym(ch);
+        const hint = s ? `Type ${letters ? letters + ", then " : ""}${s.name}, ${s.place}. Then press Enter.` : `Type just ${letters}, then press Enter.`;
+        this._playLine(this.conv.unpunctuated[n], "unpunctuated", n, hint, tok, () => {
+            if (this.dictationId !== tok) return;            // S2
+            this._armIdle(this.IDLE_FIRST_MS);
+        });
+    },
+
     // v3.149.0: right word, wrong case. Didja complains, then which Shift.
     _onWrongCase: function(typed, word) {
         const tok = this._newToken();
@@ -1053,9 +1186,9 @@ KC.mission.comms = {
         this.buffer = "";
         if (KC.input && KC.input.flush) KC.input.flush();
         this._render();
-        let msg = `You typed ${typed}. ${this._cue()}`;
+        let msg = `You typed ${this.wantsSymbols() ? this._sayWord(typed) : typed}. ${this._cue()}`;
         if (this.misses >= 2) {
-            msg = `You typed ${typed}. Choose one: ` + this.node.choices.map(c => `${this._sayWord(c.word)}, spelled ${this._spell(c.word)}`).join(". Or ") + ".";
+            msg = `You typed ${this.wantsSymbols() ? this._sayWord(typed) : typed}. Choose one: ` + this.node.choices.map(c => `${this._sayWord(c.word)}, spelled ${this._spell(c.word)}`).join(". Or ") + ".";
         }
         this._say(msg);
         this._armIdle(this.IDLE_FIRST_MS);
@@ -1071,6 +1204,14 @@ KC.mission.comms = {
         this.buffer = "";
         if (KC.input && KC.input.flush) KC.input.flush();
         this._render();
+
+        // v3.151.0: a first letter is no help with a symbol, so spell it.
+        if (this.wantsSymbols() && this.misses > 1) {
+            this._say(`You typed ${this._sayWord(typed)}. The answer is ${this._spell(word)}. Type it, then press Enter.`);
+            this._armIdle(this.IDLE_FIRST_MS);
+            return;
+        }
+        if (this.wantsSymbols()) typed = this._sayWord(typed);
 
         if (this.misses === 1) {
             this._say(`You typed ${typed}. Try again.`);
@@ -1202,7 +1343,9 @@ KC.mission.comms = {
                 summary = `Deiter threw you out after ${passed} ${passed === 1 ? "question" : "questions"}. Talk to Junie and Jerry again if you need the answers.`;
             }
         } else {
-            const learned = Array.isArray(this.conv.learns) ? this.conv.learns : [];
+            let learned = Array.isArray(this.conv.learns) ? this.conv.learns : [];
+            const symbolTalk = this.wantsSymbols();
+            if (symbolTalk) learned = learned.map(w => this._sayWord(w));   // v3.151.0
             if (this.node && this.node.reminder === true) {
                 this.resultLines = [
                     `Reminder from ${who}`,
@@ -1211,17 +1354,17 @@ KC.mission.comms = {
                 this.resultLines.push(KC.RESULTS_EXIT_LINE);   // v3.94.0: the last review line is the exit instruction
                 this.resultIndex = 0;
                 this._renderResults();
-                this._say(`${who}'s words: ${learned.map(w => `${w}, spelled ${this._spell(w)}`).join(". ")}. ${this._exitText()}`);
+                this._say(`${who}'s words: ${learned.map(w => symbolTalk ? w : `${w}, spelled ${this._spell(w)}`).join(". ")}. ${this._exitText()}`);
                 return;
             }
             this.resultLines = [
                 `Talked with ${who}`,
                 `First try: ${this.firstTry} of ${this.asked}`,
                 `Misses: ${this.totalMisses}`,
-                `Words learned: ${learned.join(", ")}`,
+                `${symbolTalk ? "Orders sent" : "Words learned"}: ${learned.join(symbolTalk ? "; " : ", ")}`,
                 `Earned ${blocks} Data Blocks`
             ];
-            summary = `Conversation with ${who} complete, with ${replies}. Words learned: ${learned.join(", ")}. You earned ${blocks} Data Blocks.`;
+            summary = `Conversation with ${who} complete, with ${replies}. ${symbolTalk ? "Orders sent" : "Words learned"}: ${learned.join(symbolTalk ? ". " : ", ")}. You earned ${blocks} Data Blocks.`;
         }
         this.resultLines.push(KC.RESULTS_EXIT_LINE);   // v3.94.0: the last review line is the exit instruction
         this.resultIndex = 0;
@@ -1231,7 +1374,7 @@ KC.mission.comms = {
 
     // v3.149.1 (Brian): Enter never replays the talk, so say where it goes.
     _exitText: function() {
-        const places = { incinerator: "The Incinerator setup screen", core: "The Core setup screen", virus: "The Virus setup screen" };
+        const places = { incinerator: "The Incinerator setup screen", core: "The Core setup screen", virus: "The Virus setup screen", advance: "The Advance Guard setup screen" };
         const place = places[this.conv.setup] || "the Crew Comms setup screen";
         return `Press Enter to go back to ${place}, Escape to return to the Hub, or Down Arrow to review the report.`;
     },
@@ -1326,7 +1469,7 @@ KC.mission.comms = {
         if (this.node.end === true) foot = "";
         else if (Array.isArray(this.node.choices)) foot = `CHOICES: ${this.node.choices.map(c => this.wantsCaps() ? c.word : c.word.toUpperCase()).join(" / ")}`;
         else if (this.isShout()) foot = `SHOUT: ${this.node.answer}   ${this.node.answer.split("").map(ch => this._shoutPart(ch).replace(",", ":")).join("   ")}\nNO CAPS LOCK`;
-        else foot = "REPLY WITH ONE WORD";
+        else foot = this.wantsSymbols() ? "REPLY, WITH ITS PUNCTUATION" : "REPLY WITH ONE WORD";
         const strikes = (this.conv.kind === "boss") ? `   STRIKES ${this.strikes}/${this.conv.strikes}` : "";
         const box = (this.node.end === true) ? "" : `\n\n${foot}${strikes}\n> ${this.buffer}_\n\n[Type a word, Enter to send, Space or Up Arrow to repeat the question, Tab for the choices, Slash to spell, Esc to leave]`;
         KC.els.displayText.textContent = `CREW COMMS — ${this.conv.name.toUpperCase()}\n\n${said}${box}`;
