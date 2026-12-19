@@ -193,7 +193,7 @@ GAME_DATA.comms_conversations = {
         record: "D03-VIRUS", setup: "virus", caps: true,
         start: "hello",
         returnStart: "back",
-        learns: ["Hello", "Please", "Reboot", "Brave"],
+        learns: ["Hello", "Please", "Reboot", "HELP", "Brave"],
         small: [
             ["Doctor Didja", "Small letters! That is how the virus talks! Once more, with a capital at the front."],
             ["Doctor Didja", "I heard only whispering. Viruses whisper. The first letter must be big."]
@@ -236,8 +236,18 @@ GAME_DATA.comms_conversations = {
                     ["Commander Keyboard", "Bad line. Can't hear you. Crackle, crackle."],
                     ["Doctor Didja", "Suspicious. He needs my best advice, the advice I give to everybody. Reboot! Type Reboot, with a capital R, then press Enter."]
                 ],
-                answer: "Reboot", next: "brave",
+                answer: "Reboot", next: "shout",
                 right: [["Doctor Didja", "Reboot! Ah. I feel better already."]]
+            },
+            // v3.150.0 (Brian): the one shouted word. `shout`: every letter is
+            // checked as it is typed, for its capital and its Shift key.
+            shout: {
+                lines: [
+                    ["Doctor Didja", "Now I must call the nurse. I did try. But my message came out in small letters. It said, help, very quietly. The nurse wrote back, no rush, I am eating a sandwich."],
+                    ["Doctor Didja", "So, for this one word only, we shout! In typing, a shout is a word in all capitals. Type HELP, with all four letters big. No Caps Lock! Caps Lock is how you shout by accident. Hold Shift for every letter, on the other hand, then press Enter."]
+                ],
+                answer: "HELP", next: "brave", shout: true,
+                right: [["Doctor Didja", "HELP! Magnificent. They heard that in the Garbage Deck. The nurse has written back. It says, there is no need to shout. So, that is enough shouting. From now on, one capital, at the front."]]
             },
             brave: {
                 lines: [
@@ -548,6 +558,17 @@ KC.handlers.comms = {
             return;
         }
 
+        // v3.150.0: the shouted word checks each letter, and refuses Caps Lock.
+        if (m.isShout()) {
+            const caps = (typeof e.getModifierState === "function") && e.getModifierState("CapsLock");
+            if (e.key === "CapsLock") { m._shoutCaps(caps); return; }
+            if (typeof e.key === "string" && /^[a-zA-Z]$/.test(e.key)) {
+                if (caps) { e.preventDefault(); m._shoutCaps(true); return; }
+                if (!m._shoutKey(e.key)) e.preventDefault();     // only right letters reach the field
+                return;
+            }
+        }
+
         if (typeof e.key === "string" && e.key.length === 1 && /^[a-zA-Z]$/.test(e.key)) {
             m._typeChar(m.wantsCaps() ? e.key : e.key.toLowerCase());   // v3.149.0
             return;
@@ -615,6 +636,8 @@ KC.mission.comms = {
         this.firstTry    = 0;
         this.totalMisses = 0;
         this.caseSlips   = 0;
+        this.shiftHeld   = { left: false, right: false };
+        this.shoutZaps   = 0;
         this.outcome     = null;
         this.resultLines = null;
         this.state       = "IDLE";
@@ -634,6 +657,8 @@ KC.mission.comms = {
             const style = { deiter: "deiter", snippy: "incinerator", vger: "sequence", didja: "shift" }[this.conv.id] || "comms";
             KC.bgm.switchToStyle(style);
         }
+        // v3.150.0: which Shift is held, for the shouted word.
+        if (this.wantsCaps() && KC.mission.shift) KC.mission.shift._listenShift.call(this, true);
         // Return visit (Brian, 2026-12-07): a crew member already talked to
         // offers a quick reminder of their words instead of the whole talk.
         const rec = this._getRecord();
@@ -647,6 +672,7 @@ KC.mission.comms = {
         if (Array.isArray(this.timeouts)) this.timeouts.forEach(clearTimeout);
         this.timeouts = [];
         this._clearIdle();
+        if (KC.mission.shift && KC.mission.shift._listenShift) KC.mission.shift._listenShift.call(this, false);
         this.isActive = false;
         this.buffer   = "";
         if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
@@ -774,6 +800,8 @@ KC.mission.comms = {
         if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
         if (Array.isArray(this.node.choices)) {
             this._say(this.node.choices.map(c => `${c.word}, ${this._spell(c.word)}`).join(". ") + ".");
+        } else if (this.isShout()) {
+            this._say(this._shoutCue());
         } else if (this.buffer) {
             this._say(`You have typed ${this._spell(this.buffer)}.`);
         } else {
@@ -785,6 +813,7 @@ KC.mission.comms = {
     // "Type route, or deiter." — read by the screen reader after the lines.
     _cue: function() {
         if (!this.node) return "";
+        if (this.isShout()) return this._shoutCue();
         if (Array.isArray(this.node.choices)) {
             const words = this.node.choices.map(c => this._sayWord(c.word));
             return `Type ${words.slice(0, -1).join(", ")}, or ${words[words.length - 1]}.`;
@@ -848,6 +877,13 @@ KC.mission.comms = {
         const typed = this.wantsCaps() ? this.buffer.trim() : this.buffer.trim().toLowerCase();
         if (typed === "") {
             this._say("Type your reply first, then press Enter. Space repeats the question.");
+            this._armIdle(this.IDLE_FIRST_MS);
+            return;
+        }
+
+        // v3.150.0: part of the shouted word is kept, and the next letter said.
+        if (this.isShout() && typed !== this.node.answer) {
+            this._say(this._shoutCue());
             this._armIdle(this.IDLE_FIRST_MS);
             return;
         }
@@ -916,6 +952,76 @@ KC.mission.comms = {
     // v3.149.0: "cap Hello" where the capital matters.
     _sayWord: function(word) {
         return (this.wantsCaps() && /^[A-Z]/.test(word)) ? `cap ${word}` : word;
+    },
+
+    /* --------------------------------------------------------------------
+     *  v3.150.0 (Brian): the shouted word. All capitals, each with the Shift
+     *  on the other hand, and no Caps Lock. A wrong key is never typed; the
+     *  player hears what to press instead.
+     * -------------------------------------------------------------------- */
+    SHOUT_ZAP_MAX: 3,          // after this many zaps on one letter, it is let through
+
+    isShout: function() { return !!(this.node && this.node.shout === true); },
+
+    _shoutPart: function(ch) { return `${ch}, ${KC.mission.shift.shiftFor(ch)}`; },
+
+    // Before typing: every letter and its Shift. Part way: the next letter.
+    _shoutCue: function() {
+        const word = this.node.answer, n = this.buffer.length;
+        if (n >= word.length) return `${word} is all there. Press Enter.`;
+        if (n === 0) return word.split("").map(ch => this._shoutPart(ch)).join(". ") + ".";
+        return `You have typed ${this.buffer.split("").join(", ")}. Next, capital ${this._shoutPart(word[n])}.`;
+    },
+
+    _shoutSlip: function(text, quiet) {
+        this._newToken();
+        this._clearIdle();
+        if (!quiet) this._knock();
+        this.misses += 1;
+        this.totalMisses += 1;
+        this._say(text);
+        this._armIdle(this.IDLE_FIRST_MS);
+    },
+
+    _shoutCaps: function(on) {
+        this._newToken();
+        this._clearIdle();
+        if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
+        if (on) {
+            this._say("Doctor Didja: I saw that! No Caps Lock. Caps Lock is on. Turn it off, and hold Shift for each letter.");
+        } else {
+            const ch = this.node.answer[this.buffer.length];
+            this._say(ch ? `Caps Lock is off. Next, capital ${this._shoutPart(ch)}.` : `Caps Lock is off. ${this._shoutCue()}`);
+        }
+        this._armIdle(this.IDLE_FIRST_MS);
+    },
+
+    // True when the letter is right and may be typed.
+    _shoutKey: function(ch) {
+        const shift = KC.mission.shift;
+        const want = this.node.answer[this.buffer.length];
+        if (!want) { this._say(this._shoutCue()); return false; }
+        if (ch === want.toLowerCase()) {
+            this._shoutSlip(`That was a small ${want}. Louder! Hold ${shift.shiftFor(want)}, and type ${want}.`);
+            return false;
+        }
+        if (ch !== want) {
+            this._shoutSlip(`You typed ${ch.toUpperCase()}. Next, capital ${this._shoutPart(want)}.`);
+            return false;
+        }
+        // The Shift on the same hand: a zap and another go. Follows Shift
+        // Change's Shift Shocks setting, and never traps a player.
+        const shocks = !(KC.hub && KC.hub.scSettings) || KC.hub.scSettings().shocks !== false;
+        if (shocks && shift._handOk.call({ shiftFor: shift.shiftFor, shiftHeld: this.shiftHeld }, want) === false && this.shoutZaps < this.SHOUT_ZAP_MAX) {
+            this.shoutZaps += 1;
+            this._shoutSlip(`Clear! Zap! Other hand. Hold ${shift.shiftFor(want)}, and type ${want} again.`, true);
+            shift._sfx(Math.random() < 0.5 ? "sc_zap1" : "sc_zap2", 0.25);
+            return false;
+        }
+        this.shoutZaps = 0;
+        this._newToken();                                    // a letter typed over the lines
+        this._typeChar(ch);
+        return true;
     },
 
     // v3.149.0: right word, wrong case. Didja complains, then which Shift.
@@ -1219,6 +1325,7 @@ KC.mission.comms = {
         let foot = "";
         if (this.node.end === true) foot = "";
         else if (Array.isArray(this.node.choices)) foot = `CHOICES: ${this.node.choices.map(c => this.wantsCaps() ? c.word : c.word.toUpperCase()).join(" / ")}`;
+        else if (this.isShout()) foot = `SHOUT: ${this.node.answer}   ${this.node.answer.split("").map(ch => this._shoutPart(ch).replace(",", ":")).join("   ")}\nNO CAPS LOCK`;
         else foot = "REPLY WITH ONE WORD";
         const strikes = (this.conv.kind === "boss") ? `   STRIKES ${this.strikes}/${this.conv.strikes}` : "";
         const box = (this.node.end === true) ? "" : `\n\n${foot}${strikes}\n> ${this.buffer}_\n\n[Type a word, Enter to send, Space or Up Arrow to repeat the question, Tab for the choices, Slash to spell, Esc to leave]`;
