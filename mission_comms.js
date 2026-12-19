@@ -223,7 +223,7 @@ GAME_DATA.comms_conversations = {
             please: {
                 lines: [
                     ["Doctor Didja", "The virus is in my quarantine room. I rebooted it. It said thank you, that was very relaxing. What sort of monster enjoys a reboot?"],
-                    ["Doctor Didja", "I will open the door, but first, the password. It is the polite word. It starts with a capital P. Type it, then press Enter."]
+                    ["Doctor Didja", "I will open the door, but first, the password. The password is Please. Type Please, with a capital P, then press Enter."]
                 ],
                 answer: "Please", next: "clue",
                 right: [["Doctor Didja", "Such manners. I have opened the door. One centimetre."]]
@@ -234,7 +234,7 @@ GAME_DATA.comms_conversations = {
                     ["Commander Keyboard", "What fish? Nobody said anything about fish."],
                     ["Snippy", "The doctor did. Just now."],
                     ["Commander Keyboard", "Bad line. Can't hear you. Crackle, crackle."],
-                    ["Doctor Didja", "Suspicious. He needs my best advice, the advice I give to everybody. You know what it is. Type it, with a capital R, then press Enter."]
+                    ["Doctor Didja", "Suspicious. He needs my best advice, the advice I give to everybody. Reboot! Type Reboot, with a capital R, then press Enter."]
                 ],
                 answer: "Reboot", next: "brave",
                 right: [["Doctor Didja", "Reboot! Ah. I feel better already."]]
@@ -1105,7 +1105,7 @@ KC.mission.comms = {
                 this.resultLines.push(KC.RESULTS_EXIT_LINE);   // v3.94.0: the last review line is the exit instruction
                 this.resultIndex = 0;
                 this._renderResults();
-                this._say(`${who}'s words: ${learned.map(w => `${w}, spelled ${this._spell(w)}`).join(". ")}. Press Enter to play again, Escape to return to the Hub, or Down Arrow to review the report.`);
+                this._say(`${who}'s words: ${learned.map(w => `${w}, spelled ${this._spell(w)}`).join(". ")}. ${this._exitText()}`);
                 return;
             }
             this.resultLines = [
@@ -1120,7 +1120,14 @@ KC.mission.comms = {
         this.resultLines.push(KC.RESULTS_EXIT_LINE);   // v3.94.0: the last review line is the exit instruction
         this.resultIndex = 0;
         this._renderResults();
-        this._say(`${summary} Press Enter to play again, Escape to return to the Hub, or Down Arrow to review the report.`);
+        this._say(`${summary} ${this._exitText()}`);
+    },
+
+    // v3.149.1 (Brian): Enter never replays the talk, so say where it goes.
+    _exitText: function() {
+        const places = { incinerator: "The Incinerator setup screen", core: "The Core setup screen", virus: "The Virus setup screen" };
+        const place = places[this.conv.setup] || "the Crew Comms setup screen";
+        return `Press Enter to go back to ${place}, Escape to return to the Hub, or Down Arrow to review the report.`;
     },
 
     _renderResults: function() {
