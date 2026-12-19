@@ -938,7 +938,7 @@ KC.mission.virus = {
      *  Bubbles (Web Audio): the infection meter.
      * ==================================================================== */
 
-    BUBBLE_GAIN: 0.14,       // v3.153.1 (Brian): twice as loud to the ear, was 0.0525
+    BUBBLE_GAIN: 0.3,        // Brian, 2026-12-19: twice as loud again to the ear, was 0.14 with a quicker fade
 
     _bubbles: function(dt) {
         this.nextBubble -= dt;
@@ -962,9 +962,11 @@ KC.mission.virus = {
             osc.frequency.exponentialRampToValueAtTime(f * 2.2, now + 0.09);
             g.gain.setValueAtTime(0.0001, now);
             g.gain.exponentialRampToValueAtTime(vol, now + 0.015);
-            g.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
+            // A slower fade: a sound this short gets louder by lasting longer too.
+            g.gain.exponentialRampToValueAtTime(vol * 0.02, now + 0.115);
+            g.gain.linearRampToValueAtTime(0, now + 0.13);
             osc.connect(g); g.connect(ctx.destination);
-            osc.start(now); osc.stop(now + 0.12);
+            osc.start(now); osc.stop(now + 0.14);
         } catch (err) { /* no bubble */ }
     },
 
