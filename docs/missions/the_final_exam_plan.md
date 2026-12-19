@@ -190,3 +190,24 @@ It plays the first time you start the boss. Enter skips a line. It has its own s
 4. Which typing test should open the boss: Level 2 or 3 only (suggested), or any level?
 5. Is it OK to build the fight first, and the credits and Archive teaser right after your test?
 6. Who should be named in the credits? This can wait until step 3.
+
+## Revision 2, after Brian's test of v3.158.0 (19 December 2026): proposal, not approved
+
+**What Brian said:** too easy at times. Use the standard missions' mechanics: System Override for stage 1, then the next two. No key sets limited to one row. Interception for symbols. In the sentences he forgot words or got lost, so consider Belle reading each word. More numbers, as 4-digit codes, not six digits in two groups. A voice row here, and on every setup screen that borrows the voice from another mission.
+
+**Proposed stages.** Six, all sharing the Shutdown meter. At 100 percent only the current stage (or sentence) starts again.
+
+| Stage | Deck won back | Game | Keys |
+| --- | --- | --- | --- |
+| 1 | Garbage | System Override: hear a system word, type its first letter | all 26 letters |
+| 2 | Crew Quarters | Keyboard Commander race: type the word before the Armada's autopilot does | words from all letters |
+| 3 | Engineering | Data Dump: characters pile up, type the oldest | letters and numbers |
+| 4 | Medbay | Launch Codes: Doctor Didja's reboot codes, 4 digits read in one go, one code at a time | numbers |
+| 5 | Tactical, and the fleet | Interception: one ship at a time | all symbols |
+| 6 | The Final Suggestion | sentences, then No. and the ship's name | everything, with capitals and punctuation |
+
+- Stage 5 replaces The Whole Fleet. The one-row waves, the six-digit code and the Medbay names go.
+- Sentences: the whole line once, then each word as the player reaches it, with "cap" and punctuation. The meter waits while a word is said. Six sentences in place of nine.
+- Difficulty: aim for a player who just passed the typing test to be shut down two or three times in a win (v3.158.0 simulated at about once every two wins). The harder options stay.
+- Target voice row (Belle, Amelia, screen reader), remembered per mission, on The Final Exam and The Advance Guard (borrows from Interception). The Virus borrows Belle or screen reader from Shift Change, so it gets its own row too. No other setup screen borrows a voice.
+- None of the 41 words in the nine sentences has a recording, so Belle cannot read them until they are made.
