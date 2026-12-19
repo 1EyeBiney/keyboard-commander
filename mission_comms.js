@@ -146,7 +146,7 @@ GAME_DATA.comms_conversations = {
                     ["V-Ger", "Mellow. His fur is settling. Excellent."],
                     ["V-Ger", "Now, the science. I have analysed the virus. It did not sneak in through the vents. It was typed in, at the ship's main keyboard. Slowly. With two fingers. Only one person on this ship types like that."],
                     ["Commander Keyboard", "Lots of people type with two fingers. Snippy, for example."],
-                    ["Snippy", "I have no fingers."],
+                    ["Snippy", "I have no fingers.", 500],   // ms of extra pause after the clip (Brian, v3.148.1)
                     ["V-Ger", "I will need more data. The trail leads to the deck with the doctor. Which deck is that? Type medbay, then press Enter."]
                 ],
                 answer: "medbay", next: "poem",
@@ -1183,7 +1183,11 @@ KC.mission.comms = {
             const k = keys[i];
             const l = lines[i];
             i += 1;
-            KC.audio.playAudio(k, `${l[0]}: ${l[1]}`, next);
+            KC.audio.playAudio(k, `${l[0]}: ${l[1]}`, () => {
+                if (this.dictationId !== tok) return;        // S2
+                if (!l[2]) { next(); return; }
+                this.timeouts.push(setTimeout(next, l[2]));
+            });
         };
         next();
     },
