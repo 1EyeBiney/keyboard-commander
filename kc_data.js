@@ -167,7 +167,7 @@ const GAME_DATA = {
       here: { deck: "the Bridge Deck", position: "the sixth and top deck", about: "No new keys here: the Captain and Commander Keyboard test everything you know. The deck boss is The Final Exam." },
       menu: [
         { label: "Typing Certification", type: "typetest_mission", desc: "Commander Keyboard's exam. He reads a line; you type it. Target: 25 words per minute at 85 percent accuracy." },
-        { label: "The Final Exam, deck boss (not built yet)", type: "not_built", desc: "Played from the Captain's Chair once the typing test is passed: waves that test every key you have learned. Not built yet." }
+        { label: "The Final Exam, deck boss", type: "final_mission", desc: "The whole Chrome Armada wants to switch off the crew. Take the Captain's Chair, win the ship back with every key you have learned, and become the Keyboard Commander." }
       ]
     }
   },
@@ -182,7 +182,7 @@ const GAME_DATA = {
     2: { boss: "The Core", prize: "Core Stability for the lift to Medbay", bribe: 350, bribeTo: "V-Ger, for science. She buys Fluffernaut earmuffs" },
     3: { boss: "The Virus", prize: "the Antivirus Patch for the lift to Tactical", bribe: 450, bribeTo: "Doctor Didja, as a consultation fee" },
     4: { boss: "The Armada's Advance Guard", prize: "the Bridge Pass for the lift to the Bridge", bribe: 550, bribeTo: "Snippy, as a war bond" },
-    5: { boss: "The Final Exam", prize: "the title Keyboard Commander", bribe: 0, notBuilt: true }
+    5: { boss: "The Final Exam", prize: "the title Keyboard Commander", bribe: 0 }
   },
 
   // v3.119.0: scenes for the scene player (kc_scenes.js). Steps are lesson
@@ -1763,6 +1763,8 @@ const GAME_DATA = {
             { name: "Interception", type: "intercept_mission", target_id: "D04-INTERCEPT", reward_est: "10 to 50", desc: "Chrome Armada drones want to upgrade the ship and switch the crew off. Snippy fires alphabet soup from her noodle cannons: type each drone's symbol to splat its screen.", obj: "Splat every drone before five of them dock. Level 1 punctuation, Level 2 Shift symbols, Level 3 short words with a symbol." },
             // v3.151.0: Tactical Deck boss and its Snippy talk.
             { name: "The Armada's Advance Guard", type: "advance_mission", target_id: "D04-ADVANCE", reward_est: "20 to 50", desc: "The Chrome Armada's first ships are selling smart upgrades that switch the crew off. Talk to Snippy, then fight in three stages: type each symbol as it is called, finish Commander Keyboard's words with a symbol, and load the laminated cannon with short orders. Win the Bridge Pass.", obj: "Type the symbols and orders as they are called. Right keys bring the upgrades down; at 100 percent only that stage restarts." },
+            // v3.158.0: Bridge Deck boss.
+            { name: "The Final Exam", type: "final_mission", target_id: "D05-FINAL", reward_est: "20 to 50", desc: "The whole Chrome Armada is here, and its final suggestion is to switch off the crew. Take the Captain's Chair and fight in three stages: win back the ship deck by deck, hold off the whole fleet with every key you know, and answer the Armada in whole lines. Win the title Keyboard Commander.", obj: "Type the keys, names, codes and lines as they are called. Right keys bring the shutdown down; at 100 percent you go back only to the deck, stage or line you were on." },
             // v3.101.0: Bridge Deck shortcut mission, in the arcade for testing.
             { name: "Bridge station: Text Editing and Navigation", type: "safari_station", station: "edit", target_id: "D05-ST-EDIT", reward_est: "10 to 40", desc: "Lieutenant Junie's station. Moving, selecting and editing text, the keys that work the same in an edit box, Notepad and Word.", obj: "Field Guide, Call signs, Captain's Orders and Full watch." },
             { name: "Bridge station: Office", type: "safari_station", station: "office", target_id: "D05-ST-OFFICE", reward_est: "10 to 40", desc: "Word, Excel and a little PowerPoint, or Google Docs, Sheets and Slides. Choose Microsoft or Google on the Platform row.", obj: "Field Guide, Call signs and the Cargo manifest room." },

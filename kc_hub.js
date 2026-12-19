@@ -255,6 +255,7 @@ KC.hub = {
             if (item.type === "core_mission" && !this.bossOpen(2)) return Object.assign({}, item, { label: item.label + " (locked)" });
             if (item.type === "virus_mission" && !this.bossOpen(3)) return Object.assign({}, item, { label: item.label + " (locked)" });
             if (item.type === "advance_mission" && !this.bossOpen(4)) return Object.assign({}, item, { label: item.label + " (locked)" });
+            if (item.type === "final_mission" && !this.bossOpen(5)) return Object.assign({}, item, { label: item.label + " (locked)" });
             return item;
         });
     },
@@ -281,6 +282,7 @@ KC.hub = {
         if (deckID === 2) return (recs["D02-CORE"] || {}).core_stability === true;
         if (deckID === 3) return (recs["D03-VIRUS"] || {}).antivirus_patch === true;
         if (deckID === 4) return (recs["D04-ADVANCE"] || {}).bridge_pass === true;
+        if (deckID === 5) return (recs["D05-FINAL"] || {}).commander === true;
         return false;
     },
     bossGoalMet: function(deckID) {
@@ -291,7 +293,18 @@ KC.hub = {
         if (deckID === 2) return this.numberCodeRuns() >= 3 && this.engineTuned();
         if (deckID === 3) { const c = (recs["D03-SHIFT"] || {}).cleared || {}; return !!c.letters && !!c.names; }   // v3.149.0
         if (deckID === 4) { const c = (recs["D04-INTERCEPT"] || {}).cleared || {}; return !!c.punct && !!c.shift; }   // v3.151.0
+        if (deckID === 5) return this.typingPassed();        // v3.158.0
         return false;
+    },
+    // v3.158.0 (Brian): The Final Exam needs a real pass: 25 words per minute at
+    // 85 percent on Level 2 or 3, whatever targets the player set. Older passes
+    // are found in the saved history.
+    isRealPass: function(h) {
+        return !!h && h.net >= 25 && h.acc >= 85 && (h.level === "sent" || h.level === "hardsent");
+    },
+    typingPassed: function() {
+        const r = ((KC.state.profile && KC.state.profile.mission_records) || {})["D00-TYPETEST"] || {};
+        return r.certified === true || (Array.isArray(r.history) && r.history.some(h => this.isRealPass(h)));
     },
     // v3.127.0 (Brian): the Garbage Deck boss opens after each standard game is
     // finished twice on a Home Row key set, Medium length or longer. The Earth
@@ -327,6 +340,7 @@ KC.hub = {
         return this.bossDev() || this.bossBeaten(deckID) || this.bossBribed(deckID) || this.bossGoalMet(deckID);
     },
     bossLockText: function(deckID) {
+        if (deckID === 5) return "Locked. To open it, pass Typing Certification at 25 words per minute and 85 percent accuracy, on Level 2 or Level 3.";
         const g = (GAME_DATA.deck_goals || {})[deckID] || {};
         const goal = deckID === 0 ? "finish System Override, Keyboard Commander and Data Dump twice each, on the Home Row, Medium length or longer"
                    : deckID === 1 ? "finish 3 rounds of Acoustic Analysis"
@@ -347,6 +361,7 @@ KC.hub = {
         if (item.type === "core_mission") { this.enterCoreSetup(); return true; }
         if (item.type === "virus_mission") { this.enterVirusSetup(); return true; }
         if (item.type === "advance_mission") { this.enterAdvanceSetup(); return true; }
+        if (item.type === "final_mission") { this.enterFinalSetup(); return true; }
         if (item.type === "engine_mission") { this.enterEngineSetup(); return true; }
         if (item.type === "typetest_mission") { this.enterTypetestSetup(); return true; }
         if (item.type === "shift_mission") { this.enterShiftSetup(); return true; }
@@ -1824,7 +1839,8 @@ KC.hub = {
             const c = (recs["D04-INTERCEPT"] || {}).cleared || {};
             goalLines.push(`Interception, Level 1 cleared: ${yes(c.punct)}. Level 2 cleared: ${yes(c.shift)}.`);
         } else if (deckID === 5) {
-            goalLines.push(`Typing Certification, 25 words per minute at 85 percent: ${yes((recs["D00-TYPETEST"] || {}).met_once === true)}.`);
+            beaten = this.bossBeaten(5);
+            goalLines.push(`Typing Certification, 25 words per minute at 85 percent, on Level 2 or 3: ${yes(this.typingPassed())}.`);
         }
         if (beaten) lines.push(`Beaten. You won ${g.prize}.`);
         talkLines.forEach(l => lines.push(l));

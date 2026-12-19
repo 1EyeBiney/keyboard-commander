@@ -77,7 +77,7 @@ KC.input = {
         // v3.73.0: the typing test needs every printable key, including
         // capital V and M (Shift+V / Shift+M are music shortcuts elsewhere).
         const typingTest = KC.state.status === "TUTORIAL" || (KC.state.status === "ACTIVE_TYPING" && KC.mission && KC.handlers && (KC.mission.activeHandler === KC.handlers.typetest || KC.mission.activeHandler === KC.handlers.shift || KC.mission.activeHandler === KC.handlers.intercept || KC.mission.activeHandler === KC.handlers.safari
-            || KC.mission.activeHandler === KC.handlers.virus || KC.mission.activeHandler === KC.handlers.advance || (KC.mission.activeHandler === KC.handlers.comms && (KC.mission.comms.wantsCaps() || KC.mission.comms.wantsSymbols()))));   // v3.149.0
+            || KC.mission.activeHandler === KC.handlers.virus || KC.mission.activeHandler === KC.handlers.advance || KC.mission.activeHandler === KC.handlers.finalexam || (KC.mission.activeHandler === KC.handlers.comms && (KC.mission.comms.wantsCaps() || KC.mission.comms.wantsSymbols()))));   // v3.149.0
         // v3.101.0: Shortcut Safari needs Control+R and must never wipe progress by accident.
         const safari = (KC.state.status === "ACTIVE_TYPING" && KC.mission && KC.handlers && KC.mission.activeHandler === KC.handlers.safari);   // v3.80.0: Shift Change too; v3.95.0: Interception
 
@@ -693,6 +693,25 @@ KC.input = {
             else if (e.key === "ArrowRight") { KC.audio.playSound('click'); KC.hub.changeAdvanceSetup(1); }
             else if (e.key === "ArrowLeft")  { KC.audio.playSound('click'); KC.hub.changeAdvanceSetup(-1); }
             else if (e.key === "Enter")     { this.flush(); KC.hub.selectAdvanceSetup(); }
+            else if (e.key === "x" || e.key === "X") { KC.setupHelp.pressX(); }
+            else if (e.key === "Escape") {
+                if (KC.audio && KC.audio.stopIntro)        KC.audio.stopIntro();         // S6 step 1
+                if (KC.audio && KC.audio.stopActiveAudio)  KC.audio.stopActiveAudio();   // S6 step 2
+                this.flush();                                                            // S6 step 3
+                KC.hub.enterHub();                                                       // S6 step 4
+            }
+            return;
+        }
+
+        // --- FINAL_SETUP (v3.158.0) --- same shape as ADVANCE_SETUP.
+        if (KC.state.status === "FINAL_SETUP") {
+            if (e.repeat) return;                                // S4
+            e.preventDefault();
+            if (e.key === "ArrowDown")       { KC.audio.playSound('click'); KC.hub.adjustFinalSetup(1); }
+            else if (e.key === "ArrowUp")    { KC.audio.playSound('click'); KC.hub.adjustFinalSetup(-1); }
+            else if (e.key === "ArrowRight") { KC.audio.playSound('click'); KC.hub.changeFinalSetup(1); }
+            else if (e.key === "ArrowLeft")  { KC.audio.playSound('click'); KC.hub.changeFinalSetup(-1); }
+            else if (e.key === "Enter")     { this.flush(); KC.hub.selectFinalSetup(); }
             else if (e.key === "x" || e.key === "X") { KC.setupHelp.pressX(); }
             else if (e.key === "Escape") {
                 if (KC.audio && KC.audio.stopIntro)        KC.audio.stopIntro();         // S6 step 1

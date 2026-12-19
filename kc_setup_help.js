@@ -47,6 +47,7 @@ KC.setupHelp = {
         CORE_SETUP:     function() { return { id: KC.hub.coreIntroId,     src: KC.hub.coreIntroSrc,     text: KC.hub.coreIntroSrc ? null : KC.hub.coreIntroText, howto: true }; },   // v3.146.0
         VIRUS_SETUP:    function() { return { id: KC.hub.virusIntroId,    src: KC.hub.virusIntroSrc,    text: KC.hub.virusIntroSrc ? null : KC.hub.virusIntroText, howto: true }; },   // v3.149.0
         ADVANCE_SETUP:  function() { return { id: KC.hub.advanceIntroId,  src: KC.hub.advanceIntroSrc,  text: KC.hub.advanceIntroSrc ? null : KC.hub.advanceIntroText, howto: true }; },   // v3.151.0
+        FINAL_SETUP:    function() { return { id: KC.hub.finalIntroId,  src: KC.hub.finalIntroSrc,  text: KC.hub.finalIntroSrc ? null : KC.hub.finalIntroText, howto: true }; },   // v3.158.0
         TYPETEST_SETUP: function() {
             return { id: KC.hub.ttIntroId, src: KC.hub.ttIntroSrc || null, text: KC.hub.ttIntroSrc ? null : KC.hub.ttIntroText(), paused: KC.hub.ttPage !== null, howto: true };
         },
@@ -177,6 +178,21 @@ KC.setupHelp = {
             "Caps Lock. If Caps Lock is on, the fight pauses until you turn it off.",
             "The voice. The symbols use the Target voice you chose in Interception: Belle, Amelia or your screen reader.",
             "Keys. Space, Up Arrow or Shift Tab tells you the upgrades and repeats what to type. Enter skips a briefing. Escape goes back to the setup screen. The fight is saved as unfinished and counts as a try, and it earns no Data Blocks."
+        ],
+        // v3.158.0: The Final Exam, the Bridge Deck boss.
+        finalexam: [
+            "The goal. The whole Chrome Armada is here, and its final suggestion is to switch off the crew. Take the Captain's Chair, send the Armada away, and you are the Keyboard Commander.",
+            "Opening it. Pass Typing Certification at 25 words per minute and 85 percent accuracy, on Level 2 or Level 3.",
+            "Shutdown. It rises on its own. Every right key brings it down. Misses and slow answers push it up. Snippy warns you at 75 percent. You hear it as light switches clicking off: slow is good, fast is bad.",
+            "At 100 percent. The crew is switched off, and Commander Keyboard reboots them. You go back to the deck, the stage or the line you were on, not to the beginning.",
+            "Stage 1, Deck by Deck. Win back five decks, each with the keys you learned there. Garbage Deck: home row letters, one at a time. Crew Quarters: top row letters that pile up, so type the oldest one. Engineering: bottom row letters, then a code of six numbers. Medbay: four names, each with its capital. Tactical: symbols.",
+            "Stage 2, The Whole Fleet. Eighteen ships, one at a time. Each one needs one key, and it can be a letter, a capital, a number or a symbol. Commander Keyboard tells you which kind is coming. Type it before the ship docks.",
+            "Stage 3, The Final Suggestion. The Armada gives a reason to switch off each of the crew. You hear the answer, and you type the whole line, with its capitals, spaces and punctuation. You hear cap before a capital. If you slip, keep typing: the game finds your place again, and one slip counts once. You do not press Enter after a line.",
+            "The last answer. Type No, with a capital and a period. Then sign it with the ship's name. The shutdown holds still, so take your time.",
+            "Harder options, for extra Data Blocks. Three rows on the setup screen, each worth 10 extra when you win. Shutdown speed Fast: the shutdown rises faster, and you have less time for each key. Key hints Off: a miss only buzzes, and Tab still tells you where the key is. One chance On: at 100 percent you go back to the Garbage Deck. Left and Right change them.",
+            "Caps Lock. If Caps Lock is on, the fight pauses until you turn it off. Either Shift key will do.",
+            "The voice. Letters, numbers and symbols use the Target voice you chose in Interception: Belle, Amelia or your screen reader.",
+            "Keys. Up Arrow or Shift Tab tells you the shutdown and repeats what to type. Space does too, except in a line, where it is a key you type. Tab tells you where the next key is, or reads the rest of a line or a code. In a line, Slash spells the word. Enter skips whatever the crew or the Armada is saying. Escape goes back to the setup screen. The fight is saved as unfinished and counts as a try, and it earns no Data Blocks."
         ],
         // v3.146.0: The Core, the Engineering Deck boss.
         core: [

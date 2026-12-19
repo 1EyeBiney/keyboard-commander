@@ -46,6 +46,17 @@ GAME_DATA.boss_options = {
         chance: { name: "One chance", choices: [
             { id: "off", name: "Off", bonus: 0,  text: "at 100 percent only that stage starts again" },
             { id: "on",  name: "On",  bonus: 10, text: "at 100 percent you go back to stage 1", label: "One chance" } ] }
+    },
+    finalexam: {
+        speed: { name: "Shutdown speed", choices: [
+            { id: "steady", name: "Steady", bonus: 0,  text: "the normal speed", rise: 1, window: 1 },
+            { id: "fast",   name: "Fast",   bonus: 10, text: "the shutdown rises faster, and you have less time for each key", label: "Fast shutdown", rise: 1.5, window: 0.85 } ] },
+        hints: { name: "Key hints", choices: [
+            { id: "on",  name: "On",  bonus: 0,  text: "after a miss you hear where the right key is" },
+            { id: "off", name: "Off", bonus: 10, text: "a miss only buzzes. Tab still tells you where the key is", label: "Key hints off" } ] },
+        chance: { name: "One chance", choices: [
+            { id: "off", name: "Off", bonus: 0,  text: "at 100 percent you go back to the deck, the stage or the line you were on" },
+            { id: "on",  name: "On",  bonus: 10, text: "at 100 percent you go back to the Garbage Deck", label: "One chance" } ] }
     }
 };
 

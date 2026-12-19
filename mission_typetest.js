@@ -985,7 +985,11 @@ KC.mission.typetest = {
             lines: this.results.length, ms: Math.round(this.typingMs),
             speed: this.cfg.speed, accuracy: this.cfg.accuracy, met: met
         };
+        const wasOpen = KC.hub.typingPassed();               // v3.158.0: what opens The Final Exam
         this._record(entry, met);
+        const opens = KC.hub.isRealPass(entry) && !wasOpen;
+        const finalLine = opens ? "This pass opens The Final Exam, the boss on the Bridge Deck."
+            : (met && !KC.hub.typingPassed()) ? "The Final Exam, on the Bridge Deck, needs 25 words per minute at 85 percent on Level 2 or Level 3." : "";
 
         const top3 = s.top.slice(0, 3);
         const missedText = top3.length ? top3.map(([k, n]) => `${k} ${n} ${n === 1 ? "time" : "times"}`).join(", ") : "none";
@@ -1015,6 +1019,7 @@ KC.mission.typetest = {
             compare,
             blocks > 0 ? `Earned ${blocks} Data Blocks${firstMet ? `, including ${KC.economy.FIRST_CLEAR} for meeting the target the first time` : ""}` : "No Data Blocks this time"
         ];
+        if (finalLine) this.resultLines.splice(1, 0, finalLine);
         // Every line with a mistake, so the player (or teacher) can compare.
         let bad = 0;
         this.results.forEach((r, i) => {
@@ -1026,7 +1031,7 @@ KC.mission.typetest = {
         this.resultLines.push(KC.RESULTS_EXIT_LINE);   // v3.94.0: the last review line is the exit instruction
         this.resultIndex = 0;
 
-        const summary = `Test complete. ${verdict}. Net speed ${net} words per minute, target ${this.cfg.speed}. Accuracy ${acc} percent, target ${this.cfg.accuracy}. Most missed: ${missedText}.`;
+        const summary = `Test complete. ${verdict}. Net speed ${net} words per minute, target ${this.cfg.speed}. Accuracy ${acc} percent, target ${this.cfg.accuracy}. Most missed: ${missedText}.${finalLine ? " " + finalLine : ""}`;
         const clip = firstMet ? ["tt_passfirst_ck"] : (met ? ["tt_pass1_ck", "tt_pass2_ck"] : ["tt_notyet1_ck", "tt_notyet2_ck"]);
         this._ckMutter(clip, tok, () => {
             if (this.dictationId !== tok) return;            // S2
@@ -1085,10 +1090,11 @@ KC.mission.typetest = {
         const p = KC.state && KC.state.profile;
         const recs = (p && p.mission_records) ? p.mission_records : {};
         const rec = recs[this.id] || {};
-        return { history: Array.isArray(rec.history) ? rec.history : [], met_once: rec.met_once === true };
+        return { history: Array.isArray(rec.history) ? rec.history : [], met_once: rec.met_once === true, certified: rec.certified === true };
     },
 
-    // mission_records["D00-TYPETEST"] = { history: [...last 50], met_once }.
+    // mission_records["D00-TYPETEST"] = { history: [...last 50], met_once,
+    // certified }. certified: a real pass, kept after its test leaves the history.
     _record: function(entry, met) {
         const p = KC.state && KC.state.profile;
         if (!p) return;
@@ -1099,7 +1105,7 @@ KC.mission.typetest = {
         const old = rec.history.map(h => { const c = Object.assign({}, h); delete c.detail; return c; });
         entry.detail = this.results.map(r => ({ e: r.expected, t: r.typed, k: r.keys || "" }));
         const history = old.concat([entry]).slice(-this.RECENT_MAX);
-        p.mission_records[this.id] = { history: history, met_once: rec.met_once || met };
+        p.mission_records[this.id] = { history: history, met_once: rec.met_once || met, certified: KC.hub.typingPassed() || KC.hub.isRealPass(entry) };
         if (KC.core && KC.core.saveProgress) KC.core.saveProgress();
     },
 

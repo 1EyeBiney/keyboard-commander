@@ -1,5 +1,12 @@
 # The Final Exam: Bridge Deck boss plan (draft 1)
 
+**Status: approved by Brian 2026-12-19 and built in v3.158.0 (screen reader lines only). Recording, the credits and the Earth Archive teaser wait for his test. Credits names are still open.**
+
+Changed while building:
+- Stage 2 has one ship at a time, straight ahead, with no left, centre and right. Brian found two drones at once confusing in Interception (v3.157.0).
+- The typing test gate counts only a real pass: 25 words per minute at 85 percent on Level 2 or 3, whatever targets were set.
+- The final numbers are in `GAME_DATA.final_stages`; check them with `node tools/final_sim.js`.
+
 Planning only. Nothing in the game changes from this file until Brian approves it.
 
 Written 19 December 2026 from the story outline (v4.2), the deck plan (v1.10), the Bridge ride script, the boss unlock plan, the typing test and the five finished bosses. Lines marked "decided" are Brian's earlier decisions. Everything else is a suggestion.

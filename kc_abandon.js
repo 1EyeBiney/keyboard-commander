@@ -39,7 +39,8 @@ KC.abandon = {
             },
             over: (m) => {
                 const last = m.stageIdx >= GAME_DATA[stages].length - 1;
-                return ((m.state === "CLEARED" && last) || (m.state === "BRIEFING" && m.won === true)) ? () => m._finish() : null;
+                // v3.158.0: "CLEARED" is also the moment of "Go!", so something must be done.
+                return ((m.state === "CLEARED" && last && m.done > 0) || (m.state === "BRIEFING" && m.won === true)) ? () => m._finish() : null;
             }
         };
     },
@@ -241,5 +242,10 @@ KC.abandon.missions = {
     incinerator: KC.abandon._boss("The Incinerator", "incinerator_stages"),
     core: KC.abandon._boss("The Core", "core_stages", (m) => [m.paceId]),
     virus: KC.abandon._boss("The Virus", "virus_stages"),
-    advance: KC.abandon._boss("The Armada's Advance Guard", "advance_stages")
+    advance: KC.abandon._boss("The Armada's Advance Guard", "advance_stages"),
+    finalexam: {
+        info: KC.abandon._boss("The Final Exam", "final_stages").info,
+        over: (m) => m.winning ? () => m._finish() : null,
+        skip: (m) => m.chairOn                                // the opening scene is not a run
+    }
 };
