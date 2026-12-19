@@ -115,6 +115,8 @@ KC.bgm = {
             clearInterval(this.crossfadeTimer);
             this.crossfadeTimer = null;
         }
+        // v3.162.0: a fade back in must not fight the crossfade over the same song.
+        if (this.duckTimer && !this.ducked) { clearInterval(this.duckTimer); this.duckTimer = null; }
 
         previousAudio.removeEventListener('ended', this._onTrackEnded);
         standbyAudio.pause();

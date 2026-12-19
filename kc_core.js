@@ -251,6 +251,7 @@ KC.core = {
     },
 
     announce: function(text, isAssertive = false) {
+        if (KC.fanfare && KC.fanfare.hold(text)) return;   // v3.162.0: a first-clear fanfare goes before the results
         if (this._withNext && text) { text = `${this._withNext} ${text}`; this._withNext = ""; }
         if (KC.els.liveRegion) {
             const mode = isAssertive ? 'assertive' : 'polite';

@@ -108,6 +108,7 @@ KC.economy = {
             if (result === "left") c.runs_left += 1;
             this._log(p, info, { result, keys: typed, errors, acc, wpm, secs, blocks });
             if (KC.core && KC.core.saveProgress) KC.core.saveProgress();
+            if (KC.fanfare) KC.fanfare.consider(info, result, acc);   // v3.162.0
         }
 
         let line;
