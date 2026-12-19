@@ -12,7 +12,7 @@
  *          keep coming until typing time reaches the chosen length (the line
  *          in progress is finished). Tab repeats the line. Backspace is
  *          allowed. No right/wrong sounds while typing: it should feel like
- *          typing a document. Escape leaves; nothing is saved.
+ *          typing a document. Escape goes to the setup; the run is logged as unfinished.
  * Input  : letters, Space, Backspace and punctuation are NOT prevented, so
  *          they reach #input-trap and the screen reader echoes them as
  *          typed. The line typed is the trap's value when Enter is pressed.
@@ -1113,7 +1113,7 @@ KC.mission.typetest = {
         if (this.state === "COMPLETE" || this.state === "FINISHING") return;
         const typed = (KC.els.inputTrap && (this.state === "LINE")) ? KC.els.inputTrap.value : "";
         const total = this.lengthMs / 60000;
-        KC.els.displayText.textContent = `TYPING CERTIFICATION — ${this.level.name.toUpperCase()}\n\nLINE ${this.lineNo}\n\n${this.line}\n\n> ${typed}_\n\n[Type the line, Enter: next line | Tab: rest of the line | Shift+Tab: whole line | /: spell the word | Escape: leave, nothing saved]\n\nTyping time ${this._clock(this.typingMs + this._lineElapsed(performance.now()))} of ${total}:00${this.pauseFrom && performance.now() < this.pauseTo ? " (paused while listening)" : ""}`;
+        KC.els.displayText.textContent = `TYPING CERTIFICATION — ${this.level.name.toUpperCase()}\n\nLINE ${this.lineNo}\n\n${this.line}\n\n> ${typed}_\n\n[Type the line, Enter: next line | Tab: rest of the line | Shift+Tab: whole line | /: spell the word | Escape: back to the setup]\n\nTyping time ${this._clock(this.typingMs + this._lineElapsed(performance.now()))} of ${total}:00${this.pauseFrom && performance.now() < this.pauseTo ? " (paused while listening)" : ""}`;
     },
 
     _clock: function(ms) {
@@ -1254,7 +1254,7 @@ Object.assign(KC.hub, {
         "Punctuation. The sentence levels say punctuation by name: comma, period, question mark, exclamation point, colon and semicolon. Those are marks to type, not words to spell. When you hear comma, press the comma key.",
         "Capitals. Every line starts with a capital letter, so the first word is never called out. Every other capital is called out with the word capital before it. Capital Junie means type Junie with a capital J.",
         "Levels. Level 1 is short everyday phrases, all lower case with no punctuation. Level 2 is short sentences with capitals and punctuation. Level 3 is longer sentences with harder words, colons and semicolons, for strong typists.",
-        "The test ends when your typing time reaches the length you chose, after the line you are on. Escape leaves at any time, and nothing is saved.",
+        "The test ends when your typing time reaches the length you chose, after the line you are on. Escape goes back to the setup screen. The test is saved as unfinished, earns no Data Blocks and does not appear in History.",
         "Your results. Net speed in words per minute, where every 5 characters count as one word and mistakes left in are taken off. Then accuracy, whether you meet the target, the keys you missed most with a mission to practise, and every line with a mistake. Each test is saved in History, row 6."
     ],
 

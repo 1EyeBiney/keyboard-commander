@@ -18,7 +18,7 @@
  *                              type the front one. A long queue runs hotter.
  *          3 Heavy Trash     — type home row words letter by letter.
  * Controls: Space repeats the current call, letter or word and says the heat.
- *          Enter skips the briefing. Escape leaves (no penalty).
+ *          Enter skips the briefing. Escape: kc_abandon.js.
  * Talking task: a Crew Comms talk with Snippy (conversation "snippy" in
  *          mission_comms.js) unlocks the fight.
  * Audio  : every line has a clip key inc_<line id>. Until a clip is in
@@ -932,7 +932,7 @@ KC.mission.incinerator = {
     // Briefing lines in turn; Enter skips to `then`.
     _brief: function(ids, then) {
         const tok = this._newToken();
-        this.state = "BRIEFING";
+        this.state = "BRIEFING"; this.won = ids[0] === "win_in";   // v3.155.0: Escape in the win speech shows the results
         let done = false;
         const finish = () => {
             if (done) return;

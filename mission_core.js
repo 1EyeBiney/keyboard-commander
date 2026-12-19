@@ -22,7 +22,7 @@
  *                              three. Type along at any time.
  * Controls: Space, Up Arrow or Shift Tab repeats and says the stability.
  *          Tab says the digits left (Stage 3), Slash the whole code.
- *          Enter skips a briefing. Escape leaves (no penalty).
+ *          Enter skips a briefing. Escape: kc_abandon.js.
  * Talking task: a Crew Comms talk with V-Ger (conversation "vger" in
  *          mission_comms.js) unlocks the fight.
  * Audio  : every line has a clip key core_<line id>. Until a clip is in
@@ -984,7 +984,7 @@ KC.mission.core = {
     _brief: function(ids, then) {
         const tok = this._newToken();
         this.readId = null;
-        this.state = "BRIEFING";
+        this.state = "BRIEFING"; this.won = ids[0] === "win_in";   // v3.155.0: Escape in the win speech shows the results
         let done = false;
         const finish = () => {
             if (done) return;

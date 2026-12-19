@@ -152,7 +152,7 @@ KC.handlers.shift = {
         KC.mission.shift.onKey(e);
     },
     endMission: function() {
-        KC.mission.shift.escape();
+        KC.mission.shift.exitToHub();
     }
 };
 
@@ -285,17 +285,6 @@ KC.mission.shift = {
         if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();    // S6 step 2
         if (KC.input && KC.input.flush)           KC.input.flush();              // S6 step 3
         if (KC.hub && KC.hub.enterHub)            KC.hub.enterHub();             // S6 step 4
-    },
-
-    // Escape: during a shift with patients treated, end it and show results;
-    // otherwise (nothing done yet, or on the results screen) go to the hub.
-    escape: function() {
-        if ((this.state === "LINE" || this.state === "DONE_LINE") && this.treated > 0) {
-            if (KC.state) KC.state.status = "ACTIVE_TYPING";
-            this._finish("You ended the shift.");
-            return;
-        }
-        this.exitToHub();
     },
 
     replayFromResults: function() {
@@ -1383,7 +1372,7 @@ Object.assign(KC.hub, {
         "Shift Shock. With Shift Shocks on, using the wrong Shift key still types the letter, but Doctor Didja shouts Clear! and zaps your keyboard. Keep typing; the zap only costs you a moment of noise. You hear, for example: Clear! Zap! Left Shift for J.",
         "Caps Lock. Capitals must come from Shift. If Caps Lock is on, the waiting room pauses and Doctor Didja tells you. Turn it off and keep typing.",
         "The waiting room. It has 5 seats, and patients start arriving with your first key. Each arrival makes a door sound and a patient sound: a moo, a cluck, a robot beep or a cough. A murmur gets busier as seats fill, and a monitor beeps when 4 or 5 are waiting. If a patient arrives to a full room, the one who waited longest walks out with a door slam. Three walkouts end the shift. Down Arrow tells you the room at any time. Practice sends the next patient only when you finish one.",
-        "Keys. In Levels 1 and 2 the next patient comes by itself as soon as you finish typing; no Enter needed. Pressing Enter before you start typing says the patient again. Tab spells the word you are on, then says the rest of the log. Once you have typed all of a word, Tab moves on to the next one. Shift Tab or Up Arrow says the whole target again. Slash also spells the word you are on. In Level 3, press Enter to send each log; Enter sends it even if it is not finished, and the rest counts as a typo. Escape ends the shift and shows your results.",
+        "Keys. In Levels 1 and 2 the next patient comes by itself as soon as you finish typing; no Enter needed. Pressing Enter before you start typing says the patient again. Tab spells the word you are on, then says the rest of the log. Once you have typed all of a word, Tab moves on to the next one. Shift Tab or Up Arrow says the whole target again. Slash also spells the word you are on. In Level 3, press Enter to send each log; Enter sends it even if it is not finished, and the rest counts as a typo. Escape goes back to the setup screen. The shift is saved as unfinished and earns no Data Blocks.",
         "Voices. Belle, the Earth Archivist, says what to type: the targets and the spelling. Doctor Didja says everything else: greetings, corrections, zaps and results. In Level 3, Belle puts each log together from recorded pieces. Numbers, such as the waiting room count and your results, come from your screen reader. To hear it all from your screen reader instead, set Prompt voice to Screen reader and Doctor Didja voice to Off.",
         "Levels. Level 1 is single capital letters, home row first. Level 2 is one easy first name at a time, such as Jerry or Daisy. Level 3 is short medical logs of 5 words or fewer, such as hard drive failed on Amelia, where only names, rooms and days get capitals.",
         "Your results. Patients treated, walkouts, capital accuracy, small typos, how often you used the correct Shift hand, your Shift Shocks, speed, and the capitals you missed most. With 85 percent capital accuracy or more, your capitals are ready for Typing Certification. Each shift is saved in History, row 10."

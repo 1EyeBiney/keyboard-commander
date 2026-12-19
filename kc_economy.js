@@ -13,7 +13,12 @@
  *
  * info: { id, name, level, keySet, keys, errors, accuracy, wpm, durationMs,
  *         result: "finished" | "cleared" | "passed" | "failed" | "left",
- *         firstClear, missed: { key: count }, noPay }
+ *         firstClear, missed: { key: count }, noPay, typed }
+ * "left" is a run the player escaped from (kc_abandon.js). accuracy or wpm
+ * null means "not known". typed: keys for the records, when a mission does not
+ * pay for them.
+ * profile.career keeps lifetime totals from every run, paid or not: totalKeys,
+ * errors, runs, runs_left.
  * The session log (profile.session_log, last 500) is what a teacher's
  * progress report will read later.
  */
@@ -50,11 +55,11 @@ KC.economy = {
         const finished = (result === "finished" || result === "cleared" || result === "passed");
         const keys = Math.max(0, Math.round(info.keys || 0));
         const errors = Math.max(0, Math.round(info.errors || 0));
-        let acc = (typeof info.accuracy === "number") ? info.accuracy
+        let acc = (info.accuracy === null) ? null : (typeof info.accuracy === "number") ? info.accuracy
                 : (keys > 0 ? ((keys - Math.min(errors, keys)) / keys) * 100 : null);
         if (typeof acc === "number") acc = Math.max(0, Math.min(100, Math.floor(acc)));
         const secs = (typeof info.durationMs === "number" && info.durationMs > 0) ? Math.round(info.durationMs / 1000) : null;
-        let wpm = (typeof info.wpm === "number") ? info.wpm
+        let wpm = (info.wpm === null) ? null : (typeof info.wpm === "number") ? info.wpm
                 : (secs && keys > 0 ? (keys / 5) / (secs / 60) : null);
         if (typeof wpm === "number") wpm = Math.max(0, Math.floor(wpm));
 
@@ -95,7 +100,13 @@ KC.economy = {
                     p.number_code_runs = (p.number_code_runs || 0) + 1;
                 }
             }
-            this._log(p, info, { result, keys, errors, acc, wpm, secs, blocks });
+            const typed = (typeof info.typed === "number") ? info.typed : keys;
+            const c = this.seedCareer(p);                      // before this run is logged
+            c.totalKeys += typed;
+            c.errors += errors;
+            c.runs += 1;
+            if (result === "left") c.runs_left += 1;
+            this._log(p, info, { result, keys: typed, errors, acc, wpm, secs, blocks });
             if (KC.core && KC.core.saveProgress) KC.core.saveProgress();
         }
 
@@ -104,6 +115,19 @@ KC.economy = {
         else if (blocks > 0) line = `Earned ${blocks} Data Blocks: ${parts.join(", ")}.`;
         else line = "No Data Blocks this time. Finish a run to earn them.";
         return { blocks: blocks, line: line, parts: parts, accuracy: acc, wpm: wpm, personalBest: personalBest };
+    },
+
+    // Lifetime totals; a profile from before v3.155.0 starts from its session log.
+    seedCareer: function(p) {
+        const c = p.career = p.career || {};
+        if (typeof c.runs !== "number") {
+            const log = p.session_log || [];
+            c.totalKeys = log.reduce((n, r) => n + (r.keys || 0), 0);
+            c.errors = log.reduce((n, r) => n + (r.errors || 0), 0);
+            c.runs = log.length;
+            c.runs_left = log.filter(r => r.result === "left").length;
+        }
+        return c;
     },
 
     _countKey: function(id, level) {

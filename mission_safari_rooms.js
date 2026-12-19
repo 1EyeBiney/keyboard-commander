@@ -1902,7 +1902,7 @@ Object.assign(KC.mission.safari, {
         const t = this.rTasks[this.rIndex];
         if (!t) {
             if (this.exam) { this.task = null; this._later(() => this._examRoom(), 600); return; }
-            this._later(() => this._finish("complete"), 600); return;
+            this._finishSoon(600); return;
         }
         this.task = { t: t, text: t.say, hinted: false };
         this._say(`${lead ? lead + " " : ""}Junie: ${t.say}`);

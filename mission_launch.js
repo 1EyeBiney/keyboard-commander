@@ -123,6 +123,8 @@ KC.mission_launch = {
         this.timerInterval = null;
         
         this.isActive = true;
+        this.runNo = (this.runNo || 0) + 1;      // v3.155.0: old timers must not touch a new run
+        this.startedAt = Date.now();
         this.score = 0;
         this.totalKeys = 0;
         this.errors = 0;
@@ -172,16 +174,17 @@ KC.mission_launch = {
 
     start: function() {
         this.state = "STARTING";
+        const run = this.runNo;
         if (KC.audio && KC.audio.playSound) KC.audio.playSound('powerup');
         if (this.isSequence()) {
             // v3.61: Sequence mode is untimed.
             KC.core.announce("Linking to the Core. Stand by.");
-            setTimeout(() => this.generateCode(), 1500);
+            setTimeout(() => { if (this.runNo === run) this.generateCode(); }, 1500);
             return;
         }
         KC.core.announce("Intercepting launch codes. Stand by.");
         this.startTimer();
-        setTimeout(() => this.generateCode(), 1500);
+        setTimeout(() => { if (this.runNo === run) this.generateCode(); }, 1500);
     },
 
     startTimer: function() {
@@ -556,7 +559,8 @@ KC.mission_launch = {
                     if (KC.audio && KC.audio.playSound) KC.audio.playSound('failure');
                     this.updateDisplay();
                     this.say(`Chain broken at link ${this.currentIndex + 1} of ${this.targetCode.length}. Expected ${this.speakChar(targetChar)}, you typed ${this.speakChar(typedChar)}.`);
-                    setTimeout(() => { if (this.isActive) this.endMission(); }, 3500);
+                    const run = this.runNo;
+                    setTimeout(() => { if (this.isActive && this.runNo === run) this.endMission(); }, 3500);
                     return;
                 }
 

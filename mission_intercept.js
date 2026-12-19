@@ -27,7 +27,7 @@
  *          plop on a miss. All well under speech. Nothing needs a sound.
  * Keys   : Space radar sweep, Tab key place for the nearest drone, Shift+Tab
  *          or Up Arrow repeats its target, Down Arrow status, Backspace drops
- *          a Level 3 lock, Escape ends the wave. Slash is a target, never a
+ *          a Level 3 lock, Escape to the setup. Slash is a target, never a
  *          repeat key.
  *
  * Setup screen (INTERCEPT_SETUP) lives at the end of this file on KC.hub.
@@ -133,7 +133,7 @@ KC.handlers.intercept = {
         KC.mission.intercept.onKey(e);
     },
     endMission: function() {
-        KC.mission.intercept.escape();
+        KC.mission.intercept.exitToHub();
     }
 };
 
@@ -271,17 +271,6 @@ KC.mission.intercept = {
         if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();    // S6 step 2
         if (KC.input && KC.input.flush)           KC.input.flush();              // S6 step 3
         if (KC.hub && KC.hub.enterHub)            KC.hub.enterHub();             // S6 step 4
-    },
-
-    // Escape: mid-wave with a splat or more, end it and show results;
-    // otherwise (nothing done yet, or on the results screen) go to the hub.
-    escape: function() {
-        if (this.state === "WAVE" && this.splats > 0) {
-            if (KC.state) KC.state.status = "ACTIVE_TYPING";
-            this._finish("ended");
-            return;
-        }
-        this.exitToHub();
     },
 
     replayFromResults: function() {
@@ -1096,7 +1085,7 @@ Object.assign(KC.hub, {
         "Lanes, row 3. 1 lane: one drone at a time, straight ahead in the centre. The calm way to start. 2 lanes: left and right, up to two drones at once. 3 lanes: left, centre and right, up to two drones at once. With two drones you can splat them in any order, and they never share a symbol.",
         "Time. A drone's clock starts only once its symbol has been spoken. Its hum gets louder and higher as it closes in, and it beeps in its last 3 seconds. Slow gives 12 seconds, Normal 9 and Fast 6. In Practice, drones never get through. The wave starts with your first key.",
         "Wrong keys. A wrong key makes a soft plop, and you keep going. Nothing is locked. After two misses on the same drone, the game tells you where its key is.",
-        "Keys. Space sweeps the radar: every drone, nearest first, with its lane and distance. Tab tells you where the nearest drone's key is, for example: at sign, Shift and 2. Shift Tab or Up Arrow says its symbol again. Down Arrow tells you the score. Slash is a target, so it is not a repeat key here. Escape ends the wave.",
+        "Keys. Space sweeps the radar: every drone, nearest first, with its lane and distance. Tab tells you where the nearest drone's key is, for example: at sign, Shift and 2. Shift Tab or Up Arrow says its symbol again. Down Arrow tells you the score. Slash is a target, so it is not a repeat key here. Escape goes back to the setup screen. The wave is saved as unfinished and earns no Data Blocks.",
         "Levels. Level 1, Warning shots, is plain punctuation with no Shift: semicolon, comma, period, slash, single quote, dash, equals and the brackets. Level 2, Shift fire, is the Shift symbols, starting with the number row. On both, new keys join as the wave goes on.",
         "Level 3, Overwrite. Each drone carries a short word with a symbol, such as bye exclamation point, or colon close parenthesis. The first key you type locks onto that drone. Only the symbols are judged: a slip on a letter goes through quietly. A wrong symbol is a miss, and you try that symbol again. Backspace drops the lock. Shift Tab or Up Arrow spells the word.",
         "Voices. Belle or Amelia names the symbols, set by Target voice. Everything else comes from your screen reader. Screen reader in Target voice makes it all screen reader.",

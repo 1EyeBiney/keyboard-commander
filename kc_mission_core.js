@@ -763,20 +763,9 @@ KC.mission = {
         return false;
     },
 
+    // Escape in a mission: one rule for every mission (v3.155.0, kc_abandon.js).
     abortActiveMission: function() {
-        if (KC.audio.playSynth) KC.audio.playSynth(18); // Power Down Sound
-        
-        if (this.activeHandler) {
-            if (typeof this.activeHandler.endRace === 'function') {
-                this.activeHandler.endRace(true); // true = aborted flag
-            } else if (typeof this.activeHandler.endMission === 'function') {
-                this.activeHandler.endMission();
-            } else {
-                this.triggerMissionFail();
-            }
-        } else {
-            KC.hub.enterHub();
-        }
+        KC.abandon.run();
     },
 
     triggerExplosion: function() {
@@ -981,26 +970,32 @@ KC.mission = {
         return "from 10 Data Blocks"; 
     },
     
+    // v3.155.0: Escape can cancel it, so every step checks its own number.
+    countingDown: false,
+    _countNo: 0,
+
+    cancelCountdown: function() {
+        if (!this.countingDown) return;
+        this.countingDown = false;
+        this._countNo++;
+        if (KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
+    },
+
     runCountdown: function(cb) {
-         KC.els.displayText.textContent = "MISSION STARTING...";
-         KC.audio.playAudio("num_sn_3", "Three", () => {
-             KC.els.displayText.textContent = "3...";
-             setTimeout(() => {
-                 KC.audio.playAudio("num_sn_2", "Two", () => {
-                     KC.els.displayText.textContent = "2...";
-                     setTimeout(() => {
-                         KC.audio.playAudio("num_sn_1", "One", () => {
-                             KC.els.displayText.textContent = "1...";
-                             setTimeout(() => {
-                                 KC.audio.playAudio("word_go_sn", "GO!", () => {
-                                     KC.els.displayText.textContent = "GO!";
-                                     if (cb) cb();
-                                 });
-                             }, 800);
-                         });
-                     }, 800);
-                 });
-             }, 800);
-         });
+        const no = ++this._countNo;
+        this.countingDown = true;
+        const steps = [["num_sn_3", "Three", "3..."], ["num_sn_2", "Two", "2..."], ["num_sn_1", "One", "1..."], ["word_go_sn", "GO!", "GO!"]];
+        const step = (i) => {
+            if (no !== this._countNo) return;
+            KC.audio.playAudio(steps[i][0], steps[i][1], () => {
+                if (no !== this._countNo) return;
+                KC.els.displayText.textContent = steps[i][2];
+                if (i + 1 < steps.length) { setTimeout(() => step(i + 1), 800); return; }
+                this.countingDown = false;
+                if (cb) cb();
+            });
+        };
+        KC.els.displayText.textContent = "MISSION STARTING...";
+        step(0);
     }
 };

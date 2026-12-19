@@ -32,6 +32,7 @@ KC.handlers.stream = {
     start: function(lesson) {
         this.stop(); 
         this.isActive = false; 
+        this.ending = false;     // v3.155.0: true while the report is on its way
         this.phase = 1;
         this.score = 0;
         
@@ -318,6 +319,7 @@ KC.handlers.stream = {
 
     triggerOverflow: function() {
         this.stop(); 
+        this.ending = true;
         
         KC.core.announce("BUFFER OVERFLOW. SYSTEM CRASH.");
         const randSad = Math.floor(Math.random() * 6) + 1;
@@ -332,6 +334,7 @@ KC.handlers.stream = {
         this.stop(); 
         
         if (success) {
+            this.ending = true;
             let performanceKey = (this.score > 2000) ? "triumph" : "neutral";
             const randNum = Math.floor(Math.random() * 6) + 1;
             KC.audio.playSFX(`8bit_${performanceKey}${randNum}`);

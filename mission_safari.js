@@ -398,7 +398,7 @@ GAME_DATA.safari = {
  * ========================================================================= */
 KC.handlers.safari = {
     handleInput: function(e) { KC.mission.safari.onKey(e); },
-    endMission: function() { KC.mission.safari.escape(); }
+    endMission: function() { KC.mission.safari.exitToHub(); }
 };
 
 /* =========================================================================
@@ -487,6 +487,7 @@ KC.mission.safari = {
         this.done = 0; this.byJunie = 0; this.keys = 0; this.par = 0; this.tasksTotal = 0;
         this.resultLines = null; this.resultIndex = 0;
         this.cur = null;
+        this.allDone = false;                // v3.155.0: the last task is done, the results come next
         this.startedAt = performance.now();
         this.state = "IDLE";
         if (KC.els && KC.els.statusBar) KC.els.statusBar.textContent = this.cfg.exam ? "Shortcut Safari" : this.station(this.cfg.station).name;
@@ -545,6 +546,8 @@ KC.mission.safari = {
         this.state = "IDLE";
     },
 
+    _finishSoon: function(ms) { this.allDone = true; this._later(() => this._finish("complete"), ms); },
+
     exitSoon: function() { this._later(() => this.exitToHub(), 2500); },
 
     exitToHub: function() {
@@ -554,15 +557,6 @@ KC.mission.safari = {
         if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
         if (KC.input && KC.input.flush) KC.input.flush();
         if (KC.hub && KC.hub.enterHub) KC.hub.enterHub();
-    },
-
-    escape: function() {
-        const progress = this.exam ? (this.exam.phase > 0 || this.right + this.misses > 0) :
-            this.state === "ROOM" ? this.done > 0 :
-            this.state === "GUIDE" ? (this.gIdx > 0 || this.right + this.misses > 0) :
-            this.state === "CALLS" ? (this.right + this.misses > 0) : (this.state === "ORDERS" ? this.done + this.byJunie > 0 : false);
-        if (progress) { KC.state.status = "ACTIVE_TYPING"; this._finish("ended"); return; }
-        this.exitToHub();
     },
 
     replayFromResults: function() {
@@ -1185,12 +1179,12 @@ KC.mission.safari = {
         if (this.doc && this.doc.chair) {
             this._examTally();
             this._say("Junie: DO SIT. It says so now, and I laminated it myself. The chair is yours, Cadet. Mind the lamination.");
-            this._later(() => this._finish("complete"), 5500);
+            this._finishSoon(5500);
             return;
         }
         if (this.qIndex >= this.queue.length) {
             if (this.exam) { this._examTally(); this._later(() => this._examNext(), 1200); return; }
-            this._later(() => this._finish("complete"), 1200); return;
+            this._finishSoon(1200); return;
         }
         this._later(() => this._startDoc(), 1500);
     },
@@ -1686,18 +1680,18 @@ KC.mission.safari = {
             const what = this._split(it.action).what;
             let body = `${this._label(it).toUpperCase()}\n${this._area(it).toUpperCase()}\n\n${it.type === "press" ? what.toUpperCase() : "WHICH KEYS " + what.toUpperCase() + "?"}`;
             if (it.type === "hands") body += "\n\n" + this.cur.choices.map((c, i) => (i === this.cur.choice ? "> " : "  ") + c).join("\n");
-            KC.els.displayText.textContent = `${head}\n\nCall ${this.calls} of ${this.deck.length}   Right: ${this.right}   Misses: ${this.misses}\n\n${body}\n\n[Press the shortcut | Slash: repeat | Backslash: hint | Equals: score | Escape: end]`;
+            KC.els.displayText.textContent = `${head}\n\nCall ${this.calls} of ${this.deck.length}   Right: ${this.right}   Misses: ${this.misses}\n\n${body}\n\n[Press the shortcut | Slash: repeat | Backslash: hint | Equals: score | Escape: back to the setup]`;
         } else if (this.state === "ROOM" && this.rs) {
-            KC.els.displayText.textContent = `${head}${this.exam ? ": " + this.room.name.toUpperCase() : ""}\n\n${this.task ? "JOB: " + this.task.t.say : ""}\n\n${this.room.render(this.rs)}\n\n[Program keys | Slash: repeat | Backslash: hint | Equals: status | Escape: end]`;
+            KC.els.displayText.textContent = `${head}${this.exam ? ": " + this.room.name.toUpperCase() : ""}\n\n${this.task ? "JOB: " + this.task.t.say : ""}\n\n${this.room.render(this.rs)}\n\n[Program keys | Slash: repeat | Backslash: hint | Equals: status | Escape: back to the setup]`;
         } else if (this.state === "GUIDE" && this.cur) {
             const it = this.cur.it, sp = this._split(it.action);
             const top = this.gPhase === "teach" ? `LEARNING ${this.gIdx + 1} OF ${this.gItems.length}` : `QUIZ: ${this.gQueue.length + 1} TO GO   Right: ${this.right}   Misses: ${this.misses}`;
             let body = `${this._label(it).toUpperCase()}\n${this._area(it).toUpperCase()}\n\n${sp.what.toUpperCase()}`;
             if (this.cur.teach) body += `\n\nKEYS: ${it.type === "press" ? this.speakKeys(it.keys).toUpperCase() : it.keys.toUpperCase() + " (HANDS OFF: NEVER PRESS IT HERE)"}`;
             if (it.type === "hands" && this.cur.choices) body += "\n\n" + this.cur.choices.map((c, i) => (i === this.cur.choice ? "> " : "  ") + c).join("\n");
-            KC.els.displayText.textContent = `${head}\n\n${this._stopName(this.g.stop).toUpperCase()}, BATCH ${this.g.b + 1} OF ${this.g.n}\n${top}\n\n${body}\n\n[Press the keys | Slash: repeat | Backslash: keys | Equals: progress | Escape: end]`;
+            KC.els.displayText.textContent = `${head}\n\n${this._stopName(this.g.stop).toUpperCase()}, BATCH ${this.g.b + 1} OF ${this.g.n}\n${top}\n\n${body}\n\n[Press the keys | Slash: repeat | Backslash: keys | Equals: progress | Escape: back to the setup]`;
         } else if (this.state === "ORDERS" && this.task) {
-            KC.els.displayText.textContent = `${head}\n\n${this.doc.name ? this.doc.name.toUpperCase() + "\n\n" : ""}${this.task.t.say}\n\n[Edit the box below | Slash: repeat | Backslash: hint | Equals: status | Escape: end]`;
+            KC.els.displayText.textContent = `${head}\n\n${this.doc.name ? this.doc.name.toUpperCase() + "\n\n" : ""}${this.task.t.say}\n\n[Edit the box below | Slash: repeat | Backslash: hint | Equals: status | Escape: back to the setup]`;
         }
     },
 
@@ -1801,7 +1795,7 @@ Object.assign(KC.hub, {
         "Hands off, always. Screen reader commands use the Insert key, or Caps Lock, and they go to your screen reader, never to the game. Some would even close it. So here you never press them. Snippy says the keys, and you try them for real later, in any window.",
         "Level 1, Field Guide. Snippy teaches one batch of up to 5 commands: what it does and its keys, then Enter to go on. Then a short quiz: Snippy names the command, and you choose its keys from three answers with Up and Down, then Enter. A miss tells you the answer, and that one comes back later. Each one has to be right twice without help. There is no clock. Each finished batch is saved, and the Level row says how many you have learned.",
         "Level 2, Quiz. Snippy asks about commands from every batch. Choose the keys from three with Up, Down and Enter. The Round row, row 5, chooses a qualifying round or a practice round. A qualifying round asks half of your screen reader's commands, never the same one twice, and the ones you missed come first next time, so two rounds cover them all. Pass it with 80 percent on Steady or Sharp, where Backslash for the answer counts as a miss, and Snippy's Core counts toward unlocking Shortcut Safari. A practice round is 10 questions and doesn't count.",
-        "Keys during a round. Slash repeats the question. Backslash gives the answer, or the keys in the Field Guide. Equals gives the score. Escape ends the round.",
+        "Keys during a round. Slash repeats the question. Backslash gives the answer, or the keys in the Field Guide. Equals gives the score. Escape goes back to the setup screen, and the round is saved as unfinished.",
         "Pace, row 4. The Field Guide has no clock. On the Quiz, Practice has no clock, Steady gives 16 seconds a question and Sharp 8, with a soft tick in the last 3 seconds.",
         "Your results. Answers right, accuracy and the commands you missed most. Finishing pays 10 Data Blocks, plus more for typing a lot, for 90 percent accuracy or better, for a new personal best and for your first clear. Each round is saved in History, row 6."
     ],
@@ -1831,7 +1825,7 @@ Object.assign(KC.hub, {
             "Part 3, a short job in each practice room: two jobs in each.",
             "Part 4, the sign on the Captain's Chair: delete the word NOT.",
             "Unlocking. Shortcut Safari opens once you have passed a qualifying Call signs round at every station, the Quiz at Snippy's Core included: 80 percent on Steady or Sharp. Either platform counts for Office and Comms. You don't have to finish the Field Guides or the practice rooms first.",
-            "Passing. 85 percent of everything, right first time and without help. A hint with Backslash costs that point, and an order Junie does for you when time runs out doesn't count. Escape ends the exam.",
+            "Passing. 85 percent of everything, right first time and without help. A hint with Backslash costs that point, and an order Junie does for you when time runs out doesn't count. Escape goes back to the setup screen. The exam is saved as unfinished and counts as a try.",
             "Rows. Platform, Microsoft or Google, chooses the Office and Comms parts. Screen reader chooses the Hands off questions and quick keys. Pace sets the clock for calls and orders; the practice rooms have no clock.",
             "Your results. Your score, the calls and the time. Finishing pays 10 Data Blocks, plus more for typing a lot, for 90 percent accuracy or better, for a new personal best and for your first clear. Each run is saved in History."
         ];
@@ -1846,7 +1840,7 @@ Object.assign(KC.hub, {
         out.push("Hands off. Some shortcuts belong to the browser, Windows, another program or your screen reader, and pressing them here would close the game or the window. For those, Junie asks which keys do something, and you choose from three answers with Up and Down, then Enter. Never press them. The Hands off row turns these on or off.");
         out.push("Screen reader. Choose NVDA, JAWS or Narrator, so the questions and quick keys match the one you use. The Field Guide keeps your progress for each screen reader.");
         lv.filter(L => this.HOWTO_ROOMS[L.id]).forEach(L => out.push(`Level ${L.n}, ${L.name}. ${this.HOWTO_ROOMS[L.id]}`));
-        out.push("Keys during a round. Slash repeats the call or the order. Backslash gives a hint, or the keys in the Field Guide. Equals gives the score. Escape ends the round. Pressing Control on its own stops your screen reader talking, so hear the whole call first.");
+        out.push("Keys during a round. Slash repeats the call or the order. Backslash gives a hint, or the keys in the Field Guide. Equals gives the score. Escape goes back to the setup screen, and the round is saved as unfinished. Pressing Control on its own stops your screen reader talking, so hear the whole call first.");
         out.push("Pace. The Field Guide and the practice rooms have no clock. On Practice nothing does. Steady gives 8 seconds a call and 30 seconds an order; Sharp gives 4 and 15. A soft tick sounds in the last 3 seconds.");
         out.push("Your results. Calls right, accuracy, Hands off answers, keys against par and the shortcuts you missed most, which come up more often next time. Finishing pays 10 Data Blocks, plus more for typing a lot, for 90 percent accuracy or better, for a new personal best and for your first clear. Each round is saved in History. The stations are practice for Shortcut Safari, the exam.");
         return out;

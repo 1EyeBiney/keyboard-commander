@@ -1423,7 +1423,7 @@ KC.hub = {
         "End of your turn. Two falling chimes. Snippy tells you how many you got, and whether you're rushing or dragging.",
         "What each press sounds like. A clean cylinder firing means you were on the beat, and a sparkle means perfect. A rattle means close, but a little off. A cough means too early, too late, or a missed beat. A clang means the wrong key.",
         "The engine hum. It starts rough and wobbly. Every press on the beat smooths it out, and misses roughen it again. At 100 percent it becomes one clean tone.",
-        "Between rounds. Enter starts the next round. Space plays the last pattern again. Escape leaves at any time, with no penalty.",
+        "Between rounds. Enter starts the next round. Space plays the last pattern again. Escape goes back to the setup screen. The run is saved as unfinished and earns no Data Blocks.",
         "Tips. The first round is a warm-up and doesn't count. If every hit sounds late, run Calibrate timing, row 10."
     ],
     engineTempos: ["auto", 50, 60, 70, 80, 90, 100, 110, 120, 130, 140],

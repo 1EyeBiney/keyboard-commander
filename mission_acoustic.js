@@ -11,7 +11,7 @@
  *          message plays clean. Wrong: knock, the screen reader says what was
  *          typed, the message plays again. 2 misses: Snippy plays the clean
  *          missing word. 3 misses: the word is told and spelled, typed to move on. Space replays. Quiet
- *          player: repeat after 10 s, then every 15 s. Esc leaves, no penalty.
+ *          player: repeat after 10 s, then every 15 s. Esc: kc_abandon.js.
  * Audio  : each message has two clips, made from ONE render:
  *            aa_<id>_gap  — the message with static over the missing word(s)
  *            aa_<id>_full — the clean message (the reward)
@@ -265,6 +265,8 @@ KC.mission.acoustic = {
         this.firstTry    = 0;
         this.totalGaps   = 0;
         this.totalMisses = 0;
+        this.keys        = 0;                // v3.155.0: for the session log
+        this.startTime   = Date.now();
         this.state       = "IDLE";
         this._renderStatusBar();
     },
@@ -424,6 +426,7 @@ KC.mission.acoustic = {
 
     _typeChar: function(ch) {
         this._clearIdle();
+        this.keys += 1;
         this.buffer += ch;
         if (KC.audio && KC.audio.playSound) KC.audio.playSound('click');
         this._render();
@@ -625,7 +628,7 @@ KC.mission.acoustic = {
         const acc = this.totalGaps ? (100 * this.firstTry / this.totalGaps) : 0;
         const pay = KC.economy.pay({
             id: this.id, name: "Acoustic Analysis", level: this.level,
-            accuracy: acc, keys: 0, result: "finished"
+            accuracy: acc, keys: 0, typed: this.keys, durationMs: Date.now() - this.startTime, result: "finished"
         });
         this.payLine = pay.line;
         return pay.blocks;

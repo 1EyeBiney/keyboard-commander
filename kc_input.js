@@ -127,6 +127,7 @@ KC.input = {
             if (["F5", "F11", "F12"].includes(e.key) || (e.ctrlKey && e.key.toLowerCase() === "r")) return;
             e.preventDefault();
             if (e.key === "Enter") this.resumeFromPause();
+            else if (KC.abandon.busy()) this.resumeFromPause();   // v3.155.0: the report is on its way
             else if (e.key === "Escape") {
                 this._pausedAudio = null;
                 KC.state.status = "ACTIVE_TYPING";
@@ -315,6 +316,17 @@ KC.input = {
         // --- MISSION START / BRIEFING ---
         if (KC.state.status === "MISSION_START" || KC.state.status === "BRIEFING") {
             e.preventDefault();
+
+            // v3.155.0: during 3, 2, 1 only Escape works; it goes back to the setup.
+            if (KC.mission.countingDown) {
+                if (e.key === "Escape" && !e.repeat) {
+                    KC.mission.cancelCountdown();
+                    this.flush();
+                    KC.core.announceWithNext(`Cancelled. ${KC.state.activeLesson.name} Setup.`);
+                    KC.mission.renderMissionStart(KC.state.activeLesson, false, true);
+                }
+                return;
+            }
 
             if (e.key.toLowerCase() === 'x') {
                 // v3.70.0: shared X rule (kc_setup_help.js).
@@ -931,11 +943,13 @@ KC.input = {
     },
 
     // v3.41 S6 killswitch, shared by Escape in a mission and Escape while paused.
+    // v3.155.0: what happens next is in kc_abandon.js.
     escapeMission: function() {
+        if (KC.abandon.busy()) return;
         if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro();
         if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
         if (KC.core && KC.core.stopNagTimer) KC.core.stopNagTimer();
-        this.flush();
+        // kc_abandon.js flushes: the Typing Certification counts the open line first.
         if (KC.mission && KC.mission.abortActiveMission) {
             KC.mission.abortActiveMission();
         } else {

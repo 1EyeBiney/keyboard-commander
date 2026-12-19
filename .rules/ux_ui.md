@@ -9,7 +9,7 @@
 * **`ArrowUp` / `ArrowDown`:** Navigate vertical menus or select setting rows.
 * **`ArrowLeft` / `ArrowRight`:** Adjust the value of the currently selected row (e.g., changing Difficulty).
 * **`Enter`:** Confirm selection or initialize mission.
-* **`Escape`:** Abort mission, close menu, or return to Hub.
+* **`Escape`:** Leave the run (see Escape in a Mission), close menu, or return to Hub.
 
 ## Target Key Restrictions
 * **Rule:** System modifier keys can never be used as active targets in typing missions.
@@ -31,6 +31,12 @@
 * **Rule:** While a guide is open, X does nothing, the `X: hear mission instructions` line is hidden and the idle prompt waits.
 * **Rule:** The spoken setup greeting ends with `New here? Choose How to play, the first row.` (or the mission intro text says it), and the idle prompt adds `How to play, the first row, explains the mission.`
 * **How:** use the shared guide reader, `KC.setupHelp.openGuide(title, steps, onClose)` in kc_setup_help.js. Steps live in `KC.setupHelp.howto`, written from how the mission actually plays. X still plays the mission's recorded intro, unchanged.
+
+## Escape in a Mission (Brian, 2026-12-19, v3.155.0)
+* **Rule:** In every mission and boss (existing and future), Escape during a run goes to that mission's setup screen. Escape on the setup or results screen goes to the Hub.
+* **Rule:** The run is saved in `profile.session_log` with result `left`: keys, accuracy, time. No Data Blocks, personal best or first clear, and nothing taken away. A boss run counts as a try. Its keys count in the `profile.career` lifetime totals.
+* **Rule:** A run that is already won or over goes to its results instead.
+* **How:** add the mission to `KC.abandon.missions` (kc_abandon.js). Its own setup screen needs `replayFromResults()` and `exitToHub()`. Don't write an Escape path in the mission.
 
 ## Mission Results Screens (Brian, 2026-12-07)
 * **Rule:** Every mission's results screen (existing and future) supports: `Enter` = back to that mission's setup screen (play again), `Escape` = Hub, `Up`/`Down` = review the report one line at a time, each line read with its position (`Accuracy: 95%, 5 of 10`).

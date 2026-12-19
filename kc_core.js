@@ -174,7 +174,7 @@ KC.core = {
             scenes_seen: {},
             settings: { theme: "matrix", font_size: "100", bgm_style: "default", bgm_volume: 10, preferred_voice: "Belle", mission_voices: {}, archive_guide: "every", archive_home_row: true },
             wallet: { data_blocks: 0, logic_shards: 0, sync_sparks: 0, consecutive_coins: 0, glitch: 0 },
-            career: { startTime: Date.now(), totalKeys: 0, errors: 0, missions_completed: 0, history_buffer: [], zone_stats: {} }
+            career: { startTime: Date.now(), totalKeys: 0, errors: 0, runs: 0, runs_left: 0, missions_completed: 0, history_buffer: [], zone_stats: {} }
         };
         KC.state.profile = newProfile;
         if (!KC.state.roster.includes(name)) {
@@ -190,6 +190,7 @@ KC.core = {
             KC.state.profile = JSON.parse(saved);
             if (!KC.state.profile.career.history_buffer) KC.state.profile.career.history_buffer = [];
             if (!KC.state.profile.career.zone_stats) KC.state.profile.career.zone_stats = {};
+            KC.economy.seedCareer(KC.state.profile);   // v3.155.0: lifetime totals
             if (!KC.state.profile.settings) KC.state.profile.settings = { theme: "matrix", font_size: "100", bgm_style: "default", bgm_volume: 10, preferred_voice: "Belle", mission_voices: {}, archive_guide: "every", archive_home_row: true };
             if (!KC.state.profile.settings.theme) KC.state.profile.settings.theme = "matrix";
             if (!KC.state.profile.settings.font_size) KC.state.profile.settings.font_size = "100";
@@ -226,7 +227,7 @@ KC.core = {
             wallet: { data_blocks: 0, logic_shards: 0, sync_sparks: 0, glitch: 0 },
             inventory: { patches: 0 },
             mission_records: {},
-            career: { total_keys: 0, total_errors: 0, missions_completed: 0, playtime_seconds: 0, highest_streak: 0 }
+            career: { totalKeys: 0, errors: 0, runs: 0, runs_left: 0, total_keys: 0, total_errors: 0, missions_completed: 0, playtime_seconds: 0, highest_streak: 0 }
         };
         this.saveProgress();
         KC.core.announce("System Reset. Profile Cleared.");
@@ -242,7 +243,15 @@ KC.core = {
         }
     },
 
+    // v3.155.0: said at the start of the next announcement, so a short notice
+    // and the screen that follows it are read as one.
+    _withNext: "",
+    announceWithNext: function(text) {
+        this._withNext = `${this._withNext} ${text}`.trim();
+    },
+
     announce: function(text, isAssertive = false) {
+        if (this._withNext && text) { text = `${this._withNext} ${text}`; this._withNext = ""; }
         if (KC.els.liveRegion) {
             const mode = isAssertive ? 'assertive' : 'polite';
             if (KC.els.liveRegion.getAttribute('aria-live') !== mode) {

@@ -10,7 +10,7 @@
  *          before he hands over the Security Badge for the lift to Engineering.
  * Play   : A character speaks. Then either they offer choices (type the word
  *          of your choice) or they ask for one word (type it). Enter checks.
- *          Space repeats the question and the choices. Esc leaves, no penalty.
+ *          Space repeats the question and the choices. Esc: kc_abandon.js.
  *          Crew talks: miss 1 = question again, miss 2 = first letter,
  *          miss 3 = the word spelled. Deiter: 3 strikes, no timer, no hints;
  *          a one-letter slip gets "Precision!" and no strike.
@@ -729,6 +729,10 @@ KC.mission.comms = {
         this.asked       = 0;
         this.firstTry    = 0;
         this.totalMisses = 0;
+        this.keys        = 0;                // v3.155.0: for the session log
+        this.startTime   = Date.now();
+        this.answered    = 0;
+        this.rightNode   = null;
         this.caseSlips   = 0;
         this.symbolSlips = 0;
         this.shiftHeld   = { left: false, right: false };
@@ -983,6 +987,7 @@ KC.mission.comms = {
 
     _typeChar: function(ch) {
         this._clearIdle();
+        this.keys += 1;
         this.buffer += ch;
         if (KC.audio && KC.audio.playSound) KC.audio.playSound('click');
         this._render();
@@ -1076,6 +1081,8 @@ KC.mission.comms = {
         if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
         if (KC.audio && KC.audio.playSound) KC.audio.playSound('success');
         if (this.misses === 0) this.firstTry += 1;
+        this.answered += 1;
+        this.rightNode = this.nodeId;
         this.buffer = "";
         if (KC.input && KC.input.flush) KC.input.flush();
         this.state = "REACTING";
@@ -1487,7 +1494,7 @@ KC.mission.comms = {
         const hard = KC.bossOptions.pay(this.opt);           // v3.151.1
         const pay = KC.economy.pay({
             id: this.conv.record || this.id, name: `Crew Comms: ${this.conv.name}`, level: [this.conv.id].concat(hard.names).join(" + "), bonus: hard.extra, bonusLabel: hard.text,
-            accuracy: acc, result: finished ? (boss ? "cleared" : "finished") : "failed",
+            accuracy: acc, keys: 0, typed: this.keys, durationMs: Date.now() - this.startTime, result: finished ? (boss ? "cleared" : "finished") : "failed",
             firstClear: finished && firstTime
         });
         this.payLine = pay.line;
@@ -1509,6 +1516,15 @@ KC.mission.comms = {
             boss_tries:  rec.boss_tries || 0,
             boss_wins:   rec.boss_wins || 0
         };
+    },
+
+    // v3.155.0: a boss run the player escaped from is an attempt too.
+    countTry: function() {
+        const p = KC.state && KC.state.profile;
+        if (!p) return;
+        const id = this._recordId();
+        p.mission_records = p.mission_records || {};
+        p.mission_records[id] = Object.assign({}, p.mission_records[id], { boss_tries: this._getRecord().boss_tries + 1 });
     },
 
     // mission_records["D01-COMMS"] = { talked: {junie, jerry}, badge,

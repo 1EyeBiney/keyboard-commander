@@ -233,6 +233,7 @@ KC.mission.engine = {
 
     init: function(cfg) {
         this.stop();                                         // S3
+        this.calibrating = false;
         this.isActive = true;
         this.cfg = Object.assign({ mode: "cr", level: 1, keys: "bottom", tempo: "auto", voice: "letters", timing: "relaxed", between: "wait", challenge: "off" }, cfg || {});
         if (this.cfg.mode === "words") this.cfg.keys = "letters";
@@ -895,6 +896,7 @@ KC.mission.engine = {
         if (KC.bgm && KC.bgm.duck) KC.bgm.duck(true);
         const tok = this._newToken();
         this.state = "CALIBRATE";
+        this.calibrating = true;                              // v3.155.0: a timing check is not a run
         this.calTaps = [];
         this.calTimes = [];
         if (KC.els && KC.els.displayText) KC.els.displayText.textContent = "ENGINE TUNING — TIMING CHECK\n\nTap SPACE (or any key) with each click.\n\n[Esc: leave]";

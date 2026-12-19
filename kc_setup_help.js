@@ -80,7 +80,7 @@ KC.setupHelp = {
             "Right and wrong. A click means right, and the next system is called at once. A buzz means wrong, and you hear the letter to type.",
             "Sparks. Every wrong key makes the sparking sound louder. Four wrong keys before you recover blow up the system and end the mission. Five right keys in a row calm the sparks by one step.",
             "Settings. Quadrant chooses which keys are used. Hand Mode chooses left hand, right hand or both. Length is 12, 24 or 36 systems.",
-            "The end. After the last system, your report gives your speed and accuracy. Escape leaves at any time."
+            "The end. After the last system, your report gives your speed and accuracy. Escape goes back to the setup screen. The run is saved as unfinished and earns no Data Blocks."
         ],
         race: [
             "The race. You and Commander Keyboard race to type the same word. Whoever finishes it first wins the point.",
@@ -90,7 +90,7 @@ KC.setupHelp = {
             "Hearing it again. Tab spells the rest of the word, from the letter you are on. Shift Tab or Up Arrow says the word again and spells it. Slash spells the whole word. Commander Keyboard keeps typing while you listen, so a repeat costs time.",
             "If he finishes first, you hear Point to Commander, and the next word starts.",
             "Settings. Difficulty sets his speed, from Cadet at 2 seconds a letter to Commander at less than half a second. Length is 8, 14 or 20 words. Quadrant chooses which keys the words use.",
-            "Winning. Win more words than Commander Keyboard for a victory and a Logic Shard. Escape leaves at any time."
+            "Winning. Win more words than Commander Keyboard for a victory and a Logic Shard. Escape goes back to the setup screen. The run is saved as unfinished and earns no Data Blocks."
         ],
         stream: [
             "The stream. Characters drop into a queue, one at a time, on a steady beat. You hear a drop sound each time. Clear the queue faster than it fills.",
@@ -100,7 +100,7 @@ KC.setupHelp = {
             "Phases. There are three phases. Between them you hear Phase 2 or Phase 3, the queue is cleared, and you get a 4 second break.",
             "Scoring. Faster answers score more: under half a second is 100 points, under a second is 50, slower is 20. A wrong key takes away 50.",
             "Settings. Difficulty sets the drop beat, from 1.6 seconds down to 0.8 seconds. Length makes each phase 10, 20 or 30 seconds. Quadrant and Hand Mode choose the keys.",
-            "Winning. Last all three phases and clear the queue. Escape leaves at any time."
+            "Winning. Last all three phases and clear the queue. Escape goes back to the setup screen. The run is saved as unfinished and earns no Data Blocks."
         ],
         launch: [
             "The goal. The Core reads a launch code one character at a time. Type it back exactly. Press Space to begin, and Space again for each new code.",
@@ -111,7 +111,7 @@ KC.setupHelp = {
             "The clock. Shadow and Recall last 30, 60 or 120 seconds, set by Length. Beeps warn at 15 and 10 seconds and on each of the last 5. Each code scores 10 points a character.",
             "Sequence. No clock. The Core reads a chain, and after the tone you type the whole chain. Each round adds one link, and the next chain plays by itself. One wrong key breaks the chain and ends the run. Down Arrow repeats the chain, once a run. Your best chain in each zone is saved.",
             "Settings. Quadrant chooses the characters: numbers on the number pad or the number row, letters, symbols, or a mix. In the number pad zone only number pad keys count. Code Length is 4 to 12. In Sequence mode that row is Start Length, 2 to 6.",
-            "Escape leaves at any time."
+            "Escape goes back to the setup screen. The run is saved as unfinished and earns no Data Blocks."
         ],
         archive: [
             "The goal. Snippy is restoring old Earth records about animals. You spell each animal's name, one letter at a time. There is no clock and no hurry.",
@@ -120,7 +120,7 @@ KC.setupHelp = {
             "Each letter. Belle says the letter to type. With Finger Guide on, she also says which finger to use and where the key is.",
             "Right and wrong. A chime means right, and Belle gives the next letter. A knock means wrong. Belle says which key you pressed and how to reach the right one.",
             "Space says the current letter again, with its finger guide unless the guide is off. Up Arrow, or Shift Tab, says the animal's name again, spells it, and then says the current letter. Keys pressed while Belle is talking are ignored, and a soft tick tells you so.",
-            "Each play has 5 animals. Level 1 is three-letter words, Level 2 four letters, Level 3 five letters, Level 4 long words. Escape leaves at any time."
+            "Each play has 5 animals. Level 1 is three-letter words, Level 2 four letters, Level 3 five letters, Level 4 long words. Escape goes back to the setup screen, and the run is saved as unfinished."
         ],
         acoustic: [
             "The goal. The virus has chewed holes in the crew's voice messages. Each message plays with one word lost under static. Type the missing word and press Enter, so Snippy can deliver it.",
@@ -129,7 +129,7 @@ KC.setupHelp = {
             "Wrong. You hear a knock, your screen reader says what you typed, and the message plays again. After 2 misses, Snippy plays just the missing word. After 3, the word is told and spelled, and you type it to move on.",
             "If you go quiet, the message plays again after 10 seconds, then every 15 seconds.",
             "Levels. Levels 1 and 2 use home row and top row keys, with short words and then longer ones. Level 3 uses any letters, in longer messages. Level 4 has two missing words, filled one at a time.",
-            "Escape leaves at any time, with no penalty."
+            "Escape goes back to the setup screen. The run is saved as unfinished and earns no Data Blocks."
         ],
         comms: [
             "The idea. The crew are AIs with no hands, so you type their side of the talk. On this menu, choose who to talk to: Junie, Jerry, then Lieutenant Deiter.",
@@ -139,7 +139,7 @@ KC.setupHelp = {
             "Remember your words. The words you type for Junie and Jerry are the ones Lieutenant Deiter respects, and he asks for every one.",
             "Deiter's Deductions. It unlocks after you talk to Junie and Jerry. No timer and no hints. Three wrong answers and you are out. A one-letter slip gets Precision! and no strike. Beat him for the Security Badge.",
             "Harder options, for extra Data Blocks. Two rows after the crew, each worth 10 extra when you beat Deiter. Strikes One: the first wrong answer ends it, but a one-letter slip is still forgiven once on each question. Answer timer On: you have 10 seconds once he stops talking, with a tick for each of the last three. Running out counts as a wrong answer. Left and Right change them.",
-            "Escape leaves any conversation, with no penalty."
+            "Escape goes back to the setup screen. The talk is saved as unfinished and earns no Data Blocks. Leaving Deiter counts as a try."
         ],
         incinerator: [
             "The goal. The garbage chute jammed and the incinerator is overheating. Talk to Snippy first. Then fight the Incinerator to win the Access Card to the Service Elevator.",
@@ -149,7 +149,7 @@ KC.setupHelp = {
             "Stage 2, Burn Queue. Letters drop into a queue, faster and faster. Type the one at the front. A long queue runs hotter.",
             "Stage 3, Heavy Trash. Type home row words, letter by letter. Tab spells the rest of the word, and Slash spells the whole word.",
             "Harder options, for extra Data Blocks. Two rows on the setup screen, each worth 10 extra when you win. Fire speed Fast: heat climbs faster, and the letters come sooner. One chance On: a meltdown sends you back to stage 1. Left and Right change them.",
-            "Keys. Home row only: A S D F G H J K L. Space, Up Arrow or Shift Tab repeats the current call, letter or word and tells you the heat. Enter skips Snippy's briefing. Escape leaves with no penalty."
+            "Keys. Home row only: A S D F G H J K L. Space, Up Arrow or Shift Tab repeats the current call, letter or word and tells you the heat. Enter skips Snippy's briefing. Escape goes back to the setup screen. The fight is saved as unfinished and counts as a try, and it earns no Data Blocks."
         ],
         // v3.149.0: The Virus, the Medbay Deck boss.
         virus: [
@@ -162,7 +162,7 @@ KC.setupHelp = {
             "Stage 3, The Cure. Type eight patients' names, each with its capital. Belle spells every name letter by letter as you type. Then type the uninstall order, one word at a time. There is no timer there: only mistakes raise the infection. Belle spells these words too, and if you pause, she gives you the next letter. You never need to press Enter.",
             "Caps Lock. If Caps Lock is on, the fight pauses until you turn it off.",
             "Harder options, for extra Data Blocks. Three rows on the setup screen, each worth 10 extra when you win. Spelling help Off: Belle says each name and word but does not spell it, and Tab and Slash don't either. If you miss a letter, she tells you that letter, and she still helps if you pause in the uninstall order. Infection speed Fast: the infection rises faster, and the letters come sooner. Strict Shift On: a wrong Shift key does not count, and you type the letter again. Left and Right change them.",
-            "Keys. Space, Up Arrow or Shift Tab tells you the infection and repeats what to type. In Stage 3, Tab spells the rest of the word, and Slash spells the whole word. Enter skips a briefing. Escape leaves with no penalty."
+            "Keys. Space, Up Arrow or Shift Tab tells you the infection and repeats what to type. In Stage 3, Tab spells the rest of the word, and Slash spells the whole word. Enter skips a briefing. Escape goes back to the setup screen. The fight is saved as unfinished and counts as a try, and it earns no Data Blocks."
         ],
         // v3.151.0: The Armada's Advance Guard, the Tactical Deck boss.
         advance: [
@@ -176,7 +176,7 @@ KC.setupHelp = {
             "Finding a key. Press Tab to hear where the next key is, such as Shift and 5. You also hear it after a miss. Either Shift key will do.",
             "Caps Lock. If Caps Lock is on, the fight pauses until you turn it off.",
             "The voice. The symbols use the Target voice you chose in Interception: Belle, Amelia or your screen reader.",
-            "Keys. Space, Up Arrow or Shift Tab tells you the upgrades and repeats what to type. Enter skips a briefing. Escape leaves with no penalty."
+            "Keys. Space, Up Arrow or Shift Tab tells you the upgrades and repeats what to type. Enter skips a briefing. Escape goes back to the setup screen. The fight is saved as unfinished and counts as a try, and it earns no Data Blocks."
         ],
         // v3.146.0: The Core, the Engineering Deck boss.
         core: [
@@ -189,7 +189,7 @@ KC.setupHelp = {
             "Stage 3, Lock Codes. Six codes of six digits, read in two groups of three. Start typing whenever you like, even while the code is being read. After a wrong digit, you hear the digit you need. Between codes, Commander Keyboard tries to remember the old codes. He doesn't.",
             "Harder options, for extra Data Blocks. Three rows on the setup screen, each worth 10 extra when you win. Number pace Quick: short pauses between the numbers of a code. Swarm speed Fast: the glitches in stage 2 come sooner. Codes read once On: Belle reads each code once, and no key repeats it. If you forget a digit, a wrong guess tells you the one you need. Left and Right change them.",
             "Number keys. The number row works, and so does the numpad with Num Lock on.",
-            "Keys. Space, Up Arrow or Shift Tab repeats the current call, digit or code and tells you the stability. In Stage 3, Tab says the digits you still need, and Slash says the whole code. Enter skips a briefing. Escape leaves with no penalty."
+            "Keys. Space, Up Arrow or Shift Tab repeats the current call, digit or code and tells you the stability. In Stage 3, Tab says the digits you still need, and Slash says the whole code. Enter skips a briefing. Escape goes back to the setup screen. The fight is saved as unfinished and counts as a try, and it earns no Data Blocks."
         ]
     },
 

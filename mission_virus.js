@@ -24,7 +24,7 @@
  *          Follows Shift Change's Shift Shocks, Belle and Didja settings.
  * Controls: Space, Up Arrow or Shift Tab repeats and says the infection.
  *          Tab says what is left of a name or word, Slash spells it.
- *          Enter skips a briefing. Escape leaves (no penalty).
+ *          Enter skips a briefing. Escape: kc_abandon.js.
  * Talking task: a Crew Comms talk with Doctor Didja (conversation "didja" in
  *          mission_comms.js, the first that needs capitals) unlocks the fight.
  * Audio  : every line has a clip key virus_<line id>. Until a clip is in
@@ -1113,7 +1113,7 @@ KC.mission.virus = {
     // Briefing lines in turn; Enter skips to `then`.
     _brief: function(ids, then) {
         const tok = this._newToken();
-        this.state = "BRIEFING";
+        this.state = "BRIEFING"; this.won = ids[0] === "win_in";   // v3.155.0: Escape in the win speech shows the results
         let done = false;
         const finish = () => {
             if (done) return;
