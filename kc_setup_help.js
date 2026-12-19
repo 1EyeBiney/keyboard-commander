@@ -57,7 +57,7 @@ KC.setupHelp = {
             return { id: KC.hub.sfIntroId, src: null, text: KC.hub.sfIntroText(), paused: KC.hub.sfPage !== null, howto: true };
         },
         INTERCEPT_SETUP: function() {                    // v3.95.0
-            return { id: KC.hub.icIntroId, src: null, text: KC.hub.icIntroText(), paused: KC.hub.icPage !== null, howto: true };
+            return { id: KC.hub.icIntroId, src: KC.hub.icSettings().voice === "reader" ? null : KC.hub.icIntroSrc, text: KC.hub.icSettings().voice === "reader" ? KC.hub.icIntroText() : null, paused: KC.hub.icPage !== null, howto: true };
         },
         ENGINE_SETUP:   function() {
             return {

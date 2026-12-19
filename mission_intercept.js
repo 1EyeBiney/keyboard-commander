@@ -70,7 +70,6 @@ GAME_DATA.intercept = {
 
     // Every symbol: spoken name, recorded clip base (Amelia _am / Belle _snu),
     // and where the key is on a US keyboard (5 words or fewer).
-    // b: false where Belle has no clip (Amelia's plays instead).
     symbols: {
         ";":  { name: "semicolon",         am: "sym_semi_colonr_am",        snu: "sym_semi_colon_snu",        place: "right pinky, home row" },
         "'":  { name: "single quote",      am: "sym_single_quote_am",       snu: "sym_single_quote_snu",      place: "right of semicolon" },
@@ -81,8 +80,8 @@ GAME_DATA.intercept = {
         "=":  { name: "equals",            am: "sym_equals_am",             snu: "sym_equals_snu",            place: "right of dash" },
         "[":  { name: "open bracket",      am: "sym_open_bracket_am",       snu: "sym_open_bracket_snu",      place: "right of P" },
         "]":  { name: "close bracket",     am: "sym_closed_bracket_am",     snu: "sym_closed_bracket_snu",    place: "right of open bracket" },
-        "\\": { name: "backslash",         am: "sym_backslash_am",          snu: null,                        place: "above Enter" },
-        "`":  { name: "back tick",         am: "sym_back_tic_am",           snu: null,                        place: "left of 1" },
+        "\\": { name: "backslash",         am: "sym_backslash_am",          snu: "sym_backslash_snu",                        place: "above Enter" },
+        "`":  { name: "back tick",         am: "sym_back_tic_am",           snu: "sym_back_tic_snu",                        place: "left of 1" },
         "!":  { name: "exclamation point", am: "sym_exclamation_point_am",  snu: "sym_exclamation_point_snu", place: "Shift and 1" },
         "@":  { name: "at sign",           am: "sym_at_symbol_am",          snu: "sym_at_symbol_snu",         place: "Shift and 2" },
         "#":  { name: "hash",              am: "sym_hash_am",               snu: "sym_hash_snu",              place: "Shift and 3" },
@@ -102,8 +101,8 @@ GAME_DATA.intercept = {
         "?":  { name: "question mark",     am: "sym_question_mark_am",      snu: "sym_question_mark_snu",     place: "Shift and slash" },
         "{":  { name: "open brace",        am: "sym_open_brace_am",         snu: "sym_open_brace_snu",        place: "Shift and open bracket" },
         "}":  { name: "close brace",       am: "sym_closed_brace_am",       snu: "sym_closed_brace_snu",      place: "Shift and close bracket" },
-        "|":  { name: "vertical bar",      am: "sym_pipe_am",               snu: null,                        place: "Shift and backslash" },
-        "~":  { name: "tilde",             am: "sym_tilde_am",              snu: null,                        place: "Shift and back tick" }
+        "|":  { name: "vertical bar",      am: "sym_pipe_am",               snu: "sym_pipe_snu",                        place: "Shift and backslash" },
+        "~":  { name: "tilde",             am: "sym_tilde_am",              snu: "sym_tilde_snu",                        place: "Shift and back tick" }
     },
 
     // Pools grow through a wave: the first keys are the easiest to find.
@@ -180,6 +179,8 @@ KC.mission.intercept = {
     SFX_DIR:      "audio/mg_intercept/",
     SFX: ["ic_splat1", "ic_splat2", "ic_clank1", "ic_clank2", "ic_clank3", "ic_flyby1", "ic_flyby2", "ic_flyby3",
           "ic_dock", "ic_arm", "ic_alarm", "ic_riser", "ic_scratch", "ic_clear", "ic_sn_win"],
+    VO_SNIPPY: ["ic_open_first_sn", "ic_open_sn", "ic_idle_sn", "ic_up1_sn", "ic_up2_sn", "ic_up3_sn", "ic_up4_sn",
+          "ic_end_optimised_sn", "ic_end_clean_sn", "ic_end_clear_sn", "ic_end_practice_sn"],
 
     /* ====================================================================
      *  Lifecycle
@@ -239,7 +240,7 @@ KC.mission.intercept = {
             : "Snippy: Drones incoming. Noodle cannons loaded. The wave starts with your first key.";
         this._sfx("ic_alarm", this.VOL_ALARM);
         this._sfx("ic_arm", this.VOL_ARM);
-        this._sayNow(open, 0);
+        this._speakItems([{ clip: this._voClip(first ? "ic_open_first_sn" : "ic_open_sn"), text: open }], 0, null, true);
         this._spawn();                                         // spoken after the opening; waits for the first key
         this._render();
         this.readyIdleAt = performance.now() + this._estMs(open) + this.READY_IDLE_MS;
@@ -383,10 +384,12 @@ KC.mission.intercept = {
         if (paused) { this.drones.forEach(dr => this._humLevel(dr, 0)); return; }
         this._pumpSay();
         if (!this.started) {
+            if (this._clipBusy()) this.readyIdleAt = Math.max(this.readyIdleAt, now + this.READY_IDLE_MS);
             if (now >= this.readyIdleAt && now >= this.busyUntil) {
                 this.readyIdleAt = now + this.READY_IDLE_MS;
                 const dr = this.drones[0];
-                if (dr) this._sayNow(`Type ${this.speechFor(dr.target)} to fire.`, dr.lane.pan, true);
+                if (dr && this._voClip("ic_idle_sn")) this._speakItems([{ clip: "ic_idle_sn", text: "Any time, Cadet. Type it, and I fire", gap: 0.15 }].concat(this._targetItems(dr)), dr.lane.pan, null, true, dr);
+                else if (dr) this._sayNow(`Type ${this.speechFor(dr.target)} to fire.`, dr.lane.pan, true);
             }
             this.drones.forEach(dr => this._humLevel(dr, 0.1));
             return;
@@ -427,7 +430,7 @@ KC.mission.intercept = {
     _removeDrone: function(dr) {
         this._humOff(dr);
         this.drones = this.drones.filter(x => x !== dr);
-        this.sayQ = this.sayQ.filter(q => q.drone !== dr);
+        this.sayQ = this.sayQ.filter(q => q.drone !== dr && q.about !== dr);
         if (this.lockId === dr.id) this.lockId = null;
     },
 
@@ -439,7 +442,7 @@ KC.mission.intercept = {
         this._sfx(this._pick(["ic_splat1", "ic_splat2"]), this.VOL_SPLAT, dr.lane.pan);
         this._sfx(this._pick(["ic_clank1", "ic_clank2", "ic_clank3"]), this.VOL_CLANK, dr.lane.pan);
         // A spoken target or hint for this drone is now out of date.
-        if (this._clipDrone === dr) this._clipStop();
+        if (this._clipDrone === dr || this._clipAbout === dr) this._clipStop();
         this._removeDrone(dr);
         if (KC.input && KC.input.flush) KC.input.flush();
         this._render();
@@ -450,10 +453,10 @@ KC.mission.intercept = {
         this.streak = 0;
         this._sfx("ic_dock", this.VOL_DOCK, dr.lane.pan);
         this._jingle(dr.lane.pan);
-        if (this._clipDrone === dr) this._clipStop();
+        if (this._clipDrone === dr || this._clipAbout === dr) this._clipStop();
         this._removeDrone(dr);
         if (this.upgrades >= this.MAX_UPGRADES) { this._finish("optimised"); return; }
-        this._queueText(`Upgrade ${this.upgrades} of ${this.MAX_UPGRADES}.`);
+        this._queueItems([{ clip: this._voClip(`ic_up${this.upgrades}_sn`), text: `Upgrade ${this.upgrades} of ${this.MAX_UPGRADES}` }]);
         this._render();
     },
 
@@ -477,6 +480,8 @@ KC.mission.intercept = {
             return;
         }
         if (this.state !== "WAVE") {
+            // v3.156.0: Enter or Down Arrow skips Snippy's closing line.
+            if (this.state === "FINISHING" && !e.repeat && (k === "Enter" || k === "ArrowDown") && this._showReport) { e.preventDefault(); this._showReport(); return; }
             if (k === "Enter" || k === "Backspace" || (typeof k === "string" && k.length === 1)) e.preventDefault();
             return;
         }
@@ -491,15 +496,21 @@ KC.mission.intercept = {
                 const dr = this.drones.find(x => x.id === this.lockId);
                 if (dr) dr.pos = 0;
                 this.lockId = null;
-                this._sayNow("Lock released.", 0);
+                this._speakItems([this._vo("lock", "Lock released")], 0, null, true);
                 this._render();
             }
             return;
         }
         if (typeof k !== "string" || k.length !== 1) return;
         e.preventDefault();                                   // the splat is the echo
+        if (!this.started) {
+            // v3.156.0: a key during Snippy's opening skips to the first
+            // target, which nobody has heard yet, so it is not a miss.
+            const d0 = this.drones[0];
+            this._startWave();
+            if (d0 && !d0.announced && !d0.heard) { this._clipStop(); this.busyUntil = 0; this._pumpSay(); return; }
+        }
         this.lastKeyAt = performance.now();
-        if (!this.started) this._startWave();
         if (this.level.id === "words") this._keyWords(k);
         else this._keySymbol(k);
     },
@@ -572,7 +583,7 @@ KC.mission.intercept = {
         if (dr.misses === 2 && want && this.sym(want)) {
             const s = this.sym(want);
             // Queued, so it never talks over a target being spoken.
-            this._queueText(`${s.name}: ${s.place}.`);
+            this._queueItems(this._placeItems(s), dr);
         }
         this._render();
     },
@@ -580,21 +591,24 @@ KC.mission.intercept = {
     // Tab: where is the key for the nearest drone?
     whereIsKey: function() {
         const dr = this.lockId !== null ? this.drones.find(x => x.id === this.lockId) : this._nearest();
-        if (!dr) { this._sayNow("No drones in range.", 0); return; }
+        if (!dr) { this._speakItems([this._vo("none", "No drones in range")], 0, null, true); return; }
         const want = this.level.id === "words" ? dr.target.split("").slice(dr.pos).find(ch => this._isSym(ch)) : dr.target;
         const s = want && this.sym(want);
         if (!s) { this._sayNow(`${this.speechFor(dr.target)}.`, dr.lane.pan); return; }
-        this._sayNow(`${s.name}: ${s.place}.`, dr.lane.pan, true);
+        dr.heard = true;
+        this._speakItems(this._placeItems(s), dr.lane.pan, null, true, dr);
     },
 
     // Shift+Tab or Up Arrow: the nearest drone's target again (Level 3 also spells it).
     repeatTarget: function() {
         const dr = this.lockId !== null ? this.drones.find(x => x.id === this.lockId) : this._nearest();
-        if (!dr) { this._sayNow("No drones in range.", 0); return; }
+        if (!dr) { this._speakItems([this._vo("none", "No drones in range")], 0, null, true); return; }
         if (!dr.announced) { this._announce(dr); return; }
         if (this.level.id === "words") {
-            const spelled = dr.target.split("").map(ch => this.sym(ch) ? this.sym(ch).name : ch.toUpperCase()).join(", ");
-            this._sayNow(`${this.speechFor(dr.target)}. Spelled ${spelled}.`, dr.lane.pan, true);
+            const items = this._targetItems(dr);
+            items[items.length - 1].gap = 0.3;
+            const spelled = dr.target.split("").map(ch => this._pieceItem(ch));
+            this._speakItems(items.concat(spelled), dr.lane.pan, null, true, dr);
             return;
         }
         this._playTarget(dr, true);
@@ -602,8 +616,21 @@ KC.mission.intercept = {
 
     // Space: every drone, nearest first.
     radar: function() {
-        if (!this.drones.length) { this._sayNow("Radar clear.", 0); return; }
+        if (!this.drones.length) { this._speakItems([this._vo("clear", "Radar clear")], 0, null, true); return; }
         const list = this.drones.slice().sort((a, b) => this._left(a) - this._left(b));
+        list.forEach(dr => { dr.heard = true; });
+        if (this.cfg.voice !== "reader") {
+            const items = [];
+            list.forEach(dr => {
+                items.push(this._vo(`lane_${dr.lane.id}`, dr.lane.name));
+                items.push.apply(items, this._targetItems(dr));
+                const w = this._distWord(dr).replace(", ", "");
+                if (w) items.push(this._vo(w === "closing in" ? "closing" : w, w));
+                items[items.length - 1].gap = 0.3;
+            });
+            this._speakItems(items, 0, null, true);
+            return;
+        }
         const lines = list.map(dr => `${dr.lane.name}, ${this.speechFor(dr.target)}${this._distWord(dr)}.`);
         this._sayNow(lines.join(" "), 0, true);
     },
@@ -621,7 +648,20 @@ KC.mission.intercept = {
      *  the screen reader.
      * ==================================================================== */
     _queueTarget: function(dr) { this.sayQ.push({ drone: dr }); this._pumpSay(); },
-    _queueText: function(text) { this.sayQ.push({ text: text }); this._pumpSay(); },
+    // `about`: the drone a hint is for; it is dropped once that drone is gone.
+    _queueItems: function(items, about) { this.sayQ.push({ items: items, about: about || null }); this._pumpSay(); },
+
+    // v3.156.0: recorded lines. Clip ids are null in Screen reader mode or
+    // when a clip is missing, and the screen reader says the text instead.
+    _voClip: function(id) { return this.cfg.voice !== "reader" && this._buf[id] ? id : null; },
+    _vo: function(key, text) { return { clip: this._voClip(`ic_${key}_${this.cfg.voice === "belle" ? "snu" : "am"}`), text: text }; },
+    _placeKey: function(s) { return "place_" + s.place.toLowerCase().replace(/[^a-z0-9]+/g, "_"); },
+    _placeItems: function(s) { return [{ clip: this._clipFor(s), text: s.name }, this._vo(this._placeKey(s), s.place)]; },
+    _pieceItem: function(p) {
+        const s = this.sym(p);
+        return { clip: s ? this._clipFor(s) : this._partClip(p), text: s ? s.name : ((p.length === 1 && /[a-z]/i.test(p)) ? p.toUpperCase() : p) };
+    },
+    _targetItems: function(dr) { return this._parts(dr.target).map(p => this._pieceItem(p)); },
 
     _pumpSay: function() {
         if (!this.sayQ.length || performance.now() < this.busyUntil) return;
@@ -630,7 +670,7 @@ KC.mission.intercept = {
         if (this.lockId !== null && performance.now() - this.lastKeyAt < 3000) return;
         const q = this.sayQ.shift();
         if (q.drone) this._announce(q.drone);
-        else this._sayNow(q.text, 0);
+        else this._speakItems(q.items, 0, null, false, q.about);
     },
 
     _announce: function(dr) {
@@ -643,11 +683,7 @@ KC.mission.intercept = {
     _playTarget: function(dr, interrupt) {
         // v3.96.0 (Brian): words, letters and numbers have clips too, so a
         // Level 3 target is not half Belle and half screen reader.
-        const items = this._parts(dr.target).map(p => {
-            const s = this.sym(p);
-            return { clip: s ? this._clipFor(s) : this._partClip(p), text: s ? s.name : ((p.length === 1 && /[a-z]/i.test(p)) ? p.toUpperCase() : p) };
-        });
-        this._speakItems(items, dr.lane.pan, dr, interrupt);
+        this._speakItems(this._targetItems(dr), dr.lane.pan, dr, interrupt);
     },
 
     // A target in spoken pieces: a word, a single digit, or a symbol.
@@ -689,7 +725,7 @@ KC.mission.intercept = {
 
     _estMs: function(text) { return 300 + 45 * String(text || "").length; },   // a brisk screen reader
 
-    _speakItems: function(items, pan, dr, interrupt) {
+    _speakItems: function(items, pan, dr, interrupt, about) {
         if (interrupt) this._clipStop();
         if (dr) this.sayQ = this.sayQ.filter(q => q.drone !== dr);   // being said now
         let i = 0;
@@ -697,7 +733,7 @@ KC.mission.intercept = {
         const rest = items.slice(i).map(x => x.text).join(", ");
         const ctx = i > 0 ? this._ctx() : null;
         if (!ctx) {
-            const text = items.map(x => x.text).join(", ") + ".";
+            const text = items.map(x => x.text).join(", ").replace(/[.]$/, "") + ".";
             this._say(text);
             this.busyUntil = performance.now() + this._estMs(text);
             if (dr && !dr.clockAt) dr.clockAt = this.busyUntil;
@@ -716,15 +752,17 @@ KC.mission.intercept = {
             const out = this._panNode(ctx, pan * 0.6);
             g.connect(out);
             src.start(t);
-            t += src.buffer.duration + 0.04;
+            t += src.buffer.duration + 0.04 + (it.gap || 0);
             this._clipSrc.push(src);
         });
         this._clipDrone = dr || null;
+        this._clipAbout = about || null;
         const last = this._clipSrc[this._clipSrc.length - 1];
         last.onended = () => {
             if (this._clipTok !== tok) return;
             this._clipSrc = [];
             this._clipDrone = null;
+            this._clipAbout = null;
             if (rest) { this._say(rest + "."); this.busyUntil = performance.now() + this._estMs(rest); }
             if (dr && !dr.clockAt) dr.clockAt = rest ? this.busyUntil : performance.now();
             this._pumpSay();
@@ -734,6 +772,7 @@ KC.mission.intercept = {
     _clipTok: 0,
     _clipSrc: [],
     _clipDrone: null,
+    _clipAbout: null,
     _clipBusy: function() { return !!(this._clipSrc && this._clipSrc.length); },
     // v3.98.0 (Brian heard drones with no prompt): a target cut off before
     // it finished (by Space, Tab, a hint...) goes back to the front of the
@@ -748,6 +787,7 @@ KC.mission.intercept = {
         (this._clipSrc || []).forEach(s => { try { s.onended = null; s.stop(); } catch (err) { /* done */ } });
         this._clipSrc = [];
         this._clipDrone = null;
+        this._clipAbout = null;
     },
 
     _say: function(text) {
@@ -808,8 +848,13 @@ KC.mission.intercept = {
         });
         // v3.96.0: Level 3 words, letters and digits in both voices.
         const parts = {};
-        GAME_DATA.intercept.words.forEach(t => this._parts(t).forEach(p => { if (!this.sym(p)) parts[p.toLowerCase()] = true; }));
+        GAME_DATA.intercept.words.forEach(t => this._parts(t).forEach(p => { if (!this.sym(p)) { parts[p.toLowerCase()] = true; p.split("").forEach(c => { parts[c.toLowerCase()] = true; }); } }));
         Object.keys(parts).forEach(p => ["belle", "amelia"].forEach(v => { const x = this._partIds(p, v); load(x.id, x.path); }));
+        // v3.156.0: Snippy's lines, key places, radar words.
+        this.VO_SNIPPY.forEach(id => load(id, `${this.SFX_DIR}vo/${id}.mp3`));
+        const vo = ["lane_left", "lane_centre", "lane_right", "far", "closing", "close", "clear", "none", "lock"]
+            .concat(Object.keys(syms).map(ch => this._placeKey(syms[ch])));
+        vo.forEach(k => ["snu", "am"].forEach(v => load(`ic_${k}_${v}`, `${this.SFX_DIR}vo/ic_${k}_${v}.mp3`)));
     },
 
     _sfx: function(id, vol, pan, rate) {
@@ -937,11 +982,11 @@ KC.mission.intercept = {
         }[why] || "Wave over.";
         const top = Object.keys(this.missMap).map(k => [k, this.missMap[k]]).sort((a, b) => b[1] - a[1]).slice(0, 3);
         const fmt = top.length ? top.map(([k, n]) => `${this.sym(k) ? this.sym(k).name : k} ${n} ${n === 1 ? "time" : "times"}`).join(", ") : "none";
-        let verdict;
-        if (why === "optimised") verdict = "I feel calm. Efficient. Upgraded. I hate it. Try a slower speed, or Practice.";
-        else if (clear && this.upgrades === 0) verdict = "Not one drone got through. Teaching ship? Ha.";
-        else if (clear) verdict = "The Armada blinked first. A tactical vessel, as I keep telling everyone.";
-        else if (this.practice) verdict = "Good practice. The real drones will not wait.";
+        let verdict, endId = null;
+        if (why === "optimised") { verdict = "I feel calm. Efficient. Upgraded. I hate it. Try a slower speed, or Practice."; endId = "ic_end_optimised_sn"; }
+        else if (clear && this.upgrades === 0) { verdict = "Not one drone got through. Teaching ship? Ha."; endId = "ic_end_clean_sn"; }
+        else if (clear) { verdict = "The Armada blinked first. A tactical vessel, as I keep telling everyone."; endId = "ic_end_clear_sn"; }
+        else if (this.practice) { verdict = "Good practice. The real drones will not wait."; endId = "ic_end_practice_sn"; }
         else verdict = "We held. Mostly. One more wave?";
 
         this.resultLines = [
@@ -964,22 +1009,34 @@ KC.mission.intercept = {
         this.resultIndex = 0;
 
         const numbers = `${this.splats} of ${this.cfg.wave} splatted, ${this.upgrades} ${this.upgrades === 1 ? "upgrade" : "upgrades"}. Symbol accuracy ${acc} percent.`;
-        const summary = `${whyText} Snippy: ${verdict} ${numbers} Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`;
+        const endClip = endId && this._voClip(endId);
+        const lead = endClip ? (why === "optimised" ? "" : `${whyText} `) : `${whyText} Snippy: ${verdict} `;
+        const summary = `${lead}${numbers} Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`;
         this._renderResults();
-        let waitMs = 500;
+        let waitMs = 500, win = null;
         if (why === "optimised") this._sfx("ic_scratch", 0.4);
         else if (clear) {
             this._sfx("ic_clear", this.VOL_END);
             // Snippy's own line from the podcast (Brian, 2026-12-11).
-            const win = this._sfx("ic_sn_win", this.VOL_VOICE);
+            win = this._sfx("ic_sn_win", this.VOL_VOICE);
             if (win && win.buffer) waitMs = Math.round(win.buffer.duration * 1000) + 300;
         }
-        const t = setTimeout(() => {
+        this._showReport = () => {
+            this._showReport = null;
             if (this.dictationId !== tok) return;            // S2
+            this._clipStop();
+            if (win) { try { win.stop(); } catch (err) { /* done */ } }
             if (KC.input && KC.input.forgetTyped) KC.input.forgetTyped("Mission report");   // v3.148.0
             this.state = "COMPLETE";
             this._renderResults();
             this._say(summary);
+        };
+        const report = () => { if (this._showReport && this.dictationId === tok) this._showReport(); };
+        const t = setTimeout(() => {
+            if (this.dictationId !== tok || !this._showReport) return;   // S2
+            if (!endClip) { report(); return; }
+            this._speakItems([{ clip: endClip, text: verdict }], 0, null, true);
+            this.timeouts.push(setTimeout(report, Math.round(this._buf[endClip].duration * 1000) + 300));
         }, waitMs);
         this.timeouts.push(t);
     },
@@ -1070,7 +1127,7 @@ KC.mission.intercept = {
 Object.assign(KC.hub, {
     icIndex: 0,
     icRows: ["howto", "level", "lanes", "speed", "wave", "voice", "history", "start"],
-    icIntroSrc: null,             // screen reader lines in the first build
+    icIntroSrc: "audio/intros/intercept.mp3",   // v3.156.0: Snippy (script: icIntroText)
     icIntroId: "D04-INTERCEPT",
     icPage: null,                 // null | "history"
     icPageIndex: 0,
@@ -1088,7 +1145,7 @@ Object.assign(KC.hub, {
         "Keys. Space sweeps the radar: every drone, nearest first, with its lane and distance. Tab tells you where the nearest drone's key is, for example: at sign, Shift and 2. Shift Tab or Up Arrow says its symbol again. Down Arrow tells you the score. Slash is a target, so it is not a repeat key here. Escape goes back to the setup screen. The wave is saved as unfinished and earns no Data Blocks.",
         "Levels. Level 1, Warning shots, is plain punctuation with no Shift: semicolon, comma, period, slash, single quote, dash, equals and the brackets. Level 2, Shift fire, is the Shift symbols, starting with the number row. On both, new keys join as the wave goes on.",
         "Level 3, Overwrite. Each drone carries a short word with a symbol, such as bye exclamation point, or colon close parenthesis. The first key you type locks onto that drone. Only the symbols are judged: a slip on a letter goes through quietly. A wrong symbol is a miss, and you try that symbol again. Backspace drops the lock. Shift Tab or Up Arrow spells the word.",
-        "Voices. Belle or Amelia names the symbols, set by Target voice. Everything else comes from your screen reader. Screen reader in Target voice makes it all screen reader.",
+        "Voices. Snippy runs the fight. Belle or Amelia names the symbols, says where the keys are and reads the radar, set by Target voice. Your score, results and the menus come from your screen reader. Screen reader in Target voice makes it all screen reader.",
         "Your results. Drones splatted, upgrades installed, symbol accuracy, fastest and average splat, best streak and the symbols you missed most. Finishing pays 10 Data Blocks, plus more for typing a lot, for 90 percent accuracy or better, for a new personal best and for your first clear. Each wave is saved in History, row 7."
     ],
 
@@ -1178,6 +1235,10 @@ Object.assign(KC.hub, {
         if (KC.audio && KC.audio.clearIntroCallback) KC.audio.clearIntroCallback();
         if (isEntering) KC.mission.intercept.preload();
         if (isEntering && !this.icSkipIntro && !this.isInterceptIntroDisabled()) {
+            if (this.icIntroSrc && this.icSettings().voice !== "reader" && KC.audio && KC.audio.playIntro) {
+                KC.audio.playIntro(this.icIntroSrc, (prefix) => KC.mission.intercept._say(prefix ? `${prefix} ${announceText}` : announceText));
+                return;
+            }
             KC.mission.intercept._say(`${this.icIntroText()} ${announceText}`);
             return;
         }
