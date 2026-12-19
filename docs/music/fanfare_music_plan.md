@@ -54,7 +54,7 @@ File name: `victory_parade v1.mp3` and so on.
 
 One fanfare each, used on every deck. It plays the first time a key set is finished at Medium length or longer with at least 85 percent accuracy.
 
-System Override and Data Dump use styles Brian chose. The Keyboard Commander race uses his own style notes for that music.
+All three use styles Brian chose.
 
 ### System Override
 
@@ -66,9 +66,13 @@ File name: `fan_reflex.mp3`
 
 ### Keyboard Commander race
 
-Changed again 2026-12-19, from Brian's own style notes for this music. The prompt is complete, with nothing to paste in front.
+Brian's choice, 2026-12-19: his own style words. The prompt is complete, with nothing to paste in front.
 
-`instrumental short race winner fanfare, fast whimsical acoustic folk-jazz, fast clarinet lead, staccato oboe, fluttering flute trills, driving woodblocks, fast plucked strings, bright optimistic, quirky and clumsy but triumphant, immediate big opening, strong final chord, 150 bpm, no vocals`
+`instrumental short victory fanfare, whimsical, oboe, clarinet, flute, Guy Ritchie style, triumphant entrance music for a forgetful, absent-minded botanist, the worst botanist in the galaxy, always losing things but with a bright optimistic outlook, immediate big opening, strong final chord, no vocals`
+
+If Suno refuses the name, use this one:
+
+`instrumental short victory fanfare, whimsical, oboe, clarinet, flute, cheeky fast-paced caper film style, plucked strings, driving woodblocks, triumphant entrance music for a forgetful, absent-minded botanist, the worst botanist in the galaxy, always losing things but with a bright optimistic outlook, immediate big opening, strong final chord, no vocals`
 
 File name: `fan_race.mp3`
 
