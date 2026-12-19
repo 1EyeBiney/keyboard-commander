@@ -261,6 +261,10 @@ KC.mission.advance = Object.assign(Object.create(KC.mission.virus), {
         ic.preload();
         const ctx = ic._ctx();
         if (!ctx || typeof fetch !== "function" || this.cfg.voice === "reader") return;
+        GAME_DATA.advance_reply.forEach((r, i) => {          // Commander Keyboard's words, joined to the symbol
+            const id = "adv_reply_" + (i + 1);
+            if (this._hasSfx(id)) this._loadClip(id, GAME_DATA.audio_bank[id]);
+        });
         KC.mission.shift.preloadVoices();                    // Belle's "cap A" clips
         this._loadClip("sb_cap", "audio/mg_shift/vo/sb_cap.mp3");   // her "cap" on its own, for words
         const all = GAME_DATA.advance_orders.concat(GAME_DATA.advance_firing.map(s => s.type)).join("").toLowerCase();
@@ -466,8 +470,8 @@ KC.mission.advance = Object.assign(Object.create(KC.mission.virus), {
         if (again) {
             const id = "slow_" + ((this.slowIndex % 3) + 1);
             this.slowIndex += 1;
-            this._sayLine(id);
             this._hold(this._readMs(this._lineText(id)), then);
+            this._sayLine(id);
         } else {
             this._hold(this._voice([{ text: `Missed. ${this._where(missed)}` }]), then);
         }
@@ -549,6 +553,7 @@ KC.mission.advance = Object.assign(Object.create(KC.mission.virus), {
         }
 
         this._endHold();
+        this._stopLine();
         if (this.keyHelp || !this.orderTalk) this._vStop();  // with no key help, the rest of the order must still be heard
         if (s.kind === "orders") {
             if (KC.audio && KC.audio.playSound) KC.audio.playSound('click');
@@ -573,8 +578,8 @@ KC.mission.advance = Object.assign(Object.create(KC.mission.virus), {
             this.quick = 0;
             this.niceIndex += 1;
             const id = "nice_" + this.niceIndex;
-            this._sayLine(id);
             this._hold(this._readMs(this._lineText(id)), () => this._next());
+            this._sayLine(id);
         } else {
             this._soon(300, () => this._next());
         }
@@ -648,7 +653,7 @@ KC.mission.advance = Object.assign(Object.create(KC.mission.virus), {
         if (k === "calls") { this._hold(this._voice([this._keyItem(want)]), null); return; }
         if (k === "duet") {
             const i = this.issued - 1;
-            this._hold(this._voice([{ clip: "adv_reply_" + (i + 1), text: this.plan[i][0] }, this._keyItem(want)]), null);
+            this._hold(this._voice([{ clip: "adv_reply_" + (i + 1), text: this.plan[i][0], gap: 0.12 }, this._keyItem(want)]), null);
             return;
         }
         if (this.ordering) {
@@ -875,10 +880,19 @@ KC.mission.advance = Object.assign(Object.create(KC.mission.virus), {
         this.timeouts.push(setTimeout(cb, 1000 + text.length * 55));
     },
 
+    // A line said during play. The caller holds the fight first; with a clip,
+    // the hold lasts exactly as long as the clip.
     _sayLine: function(id) {
         const key = "adv_" + id;
-        if (this._hasSfx(key)) KC.audio.playSFX(key);
-        else this._say(this._lineText(id));
+        if (!this._hasSfx(key) || !KC.audio.playAudio) { this._say(this._lineText(id)); return; }
+        const n = this.lineSeq = (this.lineSeq || 0) + 1;
+        this.lineOn = true;
+        if (this.holdMs > 0) this.holdMs = 12000;            // longer than any of them
+        KC.audio.playAudio(key, this._lineText(id), () => {
+            if (this.lineSeq !== n || !this.lineOn) return;  // a right key ended it
+            this.lineOn = false;
+            if (this.holdMs > 0) this.holdMs = 100;
+        });
     }
 });
 
@@ -892,7 +906,7 @@ if (KC.hub) Object.assign(KC.hub, {
     advanceCursor: 0,          // 0 = How to play, 1..n = a row, n+1 = Start mission
     advanceRows:   ["talk", "boss", "speed", "keyhelp", "chance"],   // the last three are options (v3.153.0)
     advanceIntroId: "D04-ADVANCE",
-    advanceIntroSrc: null,     // no recording yet: the screen reader reads advanceIntroText
+    advanceIntroSrc: "audio/intros/advance.mp3",   // v3.154.0: Amelia (script: advanceIntroText)
     advanceIntroText: "The Armada's Advance Guard, the Tactical Deck boss. The Chrome Armada's first ships are here, and they are selling smart upgrades that switch the crew off. Talk to Snippy first. Then fight in three stages. Warning shots: type each symbol as it is called. Side by side: Commander Keyboard types a word and you add the symbol. The laminated cannon: type short orders, and then the order to fire. The upgrades rise on their own, and every right key brings them down. You hear them as a polite sales chime: the faster it rings, the worse it is. At 100 percent Snippy is optimised, and only that stage starts again. Space repeats, and Tab tells you where the key is. Win for the Bridge Pass.",
 
     enterAdvanceSetup: function(replay = false) {
