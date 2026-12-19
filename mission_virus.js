@@ -938,7 +938,7 @@ KC.mission.virus = {
      *  Bubbles (Web Audio): the infection meter.
      * ==================================================================== */
 
-    BUBBLE_GAIN: 0.3,        // Brian, 2026-12-19: twice as loud again to the ear, was 0.14 with a quicker fade
+    BUBBLE_GAIN: 0.55,       // Brian, 2026-12-19: 50 percent louder to the ear, was 0.3
 
     _bubbles: function(dt) {
         this.nextBubble -= dt;
@@ -956,7 +956,7 @@ KC.mission.virus = {
             const now = ctx.currentTime + delay;
             const f = this._lerp(220, 750, w) * (0.75 + Math.random() * 0.5);
             const osc = ctx.createOscillator(), g = ctx.createGain();
-            const vol = this.BUBBLE_GAIN * (this.voiceEnds > Date.now() ? 0.6 : 1);
+            const vol = this.BUBBLE_GAIN * (this.voiceEnds > Date.now() ? 0.55 : 1);
             osc.type = "sine";
             osc.frequency.setValueAtTime(f, now);
             osc.frequency.exponentialRampToValueAtTime(f * 2.2, now + 0.09);
