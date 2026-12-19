@@ -156,7 +156,7 @@ KC.setupHelp = {
             "The right Shift key. Use Shift on the other hand. Left hand letters take Right Shift, and right hand letters take Left Shift. The wrong Shift key still types the letter, but Doctor Didja zaps you and the infection goes up a little. To turn the zaps off, set Shift Shocks to Off in Shift Change.",
             "Stage 1, Pop the Bubbles. Belle calls a capital, such as cap F. Type it before the bubble gets away.",
             "Stage 2, The Outbreak. Capitals and small letters pour in, mixed together. Type the one at the front. If Belle says cap, use Shift. If she only says the letter, let go of Shift.",
-            "Stage 3, The Cure. Type eight patients' names, each with its capital. Then type the uninstall order, one word at a time. Belle spells it letter by letter, and the infection holds still. You never need to press Enter.",
+            "Stage 3, The Cure. Type eight patients' names, each with its capital. Then type the uninstall order, one word at a time, while the infection holds still. Belle spells every name and word letter by letter as you type. You never need to press Enter.",
             "Caps Lock. If Caps Lock is on, the fight pauses until you turn it off.",
             "Keys. Space, Up Arrow or Shift Tab tells you the infection and repeats what to type. In Stage 3, Tab spells the rest of the word, and Slash spells the whole word. Enter skips a briefing. Escape leaves with no penalty."
         ],

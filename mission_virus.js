@@ -72,7 +72,7 @@ GAME_DATA.virus_stages = [
     {
         id: 3, kind: "names", name: "The Cure",
         count: 8, start: 30,
-        riseStart: 0.9, riseEnd: 1.5,
+        riseStart: 0.7, riseEnd: 1.25,
         cureLetter: 1.2, cureName: 5, miss: 5
     }
 ];
@@ -86,7 +86,7 @@ GAME_DATA.virus_lines = {
     stage1_in: ["The Virus", "Welcome to your calm place. Breathe in. Breathe out. Delete your files."],
     stage2:    ["Snippy", "Stage two. The outbreak. Capitals and small letters, all mixed up. Type the one at the front. If Belle says cap, use Shift. If she doesn't, let go of it."],
     stage2_in: ["The Virus", "You seem tense. Let me relax your whole ship."],
-    stage3:    ["Snippy", "Stage three. The cure. The virus has made eight patients' names small. Type each name with its capital to cure them. No need to press Enter."],
+    stage3:    ["Snippy", "Stage three. The cure. The virus has made eight patients' names small. Type each name with its capital to cure them. Belle will spell it for you. No need to press Enter."],
     stage3_in: ["The Virus", "Names are so heavy. Let them float away."],
     retry:     ["Snippy", "Quarantine restored. Same stage, from the top."],
     warn_1:    ["Snippy", "Infection at seventy five percent! Capitals, Cadet!"],
@@ -703,12 +703,11 @@ KC.mission.virus = {
             if (!this.ordering) this._cure(s.cureLetter);
             if (this.pos >= this.target.length) {
                 this._after(zapped, want, 0, () => this._wordDone());
-            } else if (this.ordering) {
+            } else {
                 // Belle gives the next letter once the key's echo has begun.
+                // (v3.150.1, Brian: patients' names too, not only the order.)
                 const at = this.pos, word = this.target;
                 this._after(zapped, want, 180, () => { if (this.target === word && this.pos === at) this._sayTarget(); });
-            } else {
-                this._after(zapped, want, 0, null);
             }
         }
         this._render();
@@ -796,11 +795,17 @@ KC.mission.virus = {
     },
 
     // What to type now, in Belle's voice.
-    _sayTarget: function() {
+    // `whole`: say a patient's name again too, not only its next letter.
+    _sayTarget: function(whole) {
         const want = this._wanted();
         if (!want || this.state !== "PLAYING") return;
         if (this.stage.kind !== "names") { this._voice([this._letterItem(want)]); return; }
-        if (!this.ordering) { this._voice([{ id: `sb_n_${this.target.toLowerCase()}`, text: `cap ${this.target}` }]); return; }
+        if (!this.ordering && (this.pos === 0 || whole === true)) {
+            // A name, then its next letter. The fight waits while Belle says
+            // them; a right key ends the wait, so nobody has to listen.
+            this._hold(this._voice([{ id: `sb_n_${this.target.toLowerCase()}`, text: `cap ${this.target}.` }, this._letterItem(want)]), null);
+            return;
+        }
         if (this.pos > 0) { this._voice([this._letterItem(want)]); return; }
         // A new word of the order: the word, then its first letter.
         const word = this.target;
@@ -823,7 +828,7 @@ KC.mission.virus = {
         if (this.stage.kind === "stream") h += ` ${this.queue.length} waiting.`;
         this._vStop();
         this._say(h);
-        this._hold(500 + h.length * 55, () => this._sayTarget());
+        this._hold(500 + h.length * 55, () => this._sayTarget(true));
     },
 
     _tabHelp: function() { this._spellHelp(this.pos); },

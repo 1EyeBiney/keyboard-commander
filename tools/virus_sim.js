@@ -13,8 +13,9 @@ function stage(s, secs, miss, zap) {
   let inf = s.start, hi = inf, t = 0, done = 0, issued = 0, q = 0, drop = 0, callT = 0, gap = 0, pos = 0;
   const isCap = () => s.kind === "calls" || (s.kind === "stream" ? Math.random() < s.capitals / s.count : pos === 0);
   let cap = isCap();
-  // Stage 3 adds about half a second to hear the name.
-  const next = () => secs * (cap ? CAP : 1) * (0.7 + Math.random() * 0.6) + (s.kind === "names" && pos === 0 ? 0.5 : 0);
+  // Stage 3: the fight waits while Belle says the name and its first letter.
+  // After that she gives each letter, about 0.55 s to hear.
+  const next = () => secs * (cap ? CAP : 1) * (0.7 + Math.random() * 0.6) + (s.kind === "names" && pos > 0 ? 0.55 : 0);
   let keyT = next(), len = 3 + Math.floor(Math.random() * 4);
   if (s.kind !== "names") { issued = 1; q = 1; }
   const up = x => { inf += x; hi = Math.max(hi, inf); };
