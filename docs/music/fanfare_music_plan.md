@@ -54,13 +54,13 @@ File name: `victory_parade v1.mp3` and so on.
 
 One fanfare each, used on every deck. It plays the first time a key set is finished at Medium length or longer with at least 85 percent accuracy.
 
-I have no style notes for these songs, and I cannot hear them. I measured their speed and how much bass they have, but not their instruments. So paste your own song's style words first: that is what makes the fanfare match. The song names saved inside your files are given below.
+System Override and Data Dump use styles Brian chose. For the Keyboard Commander race I have no style notes, and I cannot hear the songs, so paste your own song's style words first. The song names saved inside your files are given below.
 
 ### System Override
 
-Changed 2026-12-19. First paste the style words of your own song, Systems7, from your Suno library, then this after them:
+Brian's choice, 2026-12-19: his Snippy style words. The prompt is complete, with nothing to paste in front.
 
-`instrumental short victory fanfare version, immediate big opening, rising triumphant hook, deep heavy bass, bright crisp highs, strong final chord, 100 bpm, no vocals, no alarms, no beeps`
+`instrumental short victory fanfare, xylophone, muted trumpet, trombone, futuristic yet slightly outdated sci-fi ambiance, quirky, whacky, lighthearted and silly, playful banter between the instruments, immediate big opening, comic triumphant final chord, no vocals, no alarms, no beeps`
 
 File name: `fan_reflex.mp3`
 
@@ -74,9 +74,9 @@ File name: `fan_race.mp3`
 
 ### Data Dump
 
-Changed 2026-12-19. First paste the style words of your own song, Data1, from your Suno library, then this after them:
+Brian's choice, 2026-12-19: arcade style. The prompt is complete, with nothing to paste in front. It is a short cousin of the Arcade champion victory music in Part 1.
 
-`instrumental short victory fanfare version, immediate big opening, rush of relief and energy, punchy bass, bright sparkling highs, strong final chord, 140 bpm, no vocals, no glitch noise, no beeps`
+`instrumental short retro video game victory fanfare, bright chiptune lead, catchy synth melody, punchy modern drums, joyful and playful, level complete feeling, immediate big opening, big final hit, 140 bpm, no vocals, no glitch noise`
 
 File name: `fan_stream.mp3`
 
