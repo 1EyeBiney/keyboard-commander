@@ -1,4 +1,4 @@
-/* mission_final.js - v0.3.0 (game v3.160.0)
+/* mission_final.js - v0.3.1 (game v3.160.1)
  *
  * "The Final Exam" — the Bridge Deck (Deck 5) boss, and the end of the Chrome
  * Armada story. Winning gives the title Keyboard Commander. Plan:
@@ -1013,7 +1013,7 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
      *  Sounds (Web Audio): light switches clicking off are the meter.
      * ==================================================================== */
 
-    CLICK_GAIN: 0.09,
+    CLICK_GAIN: 0.5,         // Brian, 2026-12-19: as loud as The Virus's bubbles, was 0.09
 
     _bubbles: function(dt) {
         this.nextBubble -= dt;
@@ -1023,14 +1023,28 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
         this._blip(0, w);
     },
 
-    // One switch: click, clack. Half as loud while something is being said.
+    // One switch: click, clack. Quieter while something is being said. The fade
+    // is slow for its length: a sound this short gets louder by lasting longer.
     _blip: function(delay, w) {
         const ctx = KC.audio && KC.audio.ctx;
         if (!ctx || ctx.state === "suspended") return;
-        const vol = this.CLICK_GAIN * (this.voiceEnds > Date.now() ? 0.5 : 1);
+        const vol = this.CLICK_GAIN * (this.voiceEnds > Date.now() ? 0.55 : 1);
         const at = ctx.currentTime + delay;
-        this._tone(ctx, "triangle", this._lerp(1100, 1700, w), at, 0.025, vol);
-        this._tone(ctx, "triangle", this._lerp(420, 620, w), at + 0.045, 0.05, vol);
+        const tick = (f, t, len) => {
+            const osc = ctx.createOscillator(), g = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.value = f;
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(vol, t + 0.003);
+            g.gain.exponentialRampToValueAtTime(vol * 0.02, t + len);
+            g.gain.linearRampToValueAtTime(0, t + len + 0.01);
+            osc.connect(g); g.connect(ctx.destination);
+            osc.start(t); osc.stop(t + len + 0.02);
+        };
+        try {
+            tick(this._lerp(1100, 1700, w), at, 0.04);
+            tick(this._lerp(420, 620, w), at + 0.05, 0.09);
+        } catch (err) { /* no click */ }
     },
 
     /* ====================================================================
