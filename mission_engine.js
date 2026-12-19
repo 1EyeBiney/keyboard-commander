@@ -840,7 +840,7 @@ KC.mission.engine = {
         this.resultLines.push(KC.RESULTS_EXIT_LINE);   // v3.94.0: the last review line is the exit instruction
         this.resultIndex = 0;
         this._renderResults();
-        this._say(`Engine Tuning complete. Accuracy ${acc} percent. Engine ${tune} percent tuned. You earned ${blocks} Data Blocks. Press Enter to play again, Escape to return to the Hub, or Down Arrow to review the report.`);
+        this._say(`Engine Tuning complete. Accuracy ${acc} percent. Engine ${tune} percent tuned. You earned ${blocks} Data Blocks. Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`);
     },
 
     _renderResults: function() {

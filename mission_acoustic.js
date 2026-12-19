@@ -594,7 +594,7 @@ KC.mission.acoustic = {
         this.resultIndex = 0;
         this._renderResults();
         if (KC.core && KC.core.announce) {
-            this._say(`All messages delivered. You restored ${msgTxt}, with ${firstTxt}. You earned ${blocks} Data Blocks. Press Enter to play again, Escape to return to the Hub, or Down Arrow to review the report.`);
+            this._say(`All messages delivered. You restored ${msgTxt}, with ${firstTxt}. You earned ${blocks} Data Blocks. Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`);
         }
     },
 

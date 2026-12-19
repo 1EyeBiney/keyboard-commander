@@ -938,7 +938,7 @@ KC.mission = {
         let audioSum = `${note}. Rating ${grade.split(' ')[0]}. Time ${time}. Accuracy ${acc} percent. Transmission Rate ${transmissionRate}. Max Streak ${maxStreak}. `;
         if (rewardLog && rewardLog.length > 0) audioSum += `Rewards: ${rewardLog.join(', ')}. `;
         // v3.62.0: every results screen names Enter, Escape and Down Arrow (Brian's standard).
-        audioSum += isTutorial ? "Press Enter to continue, or Down Arrow to review the report." : "Press Enter to play again, Escape to return to the Hub, or Down Arrow to review the report.";
+        audioSum += isTutorial ? "Press Enter to continue, or Down Arrow to review the report." : "Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.";
         
         KC.core.announce(audioSum);
     },

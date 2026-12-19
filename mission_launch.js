@@ -664,7 +664,7 @@ KC.mission_launch = {
         
         setTimeout(() => {
             if (KC.state.status !== "REPORT") return;   // v3.60.0: player already left the report
-            KC.core.announce(`Time expired. Mission Complete. Final Score: ${this.score}. Earned ${blocksEarned} Data Blocks. Press Enter to play again, Escape to return to the Hub, or Down Arrow to review the report.`);
+            KC.core.announce(`Time expired. Mission Complete. Final Score: ${this.score}. Earned ${blocksEarned} Data Blocks. Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`);
         }, 4000);
     },
 
@@ -701,7 +701,7 @@ KC.mission_launch = {
         const recordText = isRecord ? "New record! " : "";
         setTimeout(() => {
             if (KC.state.status !== "REPORT") return;
-            this.say(`${status === "CHAIN BROKEN" ? "Chain broken." : "Run ended."} Longest chain: ${longest}. ${recordText}Earned ${blocksEarned} Data Blocks. Press Enter to play again, Escape to return to the Hub, or Down Arrow to review the report.`);
+            this.say(`${status === "CHAIN BROKEN" ? "Chain broken." : "Run ended."} Longest chain: ${longest}. ${recordText}Earned ${blocksEarned} Data Blocks. Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`);
         }, 4000);
     }
 };

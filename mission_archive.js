@@ -668,7 +668,7 @@ KC.mission.archive = {
         this.resultIndex = 0;
         this._renderResults();
         if (KC.core && KC.core.announce) {
-            this._sayResult(`Archive defragmentation complete. Snippy is pleased. You restored ${wordTxt} with ${missTxt}. Press Enter to play again, Escape to return to the Hub, or Down Arrow to review the report.`);
+            this._sayResult(`Archive defragmentation complete. Snippy is pleased. You restored ${wordTxt} with ${missTxt}. Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`);
         }
     },
 

@@ -957,7 +957,7 @@ KC.mission.virus = {
         this._renderResults();
         const bText = b === 0 ? "with no outbreaks" : `with ${b} ${b === 1 ? "outbreak" : "outbreaks"}`;
         const prize = firstTime ? "You earned the Antivirus Patch and" : "You earned";
-        this._say(`The virus is uninstalled, ${bText}. Accuracy ${acc} percent. ${prize} ${blocks} Data Blocks. Press Enter to play again, Escape to return to the Hub, or Down Arrow to review the report.`);
+        this._say(`The virus is uninstalled, ${bText}. Accuracy ${acc} percent. ${prize} ${blocks} Data Blocks. Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`);
     },
 
     _renderResults: function() {

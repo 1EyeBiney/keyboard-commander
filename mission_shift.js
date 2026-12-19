@@ -1076,7 +1076,7 @@ KC.mission.shift = {
             if (KC.input && KC.input.forgetTyped) KC.input.forgetTyped("Mission report");   // v3.148.0
             this.state = "COMPLETE";
             this._renderResults();
-            this._speak([this._D(whyId, why), this._D(vId, verdict), this._T(`${numbers} Press Enter to play again, Escape to return to the Hub, or Down Arrow to review the report.`)]);
+            this._speak([this._D(whyId, why), this._D(vId, verdict), this._T(`${numbers} Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`)]);
         }, 500);
         this.timeouts.push(t);
         this._renderResults();

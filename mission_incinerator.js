@@ -735,7 +735,7 @@ KC.mission.incinerator = {
         this._renderResults();
         const meltText = melts === 0 ? "with no meltdowns" : `with ${melts} ${melts === 1 ? "meltdown" : "meltdowns"}`;
         const card = firstTime ? "You earned the Access Card and" : "You earned";
-        this._say(`The Incinerator is cool, ${meltText}. Accuracy ${acc} percent. ${card} ${blocks} Data Blocks. Press Enter to play again, Escape to return to the Hub, or Down Arrow to review the report.`);
+        this._say(`The Incinerator is cool, ${meltText}. Accuracy ${acc} percent. ${card} ${blocks} Data Blocks. Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`);
     },
 
     _renderResults: function() {

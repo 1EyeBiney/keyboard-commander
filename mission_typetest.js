@@ -1033,7 +1033,7 @@ KC.mission.typetest = {
             if (KC.input && KC.input.forgetTyped) KC.input.forgetTyped("Mission report");   // v3.148.0
             this.state = "COMPLETE";
             this._renderResults();
-            this._say(`${summary} Press Enter to play again, Escape to return to the Hub, or Down Arrow to review the report.`);
+            this._say(`${summary} Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`);
         });
         this._renderResults();
     },
