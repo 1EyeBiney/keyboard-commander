@@ -339,7 +339,7 @@ KC.hub = {
         { label: "Deck status", type: "deck_status", desc: "What is done and what is left before this deck's boss, and what it costs to open it." },
         { label: "Call Commander Keyboard", type: "call_ck", desc: "A crackly call to Commander Keyboard. He grumbles, and tells you what you still need on this deck." },
         { label: "Elevator", type: "elevator", desc: "Ride to another deck. Beating a deck's boss opens the next deck up." },
-        { label: "Arcade", type: "arcade", desc: "The special missions and bosses from every deck you have reached. It fills up as you climb the ship." },
+        { label: "Arcade", type: "arcade", desc: "Every special mission and boss you have opened so far, in one place. It fills up as you climb the ship." },
         { label: "Archive", type: "archive", desc: "Review your career stats, old story logs, and mission briefings." },
         { label: "Data Cache", type: "cache", desc: "Check your digital wallet and currency balances." },
         { label: "Sound and Sight Settings", type: "settings", desc: "Adjust themes, text size, and ambient music." },
@@ -375,6 +375,7 @@ KC.hub = {
             if (item.type === "virus_mission" && !this.bossOpen(3)) return Object.assign({}, item, { label: item.label + " (locked)" });
             if (item.type === "advance_mission" && !this.bossOpen(4)) return Object.assign({}, item, { label: item.label + " (locked)" });
             if (item.type === "final_mission" && !this.bossOpen(5)) return Object.assign({}, item, { label: item.label + " (locked)" });
+            if (item.type === "arcade" && !KC.gates.arcade().some(dept => dept.items.length)) return Object.assign({}, item, { label: "Arcade (empty for now)" });
             return item;
         });
     },
@@ -728,6 +729,13 @@ KC.hub = {
         if (KC.state.arcade.tab < 0) KC.state.arcade.tab = depts.length - 1;
         
         const currentDept = depts[KC.state.arcade.tab];
+        if (!currentDept.items.length) {                      // v3.171.0: a new player has opened nothing yet
+            const text = "The Arcade is empty for now. Special missions and bosses appear here once you open them. Press Escape to go back to the deck hub.";
+            KC.els.displayText.textContent = `ARCADE\n\n${text}`;
+            this.showHubImage(null, { label: "Arcade" });
+            KC.core.announce(text);
+            return;
+        }
         if (KC.state.arcade.index >= currentDept.items.length) KC.state.arcade.index = 0;
         if (KC.state.arcade.index < 0) KC.state.arcade.index = currentDept.items.length - 1;
         
@@ -746,13 +754,14 @@ KC.hub = {
 
         let audioPrompt = "";
         if (isCategoryChange) audioPrompt += `Category: ${currentDept.name}. ${currentDept.items.length < 3 ? "More missions arrive here as you climb the ship. " : ""}`;
-        audioPrompt += `${activeItem.name}. Reward ${KC.economy.estimate(activeItem.target_id)}.`;
+        audioPrompt += `${activeItem.name}. Reward ${KC.economy.estimate(activeItem.target_id)}. ${KC.state.arcade.index + 1} of ${currentDept.items.length}.`;
         KC.core.announce(audioPrompt);
     },
 
     processArcadeSelection: function() {
         const dept = KC.gates.arcade()[KC.state.arcade.tab];
         const item = dept.items[KC.state.arcade.index];
+        if (!item) { this.renderArcade(); return; }
         // v3.118.0: shared with the deck hubs (openMissionItem).
         if (!this.openMissionItem(item)) KC.mission.loadLesson(item.target_id);
     },

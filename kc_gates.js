@@ -6,7 +6,8 @@
  *   - beating a boss opens the elevator to the next deck.
  *   - each deck's key sets open with that deck; sets and special missions from
  *     a lower deck pay a quarter (KC.economy).
- *   - the Arcade shows the special missions and bosses of the decks reached.
+ *   - the Arcade shows only what the player has opened (v3.171.0): special
+ *     missions of the decks reached, and bosses that are paid for or beaten.
  * The test profiles test1 and BRIAN (KC.hub.bossDev) have all of it open. They
  * are paid by the deck they stand on, so prices can be tried on any deck.
  *
@@ -199,11 +200,16 @@ KC.gates = {
 
     /* --- Arcade --- */
 
-    // Deck of each Arcade row; a station waits for The Final Exam.
+    // v3.171.0 (Brian): a row is hidden until its mission can be opened. A boss
+    // waits for its price, The Final Exam for the typing test, a station for The
+    // Final Exam, and Shortcut Safari for every station.
+    ARCADE_BOSSES: { incinerator_mission: 0, core_mission: 2, virus_mission: 3, advance_mission: 4, final_mission: 5 },
     arcadeOpen: function(item) {
-        const dev = KC.hub.bossDev();
+        const dev = KC.hub.bossDev(), boss = this.ARCADE_BOSSES[item.type];
+        if (boss !== undefined) return this.reached(boss) && KC.hub.bossOpen(boss);
         if (item.type === "shortcut_test") return dev || /bot/i.test((KC.state.profile || {}).name || "");
-        if (item.station || item.type === "safari_exam") return dev || KC.hub.bossBeaten(5);
+        if (item.type === "safari_exam") return dev || (KC.hub.bossBeaten(5) && KC.hub.sfExamMissing().length === 0);
+        if (item.station) return dev || KC.hub.bossBeaten(5);
         return this.reached(item.deck || 0);
     },
     arcade: function() {

@@ -90,7 +90,7 @@ The Bridge comes on top. Reaching 25 words per minute is the long part there, an
 | Bridge | Typing Certification | Nothing for sale: The Final Exam needs the typing test | The six Bridge stations |
 
 - **Always open on every deck:** Deck status, Call Commander Keyboard, Elevator, Arcade, Archive, Data Cache, Settings, Save and Exit.
-- **Arcade:** it shows the special missions and bosses of every deck you have reached. On the Garbage Deck it would be nearly empty, so its row says it fills up as you climb. The standard three join it on the Bridge with every key set, as decided on 12 December.
+- **Arcade:** it shows only what the player has opened: the special missions of every deck reached, and bosses that are paid for (changed by Brian, 20 December 2026, v3.171.0). On the Garbage Deck it starts empty, and its row says so. The standard three join it on the Bridge with every key set, as decided on 12 December.
 - **Bridge stations:** they open after The Final Exam, as in the story outline. Shortcut Safari keeps its own lock after that.
 - **Shortcut Capture Test:** this is a testing tool, so only test profiles see it.
 
