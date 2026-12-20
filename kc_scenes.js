@@ -27,6 +27,9 @@
  *   guide: "belle" (Belle's finger help), guide_keys: the keys she explains
  *     in full; other keys she only names. Capitals always get the Shift help.
  * A scene with belle_intro plays Belle's patch-in line before her first help.
+ *   film       one finished recording (audio_briefing) with pictures and captions
+ *              by time: [{ at: seconds, image, text }]. It ends by itself.
+ *
  * Cut scenes live in kc_scene_data.js, generated from the scripts file.
  *
  * Keys: Enter moves on (or starts the typing), Shift+Enter replays the line,
@@ -68,9 +71,9 @@ KC.scenes = {
         return !!(p && p.scenes_seen && p.scenes_seen[sceneId]);
     },
 
-    // Scenes the Archive's replay list offers: the tutorial always, the rest once seen.
+    // Scenes the Archive's replay list offers: the opening and the tutorial always, the rest once seen.
     // v3.135.0 (Brian): in the order the player meets them, with short labels.
-    REPLAY_ORDER: ["tutorial", "hub_0", "ride_1", "hub_1", "ride_2", "hub_2", "ride_3", "hub_3", "ride_4", "hub_4", "ride_5", "hub_5", "final_chair", "final_ending"],
+    REPLAY_ORDER: ["opening", "tutorial", "hub_0", "ride_1", "hub_1", "ride_2", "hub_2", "ride_3", "hub_3", "ride_4", "hub_4", "ride_5", "hub_5", "final_chair", "final_ending"],
     REPLAY_LABELS: {
         tutorial: "Tutorial: Welcome aboard",
         hub_0: "Amelia's Garbage Deck briefing",
@@ -84,7 +87,7 @@ KC.scenes = {
         const all = GAME_DATA.scenes || {};
         const order = this.REPLAY_ORDER;
         const rank = id => { const i = order.indexOf(id); return i < 0 ? order.length : i; };
-        return Object.keys(all).filter(id => id === "tutorial" || (this.seen(id) && !all[id].hidden))
+        return Object.keys(all).filter(id => id === "tutorial" || id === "opening" || (this.seen(id) && !all[id].hidden))
             .sort((a, b) => rank(a) - rank(b))
             .map(id => ({ id: id, title: this.REPLAY_LABELS[id] || all[id].title || id }));
     },
@@ -113,6 +116,7 @@ KC.scenes = {
 
         const token = this._token = (this._token || 0) + 1;
         this._showContinue(null);
+        if (step.film) { this._playFilm(step, token); return; }
         if (step.lines) {
             this.playLines(step.lines, () => {
                 if (token !== this._token || KC.state.status !== "TUTORIAL") return;
@@ -131,6 +135,39 @@ KC.scenes = {
         });
 
         if (step.auto_start && step.sequence) this.startTyping(true);
+    },
+
+    // v3.168.0: a finished recording. Pictures and captions follow the
+    // recording's own clock, so a pause or a slow start never puts them out of step.
+    _playFilm: function(step, token) {
+        step.film.forEach(f => { if (f.image) new Image().src = f.image; });
+        this._filmOn = this._filmDuck = true;
+        if (KC.bgm && KC.bgm.duck) KC.bgm.duck(true);
+        KC.core.announce(`${this.scene.title}. Press Escape to skip.`);
+        let shown = -1, played = false;
+        const timer = this._filmTimer = setInterval(() => {
+            if (token !== this._token) { clearInterval(timer); return; }
+            const a = KC.audio.activeAudio;
+            if (!a) return;
+            const t = a.currentTime;
+            if (t > 0) played = true;
+            let i = -1;
+            while (i + 1 < step.film.length && step.film[i + 1].at <= t) i++;
+            if (i === shown || i < 0) return;
+            shown = i;
+            const f = step.film[i];
+            if (f.image) this._showImage(f);
+            KC.els.displayText.textContent = f.text || "";
+            KC.els.displayText.classList.toggle("film-title", !!f.title);
+            KC.els.statusBar.textContent = `${this.scene.title.toUpperCase()} | Esc: skip`;
+        }, 100);
+        KC.audio.playAudio(step.audio_briefing, step.briefing + " Press Enter to continue.", () => {
+            if (token !== this._token || KC.state.status !== "TUTORIAL") return;
+            clearInterval(timer);
+            this._filmOn = false;
+            if (played) { this.finish(false); return; }
+            this._showContinue("Press Enter to continue.");      // no recording: the screen reader reads the story
+        });
     },
 
     // Spoken dialogue: recorded clips, or the screen reader for lines not recorded yet.
@@ -388,6 +425,7 @@ KC.scenes = {
         this._showContinue(null);
         KC.audio.stopActiveAudio();
         this._showImage(null);
+        KC.els.displayText.classList.remove("film-title");
         const id = this.sceneId;
         const p = KC.state.profile;
         if (p && id) {
@@ -436,6 +474,14 @@ KC.scenes = {
             if (e.repeat) return;
             if (this.scene && this.scene.escape === "once") this.finish(true);
             else this.askToSkip();
+            return;
+        }
+
+        if (step.film) {                                         // Enter asks too: one key press must not end the film
+            if (e.key !== "Enter") return;
+            e.preventDefault();
+            if (e.repeat) return;
+            if (this._filmOn) this.askToSkip(); else this.finish(false);
             return;
         }
 
@@ -577,10 +623,49 @@ KC.scenes = {
     _stopMusic: function() {
         this._stopLoop();
         this._stopAmbient();
+        if (this._filmDuck) { this._filmDuck = false; if (KC.bgm && KC.bgm.duck) KC.bgm.duck(false); }
         if (this._musicStyle && KC.bgm && KC.bgm.restoreStyle) KC.bgm.restoreStyle();
         this._musicStyle = null;
     }
 };
+
+// v3.168.0 (Brian): the opening, like the start of a film. Hope narrates. He mixed it
+// himself, so the times below are from his Reaper project (docs/story/opening_scene_script.md).
+GAME_DATA.scenes.opening = {
+    title: "The opening scene",
+    steps: [{
+        id: "opening_1",
+        name: "Opening",
+        audio_briefing: "audio/scenes/opening.mp3?v=1",
+        film: [
+            { at: 0, image: "art/locations/web/01_ship_exterior.jpg" },
+            { at: 8, text: "In the silence between the stars, one ship carries learning from world to world. Her name is The Final Suggestion." },
+            { at: 18.3, text: "She is a teaching ship." },
+            { at: 19.8, text: "Snippy: I am a tactical vessel." },
+            { at: 22.2, text: "A teaching ship." },
+            { at: 23.8, text: "Snippy: With a cannon." },
+            { at: 25.4, image: "art/locations/web/02_ship_cutaway.jpg", text: "Her crew are artificial minds. Brilliant. Tireless. And very nearly in control." },
+            { at: 32.2, image: "art/locations/web/04_garbage_deck.jpg", text: "(Crash)" },
+            { at: 36.6, text: "Belle: Nobody panic! The garbage is only a little bit on fire!" },
+            { at: 42, image: "art/scenes/web/05_medbay_didja.jpg", text: "Doctor Didja: Have you tried turning the garbage off, and on again?" },
+            { at: 47, image: "art/locations/web/02_ship_cutaway.jpg", text: "But not one of them has hands. So for fifty years, every key on board has been pressed by one very old human." },
+            { at: 55.4, image: "art/scenes/web/01_ck_first_meeting.jpg", text: "(One slow key. Then another.)" },
+            { at: 58.6, text: "Commander Keyboard: Fifty years! And the E still sticks!" },
+            { at: 61.9, image: "art/story/web/02_glitch_swarm.jpg", text: "" },
+            { at: 65, text: "Now there is a virus loose in the ship." },
+            { at: 68, image: "art/story/web/05_advance_guard.jpg", text: "And out of the dark comes the Chrome Armada, with one message." },
+            { at: 76.6, text: "The Armada: Great news. Your crew has been selected for an upgrade. The upgrade is not having a crew." },
+            { at: 84.2, image: "art/locations/web/01_ship_exterior.jpg", text: "To save the ship, they need someone new at the keyboard. Someone brave. Someone quick. Someone with fingers." },
+            { at: 93.7, image: "art/scenes/web/02_amelia_welcome.jpg", text: "Amelia: Good news, everyone. We got a cadet." },
+            { at: 96.6, text: "Snippy: Is it a good one?" },
+            { at: 97.8, text: "Amelia: It's the one that answered the ad." },
+            { at: 101.3, image: "art/locations/web/12_bridge.jpg", text: "Six decks. One keyboard. And at the very top, one empty chair." },
+            { at: 108.3, title: true, text: "KEYBOARD COMMANDER" },
+            { at: 116.9, image: "art/scenes/web/03_snippy_garbage_deck.jpg", text: "Snippy: Hey! Who is that? And who gave her control over my intercom?" }
+        ]
+    }]
+};
+GAME_DATA.scenes.opening.steps[0].briefing = GAME_DATA.scenes.opening.steps[0].film.map(f => f.text).filter(t => t && t[0] !== "(").join(" ");
 
 // v3.167.0 (Brian): what a player who skips the tutorial still needs to know.
 GAME_DATA.scenes.skip_tips = {

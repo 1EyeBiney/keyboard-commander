@@ -91,7 +91,12 @@ KC.hub = {
         // v3.119.0: a new cadet plays the tutorial (scene player), then lands on
         // the Garbage Deck hub. Everyone else goes straight to their deck's hub.
         // v3.167.0 (Brian): an experienced player may say no to the tutorial.
-        if (KC.state.profile.tutorial_done === false) { this.askTutorial(); return; }
+        // v3.168.0 (Brian): the opening film comes first, once for each new profile.
+        if (KC.state.profile.tutorial_done === false) {
+            if (KC.scenes.seen("opening")) this.askTutorial();
+            else KC.scenes.play("opening", { onDone: () => this.askTutorial() });
+            return;
+        }
         this.enterHub();
     },
 

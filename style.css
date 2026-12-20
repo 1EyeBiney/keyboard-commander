@@ -247,6 +247,8 @@ body:has(#input-trap:focus) {
     box-shadow: 0 0 40px rgba(0, 0, 0, 0.8);
 }
 #scene-ask[hidden] { display: none; }
+/* v3.168.0: the game's name at the end of the opening film */
+#display-text.film-title { font-size: clamp(2rem, 7vw, 4.5rem); font-weight: bold; text-align: center; letter-spacing: 0.08em; color: #ffd84d; }
 /* v3.139.0: deck hub picture, same look as the scene picture. */
 #hub-image { display: block; max-width: min(800px, 90vw); max-height: 45vh; margin: 0 auto 1rem auto; border-radius: 8px; object-fit: contain; }
 #hub-image[hidden] { display: none; }

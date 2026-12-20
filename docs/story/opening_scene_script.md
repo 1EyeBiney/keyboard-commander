@@ -1,9 +1,9 @@
 # The opening scene: script, draft 2
 
-**Status: words approved by Brian, with his edit to Snippy's last line, and recorded on 19 December 2026.** Brian is making the music. Reaper project: `z.archive/opening scene/REAPER opening scene.RPP`. It is not in the game yet.
+**Status: live in v3.168.0, 19 December 2026, with Brian's own mix and music.** If he mixes it again, replace `audio/scenes/opening.mp3`, change its `?v=` number in `kc_scenes.js`, and check the times of the pictures there against his Reaper project.
 
 - Plays once for each new profile, before "Play the tutorial? Y or N". Then it is in the Archive, under Story scenes.
-- About 115 seconds, with 5 seconds before the first word and 6.5 for the big finish. It plays by itself, like a film. Enter moves on one line, and Escape asks "Skip this scene?".
+- 2 minutes 3 seconds. It plays by itself, like a film. Escape or Enter asks "Skip this scene?".
 - Hope is the narrator. The joke: she tells it like a grand film, and the crew keep interrupting.
 
 ## Script
