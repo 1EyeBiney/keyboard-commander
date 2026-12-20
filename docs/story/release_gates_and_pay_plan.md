@@ -8,7 +8,7 @@ Left for later: deck stores, item sets, titles and loot.
 
 ## 1. The short version
 
-- Every deck boss costs **500 Data Blocks**, paid once. It stays open after that.
+- Every deck boss costs **500 Data Blocks**, paid once. It stays open after that. (Price decided by Brian, 19 December 2026.)
 - Nothing else opens a boss: no required number of missions.
 - The talk before each boss is still needed, because it is story. Talks are free.
 - Beating a boss opens the elevator to the next deck.
