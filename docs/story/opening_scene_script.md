@@ -1,9 +1,9 @@
-# The opening scene: script, draft 1
+# The opening scene: script, draft 2
 
-**Status: waiting for Brian to approve the words. Nothing is recorded.** Recording costs 1,105 credits, about 33 cents. Voice script: `voice/scripts/opening_01.txt`.
+**Status: words approved by Brian, with his edit to Snippy's last line, and recorded on 19 December 2026.** Brian is making the music. Reaper project: `z.archive/opening scene/REAPER opening scene.RPP`. It is not in the game yet.
 
 - Plays once for each new profile, before "Play the tutorial? Y or N". Then it is in the Archive, under Story scenes.
-- About 90 seconds. It plays by itself, like a film. Enter moves on one line, and Escape asks "Skip this scene?".
+- About 115 seconds, with 5 seconds before the first word and 6.5 for the big finish. It plays by itself, like a film. Enter moves on one line, and Escape asks "Skip this scene?".
 - Hope is the narrator. The joke: she tells it like a grand film, and the crew keep interrupting.
 
 ## Script
@@ -31,7 +31,7 @@
 - Amelia: It's the one that answered the ad.
 - Hope, grand and building: Six decks. One keyboard. And at the very top, one empty chair. This is Keyboard Commander.
 - The music hits its big finish, five seconds, then stops.
-- Snippy, in the silence: Who is that? And who gave her my intercom?
+- Snippy, in the silence: Hey! Who is that? And who gave her control over my intercom?
 
 ## Pictures
 
