@@ -9,8 +9,11 @@
  *
  * How it runs: KC.economy.pay calls consider() at the end of every run. When the
  * mission then reads its results, KC.core.announce asks hold(): the "First clear"
- * line is spoken, the fanfare plays, and the results are read after it. Enter or
- * Space skips the fanfare and reads the results; Up, Down and Escape work as usual.
+ * line is spoken and the fanfare opens loud. After a few seconds, or at any results
+ * key, it drops to the player's music level and the results are read over it. The
+ * song plays to its end and the mission's music comes back (Brian, 2026-12-19).
+ * Enter or Space during the loud opening only lowers it. After that Enter and
+ * Escape leave the results as usual, and the fanfare fades out.
  *
  * Files: audio/music/<file>.mp3, names in docs/music/fanfare_music_plan.md. A
  * missing file is silent: the line is joined to the results with no wait. Adding
@@ -24,8 +27,9 @@ KC.fanfare = {
     VOLUME: 0.5,
     LINE_MS: 1500,        // the spoken line, before the music starts
     LOAD_MS: 1500,        // longest wait for a file that is slow to load
-    MAX_MS: 10000,        // an uncut song is faded out here
-    MAX_BOSS_MS: 15000,
+    OPEN_MS: 5000,        // the loud opening, before the results are read over it
+    OPEN_BOSS_MS: 8000,
+    FADE_MS: 400,
     MIN_ACCURACY: 85,
 
     // How each mission reads its results (all of them name Enter, then Escape).
@@ -160,11 +164,48 @@ KC.fanfare = {
         if (KC.bgm && KC.bgm.duck) KC.bgm.duck(true);
         a.timer = setTimeout(() => {
             if (this._now !== a) return;
-            a.audio.volume = this.VOLUME;
-            a.audio.addEventListener("ended", () => this._results(a), { once: true });
-            a.timer = setTimeout(() => this._results(a), a.boss ? this.MAX_BOSS_MS : this.MAX_MS);
-            a.audio.play().then(() => this._mark(a, "played")).catch(() => this._results(a));
+            a.audio.volume = a.low ? this._bed() : this.VOLUME;
+            a.audio.addEventListener("ended", () => this._ended(a), { once: true });
+            if (!a.low) a.timer = setTimeout(() => this._lower(a, true), a.boss ? this.OPEN_BOSS_MS : this.OPEN_MS);
+            a.audio.play().then(() => this._mark(a, "played")).catch(() => this._ended(a));
         }, this.LINE_MS);
+    },
+
+    // The level of the player's own music, so speech stays on top. 0 when music is off.
+    _bed: function() {
+        return KC.bgm ? KC.bgm.volumeStages[KC.bgm.currentVolumeIndex] : 0.1;
+    },
+
+    // End of the loud opening: the song carries on quietly. read: say the results too.
+    _lower: function(a, read) {
+        if (this._now !== a || a.low) return;
+        a.low = true;
+        if (a.audio.paused) {                                 // a key during the spoken line: it starts quietly
+            if (read) KC.core.announce(a.text);
+            return;
+        }
+        clearTimeout(a.timer);
+        this._fade(a.audio, this._bed());
+        if (read) a.timer = setTimeout(() => { if (this._now === a) KC.core.announce(a.text); }, this.FADE_MS);
+    },
+
+    // Played to its end: the mission's music comes back. A very short one still has results to read.
+    _ended: function(a) {
+        if (this._now !== a) return;
+        if (a.low) this.stop(); else this._results(a);
+    },
+
+    // From KC.bgm: the player changed the music volume, or other music is starting.
+    musicVolume: function() {
+        const a = this._now;
+        if (a && a.low) { clearInterval(a.audio._fader); a.audio.volume = this._bed(); }
+    },
+    musicStarts: function() {
+        const a = this._now;
+        if (!a || !a.spoken) return;
+        a.spoken = false;                                     // the new song fades itself in
+        KC.bgm.ducked = false;
+        this.stop();
     },
 
     _mark: function(a, how) {
@@ -174,7 +215,7 @@ KC.fanfare = {
         KC.core.saveProgress();
     },
 
-    // The fanfare is over, skipped or missing: read the results.
+    // No music to wait for, or none left: read the results.
     _results: function(a) {
         if (this._now !== a) return;
         this.stop();
@@ -193,14 +234,19 @@ KC.fanfare = {
         if (a.spoken && KC.bgm && KC.bgm.duck) KC.bgm.duck(false);
     },
 
-    _fade: function(audio) {
+    // Fade to a level; 0 also stops it.
+    _fade: function(audio, to = 0) {
+        clearInterval(audio._fader);
         if (audio.paused) return;
-        const step = audio.volume / 8;
-        const t = setInterval(() => {
-            audio.volume = Math.max(0, audio.volume - step);
-            if (audio.volume < 0.01) { clearInterval(t); audio.pause(); }
+        const from = audio.volume, steps = this.FADE_MS / 40;
+        let n = 0;
+        audio._fader = setInterval(() => {
+            n += 1;
+            audio.volume = Math.max(0, Math.min(1, from + (to - from) * n / steps));
+            if (n >= steps) { clearInterval(audio._fader); if (to === 0 && !this._holds(audio)) audio.pause(); }
         }, 40);
     },
+    _holds: function(audio) { return !!this._now && this._now.audio === audio; },   // music is off: it plays on silently
 
     // Runs before the game's own key handling.
     key: function(e) {
@@ -210,12 +256,18 @@ KC.fanfare = {
             if (e.key === "Escape") this.stop();
             return;
         }
-        if (e.key === "Enter" || e.key === " ") {
+        const enter = e.key === "Enter" || e.key === " ";
+        if (enter && !a.low) {
             e.preventDefault();
             e.stopImmediatePropagation();
-            if (!e.repeat) this._results(a);
-        } else if (["Escape", "ArrowUp", "ArrowDown"].includes(e.key)) {
-            this.stop();                                      // leaving, or reading line by line
+            if (e.repeat) return;
+            if (a.spoken) this._lower(a, true); else this._results(a);
+        } else if (e.key === "Escape" || e.key === "Enter") {
+            this.stop();                                      // leaving the results
+        } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+            if (!a.spoken) this.stop();                       // the file was still loading
+            else if (!a.low) this._lower(a, false);
+            else if (!a.audio.paused) clearTimeout(a.timer);  // reading line by line: no summary on top
         }
     }
 };

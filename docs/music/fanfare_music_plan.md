@@ -13,13 +13,14 @@ Headings: level 2 for each part, level 3 for each piece of music.
 5. Tell me in the project chat. I do the rest.
 
 - Two versions of the same piece: add v1, v2 and so on, such as `fan_shift v1.mp3`. We choose together.
-- **You do not need to trim anything.** Suno makes whole songs. I cut the best 5 to 8 seconds, fade the end and match the loudness. If you hear a good moment, put it in the file name or tell me the time, such as "fan_shift v2, at 1 minute 10".
+- **You do not need to trim anything.** The game plays the whole piece while the player looks at the results. I only match the loudness, and cut a slow start if there is one.
 - WAV or MP3 are both fine.
 - Make them in any order. A fanfare with no file yet is simply silent in the game.
 
 ## What is different from mission music
 
-- Fanfares can be loud and bold, with a strong tune. The game lowers the mission music and waits to read the results until the fanfare is over, so it does not have to make room for speech.
+- Fanfares can be loud and bold, with a strong tune. The first 5 seconds play loud, on their own (8 for a boss). Then the game turns the fanfare down and reads the results over it, and it plays to its end. After that the mission music comes back.
+- The first seconds matter most, so it should open big. About 20 to 60 seconds in all is a good length.
 - A clear ending helps: one last big note or chord.
 - Still no singing, no choir, no spoken words, no alarms and no beeps.
 
@@ -68,7 +69,6 @@ File name: `fan_reflex.mp3`
 
 Brian's choice, 2026-12-19: his own style words. The prompt is complete, with nothing to paste in front.
 
-`instrumental short victory fanfare, whimsical, oboe, clarinet, flute, Guy Ritchie style, triumphant entrance music for a forgetful, absent-minded botanist, the worst botanist in the galaxy, always losing things but with a bright optimistic outlook, immediate big opening, strong final chord, no vocals`
 
 If Suno refuses the name, use this one:
 
@@ -154,7 +154,7 @@ File name: `fan_safari.mp3`
 
 ## Part 4: The bosses
 
-Bigger than the others, and up to about 12 seconds in the game. Each plays only on the first win against that boss.
+Bigger than the others, with a loud opening of 8 seconds. Each plays only on the first win against that boss.
 
 ### The Incinerator (Garbage Deck)
 
@@ -239,12 +239,12 @@ Bosses, 5 files:
 ## If Suno does not do what you want
 
 - It starts too quietly: put `starts at full power` first in the prompt.
-- It sounds like a whole song: that is fine, I cut out the part we need.
+- It sounds like a whole song: that is fine, the game plays it to the end.
 - It adds voices: check the Instrumental switch, and put `purely instrumental` first.
 - It ends by fading out: add `ends suddenly on one big chord`.
 
 ## Where the finished files go
 
-- I put the trimmed files in `C:\nbs\kc\audio\music\`. The game finds each fanfare there by its file name.
+- I put the finished files in `C:\nbs\kc\audio\music\`. The game finds each fanfare there by its file name.
 - The victory music we choose becomes `C:\nbs\kc\audio\music\bmu_victory.mp3`.
 - This document lives at `C:\nbs\kc\docs\music\fanfare_music_plan.md`.

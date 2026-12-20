@@ -106,6 +106,7 @@ KC.bgm = {
     },
 
     playNextTrack: function(isInitial = false) {
+        if (KC.fanfare) KC.fanfare.musicStarts();   // v3.164.0: a fanfare gives way to new music
         const standbyAudio = this.activeAudio === this.audioA ? this.audioB : this.audioA;
         const previousAudio = this.activeAudio;
         const targetVolume = this.volumeStages[this.currentVolumeIndex];
@@ -224,6 +225,7 @@ KC.bgm = {
         const targetVol = this.volumeStages[this.currentVolumeIndex];
         
         this.activeAudio.volume = targetVol;
+        if (KC.fanfare) KC.fanfare.musicVolume();   // v3.164.0
         
         const displayVol = Math.round(targetVol * 100);
         if (KC.state.profile && KC.state.profile.settings) {
