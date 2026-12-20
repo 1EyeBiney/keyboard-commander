@@ -4,7 +4,7 @@ Written 2026-12-19. Keep this open beside Suno. Every prompt is on a line of its
 
 Headings: level 2 for each part, level 3 for each piece of music.
 
-**Status, v3.165.0:** fourteen fanfares are in the game. Still silent: Data Dump (`fan_stream`) and Shortcut Safari (`fan_safari`).
+**Status, v3.166.0:** fifteen fanfares and The Final Exam's victory song (Movie Finale 3) are in the game. Still silent: Shortcut Safari (`fan_safari`).
 
 ## Quick start
 
