@@ -2,6 +2,8 @@
 
 Planning only. Nothing in the game changes from this file until Brian approves it.
 
+The unlock rules, prices and payouts here are being replaced by release_gates_and_pay_plan.md (19 December 2026, waiting for Brian's approval).
+
 Written 16 December 2026 from Brian's notes after reading the story outline:
 
 - Some players won't like, or can't manage, a deck's unique missions. They should be able to learn each deck's keys with the standard three alone, earn currency, and "bribe" their way into the deck's boss fight.
