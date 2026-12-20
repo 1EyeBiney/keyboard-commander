@@ -239,6 +239,14 @@ body:has(#input-trap:focus) {
 #scene-continue[hidden] { display: none; }
 @keyframes scene-continue-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
 @media (prefers-reduced-motion: reduce) { #scene-continue { animation: none; } }
+/* v3.167.0: "Skip this scene?" and "Play the tutorial?" */
+#scene-ask {
+    position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%); z-index: 60;
+    width: min(36rem, 86vw); padding: 1.4rem 1.8rem; border-radius: 14px; text-align: center;
+    background: #ffd84d; color: #111; font-weight: bold; font-size: 1.4rem; line-height: 1.5;
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.8);
+}
+#scene-ask[hidden] { display: none; }
 /* v3.139.0: deck hub picture, same look as the scene picture. */
 #hub-image { display: block; max-width: min(800px, 90vw); max-height: 45vh; margin: 0 auto 1rem auto; border-radius: 8px; object-fit: contain; }
 #hub-image[hidden] { display: none; }

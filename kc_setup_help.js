@@ -184,7 +184,7 @@ KC.setupHelp = {
         finalexam: [
             "The goal. The whole Chrome Armada is here, and its final suggestion is to switch off the crew. Take the Captain's Chair, send the Armada away, and you are the Keyboard Commander.",
             "Opening it. Pass Typing Certification at 25 words per minute and 85 percent accuracy, on Level 2 or Level 3.",
-            "The scenes. Taking the Chair plays before your first fight, and the whole ending plays after your first win. Enter goes to the next line, and Escape skips the scene. You can hear both again in the Archive, under Story scenes. Once you have heard the start of a fight, one Enter goes straight to the countdown.",
+            "The scenes. Taking the Chair plays before your first fight, and the whole ending plays after your first win. Enter goes to the next line, and Escape asks if you want to skip the scene. You can hear both again in the Archive, under Story scenes. Once you have heard the start of a fight, one Enter goes straight to the countdown.",
             "Shutdown. It rises on its own. Every right key brings it down. Misses and slow answers push it up. Snippy warns you at 75 percent. You hear it as light switches clicking off: slow is good, fast is bad. A quick run of clicks means a mistake, or a key you were too slow for.",
             "At 100 percent. The crew is switched off, and Commander Keyboard reboots them. You go back to the stage or the sentence you were on, not to the beginning.",
             "Stage 1, Garbage Deck: System Override. You hear a system, such as Fuel or Grid. Type its first letter before the time runs out. It can be any letter.",

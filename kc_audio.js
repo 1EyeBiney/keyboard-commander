@@ -262,6 +262,7 @@ KC.audio = {
             // Stopped or replaced while still loading: not an error, and the
             // callback now belongs to the next clip.
             if (this.activeAudio !== audio) return;
+            if (KC.skipAsk && KC.skipAsk.holds(audio)) return;   // v3.167.0: paused while loading, it plays later
             console.warn("Audio Play Error:", e);
             KC.core.announce(fallbackText);
             if (this.audioCallback) this.audioCallback();

@@ -414,7 +414,7 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
         this.state = "BRIEFING";
         this.won = false;
         let at = 0, fast = false;
-        const pause = (ms, tok) => this.timeouts.push(setTimeout(() => { if (this.dictationId === tok) go(); }, ms));   // S2
+        const pause = (ms, tok) => KC.skipAsk.later(ms, () => { if (this.dictationId === tok) go(); });   // S2
         const go = () => {
             const tok = this._newToken();
             while (at < steps.length) {
@@ -499,6 +499,25 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
         if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
         this.film = null;
         if (this.sceneOnly) this._sceneDone(); else this._startFight();
+    },
+
+    // v3.167.0 (Brian): Escape in Taking the Chair or the whole ending asks first.
+    inScene: function() {
+        return this.state !== "COMPLETE" && (this.chairOn || !!this.sceneOnly || (this.winning && this._getRecord().ending_seen !== true));
+    },
+    askToSkip: function(skip) {
+        KC.skipAsk.ask({
+            text: KC.scenes.SKIP_TEXT,
+            escape: true,
+            hold: [this.musicA].concat(Object.values(this.loops || {}), this.sfxOn || []),
+            yes: skip,
+            no: () => { if (this.state === "PLAYING" && this.holdMs <= 0) this._sayTarget(true); }
+        });
+    },
+    // The same as The Virus's, but a question freezes it.
+    _later: function(ms, fn) {
+        const tok = this.dictationId;
+        KC.skipAsk.later(ms, () => { if (this.dictationId === tok && this.state === "PLAYING") fn(); });   // S2
     },
 
     _skipScene: function() { if (this.chairOn) this._chairDone(); else this._sceneDone(); },
@@ -959,7 +978,7 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
         if (this.tickTimer) clearInterval(this.tickTimer);
         this.tickTimer = null;
         this._render();
-        const at = (ms, fn) => this.timeouts.push(setTimeout(() => { if (this.dictationId === tok) fn(); }, ms));   // S2
+        const at = (ms, fn) => KC.skipAsk.later(ms, () => { if (this.dictationId === tok) fn(); });   // S2
         // The loudest Enter key in space, and its echo. Then the fleet goes out, ship by ship.
         [1, 0.5, 0.25, 0.12].forEach((v, i) => at(i * 260, () => this._sfx("sfx_lock_clunk", v)));
         at(1900, () => {
@@ -1297,6 +1316,7 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
         if (!a) return;
         let i = 0;
         this.musicTimer = setInterval(() => {
+            if (KC.skipAsk.held) return;                     // a question is up
             i += 1;
             this.musicLevel = from + (level - from) * i / n;
             a.volume = this._musicVol(this.musicLevel);

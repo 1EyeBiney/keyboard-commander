@@ -121,6 +121,9 @@ KC.input = {
             return;
         }
 
+        // --- A YES OR NO QUESTION (v3.167.0) --- kc_skip_ask.js
+        if (KC.state.status === "SCENE_ASK") { KC.skipAsk.key(e); return; }
+
         // --- PAUSED (v3.116.0) --- focus left the page mid-mission.
         // Enter carries on where it stopped, Escape leaves the mission.
         if (KC.state.status === "PAUSED") {
@@ -963,8 +966,11 @@ KC.input = {
 
     // v3.41 S6 killswitch, shared by Escape in a mission and Escape while paused.
     // v3.155.0: what happens next is in kc_abandon.js.
-    escapeMission: function() {
+    escapeMission: function(asked = false) {
         if (KC.abandon.busy()) return;
+        // v3.167.0 (Brian): a boss's cut scene asks before it is skipped.
+        const fin = KC.mission.activeHandler === KC.handlers.finalexam ? KC.mission.finalexam : null;
+        if (!asked && fin && fin.inScene()) { fin.askToSkip(() => this.escapeMission(true)); return; }
         if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro();
         if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
         if (KC.core && KC.core.stopNagTimer) KC.core.stopNagTimer();

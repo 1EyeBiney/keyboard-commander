@@ -90,17 +90,30 @@ KC.hub = {
         
         // v3.119.0: a new cadet plays the tutorial (scene player), then lands on
         // the Garbage Deck hub. Everyone else goes straight to their deck's hub.
-        if (KC.state.profile.tutorial_done === false) {
-            KC.scenes.play("tutorial", { onDone: () => {
-                KC.state.profile.tutorial_done = true;
-                KC.state.profile.currentDeck = 0;
-                KC.state.menuSelection = 0;
-                KC.core.saveProgress();
-                this.enterHub();
-            } });
-            return;
-        }
+        // v3.167.0 (Brian): an experienced player may say no to the tutorial.
+        if (KC.state.profile.tutorial_done === false) { this.askTutorial(); return; }
         this.enterHub();
+    },
+
+    askTutorial: function() {
+        const text = `Welcome aboard, ${KC.state.profile.name}. Play the tutorial? It shows you where your fingers go and how the game works. It is always in the Archive, under Story scenes. Press Y to play it, or N to go straight to the Garbage Deck.`;
+        KC.els.displayText.textContent = text;
+        KC.els.statusBar.textContent = "Play the tutorial? Y or N";
+        KC.skipAsk.ask({
+            text: text,
+            yes: () => KC.scenes.play("tutorial", { onDone: (skipped) => this.tutorialDone(skipped) }),
+            no: () => this.tutorialDone(true)
+        });
+    },
+
+    // Whoever skipped it, at the question or part way, gets four tips on the way in.
+    tutorialDone: function(skipped) {
+        KC.state.profile.tutorial_done = true;
+        KC.state.profile.currentDeck = 0;
+        KC.state.menuSelection = 0;
+        KC.core.saveProgress();
+        if (skipped) KC.scenes.play("skip_tips", { onDone: () => this.enterHub() });
+        else this.enterHub();
     },
 
     // v3.119.0: Archive tab 3, Story scenes. Enter replays; the Archive comes back afterwards.

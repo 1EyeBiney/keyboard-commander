@@ -8,7 +8,8 @@
  *   steps      lesson ids from GAME_DATA.lessons, or step objects
  *   music      optional bgm playlist style; the hub music comes back afterwards
  *   music_tracks optional track keys; registered as playlist "scene_<id>"
- *   escape     "confirm" = Escape twice to skip (the tutorial), else once
+ *   escape     "once" = Escape skips without asking (the tips); else it asks first
+ *   hidden     true = never in the Archive's list
  *
  * A step (same fields the tutorial lessons always had):
  *   briefing, audio_briefing, briefing_prompt, sequence (keys to type),
@@ -29,7 +30,7 @@
  * Cut scenes live in kc_scene_data.js, generated from the scripts file.
  *
  * Keys: Enter moves on (or starts the typing), Shift+Enter replays the line,
- * Escape skips the scene. Profiles keep profile.scenes_seen[id] = true.
+ * Escape pauses the scene and asks Y or N (kc_skip_ask.js). Profiles keep profile.scenes_seen[id] = true.
  */
 
 KC.scenes = {
@@ -39,7 +40,6 @@ KC.scenes = {
     index: 0,
     typing: false,
     onDone: null,
-    escArmed: false,
 
     // --- Public ---
     play: function(sceneId, opts = {}) {
@@ -54,7 +54,6 @@ KC.scenes = {
         this.steps = (scene.steps || []).map(s => typeof s === "string" ? GAME_DATA.lessons[s] : s).filter(Boolean);
         this.index = Math.max(0, Math.min(opts.startAt || 0, this.steps.length - 1));
         this.onDone = opts.onDone || null;
-        this.escArmed = false;
         this._belleIntroDone = false;
         this._afterPlaying = false;
         this._afterDone = false;
@@ -85,7 +84,7 @@ KC.scenes = {
         const all = GAME_DATA.scenes || {};
         const order = this.REPLAY_ORDER;
         const rank = id => { const i = order.indexOf(id); return i < 0 ? order.length : i; };
-        return Object.keys(all).filter(id => id === "tutorial" || this.seen(id))
+        return Object.keys(all).filter(id => id === "tutorial" || (this.seen(id) && !all[id].hidden))
             .sort((a, b) => rank(a) - rank(b))
             .map(id => ({ id: id, title: this.REPLAY_LABELS[id] || all[id].title || id }));
     },
@@ -104,7 +103,6 @@ KC.scenes = {
         KC.state.activeLesson = step;
         KC.state.pointer = 0;
         this.typing = false;
-        this.escArmed = false;
 
         const prompt = step.briefing_prompt || "Press Enter to continue.";
         KC.state.currentPrompt = prompt;
@@ -185,7 +183,7 @@ KC.scenes = {
         // per-key audio cues (or no spoken line) start the cues straight away.
         const hasCues = step.audio_cues && step.audio_cues.length;
         if (fromAutoStart && step.audio_briefing && !hasCues) return;
-        setTimeout(() => this.announceCue(), step.audio_briefing ? 100 : 0);
+        KC.skipAsk.later(step.audio_briefing ? 100 : 0, () => this.announceCue());
     },
 
     announceCue: function() {
@@ -230,7 +228,7 @@ KC.scenes = {
         if (this._matches(ch, target)) {
             KC.audio.playSound('click');
             KC.state.pointer++;
-            if (KC.state.pointer < step.sequence.length) setTimeout(() => this.announceCue(), 100);
+            if (KC.state.pointer < step.sequence.length) KC.skipAsk.later(100, () => this.announceCue());
             else this.completeStep();
         } else {
             KC.audio.playSound('error');
@@ -343,9 +341,9 @@ KC.scenes = {
             if (tok !== this._chainTok || KC.state.status !== "TUTORIAL") return;
             if (i >= items.length) { if (done) done(); return; }
             const it = items[i];
-            if (it.gap && !it._waited) { it._waited = true; setTimeout(() => step(i), it.gap); return; }
+            if (it.gap && !it._waited) { it._waited = true; KC.skipAsk.later(it.gap, () => step(i)); return; }
             if (it.clip) KC.audio.playAudio(it.clip, "", () => step(i + 1));
-            else { KC.core.announce(it.text); setTimeout(() => step(i + 1), 600 + it.text.length * 55); }
+            else { KC.core.announce(it.text); KC.skipAsk.later(600 + it.text.length * 55, () => step(i + 1)); }
         };
         step(0);
     },
@@ -359,10 +357,10 @@ KC.scenes = {
         if (step && step.after_lines && !this._afterDone) {
             this._afterPlaying = true;
             const token = this._token;
-            setTimeout(() => {
+            KC.skipAsk.later(400, () => {
                 if (token !== this._token || !this._afterPlaying) return;
                 this.playLines(step.after_lines, () => this._endAfter());
-            }, 400);
+            });
             return;
         }
         this._afterPlaying = false;
@@ -406,6 +404,27 @@ KC.scenes = {
         else KC.hub.enterHub();
     },
 
+    // v3.167.0 (Brian): Escape stops everything and asks first.
+    askToSkip: function() {
+        KC.skipAsk.ask({
+            text: this.sceneId === "tutorial"
+                ? "Skip the rest of the tutorial? It stays in the Archive, under Story scenes. Press Y to skip, or N to carry on."
+                : this.SKIP_TEXT,
+            escape: true,
+            hold: [this._loopAudio, this._ambAudio],
+            yes: () => this.finish(true),
+            no: () => {
+                if (KC.audio.activeAudio || KC.skipAsk.waiting()) return;   // it was talking, and still is
+                if (this.typing) { this.announceCue(); return; }
+                const step = this.current() || {};                          // it was waiting for Enter
+                const read = !step.audio_briefing && !step.lines;           // the question cut the screen reader off
+                KC.core.announce((read ? step.briefing + " " : "") + KC.state.currentPrompt);
+                this._showContinue(KC.state.currentPrompt);
+            }
+        });
+    },
+    SKIP_TEXT: "Skip this scene? It stays in the Archive, under Story scenes. Press Y to skip, or N to carry on.",
+
     // --- Keys (KC.input routes status TUTORIAL here) ---
     handleKey: function(e) {
         const step = this.current();
@@ -414,17 +433,10 @@ KC.scenes = {
 
         if (e.key === "Escape") {
             e.preventDefault();
-            if (this.scene && this.scene.escape === "confirm" && !this.escArmed) {
-                this.escArmed = true;
-                KC.core.announce("Press Escape again to skip the rest of this, or any other key to carry on.", true);
-                return;
-            }
-            this.finish(true);
+            if (e.repeat) return;
+            if (this.scene && this.scene.escape === "once") this.finish(true);
+            else this.askToSkip();
             return;
-        }
-        if (this.escArmed && !["Shift", "Control", "Alt", "Meta"].includes(e.key)) {
-            this.escArmed = false;
-            if (e.key !== "Enter") { e.preventDefault(); KC.core.announce("Carrying on."); return; }
         }
 
         if (this._afterPlaying) {
@@ -569,6 +581,19 @@ KC.scenes = {
         this._musicStyle = null;
     }
 };
+
+// v3.167.0 (Brian): what a player who skips the tutorial still needs to know.
+GAME_DATA.scenes.skip_tips = {
+    title: "Quick tips",
+    escape: "once",
+    hidden: true,
+    steps: [{
+        id: "skip_tips_1",
+        name: "Quick tips",
+        briefing: "Four quick tips.\n\nOne. Rest your pointer fingers on F and J. Both keys have a small bump.\n\nTwo. In menus, Up and Down Arrow move, Enter chooses, and Escape goes back.\n\nThree. When the crew is talking, Enter moves on, and Shift plus Enter plays it again.\n\nFour. Every mission's setup screen starts with How to play.\n\nThe tutorial is in the Archive, under Story scenes, whenever you want it."
+    }]
+};
+GAME_DATA.scenes.skip_tips.steps[0].lines = [{ text: GAME_DATA.scenes.skip_tips.steps[0].briefing.replace(/\n+/g, " ") + " Press Enter to continue.", who: "tips" }];
 
 // The old name, for anything that still calls it.
 KC.tutorial = {
