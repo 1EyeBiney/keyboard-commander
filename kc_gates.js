@@ -1,8 +1,11 @@
 /* kc_gates.js - v3.169.0
  *
  * Release gates (Brian, 2026-12-19; docs/story/release_gates_and_pay_plan.md):
- *   - every deck boss costs KC.economy.TABLE.BOSS_PRICE Data Blocks, once; the
- *     talk before it is still needed. The Final Exam is never for sale.
+ *   - every deck boss costs KC.economy.TABLE.BOSS_PRICE Data Blocks, once. Until
+ *     then Enter on its row only opens the price (v3.172.0): no setup screen and
+ *     no talk. Crew Comms stays open for Junie and Jerry; Deiter is locked there.
+ *     After paying, the talk still comes before the fight. The Final Exam is
+ *     never for sale.
  *   - beating a boss opens the elevator to the next deck.
  *   - each deck's key sets open with that deck; sets and special missions from
  *     a lower deck pay a quarter (KC.economy).
@@ -121,6 +124,21 @@ KC.gates = {
 
     SETUPS: { 0: "enterIncinSetup", 1: "enterCommsSetup", 2: "enterCoreSetup", 3: "enterVirusSetup", 4: "enterAdvanceSetup" },
 
+    BOSS_ITEMS: { incinerator_mission: 0, core_mission: 2, virus_mission: 3, advance_mission: 4, final_mission: 5 },
+    TALKS: { 0: "the talk with Snippy", 1: "the talks with Junie and Jerry", 2: "the talk with V-Ger", 3: "the talk with Doctor Didja", 4: "the talk with Snippy" },
+
+    // v3.172.0 (Brian): a locked boss row opens its price and nothing else.
+    // True when the row was locked and has been handled here.
+    lockedBoss: function(item) {
+        const d = this.BOSS_ITEMS[item.type];
+        if (d === undefined || KC.hub.bossOpen(d)) return false;
+        if (d === 5) {
+            if (KC.audio.playSound) KC.audio.playSound('error');
+            KC.core.announce(`${this.bossName(d)}. ${KC.hub.bossLockText(d)}.`);
+        } else this.openUnlock(d, () => KC.hub.enterHub(), () => KC.hub[this.SETUPS[d]](true));
+        return true;
+    },
+
     // What pays best on this deck, for a player who is short.
     bestPay: function(d) {
         const T = KC.economy.TABLE, p = KC.state.profile || {}, won = p.first_wins || {};
@@ -142,7 +160,7 @@ KC.gates = {
             return [
                 `${name} costs ${price} Data Blocks. You have ${have}, so you need ${-left} more.`,
                 this.bestPay(d),
-                `You pay once, and then the boss stays open. The Data Blocks go to ${g.bribeTo}.`
+                `You pay once, and then the boss stays open. After paying: ${this.TALKS[d]}, then the fight. The Data Blocks go to ${g.bribeTo}.`
             ];
         }
         const next = d < 4
@@ -152,12 +170,12 @@ KC.gates = {
         return [
             `You have ${have} Data Blocks. ${name} costs ${price} and leaves you ${left}.`,
             next,
-            `You pay once, and then the boss stays open. The Data Blocks go to ${g.bribeTo}.`
+            `You pay once, and then the boss stays open. After paying: ${this.TALKS[d]}, then the fight. The Data Blocks go to ${g.bribeTo}.`
         ];
     },
 
-    // back: where Escape goes, and where the player lands after paying.
-    openUnlock: function(d, back) {
+    // back: where Escape goes. paid: where the player lands after paying.
+    openUnlock: function(d, back, paid = back) {
         const can = this.short(d) === 0;
         const exit = can ? "Press Enter to pay, or Escape to go back." : "Press Escape to go back.";
         const lines = this.unlockLines(d).concat(exit);
@@ -166,11 +184,11 @@ KC.gates = {
         const r = KC.state.lineReader;
         r.footer = can ? "Up/Down: Read | Enter: Pay | Esc: Back" : "Up/Down: Read | Esc: Back";
         r.onEscape = back;
-        r.onEnter = () => this._pay(d, back);
+        r.onEnter = () => this._pay(d, paid);
         KC.hub.renderLineReader();
     },
 
-    _pay: function(d, back) {
+    _pay: function(d, paid) {
         const r = KC.state.lineReader, name = this.bossName(d), price = this.price();
         if (this.short(d) > 0) {
             if (KC.audio.playSound) KC.audio.playSound('error');
@@ -189,7 +207,7 @@ KC.gates = {
         KC.core.saveProgress();
         if (KC.audio.playSound) KC.audio.playSound('success');
         KC.core.announceWithNext(`Paid. ${name} is open. You have ${p.wallet.data_blocks} Data Blocks left.`);
-        back();
+        paid();
     },
 
     // Enter on a locked boss, from its own setup screen.
@@ -203,9 +221,8 @@ KC.gates = {
     // v3.171.0 (Brian): a row is hidden until its mission can be opened. A boss
     // waits for its price, The Final Exam for the typing test, a station for The
     // Final Exam, and Shortcut Safari for every station.
-    ARCADE_BOSSES: { incinerator_mission: 0, core_mission: 2, virus_mission: 3, advance_mission: 4, final_mission: 5 },
     arcadeOpen: function(item) {
-        const dev = KC.hub.bossDev(), boss = this.ARCADE_BOSSES[item.type];
+        const dev = KC.hub.bossDev(), boss = this.BOSS_ITEMS[item.type];
         if (boss !== undefined) return this.reached(boss) && KC.hub.bossOpen(boss);
         if (item.type === "shortcut_test") return dev || /bot/i.test((KC.state.profile || {}).name || "");
         if (item.type === "safari_exam") return dev || (KC.hub.bossBeaten(5) && KC.hub.sfExamMissing().length === 0);

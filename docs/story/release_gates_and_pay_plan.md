@@ -10,7 +10,7 @@ Left for later: deck stores, item sets, titles and loot.
 
 - Every deck boss costs **500 Data Blocks**, paid once. It stays open after that. (Price decided by Brian, 19 December 2026.)
 - Nothing else opens a boss: no required number of missions.
-- The talk before each boss is still needed, because it is story. Talks are free.
+- The talk before each boss is still needed, because it is story. It opens with the boss, after paying (changed by Brian, 20 December 2026, v3.172.0). Junie and Jerry in Crew Comms are always open.
 - Beating a boss opens the elevator to the next deck.
 - The Final Exam is never for sale. It opens with a real pass on Typing Certification: 25 words per minute at 85 percent, on Level 2 or 3.
 - Pay depends on how well you play. Special missions pay more than the standard three.
@@ -215,7 +215,7 @@ Minutes include the menus and the results. "Fails" means the run pays nothing.
 ### How a call works
 
 1. A crackle and a ring, then he picks up with a line for this deck. There are two per deck, and they take turns.
-2. He says what is left, in this order: a talk you have not had, then the Data Blocks you still need.
+2. He says what is left, in this order: a talk you have not had and can open, then the Data Blocks you still need.
 3. He gives one piece of advice, picked from how you have been playing.
 4. He hangs up, and the menu is read again.
 

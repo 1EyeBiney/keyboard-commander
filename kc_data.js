@@ -172,7 +172,7 @@ const GAME_DATA = {
   },
 
   // Each deck's boss. The price and the gate are in KC.economy.TABLE and
-  // kc_gates.js (v3.169.0); the talk before the boss is always needed.
+  // kc_gates.js (v3.169.0); the talk comes after paying, before the fight.
   deck_goals: {
     0: { boss: "The Incinerator", prize: "the Access Card for the Service Elevator", bribeTo: "Snippy, as a processing fee" },
     1: { boss: "Lieutenant Deiter, in Crew Comms", prize: "the Security Badge for the lift to Engineering", bribeTo: "Deiter, as a donation to the security fund. He refuses all bribes" },

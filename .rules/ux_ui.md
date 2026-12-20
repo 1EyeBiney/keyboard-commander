@@ -51,6 +51,7 @@
 * **Rule:** Every amount, and the boss price, is in `KC.economy.TABLE`. A mission never pays Data Blocks itself; it calls `KC.economy.pay(info)` once.
 * **Rule:** What is open on which deck is decided in `KC.gates` (kc_gates.js). A new key set or special mission gets its deck there, and its Arcade row gets `deck` in kc_data.js.
 * **Rule:** The profiles test1 and BRIAN must skip any new gate (`KC.hub.bossDev`).
+* **Rule:** Enter on a locked boss opens only its price (`KC.gates.lockedBoss`, v3.172.0). No setup screen, talk or wording may lead a player past that before paying.
 
 ## Profile Screen (Brian, 2026-12-20, v3.170.0)
 * **Rule:** Deleting a profile has no row. The Delete key asks first, and the screen must say so: in the welcome, in the bottom lines, and in the idle reminder.

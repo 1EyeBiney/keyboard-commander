@@ -369,20 +369,25 @@ KC.hub = {
         const devUnlocked = callsign === "BRIAN" || callsign.toLowerCase().includes("bot");
         return baseMenu.filter(item => item.type !== "stay_out" || devUnlocked).map(item => {
             // v3.123.0 (Brian): a locked boss says so in its row.
-            if (item.type === "incinerator_mission" && !this.bossOpen(0)) return Object.assign({}, item, { label: item.label + " (locked)" });
+            if (item.type === "incinerator_mission" && !this.bossOpen(0)) return this.lockedRow(item, 0);
             if (item.type === "comms_mission" && deckID === 1 && !this.bossOpen(1)) return Object.assign({}, item, { label: item.label + " (boss locked)" });
-            if (item.type === "core_mission" && !this.bossOpen(2)) return Object.assign({}, item, { label: item.label + " (locked)" });
-            if (item.type === "virus_mission" && !this.bossOpen(3)) return Object.assign({}, item, { label: item.label + " (locked)" });
-            if (item.type === "advance_mission" && !this.bossOpen(4)) return Object.assign({}, item, { label: item.label + " (locked)" });
-            if (item.type === "final_mission" && !this.bossOpen(5)) return Object.assign({}, item, { label: item.label + " (locked)" });
+            if (item.type === "core_mission" && !this.bossOpen(2)) return this.lockedRow(item, 2);
+            if (item.type === "virus_mission" && !this.bossOpen(3)) return this.lockedRow(item, 3);
+            if (item.type === "advance_mission" && !this.bossOpen(4)) return this.lockedRow(item, 4);
+            if (item.type === "final_mission" && !this.bossOpen(5)) return this.lockedRow(item, 5);
             if (item.type === "arcade" && !KC.gates.arcade().some(dept => dept.items.length)) return Object.assign({}, item, { label: "Arcade (empty for now)" });
             return item;
         });
     },
 
+    // v3.172.0: the story, then the price, instead of "Talk to Snippy, then ...".
+    lockedRow: function(item, deckID) {
+        return Object.assign({}, item, { label: item.label + " (locked)", desc: `${item.desc.split(/ (?:Talk to|Take the) /)[0]} ${this.bossLockText(deckID)}.` });
+    },
+
     /* --- Boss locks (v3.123.0, Brian 2026-12-16) ---
      * v3.169.0: a boss opens when it is paid for (kc_gates.js), and stays open.
-     * The talk before it is still needed. BRIAN and the dev unlock skip the lock. */
+     * v3.172.0: until then its setup and its talk are closed too. BRIAN and the dev unlock skip the lock. */
     bossDev: function() {
         const p = KC.state.profile;
         return !!(p && (p.devUnlockAll || p.name === "BRIAN")) || this.noGates();
@@ -429,6 +434,7 @@ KC.hub = {
     // false for row types that are not missions (rooms, settings and so on).
     openMissionItem: function(item) {
         if (!item) return false;
+        if (KC.gates.lockedBoss(item)) return true;           // v3.172.0: only the price, until it is paid
         if (item.type === "archive_mission") { this.enterArchiveSetup(); return true; }
         if (item.type === "acoustic_mission") { this.enterAcousticSetup(); return true; }
         if (item.type === "comms_mission") { this.enterCommsSetup(); return true; }
@@ -1099,8 +1105,8 @@ KC.hub = {
         const rec = this.commsRecord();
         let status;
         if (conv.kind === "boss") {
-            if (this.commsLocked(conv)) status = "Locked: talk to Junie and Jerry first";
-            else if (!this.bossOpen(1)) status = this.bossLockText(1);
+            if (!this.bossOpen(1)) status = this.bossLockText(1);       // v3.172.0: the price comes first
+            else if (this.commsLocked(conv)) status = "Locked: talk to Junie and Jerry first";
             else status = rec.badge ? "Deiter's Deductions, badge earned" : "Deiter's Deductions, the boss";
         } else {
             status = (rec.talked[id] === true) ? "talked" : "not talked yet";
@@ -1194,13 +1200,13 @@ KC.hub = {
         const id = order[this.commsIndex];
         const conv = GAME_DATA.comms_conversations[id];
         if (!conv) return;                                    // S1
+        if (conv.kind === "boss" && !this.bossOpen(1)) {
+            KC.gates.unlockFromSetup(1);
+            return;
+        }
         if (this.commsLocked(conv)) {
             if (KC.audio && KC.audio.playSound) KC.audio.playSound('error');
             KC.mission.comms._say("Locked. Talk to Junie and Jerry first.");
-            return;
-        }
-        if (conv.kind === "boss" && !this.bossOpen(1)) {
-            KC.gates.unlockFromSetup(1);
             return;
         }
         if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro();
@@ -1870,7 +1876,7 @@ KC.hub = {
         const recs = (KC.state.profile || {}).mission_records || {};
         const yes = (b) => b ? "done" : "not yet";
         const talked = (id) => (recs[id] || {}).talked || {};
-        const beaten = this.bossBeaten(deckID), boss = KC.gates.bossName(deckID);
+        const beaten = this.bossBeaten(deckID), open = this.bossOpen(deckID), boss = KC.gates.bossName(deckID);
         const lines = [`${name} status. Boss: ${g.boss}.`];
         if (beaten) lines.push(`Beaten. You won ${g.prize}.`);
         else if (deckID === 5) lines.push(`To open The Final Exam, pass Typing Certification at 25 words per minute and 85 percent, on Level 2 or 3: ${yes(this.typingPassed())}.`);
@@ -1879,11 +1885,11 @@ KC.hub = {
             const short = KC.gates.short(deckID);
             lines.push(`${boss} costs ${KC.gates.price()} Data Blocks. You have ${KC.economy.balance()}${short ? `, so you need ${short} more` : ", and that is enough"}.`);
         }
-        if (deckID === 0) lines.push(`Talk to Snippy about the Incinerator: ${yes(talked("D00-INCINERATOR").snippy)}.`);
+        if (deckID === 0 && open) lines.push(`Talk to Snippy about the Incinerator: ${yes(talked("D00-INCINERATOR").snippy)}.`);
         if (deckID === 1) lines.push(`Talk to Junie in Crew Comms: ${yes(talked("D01-COMMS").junie)}. Talk to Jerry: ${yes(talked("D01-COMMS").jerry)}.`);
-        if (deckID === 2) lines.push(`Talk to V-Ger: ${yes(talked("D02-CORE").vger)}.`);
-        if (deckID === 3) lines.push(`Talk to Doctor Didja: ${yes(talked("D03-VIRUS").didja)}.`);
-        if (deckID === 4) lines.push(`Talk to Snippy about the battle orders: ${yes(talked("D04-ADVANCE").orders)}.`);
+        if (deckID === 2 && open) lines.push(`Talk to V-Ger: ${yes(talked("D02-CORE").vger)}.`);
+        if (deckID === 3 && open) lines.push(`Talk to Doctor Didja: ${yes(talked("D03-VIRUS").didja)}.`);
+        if (deckID === 4 && open) lines.push(`Talk to Snippy about the battle orders: ${yes(talked("D04-ADVANCE").orders)}.`);
         if (KC.gates.forSale(deckID)) {
             if (KC.gates.short(deckID)) lines.push(KC.gates.bestPay(deckID));
             lines.push("Press Enter to see the price and pay.");

@@ -123,7 +123,8 @@ KC.call = {
         } else if (KC.hub.bossBeaten(d)) {
             out.push(one("beaten", L.beaten, "beaten"));
         } else {
-            const who = this.missingTalk(d);
+            // v3.172.0: a boss's own talk opens with the boss; Junie and Jerry are always in.
+            const who = (d === 1 || KC.hub.bossOpen(d)) ? this.missingTalk(d) : null;
             if (who) out.push(say(L.talk[who], `ck_call_talk_${who}`));
             const short = KC.gates.short(d);
             // The test profiles hear what a player would, although their bosses are open.
