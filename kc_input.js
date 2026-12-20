@@ -419,8 +419,17 @@ KC.input = {
             e.preventDefault();
             if (e.key === "ArrowDown") { KC.audio.playSound('click'); KC.hub.moveLineReader(1); }
             else if (e.key === "ArrowUp") { KC.audio.playSound('click'); KC.hub.moveLineReader(-1); }
-            else if (e.key === "Escape") { this.flush(); KC.hub.enterHub(); }
+            else if (e.key === "Escape") { this.flush(); const back = KC.state.lineReader && KC.state.lineReader.onEscape; if (back) back(); else KC.hub.enterHub(); }
+            else if (e.repeat) return;
             else if (e.key === "Enter" && KC.state.lineReader && KC.state.lineReader.onEnter) { this.flush(); KC.state.lineReader.onEnter(); }
+            return;
+        }
+
+        // --- CALL COMMANDER KEYBOARD (v3.169.0) ---
+        if (KC.state.status === "CK_CALL") {
+            e.preventDefault();
+            this.flush();
+            KC.call.key(e);
             return;
         }
 
@@ -472,6 +481,7 @@ KC.input = {
                 else if (selected.type === "not_built") {
                     KC.core.announce(`${selected.label.replace(/ \(not built yet\)$/, "")} is not built yet.`);
                 }
+                else if (selected.type === "call_ck") KC.call.start();
                 else if (selected.type === "elevator") KC.hub.enterElevator();
                 else if (selected.type === "deck_status") KC.hub.enterDeckStatus();
                 else if (KC.hub.openMissionItem(selected)) { /* v3.118.0: every mission type opens from a deck hub */ }
@@ -550,7 +560,7 @@ KC.input = {
         // --- ARCADE ---
         if (KC.state.status === "ARCADE") {
             e.preventDefault(); 
-            const depts = GAME_DATA.arcade;
+            const depts = KC.gates.arcade();
             if (!depts || depts.length === 0) { KC.hub.enterHub(); return; }
 
             if (e.key === "ArrowRight" || e.key === "ArrowLeft") {

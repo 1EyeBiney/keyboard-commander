@@ -80,8 +80,8 @@ KC.setupHelp = {
             "Each call. You hear a ship system, such as Boosters or Cargo. Press the key for its first letter: B for Boosters, C for Cargo. If you wait about two seconds, you hear the letter itself, for example Type B.",
             "Right and wrong. A click means right, and the next system is called at once. A buzz means wrong, and you hear the letter to type.",
             "Sparks. Every wrong key makes the sparking sound louder. Four wrong keys before you recover blow up the system and end the mission. Five right keys in a row calm the sparks by one step.",
-            "Settings. Quadrant chooses which keys are used. Hand Mode chooses left hand, right hand or both. Length is 12, 24 or 36 systems.",
-            "The end. After the last system, your report gives your speed and accuracy. Escape goes back to the setup screen. The run is saved as unfinished and earns no Data Blocks."
+            "Settings. Quadrant chooses which keys are used, and more key sets open on each new deck. Hand Mode chooses left hand, right hand or both. Length is 12, 24 or 36 systems.",
+            "The end. After the last system, your report gives your speed and accuracy. Clean, quick typing earns more Data Blocks. A Short run pays half, and a Long run pays one and a half times. Escape goes back to the setup screen. The run is saved as unfinished and earns no Data Blocks."
         ],
         race: [
             "The race. You and Commander Keyboard race to type the same word. Whoever finishes it first wins the point.",
@@ -90,8 +90,8 @@ KC.setupHelp = {
             "A wrong word. If what you typed does not match, you hear a buzz and your typing is cleared. Type the whole word again. Commander Keyboard keeps going while you do.",
             "Hearing it again. Tab spells the rest of the word, from the letter you are on. Shift Tab or Up Arrow says the word again and spells it. Slash spells the whole word. Commander Keyboard keeps typing while you listen, so a repeat costs time.",
             "If he finishes first, you hear Point to Commander, and the next word starts.",
-            "Settings. Difficulty sets his speed, from Cadet at 2 seconds a letter to Commander at less than half a second. Length is 8, 14 or 20 words. Quadrant chooses which keys the words use.",
-            "Winning. Win more words than Commander Keyboard for a victory and a Logic Shard. Escape goes back to the setup screen. The run is saved as unfinished and earns no Data Blocks."
+            "Settings. Difficulty sets his speed, from Cadet at 2 seconds a letter to Commander at less than half a second. Length is 8, 14 or 20 words. Quadrant chooses which keys the words use, and more key sets open on each new deck.",
+            "Winning. Win more words than Commander Keyboard. Clean typing earns more Data Blocks, and so does winning at Veteran, Elite or Commander. A Short race pays half, and a Long one pays one and a half times. Escape goes back to the setup screen. The run is saved as unfinished and earns no Data Blocks."
         ],
         stream: [
             "The stream. Characters drop into a queue, one at a time, on a steady beat. You hear a drop sound each time. Clear the queue faster than it fills.",
@@ -100,8 +100,8 @@ KC.setupHelp = {
             "Space tells you how many are in the queue and what the target is. It never counts as a mistake.",
             "Phases. There are three phases. Between them you hear Phase 2 or Phase 3, the queue is cleared, and you get a 4 second break.",
             "Scoring. Faster answers score more: under half a second is 100 points, under a second is 50, slower is 20. A wrong key takes away 50.",
-            "Settings. Difficulty sets the drop beat, from 1.6 seconds down to 0.8 seconds. Length makes each phase 10, 20 or 30 seconds. Quadrant and Hand Mode choose the keys.",
-            "Winning. Last all three phases and clear the queue. Escape goes back to the setup screen. The run is saved as unfinished and earns no Data Blocks."
+            "Settings. Difficulty sets the drop beat, from 1.6 seconds down to 0.8 seconds. Length makes each phase 10, 20 or 30 seconds. Quadrant and Hand Mode choose the keys, and more key sets open on each new deck.",
+            "Winning. Last all three phases and clear the queue. Clean typing earns more Data Blocks, and so do Hard, Elite and Commander. A Short run pays half, and a Long run pays one and a half times. Escape goes back to the setup screen. The run is saved as unfinished and earns no Data Blocks."
         ],
         launch: [
             "The goal. The Core reads a launch code one character at a time. Type it back exactly. Press Space to begin, and Space again for each new code.",
@@ -111,8 +111,8 @@ KC.setupHelp = {
             "Right and wrong in Shadow and Recall. A whole code right gives Code accepted. One wrong key rejects the code and tells you what was expected; press Space for the next code. Down Arrow repeats the code, but costs 10 seconds.",
             "The clock. Shadow and Recall last 30, 60 or 120 seconds, set by Length. Beeps warn at 15 and 10 seconds and on each of the last 5. Each code scores 10 points a character.",
             "Sequence. No clock. The Core reads a chain, and after the tone you type the whole chain. Each round adds one link, and the next chain plays by itself. One wrong key breaks the chain and ends the run. Down Arrow repeats the chain, once a run. Your best chain in each zone is saved.",
-            "Settings. Quadrant chooses the characters: numbers on the number pad or the number row, letters, symbols, or a mix. In the number pad zone only number pad keys count. Code Length is 4 to 12. In Sequence mode that row is Start Length, 2 to 6.",
-            "Escape goes back to the setup screen. The run is saved as unfinished and earns no Data Blocks."
+            "Settings. Quadrant chooses the characters, and more of these open on later decks: numbers on the number pad or the number row, letters, symbols, or a mix. In the number pad zone only number pad keys count. Code Length is 4 to 12. In Sequence mode that row is Start Length, 2 to 6.",
+            "Data Blocks. A run of 30 seconds pays half, and 120 seconds pays one and a half times. In Sequence, a chain of 7 or more counts as a full run. Escape goes back to the setup screen. The run is saved as unfinished and earns no Data Blocks."
         ],
         archive: [
             "The goal. Snippy is restoring old Earth records about animals. You spell each animal's name, one letter at a time. There is no clock and no hurry.",

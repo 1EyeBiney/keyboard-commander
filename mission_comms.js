@@ -1442,9 +1442,9 @@ KC.mission.comms = {
                 `First try: ${this.firstTry} of ${this.asked}`,
                 `Misses: ${this.totalMisses}`,
                 `${symbolTalk ? "Orders sent" : "Words learned"}: ${learned.join(symbolTalk ? "; " : ", ")}`,
-                `Earned ${blocks} Data Blocks`
+                blocks ? `Earned ${blocks} Data Blocks` : "No Data Blocks, talks pay the first time only"
             ];
-            summary = `Conversation with ${who} complete, with ${replies}. ${symbolTalk ? "Orders sent" : "Words learned"}: ${learned.join(symbolTalk ? ". " : ", ")}. You earned ${blocks} Data Blocks.`;
+            summary = `Conversation with ${who} complete, with ${replies}. ${symbolTalk ? "Orders sent" : "Words learned"}: ${learned.join(symbolTalk ? ". " : ", ")}. ${blocks ? `You earned ${blocks} Data Blocks` : "Talks pay the first time only"}.`;
         }
         this.resultLines.push(KC.RESULTS_EXIT_LINE);   // v3.94.0: the last review line is the exit instruction
         this.resultIndex = 0;
@@ -1472,12 +1472,6 @@ KC.mission.comms = {
         this._renderResults();
         this._say(`${this.resultLines[this.resultIndex]}, ${this.resultIndex + 1} of ${n}`);
     },
-
-    // Data Blocks (suggested, economy on hold): a crew talk pays 20 the first
-    // time; Deiter pays 100 the first time he is beaten, 25 after that.
-    REWARD_TALK_FIRST: 20,
-    REWARD_BOSS_FIRST: 100,
-    REWARD_BOSS_AGAIN: 25,
 
     _isFirstFinish: function(outcome) {
         const rec = this._getRecord();

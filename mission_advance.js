@@ -998,9 +998,10 @@ if (KC.hub) Object.assign(KC.hub, {
             return;
         }
         const talk = this.advanceRows[this.advanceIndex] === "talk";
-        if (!talk && (this.advanceTalkNeeded() || !this.bossOpen(4))) {
+        if (!talk && !this.advanceTalkNeeded() && !this.bossOpen(4)) { KC.gates.unlockFromSetup(4); return; }
+        if (!talk && this.advanceTalkNeeded()) {
             if (KC.audio && KC.audio.playSound) KC.audio.playSound('error');
-            KC.mission.advance._say(this.advanceTalkNeeded() ? "Locked. Talk to Snippy first." : this.bossLockText(4));
+            KC.mission.advance._say("Locked. Talk to Snippy first.");
             return;
         }
         if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro();

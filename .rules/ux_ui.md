@@ -46,3 +46,8 @@
 
 ## Selected Row and Screen Fit (v3.69.0, sighted keyboard players)
 * **Rule:** Menus mark the selected row with `> ` at the very start of its line (`>>` titles are not rows). `KC.core.decorateDisplay` (kc_core.js) highlights that line, shrinks the text only as far as needed so the screen fits the window, and scrolls the selected row into view. Screens that set `textContent` get this for free; do not add focusable elements or mouse listeners for it.
+
+## Gates and Pay (Brian, 2026-12-19, v3.169.0)
+* **Rule:** Every amount, and the boss price, is in `KC.economy.TABLE`. A mission never pays Data Blocks itself; it calls `KC.economy.pay(info)` once.
+* **Rule:** What is open on which deck is decided in `KC.gates` (kc_gates.js). A new key set or special mission gets its deck there, and its Arcade row gets `deck` in kc_data.js.
+* **Rule:** The profiles test1 and BRIAN must skip any new gate (`KC.hub.bossDev`).

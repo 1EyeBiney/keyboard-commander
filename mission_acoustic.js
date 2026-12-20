@@ -616,25 +616,20 @@ KC.mission.acoustic = {
         this._say(`${this.resultLines[this.resultIndex]}, ${this.resultIndex + 1} of ${n}`);
     },
 
-    // Data Blocks (Brian, 2026-12-06). Only a finished play pays; Esc pays
-    // nothing. Each word: 5, or 10 on the first try (no hints given). Plus a
-    // finish bonus of 10 x level. Level 1 max 70, Level 4 max 160.
-    REWARD_WORD:       5,
-    REWARD_FIRST_TRY: 10,
-    REWARD_LEVEL:     10,
-
     // v3.120.0: one payout rule (KC.economy). Accuracy is words right first try.
     _payReward: function() {
         const acc = this.totalGaps ? (100 * this.firstTry / this.totalGaps) : 0;
         const pay = KC.economy.pay({
             id: this.id, name: "Acoustic Analysis", level: this.level,
-            accuracy: acc, keys: 0, typed: this.keys, durationMs: Date.now() - this.startTime, result: "finished"
+            accuracy: acc, keys: 0, typed: this.keys, durationMs: Date.now() - this.startTime, result: "finished",
+            // v3.169.0: a level is won the first time half its words are right first try.
+            firstClear: !((((KC.state.profile.mission_records || {})[this.id] || {}).best_first_try || {})[`level_${this.level}`] >= KC.economy.TABLE.minAccuracy)
         });
         this.payLine = pay.line;
         return pay.blocks;
     },
 
-    // Counts finished plays (the plan: 5 unlock the Chief Deiter boss).
+    // Counts finished plays.
     // Saving here also commits the Data Blocks from _payReward.
     _recordPlay: function() {
         const p = KC.state && KC.state.profile;

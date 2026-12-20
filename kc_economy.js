@@ -1,19 +1,19 @@
-/* kc_economy.js - v3.120.0
+/* kc_economy.js - v3.169.0
  * One currency (Data Blocks), one payout rule, and the shared session log
  * (Brian, 2026-12-16; docs/story/progression_and_currency_plan.md).
  *
  * Every mission calls KC.economy.pay(info) once when a run ends, finished or
  * not. Nothing is ever taken away: a failed or abandoned run pays 0.
  *
- *   10  finishing the run
- *   +1  per 50 keys typed, at most 10
- *   +5 / +10 / +15  accuracy 90 / 95 / 100 percent (only the highest)
- *   +5  beating your own best accuracy or speed on this mission, level and keys
- *   +10 first clear of a level (the mission says when)
+ * v3.169.0: the amounts and the boss price are in KC.economy.TABLE below; the
+ * reasons are in docs/story/release_gates_and_pay_plan.md. Tune the amounts
+ * there after play tests; the price of 500 is meant to stay.
  *
  * info: { id, name, level, keySet, keys, errors, accuracy, wpm, durationMs,
  *         result: "finished" | "cleared" | "passed" | "failed" | "left",
- *         firstClear, missed: { key: count }, noPay, typed }
+ *         firstClear, missed: { key: count }, noPay, typed, won, length }
+ * won: false for a race that was lost (no speed pay). length: 0 Short, 1 Medium,
+ * 2 Long, when the setup screen's Length row does not say it (Launch Codes).
  * "left" is a run the player escaped from (kc_abandon.js). accuracy or wpm
  * null means "not known". typed: keys for the records, when a mission does not
  * pay for them.
@@ -25,18 +25,124 @@
 
 KC.economy = {
     LOG_MAX: 500,
-    FINISH: 10,
-    EFFORT_PER: 50,
-    EFFORT_MAX: 10,
-    PERSONAL_BEST: 5,
-    FIRST_CLEAR: 10,
+
+    // Every amount in Data Blocks. Each payment is rounded up to a multiple of ROUND.
+    TABLE: {
+        BOSS_PRICE: 500,
+        ROUND: 5,
+        standard: { finish: 10, firstWin: 50 },          // firstWin: Garbage Deck keys only
+        special:  { finish: 20, firstWin: 50 },
+        talk:     { first: 20 },                         // a replay pays nothing
+        boss:     { finish: 25, firstWin: 50 },          // harder options add their own 10 each
+        accuracy: [[100, 15], [95, 10], [90, 5]],
+        speed:    [5, 10, 15],                           // good, fast, very fast
+        speedReflexMs: [2000, 1500, 1100],               // System Override: average time for each key
+        length:   [0.5, 1, 1.5],                         // Short, Medium, Long
+        personalBest: 5,
+        oldDeck:  0.25, oldDeckMin: 5,                   // keys and missions from a lower deck
+        minAccuracy: 50,                                 // below this a run pays nothing
+        cleanWin: 85                                     // a first win on a key set, Medium or longer
+    },
+    get PERSONAL_BEST() { return this.TABLE.personalBest; },
+    get FIRST_CLEAR() { return this.TABLE.special.firstWin; },
+
+    STANDARD: ["D00-MISSION-REFLEX", "D00-MISSION-RACE", "ARC-STREAM-01"],
+    BOSS_IDS: ["D00-INCINERATOR", "D02-CORE", "D03-VIRUS", "D04-ADVANCE", "D05-FINAL"],
+
+    _kind: function(info) {
+        if (this.STANDARD.includes(info.id)) return "standard";
+        if (this.BOSS_IDS.includes(info.id) && !/^Crew Comms: /.test(info.name || "")) return "boss";
+        if (/^Crew Comms: /.test(info.name || "")) return (KC.mission.comms && KC.mission.comms.conv || {}).kind === "boss" ? "boss" : "talk";
+        return "special";
+    },
+
+    // 0 to 3: how fast the run was. Keyboard Commander and Data Dump go by their
+    // Difficulty (Hard and up). System Override's Difficulty changes nothing, so
+    // it goes by the time taken for each key.
+    _speedStep: function(info, keys) {
+        if (info.id === "D00-MISSION-REFLEX") {
+            if (!(info.durationMs > 0) || !(keys > 0)) return 0;
+            const each = info.durationMs / keys;
+            return this.TABLE.speedReflexMs.filter(ms => each <= ms).length;
+        }
+        if (info.won === false) return 0;
+        return Math.max(0, Math.min(3, (Number(info.level) || 0) - 2));
+    },
+
+    _lengthMode: function(info) {
+        if (typeof info.length === "number") return info.length;
+        const n = (KC.state.missionParams || {}).lengthMode;
+        return typeof n === "number" ? n : 1;
+    },
+
+    // The first clean win on a key set: the standard three on the Garbage Deck's
+    // keys, and Launch Codes on each of its sets. Marks it, so it pays once.
+    _firstKeySetWin: function(info, acc) {
+        const garbage = this.STANDARD.includes(info.id) && KC.gates.setDeck(info.id, info.keySet) === 0;
+        if (!garbage && info.id !== "D00-MISSION-LAUNCH") return false;
+        if (info.won === false || !(acc >= this.TABLE.cleanWin) || this._lengthMode(info) < 1) return false;
+        const p = KC.state.profile;
+        if (!p) return false;
+        p.first_wins = p.first_wins || {};
+        const key = `${info.id}|${info.keySet}`;
+        if (p.first_wins[key]) return false;
+        p.first_wins[key] = true;
+        return true;
+    },
+
+    // For menus: "10 to 45 Data Blocks". A quarter for a mission from a lower deck.
+    estimate: function(id) {
+        const T = this.TABLE, acc = T.accuracy[0][1];
+        if (id === "DEV-SHORTCUT-TEST") return "none";
+        if (this.STANDARD.includes(id)) return `${T.standard.finish} to ${T.standard.finish + acc + T.speed[2] + T.personalBest} Data Blocks`;
+        if (id === "D01-COMMS") return `${T.talk.first} Data Blocks for each first talk, and ${T.boss.finish} or more for beating Lieutenant Deiter`;
+        if (this.BOSS_IDS.includes(id)) return `${T.boss.finish} or more Data Blocks, and ${T.boss.firstWin} extra for the first win`;
+        const extra = `, and ${T.special.firstWin} extra for each first win`;
+        if (id !== "D00-MISSION-LAUNCH" && KC.gates.runIsOld({ id })) return `5 to 10 Data Blocks${extra}`;
+        return `${T.special.finish} to ${T.special.finish + acc + T.personalBest} Data Blocks${extra}`;
+    },
+
+    _up: function(n) { return Math.ceil(n / this.TABLE.ROUND - 1e-9) * this.TABLE.ROUND; },
+
+    // What a finished run pays: { blocks, parts, best, why }.
+    _payout: function(info, keys, acc, wpm) {
+        const T = this.TABLE, kind = this._kind(info), parts = [];
+        if (kind === "talk") {
+            this._personalBest(info, acc, wpm);
+            if (!info.firstClear) return { blocks: 0, parts, best: false, why: "A talk pays the first time only." };
+            return { blocks: T.talk.first, parts: [`${T.talk.first} for your first talk`], best: false };
+        }
+        if (kind !== "boss" && (!(Math.max(keys, info.typed || 0) > 0) || !(acc >= T.minAccuracy))) {
+            return { blocks: 0, parts, best: false, why: "Get at least half of the keys right to earn them." };
+        }
+        let run = T[kind].finish;
+        parts.push(`${run} for finishing`);
+        const ab = this.accuracyBonus(acc);
+        if (ab) { run += ab; parts.push(`${ab} for ${acc} percent accuracy`); }
+        const step = kind === "standard" ? this._speedStep(info, keys) : 0;
+        if (step) { run += T.speed[step - 1]; parts.push(`${T.speed[step - 1]} for speed`); }
+        const best = this._personalBest(info, acc, wpm);
+        const sized = kind === "standard" || info.id === "D00-MISSION-LAUNCH";
+        const len = sized ? this._lengthMode(info) : 1;
+        if (T.length[len] !== 1) { run *= T.length[len]; parts.push(len === 0 ? "half pay for a short run" : "half as much again for a long run"); }
+        if (best) { run += T.personalBest; parts.push(`${T.personalBest} for a new personal best`); }
+        run = this._up(run);
+        if (kind !== "boss" && KC.gates.runIsOld(info)) {
+            run = Math.max(T.oldDeckMin, Math.round(run * T.oldDeck / T.ROUND) * T.ROUND);
+            parts.push("a quarter of that, because it is from an earlier deck");
+        }
+        let blocks = run;
+        const first = this._firstKeySetWin(info, acc) || info.firstClear;
+        if (first) { blocks += T[kind].firstWin; parts.push(`${T[kind].firstWin} for your first win`); }
+        // v3.147.0: a mission's own extra, such as The Core's Quick number pace.
+        if (info.bonus > 0) { blocks += info.bonus; parts.push(`${info.bonus} for ${info.bonusLabel}`); }
+        return { blocks, parts, best };
+    },
 
     accuracyBonus: function(acc) {
         if (typeof acc !== "number") return 0;
-        if (acc >= 100) return 15;
-        if (acc >= 95) return 10;
-        if (acc >= 90) return 5;
-        return 0;
+        const row = this.TABLE.accuracy.find(r => acc >= r[0]);
+        return row ? row[1] : 0;
     },
 
     _deckName: function() {
@@ -63,22 +169,8 @@ KC.economy = {
                 : (secs && keys > 0 ? (keys / 5) / (secs / 60) : null);
         if (typeof wpm === "number") wpm = Math.max(0, Math.floor(wpm));
 
-        // Payout
-        const parts = [];
-        let blocks = 0;
-        let personalBest = false;
-        if (finished && !info.noPay) {
-            blocks += this.FINISH; parts.push(`${this.FINISH} for finishing`);
-            const effort = Math.min(this.EFFORT_MAX, Math.floor(keys / this.EFFORT_PER));
-            if (effort > 0) { blocks += effort; parts.push(`${effort} for the keys you typed`); }
-            const ab = this.accuracyBonus(acc);
-            if (ab > 0) { blocks += ab; parts.push(`${ab} for ${acc} percent accuracy`); }
-            personalBest = this._personalBest(info, acc, wpm);
-            if (personalBest) { blocks += this.PERSONAL_BEST; parts.push(`${this.PERSONAL_BEST} for a new personal best`); }
-            if (info.firstClear) { blocks += this.FIRST_CLEAR; parts.push(`${this.FIRST_CLEAR} for your first clear`); }
-            // v3.147.0: a mission's own extra, such as The Core's Quick number pace.
-            if (info.bonus > 0) { blocks += info.bonus; parts.push(`${info.bonus} for ${info.bonusLabel}`); }
-        }
+        const out = (finished && !info.noPay) ? this._payout(info, keys, acc, wpm) : { blocks: 0, parts: [], best: false };
+        const blocks = out.blocks, parts = out.parts, personalBest = out.best;
 
         if (p) {
             if (!p.wallet) p.wallet = { data_blocks: 0 };
@@ -87,18 +179,6 @@ KC.economy = {
                 p.finished_counts = p.finished_counts || {};
                 const k = this._countKey(info.id, info.level);
                 p.finished_counts[k] = (p.finished_counts[k] || 0) + 1;
-                // v3.127.0 (Brian): Garbage Deck boss goal. A finish counts when the
-                // keys were a Home Row set and the length was not the shortest.
-                const mp = KC.state.missionParams || {};
-                if (/^Home Row/.test(info.keySet || "") && (mp.lengthMode || 0) >= 1) {
-                    p.home_row_clears = p.home_row_clears || {};
-                    p.home_row_clears[info.id] = (p.home_row_clears[info.id] || 0) + 1;
-                }
-                // v3.146.0 (Brian): Engineering Deck goal. Launch Codes runs count
-                // only on a number zone (Number Row or Numpad).
-                if (info.id === "D00-MISSION-LAUNCH" && /^Numbers \((Numpad|Number Row)\)$/.test(info.zone || "")) {
-                    p.number_code_runs = (p.number_code_runs || 0) + 1;
-                }
             }
             const typed = (typeof info.typed === "number") ? info.typed : keys;
             const c = this.seedCareer(p);                      // before this run is logged
@@ -114,7 +194,7 @@ KC.economy = {
         let line;
         if (info.noPay) line = "";
         else if (blocks > 0) line = `Earned ${blocks} Data Blocks: ${parts.join(", ")}.`;
-        else line = "No Data Blocks this time. Finish a run to earn them.";
+        else line = `No Data Blocks this time. ${out.why || "Finish a run to earn them."}`;
         return { blocks: blocks, line: line, parts: parts, accuracy: acc, wpm: wpm, personalBest: personalBest };
     },
 
@@ -181,6 +261,7 @@ KC.economy = {
             secs: r.secs, keys: r.keys, errors: r.errors, acc: r.acc, wpm: r.wpm,
             missed: missed,
             result: r.result,
+            len: KC.gates._kind(info.id) ? this._lengthMode(info) : null,
             blocks: r.blocks
         });
         if (p.session_log.length > this.LOG_MAX) p.session_log.splice(0, p.session_log.length - this.LOG_MAX);

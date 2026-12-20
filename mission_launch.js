@@ -639,7 +639,8 @@ KC.mission_launch = {
         const pay = KC.economy.pay({
             id: this.id, name: "Launch Codes", level: this.isSequence() ? "sequence" : this.codeLength,
             keySet: (KC.mission.regionsLaunch[(KC.state.missionParams || {}).regionMode || 0] || {}).name,
-            zone: this.zone,   // v3.146.0: number zones count toward the Engineering Deck goal
+            // v3.169.0: Sequence has no Length row, so a chain of 7 or more counts as a full run.
+            length: this.isSequence() ? (this.codesCleared && this.startLength + this.codesCleared - 1 >= 7 ? 1 : 0) : undefined,
             keys: this.totalKeys, errors: this.errors, result: "finished"
         });
         let blocksEarned = pay.blocks;

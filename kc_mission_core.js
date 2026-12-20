@@ -142,6 +142,8 @@ KC.mission = {
             if (typeof overrideParams.difficulty === "number") KC.state.missionParams.difficulty = overrideParams.difficulty;
         }
 
+        KC.gates.fitSet(lesson, KC.state.missionParams);     // v3.169.0: key sets open deck by deck
+
         this.setupCursor = 0;
 
         // --- v3.20.0 Contextual BGM Routing ---
@@ -283,7 +285,7 @@ KC.mission = {
         content += `${lesson.briefing || "No intel available."}\n\n`;
         content += `[ MISSION CONFIGURATION ]\n`;
         if (H) content += R(0, KC.setupHelp.HOWTO_ROW) + '\n';
-        content += R(H + 0, `Quadrant:    ${region ? region.name : "N/A"}`) + '\n';
+        content += R(H + 0, `Quadrant:    ${region ? region.name : "N/A"}${KC.gates.setIsOld(lesson.id, rMode) ? ` (${KC.gates.OLD_NOTE})` : ""}`) + '\n';
         content += R(H + 1, `Hand Mode:   ${handLabel}`)                      + '\n';
         content += R(H + 2, `Difficulty:  ${diffName}`)                       + '\n';
         content += R(H + 3, `Length:      ${lenLabel}`)                       + '\n';
@@ -301,7 +303,8 @@ KC.mission = {
         content += R(startRow, `[ START MISSION ]`) + '\n';
         // v3.27.1: Build row labels/values
         const rowLabels = ["Quadrant", "Hand Mode", "Difficulty", "Length", "Tactical Voice"];
-        const rowValues = [region ? region.name : "N/A", handLabel, diffName, lenLabel, voiceLabel];
+        const oldSet = KC.gates.setIsOld(lesson.id, rMode) ? `, ${KC.gates.OLD_NOTE}` : "";   // v3.169.0
+        const rowValues = [(region ? region.name : "N/A") + oldSet, handLabel, diffName, lenLabel, voiceLabel];
         if (hasSpecialRow) {
             const parts = specialLabel.split(':');
             rowLabels.push(parts[0].trim());
@@ -433,12 +436,12 @@ KC.mission = {
         const lesson = KC.state.activeLesson;
         const currentRegions = this.getRegions(lesson);
         
-        let current = KC.state.missionParams.regionMode || 0;
-        current += dir;
-        
-        // Safe bounded navigation
-        if (current < 0) current = currentRegions.length - 1;
-        if (current >= currentRegions.length) current = 0;
+        // v3.169.0: only the sets of the decks reached so far.
+        const open = KC.gates.openSets(lesson.id);
+        const list = open.length ? open : currentRegions.map((r, i) => i);
+        const at = list.indexOf(KC.state.missionParams.regionMode || 0);
+        const place = (at + dir + list.length) % list.length;
+        const current = list[place];
         
         KC.state.missionParams.regionMode = current;
         
@@ -449,7 +452,9 @@ KC.mission = {
         this.renderMissionStart(KC.state.activeLesson, true);
         
         const regionName = currentRegions[current].name;
-        this._say(`Target Zone: ${regionName}, ${current + 1} of ${currentRegions.length}`);
+        const old = KC.gates.setIsOld(lesson.id, current) ? `, ${KC.gates.OLD_NOTE}` : "";
+        const more = list.length === 1 ? ". More open as you climb the ship" : "";
+        this._say(`Target Zone: ${regionName}${old}, ${place + 1} of ${list.length}${more}`);
     },
 
     changeMissionLength: function(dir) {
@@ -961,13 +966,6 @@ KC.mission = {
         } else {
              this.renderMissionStart(KC.state.activeLesson);
         }
-    },
-    
-    getMissionRewardEstimate: function(missionID) {
-        if (missionID === "D00-MISSION-RACE") return "from 50 Data Blocks";
-        if (missionID === "D00-MISSION-REFLEX") return "from 10 Data Blocks";
-        if (missionID === "ARC-STREAM-01") return "from 10 Data Blocks";
-        return "from 10 Data Blocks"; 
     },
     
     // v3.155.0: Escape can cancel it, so every step checks its own number.

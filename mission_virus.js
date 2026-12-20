@@ -1313,9 +1313,10 @@ if (KC.hub) Object.assign(KC.hub, {
             return;
         }
         const talk = this.virusRows[this.virusIndex] === "talk";
-        if (!talk && (this.virusTalkNeeded() || !this.bossOpen(3))) {
+        if (!talk && !this.virusTalkNeeded() && !this.bossOpen(3)) { KC.gates.unlockFromSetup(3); return; }
+        if (!talk && this.virusTalkNeeded()) {
             if (KC.audio && KC.audio.playSound) KC.audio.playSound('error');
-            KC.mission.virus._say(this.virusTalkNeeded() ? "Locked. Talk to Doctor Didja first." : this.bossLockText(3));
+            KC.mission.virus._say("Locked. Talk to Doctor Didja first.");
             return;
         }
         if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro();

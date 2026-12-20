@@ -381,7 +381,7 @@ KC.handlers.race = {
             id: lesson.id || "D00-MISSION-RACE", name: "Keyboard Commander race",
             level: (KC.state.missionParams || {}).difficulty, keySet: KC.mission.regionName(),
             keys: this.totalKeys, errors: this.errors, wpm: wpm, durationMs: durationMs,
-            result: aborted ? "left" : "finished"
+            result: aborted ? "left" : "finished", won: this.playerScore > this.ckScore
         });
         rewardLog.push(pay.line);
 

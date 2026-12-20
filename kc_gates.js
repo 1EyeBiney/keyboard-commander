@@ -1,0 +1,212 @@
+/* kc_gates.js - v3.169.0
+ *
+ * Release gates (Brian, 2026-12-19; docs/story/release_gates_and_pay_plan.md):
+ *   - every deck boss costs KC.economy.TABLE.BOSS_PRICE Data Blocks, once; the
+ *     talk before it is still needed. The Final Exam is never for sale.
+ *   - beating a boss opens the elevator to the next deck.
+ *   - each deck's key sets open with that deck; sets and special missions from
+ *     a lower deck pay a quarter (KC.economy).
+ *   - the Arcade shows the special missions and bosses of the decks reached.
+ * The test profiles test1 and BRIAN (KC.hub.bossDev) have all of it open. They
+ * are paid by the deck they stand on, so prices can be tried on any deck.
+ *
+ * profile.highest_deck = the highest deck ever visited.
+ * profile.boss_bribes  = { deck: true } for a boss that is paid for.
+ */
+
+KC.gates = {
+
+    // New key sets on each deck, as places in KC.mission.regionsComprehensive,
+    // regionsRace and regionsLaunch.
+    SETS: {
+        standard: [[0], [1], [2, 4, 7], [3], [5, 6], [8, 9]],
+        race:     [[0], [1, 2], [3, 4], [5], [6], []],
+        launch:   [[], [], [0, 1, 2], [3], [4, 5, 6], []]
+    },
+    // The deck of each mission that has no key sets.
+    MISSION_DECK: { "D01-MISSION-ACOUSTIC": 1, "D02-ENGINE": 2, "D03-SHIFT": 3, "D04-INTERCEPT": 4 },
+
+    _kind: function(id) {
+        return id === "D00-MISSION-RACE" ? "race" : id === "D00-MISSION-LAUNCH" ? "launch"
+             : (id === "D00-MISSION-REFLEX" || id === "ARC-STREAM-01") ? "standard" : null;
+    },
+    _regions: function(id) {
+        const m = KC.mission;
+        return { race: m.regionsRace, launch: m.regionsLaunch, standard: m.regionsComprehensive }[this._kind(id)] || [];
+    },
+
+    /* --- Decks --- */
+
+    highest: function() {
+        const p = KC.state.profile || {};
+        return Math.max(p.highest_deck || 0, KC.hub.currentDeckID());
+    },
+    // The deck whose missions pay in full.
+    payDeck: function() {
+        return KC.hub.bossDev() ? KC.hub.currentDeckID() : this.highest();
+    },
+    deckOpen: function(d) {
+        return d <= this.highest() || KC.hub.bossBeaten(d - 1) || KC.hub.bossDev();
+    },
+    // The deck's missions are known: its Arcade rows and key sets are open.
+    reached: function(d) { return d <= this.highest() || KC.hub.bossDev(); },
+    visit: function(d) {
+        const p = KC.state.profile;
+        if (p) p.highest_deck = Math.max(p.highest_deck || 0, d);
+    },
+
+    /* --- Key sets --- */
+
+    // The deck a key set opens on; set is its name or its place in the list.
+    setDeck: function(id, set) {
+        const kind = this._kind(id);
+        if (!kind) return 0;
+        const i = typeof set === "number" ? set : this._regions(id).findIndex(r => r.name === set);
+        return Math.max(0, this.SETS[kind].findIndex(list => list.includes(i)));
+    },
+    // Places of the sets this player may choose.
+    openSets: function(id) {
+        return this._regions(id).map((r, i) => i).filter(i => this.reached(this.setDeck(id, i)));
+    },
+    // A locked or unknown set falls back to the first open one.
+    fitSet: function(lesson, params) {
+        if (!lesson || !params || !this._kind(lesson.id)) return;
+        const open = this.openSets(lesson.id);
+        if (open.length && !open.includes(params.regionMode || 0)) params.regionMode = open[0];
+    },
+    setIsOld: function(id, set) {
+        return !!this._kind(id) && this.setDeck(id, set) < this.payDeck();
+    },
+    runIsOld: function(info) {
+        if (this._kind(info.id)) return this.setIsOld(info.id, info.keySet);
+        const d = this.MISSION_DECK[info.id];
+        return d !== undefined && d < this.payDeck();
+    },
+    OLD_NOTE: "from an earlier deck, pays a quarter",
+
+    /* --- Older profiles --- */
+
+    // Once for each profile from before v3.169.0: nothing that was open closes.
+    migrate: function(p) {
+        if (p.gates_version === 1) return;
+        const recs = p.mission_records || {};
+        const seen = Object.keys(p.scenes_seen || {}).filter(id => p.scenes_seen[id])
+            .map(id => /^(?:ride|hub)_(\d)$/.exec(id)).filter(Boolean).map(m => Number(m[1]));
+        const here = GAME_DATA.hubs[p.currentDeck] ? p.currentDeck : 0;
+        p.highest_deck = Math.max(p.highest_deck || 0, here, ...seen);
+        const home = p.home_row_clears || {};
+        const cleared = (id) => (recs[id] || {}).cleared || {};
+        const shift = cleared("D03-SHIFT"), soup = cleared("D04-INTERCEPT");
+        const met = [
+            this.STANDARD_IDS.every(id => (home[id] || 0) >= 2),
+            ((recs["D01-MISSION-ACOUSTIC"] || {}).completions || 0) >= 3,
+            (p.number_code_runs || 0) >= 3 && Object.keys((recs["D02-ENGINE"] || {}).tuned || {}).length > 0,
+            !!shift.letters && !!shift.names,
+            !!soup.punct && !!soup.shift
+        ];
+        p.boss_bribes = p.boss_bribes || {};
+        met.forEach((yes, d) => { if (yes) p.boss_bribes[d] = true; });
+        p.gates_version = 1;
+    },
+    STANDARD_IDS: ["D00-MISSION-REFLEX", "D00-MISSION-RACE", "ARC-STREAM-01"],
+
+    /* --- Paying for a boss --- */
+
+    price: function() { return KC.economy.TABLE.BOSS_PRICE; },
+    bossName: function(d) { return ((GAME_DATA.deck_goals || {})[d] || {}).boss.replace(/, in Crew Comms$/, ""); },
+    forSale: function(d) { return d < 5 && !KC.hub.bossOpen(d); },
+    // How many Data Blocks are missing for this deck's boss.
+    short: function(d) { return Math.max(0, this.price() - KC.economy.balance()); },
+
+    SETUPS: { 0: "enterIncinSetup", 1: "enterCommsSetup", 2: "enterCoreSetup", 3: "enterVirusSetup", 4: "enterAdvanceSetup" },
+
+    // What pays best on this deck, for a player who is short.
+    bestPay: function(d) {
+        const T = KC.economy.TABLE, p = KC.state.profile || {}, won = p.first_wins || {};
+        const acc = T.accuracy[0][1];
+        if (d === 0) {
+            const names = { "D00-MISSION-REFLEX": "System Override", "D00-MISSION-RACE": "Keyboard Commander", "ARC-STREAM-01": "Data Dump" };
+            const left = this.STANDARD_IDS.filter(id => !Object.keys(won).some(k => k.indexOf(id + "|") === 0)).map(id => names[id]);
+            if (left.length) return `Best pay on this deck: your first clean win pays ${T.standard.firstWin} extra in ${KC.call.list(left)}. A clean win is Medium length or longer, with ${T.cleanWin} percent accuracy or better.`;
+            return "Best pay on this deck: long runs, with clean typing.";
+        }
+        const names = { 1: ["Acoustic Analysis"], 2: ["Launch Codes", "Engine Tuning"], 3: ["Shift Change"], 4: ["Interception"] }[d] || [];
+        return `Best pay on this deck: ${KC.call.list(names)}. Each run pays ${T.special.finish} to ${T.special.finish + acc}, and the first win on each ${d === 2 ? "key set or level" : "level"} pays ${T.special.firstWin} extra.`;
+    },
+
+    unlockLines: function(d) {
+        const name = this.bossName(d), price = this.price(), have = KC.economy.balance(), left = have - price;
+        const g = GAME_DATA.deck_goals[d];
+        if (left < 0) {
+            return [
+                `${name} costs ${price} Data Blocks. You have ${have}, so you need ${-left} more.`,
+                this.bestPay(d),
+                `You pay once, and then the boss stays open. The Data Blocks go to ${g.bribeTo}.`
+            ];
+        }
+        const next = d < 4
+            ? (left >= price ? `That is also enough for the next deck's boss, which costs ${price}.`
+                             : `The next deck's boss also costs ${price}, so you would need ${price - left} more.`)
+            : "This is the last boss you pay for. The Final Exam is not for sale.";
+        return [
+            `You have ${have} Data Blocks. ${name} costs ${price} and leaves you ${left}.`,
+            next,
+            `You pay once, and then the boss stays open. The Data Blocks go to ${g.bribeTo}.`
+        ];
+    },
+
+    // back: where Escape goes, and where the player lands after paying.
+    openUnlock: function(d, back) {
+        const can = this.short(d) === 0;
+        const exit = can ? "Press Enter to pay, or Escape to go back." : "Press Escape to go back.";
+        const lines = this.unlockLines(d).concat(exit);
+        KC.hub.openLineReader(`UNLOCK ${this.bossName(d).toUpperCase()}`, lines,
+            `Locked. ${lines[0]} ${lines[1]} ${can ? "Press Enter to pay" : "Down Arrow reads more"}, or Escape to go back.`);
+        const r = KC.state.lineReader;
+        r.footer = can ? "Up/Down: Read | Enter: Pay | Esc: Back" : "Up/Down: Read | Esc: Back";
+        r.onEscape = back;
+        r.onEnter = () => this._pay(d, back);
+        KC.hub.renderLineReader();
+    },
+
+    _pay: function(d, back) {
+        const r = KC.state.lineReader, name = this.bossName(d), price = this.price();
+        if (this.short(d) > 0) {
+            if (KC.audio.playSound) KC.audio.playSound('error');
+            KC.core.announce(`You need ${this.short(d)} more Data Blocks.`);
+            return;
+        }
+        if (!r.armed) {
+            r.armed = true;
+            KC.core.announce(`Pay ${price} Data Blocks for ${name}? Press Enter again to pay, or Escape to keep them.`);
+            return;
+        }
+        const p = KC.state.profile;
+        p.wallet.data_blocks = KC.economy.balance() - price;
+        p.boss_bribes = p.boss_bribes || {};
+        p.boss_bribes[d] = true;
+        KC.core.saveProgress();
+        if (KC.audio.playSound) KC.audio.playSound('success');
+        KC.core.announceWithNext(`Paid. ${name} is open. You have ${p.wallet.data_blocks} Data Blocks left.`);
+        back();
+    },
+
+    // Enter on a locked boss, from its own setup screen.
+    unlockFromSetup: function(d) {
+        if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro();
+        this.openUnlock(d, () => KC.hub[this.SETUPS[d]](true));
+    },
+
+    /* --- Arcade --- */
+
+    // Deck of each Arcade row; a station waits for The Final Exam.
+    arcadeOpen: function(item) {
+        const dev = KC.hub.bossDev();
+        if (item.type === "shortcut_test") return dev || /bot/i.test((KC.state.profile || {}).name || "");
+        if (item.station || item.type === "safari_exam") return dev || KC.hub.bossBeaten(5);
+        return this.reached(item.deck || 0);
+    },
+    arcade: function() {
+        return GAME_DATA.arcade.map(dept => Object.assign({}, dept, { items: dept.items.filter(i => this.arcadeOpen(i)) }));
+    }
+};

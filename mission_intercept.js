@@ -1166,7 +1166,7 @@ Object.assign(KC.hub, {
         "Levels. Level 1, Warning shots, is plain punctuation with no Shift: semicolon, comma, period, slash, single quote, dash, equals and the brackets. Level 2, Shift fire, is the Shift symbols, starting with the number row. On both, new keys join as the wave goes on.",
         "Level 3, Overwrite. Each drone carries a short word with a symbol, such as bye exclamation point, or colon close parenthesis. Type all of it. Only the symbols are judged: a wrong, extra or missing letter is never a miss. A wrong symbol is a miss, and you try that symbol again. Backspace starts the word again. Shift Tab or Up Arrow spells the word.",
         "Voices. Snippy runs the fight. Belle or Amelia names the symbols, says where the keys are and reads the radar, set by Target voice. Your score, results and the menus come from your screen reader. Screen reader in Target voice makes it all screen reader.",
-        "Your results. Drones splatted, upgrades installed, symbol accuracy, fastest and average splat, best streak and the symbols you missed most. Finishing pays 10 Data Blocks, plus more for typing a lot, for 90 percent accuracy or better, for a new personal best and for your first clear. Each wave is saved in History, row 6."
+        "Your results. Drones splatted, upgrades installed, symbol accuracy, fastest and average splat, best streak and the symbols you missed most. Finishing pays 20 Data Blocks, plus more for 90 percent accuracy or better, for a new personal best and for your first clear. Each wave is saved in History, row 6."
     ],
 
     icSettings: function() {

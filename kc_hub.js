@@ -189,7 +189,7 @@ KC.hub = {
                 ["hub0_1", "Amelia: Welcome to the Garbage Deck, cadet. This is the deck hub, your home base down here. The Up and Down arrows move through the menu, and Enter picks a row."],
                 ["hub0_2", "Amelia: The first three rows are your everyday training: System Override, Keyboard Commander and Data Dump. Every round you finish earns Data Blocks."],
                 ["hub0_3", "Amelia: The Earth Archive is for brand new typists, still learning where the keys are. No timer, no pressure. You hear a sound from old Earth, and you spell what you hear."],
-                ["hub0_4", "Amelia: The Incinerator is this deck's boss. It stays locked until you've finished each of those three training missions twice, on the home row, at Medium length or longer. Or until you bribe Snippy. She accepts Data Blocks."],
+                ["hub0_4", "Amelia: The Incinerator is this deck's boss, and it's locked. Snippy will open it for a pile of Data Blocks. Pay her once, and it stays open. And yes, cadet, it's a bribe. She prefers processing fee."],
                 ["hub0_5", "Amelia: And if you're ever stuck, Call Commander Keyboard. He'll grumble, but he'll tell you what's left to do on this deck."],
                 ["hub0_6", "Amelia: That's the tour. Press Enter, and the deck is yours."]
             ]
@@ -235,10 +235,10 @@ KC.hub = {
 
     // v3.118.0: rows every deck hub shares, after the deck's own rows.
     hubCommonRows: [
-        { label: "Deck status", type: "deck_status", desc: "What is done and what is left before this deck's boss, and the bribe price." },
-        { label: "Call Commander Keyboard (not built yet)", type: "not_built", desc: "A crackly call to Commander Keyboard: he grumbles and tells you what you still need on this deck. Not built yet." },
-        { label: "Elevator", type: "elevator", desc: "Ride to another deck. Every deck is open for now." },
-        { label: "Arcade", type: "arcade", desc: "Access specialized typing drills and alternate missions." },
+        { label: "Deck status", type: "deck_status", desc: "What is done and what is left before this deck's boss, and what it costs to open it." },
+        { label: "Call Commander Keyboard", type: "call_ck", desc: "A crackly call to Commander Keyboard. He grumbles, and tells you what you still need on this deck." },
+        { label: "Elevator", type: "elevator", desc: "Ride to another deck. Beating a deck's boss opens the next deck up." },
+        { label: "Arcade", type: "arcade", desc: "The special missions and bosses from every deck you have reached. It fills up as you climb the ship." },
         { label: "Archive", type: "archive", desc: "Review your career stats, old story logs, and mission briefings." },
         { label: "Data Cache", type: "cache", desc: "Check your digital wallet and currency balances." },
         { label: "Sound and Sight Settings", type: "settings", desc: "Adjust themes, text size, and ambient music." },
@@ -279,10 +279,8 @@ KC.hub = {
     },
 
     /* --- Boss locks (v3.123.0, Brian 2026-12-16) ---
-     * A built boss opens when its deck's special mission goal is done, or the
-     * bribe is paid from the Deck status row, or it was already beaten. The
-     * talk before it is still needed. BRIAN and the dev unlock skip the lock.
-     * The Elevator and every other row stay open. */
+     * v3.169.0: a boss opens when it is paid for (kc_gates.js), and stays open.
+     * The talk before it is still needed. BRIAN and the dev unlock skip the lock. */
     bossDev: function() {
         const p = KC.state.profile;
         return !!(p && (p.devUnlockAll || p.name === "BRIAN")) || this.noGates();
@@ -303,17 +301,6 @@ KC.hub = {
         if (deckID === 5) return (recs["D05-FINAL"] || {}).commander === true;
         return false;
     },
-    bossGoalMet: function(deckID) {
-        const recs = (KC.state.profile && KC.state.profile.mission_records) || {};
-        const E = KC.economy;
-        if (deckID === 0) return this.HOME_ROW_GOAL.every(m => this.homeRowClears(m.id) >= this.HOME_ROW_NEEDED);
-        if (deckID === 1) return ((recs["D01-MISSION-ACOUSTIC"] || {}).completions || 0) >= 3;
-        if (deckID === 2) return this.numberCodeRuns() >= 3 && this.engineTuned();
-        if (deckID === 3) { const c = (recs["D03-SHIFT"] || {}).cleared || {}; return !!c.letters && !!c.names; }   // v3.149.0
-        if (deckID === 4) { const c = (recs["D04-INTERCEPT"] || {}).cleared || {}; return !!c.punct && !!c.shift; }   // v3.151.0
-        if (deckID === 5) return this.typingPassed();        // v3.158.0
-        return false;
-    },
     // v3.158.0 (Brian): The Final Exam needs a real pass: 25 words per minute at
     // 85 percent on Level 2 or 3, whatever targets the player set. Older passes
     // are found in the saved history.
@@ -324,48 +311,16 @@ KC.hub = {
         const r = ((KC.state.profile && KC.state.profile.mission_records) || {})["D00-TYPETEST"] || {};
         return r.certified === true || (Array.isArray(r.history) && r.history.some(h => this.isRealPass(h)));
     },
-    // v3.127.0 (Brian): the Garbage Deck boss opens after each standard game is
-    // finished twice on a Home Row key set, Medium length or longer. The Earth
-    // Archive no longer counts: it is for players still learning the keys.
-    HOME_ROW_GOAL: [
-        { id: "D00-MISSION-REFLEX", name: "System Override" },
-        { id: "D00-MISSION-RACE",   name: "Keyboard Commander" },
-        { id: "ARC-STREAM-01",      name: "Data Dump" }
-    ],
-    HOME_ROW_NEEDED: 2,
-    homeRowClears: function(id) {
-        const p = KC.state.profile;
-        return (p && p.home_row_clears && p.home_row_clears[id]) || 0;
-    },
-
-    // v3.146.0 (Brian): the Engineering Deck goal. Only Launch Codes runs on a
-    // number zone (Number Row or Numpad) count, plus one Engine Tuning level
-    // fully tuned. KC.economy.pay counts profile.number_code_runs.
-    numberCodeRuns: function() {
-        const p = KC.state.profile;
-        return (p && p.number_code_runs) || 0;
-    },
-    engineTuned: function() {
-        const recs = (KC.state.profile && KC.state.profile.mission_records) || {};
-        return Object.keys(((recs["D02-ENGINE"] || {}).tuned) || {}).length > 0;
-    },
-
     bossBribed: function(deckID) {
         const p = KC.state.profile;
         return !!(p && p.boss_bribes && p.boss_bribes[deckID]);
     },
     bossOpen: function(deckID) {
-        return this.bossDev() || this.bossBeaten(deckID) || this.bossBribed(deckID) || this.bossGoalMet(deckID);
+        return this.bossDev() || this.bossBeaten(deckID) || this.bossBribed(deckID) || (deckID === 5 && this.typingPassed());
     },
     bossLockText: function(deckID) {
-        if (deckID === 5) return "Locked. To open it, pass Typing Certification at 25 words per minute and 85 percent accuracy, on Level 2 or Level 3.";
-        const g = (GAME_DATA.deck_goals || {})[deckID] || {};
-        const goal = deckID === 0 ? "finish System Override, Keyboard Commander and Data Dump twice each, on the Home Row, Medium length or longer"
-                   : deckID === 1 ? "finish 3 rounds of Acoustic Analysis"
-                   : deckID === 2 ? "finish 3 Launch Codes runs on the Number Row or Numpad, and fully tune one Engine Tuning level"
-                   : deckID === 3 ? "clear Shift Change Level 1 and Level 2"
-                   : deckID === 4 ? "clear Interception Level 1 and Level 2" : "finish the special mission goal";
-        return `Locked. To open it, ${goal}, or pay a bribe of ${g.bribe} Data Blocks from the Deck status row.`;
+        if (deckID === 5) return "Locked. To open it, pass Typing Certification at 25 words per minute and 85 percent accuracy, on Level 2 or Level 3";
+        return `Locked. It costs ${KC.gates.price()} Data Blocks, once. Press Enter to see what you have`;
     },
 
     // v3.118.0: open a mission row from a deck hub or the Arcade. Returns
@@ -395,8 +350,7 @@ KC.hub = {
     },
 
     // --- ELEVATOR (v3.118.0) ---
-    // No gates and no ride time yet: pick a deck and arrive. First-arrival cut
-    // scenes will hook in here (travelToDeck) once the scene player exists.
+    // v3.169.0: a deck opens once the boss below it is beaten; down is always open.
     enterElevator: function() {
         KC.state.status = "ELEVATOR";
         if (KC.input && KC.input.flush) KC.input.flush();
@@ -423,13 +377,13 @@ KC.hub = {
         let speech = "";
         decks.forEach((d, i) => {
             const marker = (i === KC.state.elevatorIndex) ? "> " : "  ";
-            const label = `Deck ${d}: ${this.deckSpokenName(d)}${d === here ? " (you are here)" : ""}`;
+            const label = `Deck ${d}: ${this.deckSpokenName(d)}${d === here ? " (you are here)" : KC.gates.deckOpen(d) ? "" : " (locked)"}`;
             content += marker + label + "\n";
             if (i === KC.state.elevatorIndex) speech = `${label}, ${i + 1} of ${decks.length}.`;
         });
         content += "\n[Up/Down: Choose a deck | Enter: Ride | Escape: Back to the deck hub]";
         KC.els.displayText.textContent = content;
-        KC.els.statusBar.textContent = "Elevator | Every deck open";
+        KC.els.statusBar.textContent = `Elevator | ${decks.filter(d => KC.gates.deckOpen(d)).length} of ${decks.length} decks open`;
         if (isEntering) speech = "Elevator. Choose a deck with Up and Down, Enter to ride, Escape to go back. " + speech;
         setTimeout(() => KC.core.announce(speech), 100);
     },
@@ -448,12 +402,18 @@ KC.hub = {
             KC.core.announce(`You are already on the ${this.deckSpokenName(target)}.`);
             return;
         }
+        if (!KC.gates.deckOpen(target)) {
+            if (KC.audio.playSound) KC.audio.playSound('error');
+            KC.core.announce(`The ${this.deckSpokenName(target)} is locked. Beat ${KC.gates.bossName(target - 1)} on the ${this.deckSpokenName(target - 1)} to open it.`);
+            return;
+        }
         this.travelToDeck(target);
     },
 
     travelToDeck: function(deckID) {
         if (!GAME_DATA.hubs[deckID]) return;
         KC.state.profile.currentDeck = deckID;
+        KC.gates.visit(deckID);
         KC.state.menuSelection = 0;
         KC.core.saveProgress();
         if (KC.audio && KC.audio.playSynth) KC.audio.playSynth(57); else if (KC.audio.playSound) KC.audio.playSound('success');
@@ -516,7 +476,7 @@ KC.hub = {
                 }
 
                 if (item.type === "mission") {
-                    const est = KC.mission.getMissionRewardEstimate(item.target_id);
+                    const est = KC.economy.estimate(item.target_id);
                     announcement += ` Reward ${est}.`;
                     KC.els.statusBar.textContent = `${item.label} | Est. Reward: ${est}`;
                 } else {
@@ -662,7 +622,7 @@ KC.hub = {
     },
 
     renderArcade: function(isCategoryChange = false) {
-        const depts = GAME_DATA.arcade;
+        const depts = KC.gates.arcade();
         if (KC.state.arcade.tab >= depts.length) KC.state.arcade.tab = 0;
         if (KC.state.arcade.tab < 0) KC.state.arcade.tab = depts.length - 1;
         
@@ -675,7 +635,7 @@ KC.hub = {
 
         currentDept.items.forEach((item, i) => {
             const marker = (i === KC.state.arcade.index) ? "> " : "  ";
-            content += `${marker}${item.name} (Reward: ${item.reward_est})\n`;
+            content += `${marker}${item.name} (Reward: ${KC.economy.estimate(item.target_id)})\n`;
             if (i === KC.state.arcade.index) activeItem = item;
         });
         
@@ -684,13 +644,13 @@ KC.hub = {
         this.showHubImage(null, activeItem);   // v3.142.0
 
         let audioPrompt = "";
-        if (isCategoryChange) audioPrompt += `Category: ${currentDept.name}. `;
-        audioPrompt += `${activeItem.name}. Reward ${activeItem.reward_est}.`;
+        if (isCategoryChange) audioPrompt += `Category: ${currentDept.name}. ${currentDept.items.length < 3 ? "More missions arrive here as you climb the ship. " : ""}`;
+        audioPrompt += `${activeItem.name}. Reward ${KC.economy.estimate(activeItem.target_id)}.`;
         KC.core.announce(audioPrompt);
     },
 
     processArcadeSelection: function() {
-        const dept = GAME_DATA.arcade[KC.state.arcade.tab];
+        const dept = KC.gates.arcade()[KC.state.arcade.tab];
         const item = dept.items[KC.state.arcade.index];
         // v3.118.0: shared with the deck hubs (openMissionItem).
         if (!this.openMissionItem(item)) KC.mission.loadLesson(item.target_id);
@@ -1130,8 +1090,7 @@ KC.hub = {
             return;
         }
         if (conv.kind === "boss" && !this.bossOpen(1)) {
-            if (KC.audio && KC.audio.playSound) KC.audio.playSound('error');
-            KC.mission.comms._say(this.bossLockText(1));
+            KC.gates.unlockFromSetup(1);
             return;
         }
         if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro();
@@ -1276,8 +1235,7 @@ KC.hub = {
             return;
         }
         if (!this.bossOpen(0)) {
-            if (KC.audio && KC.audio.playSound) KC.audio.playSound('error');
-            KC.mission.incinerator._say(this.bossLockText(0));
+            KC.gates.unlockFromSetup(0);
             return;
         }
         if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro();
@@ -1425,8 +1383,7 @@ KC.hub = {
             return;
         }
         if (!this.bossOpen(2)) {
-            if (KC.audio && KC.audio.playSound) KC.audio.playSound('error');
-            KC.mission.core._say(this.bossLockText(2));
+            KC.gates.unlockFromSetup(2);
             return;
         }
         if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro();
@@ -1767,17 +1724,21 @@ KC.hub = {
     // are earned and what they are for. Shops and the other currencies are retired.
     renderDataCache: function(isEntering = false) {
         const bal = KC.economy.balance();
-        const goals = GAME_DATA.deck_goals || {};
+        const T = KC.economy.TABLE, d = this.currentDeckID();
         const lines = [
             `Data Blocks: ${bal}.`,
-            `Earn them by finishing missions: 10 for finishing, up to 10 more for the keys you type, 5, 10 or 15 for accuracy of 90, 95 or 100 percent, 5 for a new personal best, and 10 the first time you clear a level. Nothing is ever taken away.`,
-            `What they are for: every deck has a boss guarding the elevator. Clear the deck's special mission goal, or pay a bribe in Data Blocks to get past.`
+            `What they are for: every deck has a boss guarding the elevator. Each boss costs ${T.BOSS_PRICE} Data Blocks, once, and then it stays open.`,
+            "The Final Exam on the Bridge is not for sale. Pass Commander Keyboard's typing test.",
+            `The everyday training, System Override, Keyboard Commander and Data Dump: ${T.standard.finish} for finishing, and 5, 10 or 15 more for accuracy of 90, 95 or 100 percent.`,
+            "Speed pays 5, 10 or 15 more. In Keyboard Commander, win the race at Veteran, Elite or Commander. In Data Dump, last to the end at Hard, Elite or Commander. In System Override, be quick on every key.",
+            "Length matters there too. Short pays half, Medium pays in full, and Long pays one and a half times.",
+            `Special missions: ${T.special.finish} for finishing, 5, 10 or 15 more for accuracy, and ${T.special.firstWin} more for your first win on each level.`,
+            `Your first talk with each crew member pays ${T.talk.first}. A boss pays ${T.boss.finish} or more each time you beat it, and ${T.boss.firstWin} extra the first time.`,
+            `A new personal best pays ${T.personalBest} more.`,
+            "Keys and special missions from a deck below the highest one you have reached pay a quarter. First wins always pay in full.",
+            "To be paid, finish the run with at least half of the keys right. Nothing is ever taken away."
         ];
-        Object.keys(goals).forEach(d => {
-            const g = goals[d];
-            if (g.bribe) lines.push(`${this.deckSpokenName(Number(d))}: ${g.boss}, bribe ${g.bribe} Data Blocks.`);
-        });
-        lines.push("The Bridge's Final Exam cannot be bribed. Pass Commander Keyboard's typing test.");
+        if (KC.gates.forSale(d)) lines.splice(1, 0, KC.gates.short(d) ? `You need ${KC.gates.short(d)} more to open ${KC.gates.bossName(d)}.` : `That is enough to open ${KC.gates.bossName(d)}.`);
         this.openLineReader("DATA CACHE", lines, isEntering ? `Data Cache. You have ${bal} Data Blocks. Up and Down read more, Escape returns to the deck hub.` : null);
     },
 
@@ -1786,96 +1747,39 @@ KC.hub = {
         const deckID = this.currentDeckID();
         const lines = this.deckStatusLines(deckID);
         this.openLineReader("DECK STATUS", lines, speech || `${lines[0]} ${lines[1] || ""} Up and Down read more, Escape returns to the deck hub.`);
-        KC.state.lineReader.onEnter = () => this.bribeEnter(deckID);
-    },
-
-    // Enter on Deck status: pay the boss bribe, with a second Enter to confirm.
-    bribeEnter: function(deckID) {
-        const g = (GAME_DATA.deck_goals || {})[deckID] || {};
-        const r = KC.state.lineReader;
-        if (!g.bribe || g.notBuilt || this.bossOpen(deckID)) { KC.core.announce("Nothing to pay for here."); return; }
-        const have = KC.economy.balance();
-        if (have < g.bribe) {
-            if (KC.audio.playSound) KC.audio.playSound('error');
-            KC.core.announce(`The bribe is ${g.bribe} Data Blocks and you have ${have}. Keep training with the standard three to earn more.`);
-            return;
-        }
-        if (!r.bribeArmed) {
-            r.bribeArmed = true;
-            KC.core.announce(`Pay ${g.bribe} Data Blocks to ${g.bribeTo}? Press Enter again to pay, or Escape to keep them.`);
-            return;
-        }
-        const p = KC.state.profile;
-        p.wallet.data_blocks = have - g.bribe;
-        if (!p.boss_bribes) p.boss_bribes = {};
-        p.boss_bribes[deckID] = true;
-        KC.core.saveProgress();
-        if (KC.audio.playSound) KC.audio.playSound('success');
-        this.enterDeckStatus(`Paid. ${g.boss.replace(/, in Crew Comms$/, "")} is open. You have ${p.wallet.data_blocks} Data Blocks left.`);
+        KC.state.lineReader.onEnter = () => {
+            if (KC.gates.forSale(deckID)) KC.gates.openUnlock(deckID, () => this.enterDeckStatus());
+            else KC.core.announce("Nothing to pay for here.");
+        };
     },
 
     deckStatusLines: function(deckID) {
         const g = (GAME_DATA.deck_goals || {})[deckID];
         const name = this.deckSpokenName(deckID);
         if (!g) return [`${name} status. Nothing to report.`];
-        const p = KC.state.profile || {};
-        const recs = p.mission_records || {};
-        const E = KC.economy;
+        const recs = (KC.state.profile || {}).mission_records || {};
         const yes = (b) => b ? "done" : "not yet";
-        const lines = [`${name} status. Boss: ${g.boss}${g.notBuilt ? ", not built yet" : ""}.`];
-        let beaten = false, talkLines = [], goalLines = [];
-        if (deckID === 0) {
-            const r = recs["D00-INCINERATOR"] || {};
-            beaten = r.access_card === true;
-            talkLines.push(`Talk to Snippy in Crew Comms: ${yes(r.talked && r.talked.snippy)}.`);
-            goalLines.push("Finish each training mission twice on the Home Row, Medium length or longer.");
-            this.HOME_ROW_GOAL.forEach(m => goalLines.push(`${m.name}: ${Math.min(this.HOME_ROW_NEEDED, this.homeRowClears(m.id))} of ${this.HOME_ROW_NEEDED}.`));
-        } else if (deckID === 1) {
-            const r = recs["D01-COMMS"] || {};
-            beaten = r.badge === true;
-            const t = r.talked || {};
-            talkLines.push(`Talk to Junie in Crew Comms: ${yes(t.junie)}. Talk to Jerry: ${yes(t.jerry)}.`);
-            const n = Math.min(3, (recs["D01-MISSION-ACOUSTIC"] || {}).completions || 0);
-            goalLines.push(`Acoustic Analysis rounds finished: ${n} of 3.`);
-        } else if (deckID === 2) {
-            const r = recs["D02-CORE"] || {};
-            beaten = r.core_stability === true;
-            talkLines.push(`Talk to V-Ger: ${yes(r.talked && r.talked.vger)}.`);
-            const n = Math.min(3, this.numberCodeRuns());
-            goalLines.push(`Launch Codes runs finished on the Number Row or Numpad: ${n} of 3.`);
-            goalLines.push(`Engine Tuning, one level fully tuned: ${yes(this.engineTuned())}.`);
-        } else if (deckID === 3) {
-            const r = recs["D03-VIRUS"] || {};
-            beaten = r.antivirus_patch === true;
-            talkLines.push(`Talk to Doctor Didja: ${yes(r.talked && r.talked.didja)}.`);
-            const c = (recs["D03-SHIFT"] || {}).cleared || {};
-            goalLines.push(`Shift Change, Level 1 cleared: ${yes(c.letters)}. Level 2 cleared: ${yes(c.names)}.`);
-        } else if (deckID === 4) {
-            const r = recs["D04-ADVANCE"] || {};
-            beaten = r.bridge_pass === true;
-            talkLines.push(`Talk to Snippy about the battle orders: ${yes(r.talked && r.talked.orders)}.`);
-            const c = (recs["D04-INTERCEPT"] || {}).cleared || {};
-            goalLines.push(`Interception, Level 1 cleared: ${yes(c.punct)}. Level 2 cleared: ${yes(c.shift)}.`);
-        } else if (deckID === 5) {
-            beaten = this.bossBeaten(5);
-            goalLines.push(`Typing Certification, 25 words per minute at 85 percent, on Level 2 or 3: ${yes(this.typingPassed())}.`);
-        }
+        const talked = (id) => (recs[id] || {}).talked || {};
+        const beaten = this.bossBeaten(deckID), boss = KC.gates.bossName(deckID);
+        const lines = [`${name} status. Boss: ${g.boss}.`];
         if (beaten) lines.push(`Beaten. You won ${g.prize}.`);
-        talkLines.forEach(l => lines.push(l));
-        if (goalLines.length) {
-            lines.push(deckID === 5 ? "To open The Final Exam:" : "To open the boss, finish the special mission goal:");
-            goalLines.forEach(l => lines.push(l));
+        else if (deckID === 5) lines.push(`To open The Final Exam, pass Typing Certification at 25 words per minute and 85 percent, on Level 2 or 3: ${yes(this.typingPassed())}.`);
+        else if (this.bossOpen(deckID)) lines.push(`${boss} is ${this.bossBribed(deckID) ? "paid for and " : ""}open.`);
+        else {
+            const short = KC.gates.short(deckID);
+            lines.push(`${boss} costs ${KC.gates.price()} Data Blocks. You have ${KC.economy.balance()}${short ? `, so you need ${short} more` : ", and that is enough"}.`);
         }
-        const canBribe = g.bribe && !g.notBuilt && !beaten && !this.bossOpen(deckID);
-        if (g.notBuilt) {
-            if (g.bribe) lines.push(`Or pay a bribe of ${g.bribe} Data Blocks to ${g.bribeTo}, once this boss is built. You have ${E.balance()}.`);
-        } else if (beaten || this.bossOpen(deckID)) {
-            lines.push(this.bossBribed(deckID) && !beaten ? "The boss is open: you paid the bribe." : "The boss is open.");
-        } else if (g.bribe) {
-            lines.push(`Or pay a bribe of ${g.bribe} Data Blocks to ${g.bribeTo}. You have ${E.balance()}.`);
+        if (deckID === 0) lines.push(`Talk to Snippy about the Incinerator: ${yes(talked("D00-INCINERATOR").snippy)}.`);
+        if (deckID === 1) lines.push(`Talk to Junie in Crew Comms: ${yes(talked("D01-COMMS").junie)}. Talk to Jerry: ${yes(talked("D01-COMMS").jerry)}.`);
+        if (deckID === 2) lines.push(`Talk to V-Ger: ${yes(talked("D02-CORE").vger)}.`);
+        if (deckID === 3) lines.push(`Talk to Doctor Didja: ${yes(talked("D03-VIRUS").didja)}.`);
+        if (deckID === 4) lines.push(`Talk to Snippy about the battle orders: ${yes(talked("D04-ADVANCE").orders)}.`);
+        if (KC.gates.forSale(deckID)) {
+            if (KC.gates.short(deckID)) lines.push(KC.gates.bestPay(deckID));
+            lines.push("Press Enter to see the price and pay.");
         }
-        if (canBribe) lines.push(`Press Enter to pay the bribe of ${g.bribe} Data Blocks.`);
-        lines.push("The Elevator still reaches every deck for now. Only the boss is locked.");
+        if (deckID < 5) lines.push(KC.gates.deckOpen(deckID + 1) ? `The elevator to the ${this.deckSpokenName(deckID + 1)} is open.` : `Beat ${boss} to open the elevator to the ${this.deckSpokenName(deckID + 1)}.`);
+        else lines.push(beaten || this.bossDev() ? "The Bridge stations are open, in the Arcade." : "Beat The Final Exam to open the Bridge stations, in the Arcade.");
         return lines;
     },
 
@@ -1891,11 +1795,11 @@ KC.hub = {
     renderLineReader: function() {
         const r = KC.state.lineReader;
         const body = r.lines.map((l, i) => (i === r.index ? "> " : "  ") + l).join("\n");
-        KC.els.displayText.textContent = `${r.title}\n\n${body}\n\n[Up/Down: Read | Esc: Back to the deck hub]`;
+        KC.els.displayText.textContent = `${r.title}\n\n${body}\n\n[${r.footer || "Up/Down: Read | Esc: Back to the deck hub"}]`;
     },
 
     moveLineReader: function(dir) {
-        if (KC.state.lineReader) KC.state.lineReader.bribeArmed = false;
+        if (KC.state.lineReader) KC.state.lineReader.armed = false;
         const r = KC.state.lineReader;
         if (!r) return;
         r.index = Math.max(0, Math.min(r.lines.length - 1, r.index + dir));

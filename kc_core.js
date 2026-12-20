@@ -170,6 +170,10 @@ KC.core = {
             rank: "Cadet",
             currentLessonID: "D00-01",
             currentDeck: 0,
+            highest_deck: 0,        // v3.169.0: kc_gates.js
+            boss_bribes: {},
+            first_wins: {},
+            gates_version: 1,
             tutorial_done: false,   // v3.119.0: new cadets play the tutorial first
             scenes_seen: {},
             settings: { theme: "matrix", font_size: "100", bgm_style: "default", bgm_volume: 10, preferred_voice: "Belle", mission_voices: {}, archive_guide: "every", archive_home_row: true },
@@ -201,6 +205,7 @@ KC.core = {
             // (it can be replayed from the Archive's Story scenes tab).
             if (typeof KC.state.profile.tutorial_done === 'undefined') KC.state.profile.tutorial_done = true;
             if (!KC.state.profile.scenes_seen) KC.state.profile.scenes_seen = {};
+            KC.gates.migrate(KC.state.profile);        // v3.169.0: bosses and decks already open stay open
 
             // --- Migration Patch for v3.9.1 ---
             if (typeof KC.state.profile.currentLessonIndex !== 'undefined') {
@@ -223,6 +228,10 @@ KC.core = {
         KC.state.profile = {
             rank: "Cadet",
             currentDeck: 0,
+            highest_deck: 0,
+            boss_bribes: {},
+            first_wins: {},
+            gates_version: 1,
             currentLessonIndex: 0,
             wallet: { data_blocks: 0, logic_shards: 0, sync_sparks: 0, glitch: 0 },
             inventory: { patches: 0 },
