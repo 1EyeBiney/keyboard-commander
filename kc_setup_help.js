@@ -41,6 +41,10 @@ KC.setupHelp = {
         MENU_NAV: function() {
             return { id: "hub", src: null, text: null, howto: false, paused: !!(KC.audio && KC.audio.activeAudio), nav: "You are on the deck menu. Use the Up and Down arrows to move through the rows, and press Enter to choose one." };
         },
+        // v3.170.0 (Brian): the profile screen, its name entry and its delete question.
+        LOGIN:        function() { return KC.setupHelp.loginInfo(); },
+        LOGIN_INPUT:  function() { return KC.setupHelp.loginInfo(); },
+        LOGIN_DELETE: function() { return KC.setupHelp.loginInfo(); },
         ACOUSTIC_SETUP: function() { return { id: KC.hub.acousticIntroId, src: KC.hub.acousticIntroSrc, text: null, howto: true }; },
         COMMS_SETUP:    function() { return { id: KC.hub.commsIntroId,    src: KC.hub.commsIntroSrc,    text: null, howto: true }; },
         INCIN_SETUP:    function() { return { id: KC.hub.incinIntroId,    src: KC.hub.incinIntroSrc,    text: null, howto: true }; },
@@ -306,6 +310,12 @@ KC.setupHelp = {
         this.timer = setInterval(() => this.tick(), this.TICK_MS);
     },
 
+    // showNav: the reminder is also shown on screen while it stands.
+    loginInfo: function() {
+        return { id: "login", src: null, text: null, howto: false, showNav: true,
+                 paused: KC.state.status === "LOGIN" && Date.now() < KC.hub.loginHoldUntil, nav: KC.hub.loginReminder() };
+    },
+
     info: function() {
         const fn = Object.prototype.hasOwnProperty.call(this.screens, KC.state.status) ? this.screens[KC.state.status] : null;
         const info = fn ? fn() : null;
@@ -355,9 +365,10 @@ KC.setupHelp = {
     syncHint: function(info) {
         const el = this.hintEl;
         if (!el) return;
-        const show = !!(this.current && this.hasInstructions(info) && !info.paused);
+        const show = !!(this.current && info && !info.paused && (this.hasInstructions(info) || (info.showNav && this.hintMode === "prompt")));
         if (el.hidden === show) {
             el.hidden = !show;
+            if (!show && KC.core) KC.core._fitKey = null;      // room again: back to full size
             if (KC.core && KC.core.fitDisplay) KC.core.fitDisplay();
         }
         if (show && this.hintMode === "playing" && !this.isPlaying()) this.showHint(this.MSG_DEFAULT);
@@ -417,6 +428,7 @@ KC.setupHelp = {
         else                                   text = `${nav} ${this.MSG_ON_PROMPT_X}`;
         this.say(text);
         this.showHint(text, "prompt");
+        if (info.showNav) this.syncHint(info);
     },
 
     // Every key press, from KC.input before any screen handles it.

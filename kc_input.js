@@ -188,22 +188,12 @@ KC.input = {
         // --- LOGIN NAVIGATION ---
         if (KC.state.status === "LOGIN") {
             e.preventDefault();
-            const options = ["Create New Cadet", ...KC.state.roster, "Exit"];
+            const options = KC.hub.loginOptions();
 
             if (e.key === "ArrowDown") { KC.audio.playSound('click'); KC.hub.navigateLogin(1); }
             else if (e.key === "ArrowUp") { KC.audio.playSound('click'); KC.hub.navigateLogin(-1); }
             else if (e.key === "Enter") { KC.audio.playSound('click'); KC.hub.selectLogin(); }
-            else if (e.key === "Delete") { 
-                const selection = options[KC.state.menuSelection];
-                if (selection !== "Create New Cadet" && selection !== "Exit") {
-                    KC.audio.playSound('click');
-                    KC.state.status = "LOGIN_DELETE";
-                    KC.els.displayText.textContent = `>> DELETE PROFILE <<\n\nAre you sure you want to permanently delete ${selection}?\n\n[Press Enter to Confirm, Escape to Cancel]`;
-                    KC.core.announce(`Delete profile ${selection}? Press Enter to confirm, Escape to cancel.`);
-                } else {
-                    KC.audio.playSound('error');
-                }
-            }
+            else if (e.key === "Delete") KC.hub.askDeleteLogin();
             else if (e.key.length === 1 && /[a-zA-Z]/.test(e.key)) {
                 const char = e.key.toLowerCase();
                 let nextIndex = -1;
@@ -227,15 +217,7 @@ KC.input = {
         if (KC.state.status === "LOGIN_INPUT") {
             if (e.key === "Enter") {
                 e.preventDefault();
-                const name = KC.els.inputTrap.value.trim();
-                if (name.length > 0) {
-                    KC.audio.playSound('click');
-                    KC.core.createProfile(name);
-                    if(KC.input && KC.input.flush) KC.input.flush();
-                    KC.hub.routeProfileBoot();
-                } else {
-                    KC.core.announce("Error. Callsign cannot be empty.");
-                }
+                KC.hub.submitLoginName();
             } else if (e.key === "Escape") {
                 e.preventDefault();
                 KC.audio.playSound('click');
@@ -244,8 +226,7 @@ KC.input = {
                 // Visual Echo
                 setTimeout(() => {
                     if (KC.els.inputTrap && KC.els.displayText) {
-                        const currentName = KC.els.inputTrap.value;
-                        KC.els.displayText.textContent = `>> NEW CADET REGISTRATION <<\n\nEnter your Callsign (Name):\n\n> ${currentName}_\n\n[Type name and press Enter, Escape to Cancel]`;
+                        if (KC.state.status === "LOGIN_INPUT") KC.hub.drawNameEntry(KC.els.inputTrap.value);
                     }
                 }, 10);
             }
@@ -255,17 +236,9 @@ KC.input = {
         // --- LOGIN DELETE CONFIRMATION ---
         if (KC.state.status === "LOGIN_DELETE") {
             e.preventDefault();
-            if (e.key === "Enter") {
-                KC.audio.playSound('click');
-                const options = ["Create New Cadet", ...KC.state.roster, "Exit"];
-                const selection = options[KC.state.menuSelection];
-                KC.core.deleteProfile(selection);
-                KC.state.menuSelection = 0;
-                KC.hub.renderLogin(true);
-            } else if (e.key === "Escape") {
-                KC.audio.playSound('click');
-                KC.hub.renderLogin(true);
-            }
+            if (e.repeat) return;
+            if (e.key === "Enter") KC.hub.answerDeleteLogin(true);
+            else if (e.key === "Escape") KC.hub.answerDeleteLogin(false);
             return;
         }
 

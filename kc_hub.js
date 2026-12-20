@@ -21,68 +21,169 @@ KC.hub = {
         this.renderLogin(true);
     },
 
-    renderLogin: function(isEntering = false) {
+    /* --- The profile screen (guidance v3.170.0, Brian) ---
+     * Delete has no row of its own, so this screen says it: in the welcome, in
+     * the lines at the bottom, once on the first profile the player moves to,
+     * and in the idle reminder (kc_setup_help.js, LOGIN). */
+    LOGIN_NEW: "Create New Cadet",
+    LOGIN_EXIT: "Exit",
+    loginHoldUntil: 0,          // the welcome is probably still being read: no reminder yet
+    _loginTipGiven: false,      // "Enter to play, Delete to remove" was said on a profile row
+
+    loginOptions: function() {
+        return [this.LOGIN_NEW, ...KC.state.roster, this.LOGIN_EXIT];
+    },
+
+    // The selected profile's name, or null on Create New Cadet and Exit.
+    loginProfile: function() {
+        const i = KC.state.menuSelection;
+        return (i >= 1 && i <= KC.state.roster.length) ? KC.state.roster[i - 1] : null;
+    },
+
+    loginRowText: function() {
+        const options = this.loginOptions();
+        return `${options[KC.state.menuSelection]}, ${KC.state.menuSelection + 1} of ${options.length}`;
+    },
+
+    // isEntering: the full welcome. notice: said before the row (after a delete or a cancel).
+    renderLogin: function(isEntering = false, notice = "") {
         KC.state.status = "LOGIN";
         KC.state.menuSelection = KC.state.menuSelection || 0;
         if(KC.input && KC.input.flush) KC.input.flush();
         KC.core.updateStatusBar();
         document.body.classList.add('theme-login');
 
-        let content = "TERMINAL LOGIN\nKeyboard only. No mouse needed.\nSelect Profile or Create New:\n\n";
-        const options = ["Create New Cadet", ...KC.state.roster, "Exit"];
+        const has = KC.state.roster.length > 0;
+        let content = "TERMINAL LOGIN\nKeyboard only. No mouse needed.\n";
+        content += has ? "Choose your profile, or create a new one:\n\n" : "New here? Press Enter to create your profile:\n\n";
 
-        options.forEach((opt, index) => {
+        this.loginOptions().forEach((opt, index) => {
             const cursor = (index === KC.state.menuSelection) ? "> " : "  ";
             content += `${cursor}${opt}\n`;
         });
 
-        KC.els.displayText.textContent = content + "\n\n[Arrows/Letters to Select, Enter to Confirm]";
+        content += "\n[Up and Down Arrows: move | Enter: choose]";
+        if (has) content += "\n[First letter of a name: jump to it]\n[Delete: remove the selected profile. It asks first.]";
+        KC.els.displayText.textContent = content;
         KC.els.statusBar.textContent = "Awaiting Login...";
-
-        const currentOpt = options[KC.state.menuSelection];
 
         if (isEntering) {
             if (KC.bgm && !KC.bgm.isInitialized) {
                 KC.bgm.init();
                 KC.bgm.start("default", 10);
             }
+            const guide = has
+                ? "Select your profile. Use the Up and Down Arrows to move, and Enter to choose. To remove a profile, move to it and press Delete. You will be asked first."
+                : "New here? Press Enter to create your profile.";
+            const welcome = `Welcome to Keyboard Commander. This game is played with the keyboard only; you never need the mouse. ${guide}`;
+            this._loginTipGiven = false;
+            this.loginHoldUntil = Date.now() + 600 + KC.setupHelp.speechMs(welcome);
             setTimeout(() => {
-                KC.core.announce(`Welcome to Keyboard Commander. This game is played with the keyboard only; you never need the mouse. Select your profile. Use up and down arrows to navigate and Enter to select. ${currentOpt}.`);
+                // A fast player may already have moved on.
+                if (KC.state.status === "LOGIN" && this.loginHoldUntil) KC.core.announce(`${welcome} ${this.loginRowText()}.`);
             }, 600);
-        } else {
-            KC.core.announce(currentOpt);
+            return;
         }
+
+        this.loginHoldUntil = 0;
+        let text = `${this.loginRowText()}.`;
+        if (notice) text = `${notice} ${text}`;
+        else if (this.loginProfile() && !this._loginTipGiven) {
+            this._loginTipGiven = true;
+            text += " Enter to play, Delete to remove.";
+        }
+        KC.core.announce(text);
     },
 
     navigateLogin: function(dir) {
-        const options = ["Create New Cadet", ...KC.state.roster, "Exit"];
-        KC.state.menuSelection += dir;
-        if (KC.state.menuSelection < 0) KC.state.menuSelection = options.length - 1;
-        if (KC.state.menuSelection >= options.length) KC.state.menuSelection = 0;
+        const count = this.loginOptions().length;
+        KC.state.menuSelection = (KC.state.menuSelection + dir + count) % count;
         this.renderLogin(false);
     },
 
     selectLogin: function() {
-        const options = ["Create New Cadet", ...KC.state.roster, "Exit"];
-        const selection = options[KC.state.menuSelection];
+        const name = this.loginProfile();
 
-        if (selection === "Create New Cadet") {
-            KC.state.status = "LOGIN_INPUT";
-            KC.els.displayText.textContent = ">> NEW CADET REGISTRATION <<\n\nEnter your Callsign (Name):\n\n[Type name and press Enter]";
-            KC.core.announce("New Cadet Registration. Type your name and press Enter.");
-            if(KC.els.inputTrap) KC.els.inputTrap.focus();
-        } else if (selection === "Exit") {
-            KC.audio.playSound('click');
-            location.reload();
-        } else {
-            KC.core.loadProfile(selection);
+        if (name) {
+            KC.core.loadProfile(name);
             if (KC.bgm) KC.bgm.applyProfileSettings(KC.state.profile);
             if (KC.state.profile.settings) {
                 this.applyTheme(KC.state.profile.settings.theme || "matrix");
                 this.applyFontSize(KC.state.profile.settings.font_size || "100");
             }
             this.routeProfileBoot();
+        } else if (KC.state.menuSelection === 0) {
+            KC.state.status = "LOGIN_INPUT";
+            this.drawNameEntry("");
+            KC.core.announce("New Cadet Registration. Type a name for your profile and press Enter. Escape goes back.");
+            if(KC.els.inputTrap) KC.els.inputTrap.focus();
+        } else {
+            KC.audio.playSound('click');
+            location.reload();
         }
+    },
+
+    drawNameEntry: function(typed, notice = "") {
+        KC.els.displayText.textContent = `>> NEW CADET REGISTRATION <<\n\n${notice ? notice + "\n\n" : ""}Type a name for your profile:\n\n> ${typed}_\n\n[Enter: create the profile | Escape: go back]`;
+    },
+
+    // v3.170.0: a name already on the list used to replace that profile's saved progress.
+    submitLoginName: function() {
+        const name = KC.els.inputTrap.value.trim();
+        if (name.length > 0 && !this.loginOptions().includes(name)) {
+            KC.audio.playSound('click');
+            KC.core.createProfile(name);
+            if(KC.input && KC.input.flush) KC.input.flush();
+            this.routeProfileBoot();
+            return;
+        }
+        const msg = name.length > 0
+            ? `The name ${name} is already used. Type a different name and press Enter, or press Escape to go back to the list.`
+            : "The name is empty. Type a name for your profile and press Enter, or press Escape to go back.";
+        if(KC.input && KC.input.flush) KC.input.flush();
+        this.drawNameEntry("", msg);
+        KC.core.announce(msg);
+    },
+
+    askDeleteLogin: function() {
+        const name = this.loginProfile();
+        this.loginHoldUntil = 0;
+        if (!name) {
+            KC.audio.playSound('error');
+            KC.core.announce(KC.state.roster.length
+                ? "This row can't be deleted. Move to a profile first, then press Delete."
+                : "There is no profile to delete yet. Press Enter on Create New Cadet to make one.");
+            return;
+        }
+        KC.audio.playSound('click');
+        KC.state.status = "LOGIN_DELETE";
+        KC.els.displayText.textContent = `>> DELETE PROFILE <<\n\nAre you sure you want to permanently delete ${name}?\nAll progress in this profile will be lost.\n\n[Enter: delete it | Escape: keep it]`;
+        KC.core.announce(`Delete profile ${name}? All its progress will be lost. Press Enter to delete it, or Escape to keep it.`);
+    },
+
+    answerDeleteLogin: function(yes) {
+        const name = this.loginProfile();
+        KC.audio.playSound('click');
+        if (yes) {
+            KC.core.deleteProfile(name);
+            KC.state.menuSelection = 0;
+        }
+        this.renderLogin(false, yes ? `Profile ${name} deleted.` : `Profile ${name} kept.`);
+    },
+
+    // The idle reminder for each of the three screens (kc_setup_help.js).
+    loginReminder: function() {
+        const name = this.loginProfile();
+        if (KC.state.status === "LOGIN_DELETE") return `Delete profile ${name}? Press Enter to delete it, or Escape to keep it.`;
+        if (KC.state.status === "LOGIN_INPUT") {
+            const typed = KC.els.inputTrap ? KC.els.inputTrap.value.trim() : "";
+            return typed ? `You have typed ${typed}. Press Enter to create this profile, or Escape to go back.`
+                         : "Type a name for your profile and press Enter, or press Escape to go back.";
+        }
+        if (name) return `${name} is selected. Press Enter to play, or Delete to remove this profile. Use the Up and Down Arrows for the other choices.`;
+        if (KC.state.menuSelection > 0) return "Exit is selected. Use the Up and Down Arrows to find your profile or Create New Cadet, then press Enter.";
+        if (KC.state.roster.length) return "Press Enter to create a new profile, or use the Down Arrow to find yours. To remove a profile, move to it and press Delete.";
+        return "Press Enter to create your profile and start the game.";
     },
 
     routeProfileBoot: function() {
