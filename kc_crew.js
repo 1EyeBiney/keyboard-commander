@@ -1,4 +1,4 @@
-/* kc_crew.js - v3.175.0
+/* kc_crew.js - v3.175.1
  *
  * Crew files, the last Archive tab (Brian, 2026-12-22): who everybody is.
  * Up and Down move between the characters, Enter opens a full bio, Space repeats
@@ -167,11 +167,15 @@ KC.crew = {
     audio: null,
     stop: function() {
         clearInterval(this._watch);
+        clearTimeout(this._gap);
         if (this.audio) { this.audio.onended = null; this.audio.pause(); this.audio = null; }
     },
     // After the whole bio, Up and Down start again from the top.
     _heardAll: function() { if (this.reading && this.reading.part < 0) this.reading.at = -1; },
-    // Plays queue items { src, part } in order, then says `after`. If a clip can't
+    // v3.175.1 (Brian): a second of quiet before the character's own line, and
+    // another before the screen reader's advice at the end of a bio.
+    GAP: 1000,
+    // Plays queue items { src, part, gap } in order, then says `after`. If a clip can't
     // play, the screen reader gets `fallback` instead.
     play: function(queue, after, fallback) {
         this.stop();
@@ -179,7 +183,13 @@ KC.crew = {
         const a = new Audio(queue[0].src);
         this.audio = a;
         if (this.reading && queue[0].part != null) this.reading.at = queue[0].part;
-        a.onended = () => { if (this.audio === a) this.play(queue.slice(1), after, fallback); };
+        a.onended = () => {
+            if (this.audio !== a) return;
+            const rest = queue.slice(1), next = () => this.play(rest, after, fallback);
+            const wait = rest.length ? rest[0].gap : (after && this.reading ? this.GAP : 0);
+            // stop() clears this, so any key or leaving the Archive cancels it.
+            if (wait) this._gap = setTimeout(next, wait); else next();
+        };
         a.play().catch(() => {
             if (this.audio !== a) return;      // stopped while loading
             this.stop();
@@ -214,7 +224,7 @@ KC.crew = {
         // The list has just said the first line, so the whole bio starts after it.
         const from = r.part < 0 ? 1 : r.part, to = r.part < 0 ? r.parts.length - 1 : r.part;
         const queue = [];
-        for (let i = from; i <= to; i++) this.clips(r.c, i).forEach(src => queue.push({ src: src, part: i }));
+        for (let i = from; i <= to; i++) this.clips(r.c, i).forEach((src, n) => queue.push({ src: src, part: i, gap: i === r.parts.length - 1 && n === 0 ? this.GAP : 0 }));
         const text = r.parts.slice(from, to + 1).join(" ");
         this.play(queue, entering ? keys : "", entering ? `${text} ${keys}` : text);
     },
