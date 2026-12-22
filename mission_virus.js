@@ -1237,10 +1237,10 @@ if (KC.hub) Object.assign(KC.hub, {
 
     virusTalkNeeded: function() { return !this.virusTalked() && !this.noGates(); },
 
-    virusRowText: function(row) {
+    virusRowText: function(row, spoken) {
         const o = GAME_DATA.virus_options[row];
         if (o) {
-            return KC.bossOptions.describe(o, KC.mission.virus.savedOption(row));
+            return KC.bossOptions.describe(o, KC.mission.virus.savedOption(row), spoken);
         }
         if (row === "talk") return `Talk to Doctor Didja: ${this.virusTalked() ? "talked" : "not talked yet"}`;
         if (this.virusTalkNeeded()) return "The Virus: locked, talk to Doctor Didja first";
@@ -1274,7 +1274,7 @@ if (KC.hub) Object.assign(KC.hub, {
 
         const row = onStart
             ? this.startRowSpeech(startDetail, total, total)
-            : `${onHowto ? KC.setupHelp.HOWTO_ROW : this.virusRowText(rows[this.virusCursor - 1])}, ${this.virusCursor + 1} of ${total}.`;
+            : `${onHowto ? KC.setupHelp.HOWTO_ROW : this.virusRowText(rows[this.virusCursor - 1], true)}, row ${this.virusCursor + 1} of ${total}.`;
         const lead = isEntering ? `The Virus setup. Use the arrow keys to choose, Enter to begin. Press X to hear the mission instructions. ${KC.setupHelp.HOWTO_NEW} ` : "";
         const off = (KC.state.profile && KC.state.profile.disabled_intros) || {};
         const wantIntro = isEntering && !skipIntro && off[this.virusIntroId] !== true;

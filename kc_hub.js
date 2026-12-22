@@ -863,18 +863,19 @@ KC.hub = {
         return (s.archive_home_row === false) ? false : true;
     },
 
-    archiveRowText: function(row) {
+    archiveRowText: function(row, spoken) {
+        const pos = (i, n) => spoken ? `, ${i + 1} of ${n}` : "";   // v3.180.0: the choice's number
         if (row === "howto") return KC.setupHelp.HOWTO_ROW;  // v3.76.0
         if (row === "volume") {
-            return this.archiveSetupOptions[this.archiveVolumeIndex].label;
+            return this.archiveSetupOptions[this.archiveVolumeIndex].label + pos(this.archiveVolumeIndex, this.archiveSetupOptions.length);
         }
         if (row === "guide") {
             const mode = this.getArchiveGuideMode();
             const entry = this.archiveGuideModes.find(m => m.id === mode);
-            return `Finger Guide: ${entry.label}`;
+            return `Finger Guide: ${entry.label}${pos(this.archiveGuideModes.indexOf(entry), this.archiveGuideModes.length)}`;
         }
         if (row === "homeRow") {
-            return `Home Row Intro: ${this.getArchiveHomeRow() ? "On" : "Off"}`;
+            return `Home Row Intro: ${this.getArchiveHomeRow() ? "On" : "Off"}${pos(this.getArchiveHomeRow() ? 0 : 1, 2)}`;
         }
         if (row === "start") return this.startRowLabel();     // v3.68.0
         return "";
@@ -899,7 +900,7 @@ KC.hub = {
         const curRow = rows[this.archiveSetupIndex];
         const announceText = (curRow === "start")
             ? `${lead}${this.startRowSpeech("", this.archiveSetupIndex + 1, rows.length)}`
-            : `${lead}${this.archiveRowText(curRow)}, ${this.archiveSetupIndex + 1} of ${rows.length}.`;
+            : `${lead}${this.archiveRowText(curRow, true)}, row ${this.archiveSetupIndex + 1} of ${rows.length}.`;
 
         // v3.58.0: Amelia's mission intro plays on entry, like the other
         // missions' setup screens. X toggles it (saved in disabled_intros).
@@ -1046,7 +1047,7 @@ KC.hub = {
         const lead = isEntering ? `Acoustic Analysis setup. Use the arrow keys to choose a level, Enter to begin. Press X to hear the mission instructions. ${KC.setupHelp.HOWTO_NEW} ` : "";
         const announceText = onStart
             ? `${lead}${this.startRowSpeech(startDetail, total, total)}`
-            : `${lead}${onHowto ? KC.setupHelp.HOWTO_ROW : label}. ${this.acousticCursor + 1} of ${total}.`;
+            : `${lead}${onHowto ? KC.setupHelp.HOWTO_ROW : `${label}, ${this.acousticLevelIndex + 1} of ${n}`}, row ${this.acousticCursor + 1} of ${total}.`;
 
         if (isEntering && !this.acousticSkipIntro && !this.isAcousticIntroDisabled() && KC.audio && KC.audio.playIntro) {
             KC.audio.playIntro(this.acousticIntroSrc, (prefix) => {
@@ -1184,7 +1185,7 @@ KC.hub = {
 
         const row = onStart
             ? this.startRowSpeech(startDetail, total, total)
-            : `${onHowto ? KC.setupHelp.HOWTO_ROW : (opt ? KC.bossOptions.rowText("deiter", opt) : this.commsRowText(order[this.commsIndex]))}, ${this.commsCursor + 1} of ${total}.`;
+            : `${onHowto ? KC.setupHelp.HOWTO_ROW : (opt ? KC.bossOptions.rowText("deiter", opt, true) : this.commsRowText(order[this.commsIndex]))}, row ${this.commsCursor + 1} of ${total}.`;
         // v3.69.0 (Brian): tell players the Junie and Jerry answers come back with Deiter.
         // v3.69.1: Amelia's recorded intro now says it, so the spoken line is only
         // used when her intro is not playing.
@@ -1285,8 +1286,8 @@ KC.hub = {
         return !!(rec.talked && rec.talked.snippy === true);
     },
 
-    incinRowText: function(row) {
-        if (KC.bossOptions.find("incinerator", row)) return KC.bossOptions.rowText("incinerator", row);
+    incinRowText: function(row, spoken) {
+        if (KC.bossOptions.find("incinerator", row)) return KC.bossOptions.rowText("incinerator", row, spoken);
         const rec = this.incinRecord();
         if (row === "talk") return `Talk to Snippy: ${this.incinTalked() ? "talked" : "not talked yet"}`;
         if (row === "boss") {
@@ -1328,7 +1329,7 @@ KC.hub = {
 
         const row = onStart
             ? this.startRowSpeech(startDetail, total, total)
-            : `${onHowto ? KC.setupHelp.HOWTO_ROW : this.incinRowText(rows[this.incinCursor - 1])}, ${this.incinCursor + 1} of ${total}.`;
+            : `${onHowto ? KC.setupHelp.HOWTO_ROW : this.incinRowText(rows[this.incinCursor - 1], true)}, row ${this.incinCursor + 1} of ${total}.`;
         const lead = isEntering ? `Incinerator setup. Use the arrow keys to choose, Enter to begin. Press X to hear the mission instructions. ${KC.setupHelp.HOWTO_NEW} ` : "";
         const announceText = `${lead}${row}`;
         // v3.65.2: Amelia's recorded intro, like the other missions' setup
@@ -1430,12 +1431,12 @@ KC.hub = {
     // The rows Start mission can start; the others are settings.
     coreIsStart: function(row) { return row === "talk" || row === "boss"; },
 
-    coreRowText: function(row) {
+    coreRowText: function(row, spoken) {
         const rec = this.coreRecord();
-        if (KC.bossOptions.find("core", row)) return KC.bossOptions.rowText("core", row);   // v3.151.1
+        if (KC.bossOptions.find("core", row)) return KC.bossOptions.rowText("core", row, spoken);   // v3.151.1
         if (row === "pace") {
             const c = KC.mission.core, p = c.PACES[c.savedPace()];
-            return `Number pace: ${p.name}, ${p.bonus ? `plus ${p.bonus} Data Blocks for a win. Short` : "no extra Data Blocks. Long"} pauses in the codes. Left and Right change it`;
+            return `Number pace: ${p.name}${spoken ? (c.savedPace() === "quick" ? ", 2 of 2" : ", 1 of 2") : ""}, ${p.bonus ? `plus ${p.bonus} Data Blocks for a win. Short` : "no extra Data Blocks. Long"} pauses in the codes. Left and Right change it`;
         }
         if (row === "talk") return `Talk to V-Ger: ${this.coreTalked() ? "talked" : "not talked yet"}`;
         if (row === "boss") {
@@ -1476,7 +1477,7 @@ KC.hub = {
 
         const row = onStart
             ? this.startRowSpeech(startDetail, total, total)
-            : `${onHowto ? KC.setupHelp.HOWTO_ROW : this.coreRowText(rows[this.coreCursor - 1])}, ${this.coreCursor + 1} of ${total}.`;
+            : `${onHowto ? KC.setupHelp.HOWTO_ROW : this.coreRowText(rows[this.coreCursor - 1], true)}, row ${this.coreCursor + 1} of ${total}.`;
         const lead = isEntering ? `The Core setup. Use the arrow keys to choose, Enter to begin. Press X to hear the mission instructions. ${KC.setupHelp.HOWTO_NEW} ` : "";
         // v3.148.0: Amelia's recorded intro; the announcement waits for it.
         if (isEntering && !this.coreSkipIntro && !this.isCoreIntroDisabled() && KC.audio && KC.audio.playIntro) {
@@ -1590,24 +1591,25 @@ KC.hub = {
         this.engineSkipIntro = false;
     },
 
-    engineRowText: function(row) {
+    engineRowText: function(row, spoken) {
         const s = this.engineSettings();
-        const choice = (list, v) => { const c = list.find(x => x[0] === v); return c ? c[1] : list[0][1]; };
+        const pos = (list, v) => spoken ? `, ${Math.max(0, list.indexOf(v)) + 1} of ${list.length}` : "";   // v3.180.0: the choice's number
+        const choice = (list, v) => { const c = list.find(x => x[0] === v); return (c ? c[1] : list[0][1]) + pos(list.map(x => x[0]), v); };
         switch (row) {
-            case "mode": return `Mode: ${GAME_DATA.engine_modes[s.mode] || "Call and Response"}`;
+            case "mode": return `Mode: ${GAME_DATA.engine_modes[s.mode] || "Call and Response"}${pos(GAME_DATA.engine_mode_order, s.mode)}`;
             case "level": {
                 const L = GAME_DATA.engine_levels[(s.level | 0) - 1] || GAME_DATA.engine_levels[0];
-                return `Level: ${L.n}, ${L.name}`;
+                return `Level: ${L.n}, ${L.name}${pos(GAME_DATA.engine_levels, L)}`;
             }
             case "keys":
                 if (s.mode === "words") return "Keys: All Letter Rows, set by Firing Order";
-                return `Keys: ${(GAME_DATA.engine_keysets[s.keys] || GAME_DATA.engine_keysets.bottom).name}`;
+                return `Keys: ${(GAME_DATA.engine_keysets[s.keys] || GAME_DATA.engine_keysets.bottom).name}${pos(GAME_DATA.engine_keyset_order, s.keys)}`;
             case "tempo": {
                 if (s.tempo === "auto") {
                     const L = GAME_DATA.engine_levels[(s.level | 0) - 1] || GAME_DATA.engine_levels[0];
-                    return `Tempo: Auto, ${L.bpm} beats a minute`;
+                    return `Tempo: Auto, ${L.bpm} beats a minute${pos(this.engineTempos, s.tempo)}`;
                 }
-                return `Tempo: ${s.tempo} beats a minute`;
+                return `Tempo: ${s.tempo} beats a minute${pos(this.engineTempos, s.tempo)}`;
             }
             case "voice": return `Call voice: ${choice(this.engineChoices.voice, s.voice)}`;
             case "timing": return `Timing: ${choice(this.engineChoices.timing, s.timing)}`;
@@ -1649,12 +1651,12 @@ KC.hub = {
 
         const row = (rows[this.engineIndex] === "start")
             ? this.startRowSpeech("Engine Tuning", this.engineIndex + 1, n)
-            : `${this.engineRowText(rows[this.engineIndex])}, ${this.engineIndex + 1} of ${n}.`;
+            : `${this.engineRowText(rows[this.engineIndex], true)}, row ${this.engineIndex + 1} of ${n}.`;
         let lead = "";
         if (isEntering) {
             lead = "Engine Tuning setup. Up and Down choose a row, Left and Right change it, Enter starts. Press X to hear the mission instructions. ";
             const s = this.engineSettings();
-            if (typeof s.offset !== "number") lead += `Timing is not calibrated yet. The Calibrate timing row, ${rows.indexOf("calibrate") + 1} of ${n}, takes about ten seconds. `;
+            if (typeof s.offset !== "number") lead += `Timing is not calibrated yet. Calibrate timing, row ${rows.indexOf("calibrate") + 1} of ${n}, takes about ten seconds. `;
         }
         const announceText = `${lead}${row}`;
         if (isEntering && !this.engineSkipIntro && !this.isEngineIntroDisabled()) {

@@ -21,7 +21,7 @@
 * **Rule:** The music keys (Shift+V volume, Shift+M style) fire only with no Control, Alt or Meta held, and are skipped in missions that need capital V and M.
 
 ## Mission Setup Screens (Brian, 2026-12-07)
-* **Rule:** Every mission setup screen announces the selected row's position when moving Up/Down, e.g. `Mode: Sequence, 7 of 9`. A row whose value is chosen from a list also says the value's position, e.g. `Target Zone: Bottom Row, 3 of 7`.
+* **Rule:** Every mission setup screen announces the selected row's position when moving Up/Down. A row whose value is chosen from a list says the value's position first, then the row with the word "row": `Difficulty: CADET (2.0s), 1 of 5, row 4 of 9` (v3.180.0). Left/Right says the value and its position. Never list one setting twice under two names.
 * **Rule:** A repeated announcement must still be read: if the text equals the live region's current text, clear it and re-send after ~80 ms (`_say` pattern).
 
 ## How to Play Row (Brian, 2026-12-09, v3.77.0)

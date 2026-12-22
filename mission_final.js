@@ -1571,8 +1571,8 @@ if (KC.hub) Object.assign(KC.hub, {
         return (p && p.mission_records && p.mission_records["D05-FINAL"]) || {};
     },
 
-    finalRowText: function(row) {
-        if (KC.bossOptions.find("finalexam", row)) return KC.bossOptions.rowText("finalexam", row);
+    finalRowText: function(row, spoken) {
+        if (KC.bossOptions.find("finalexam", row)) return KC.bossOptions.rowText("finalexam", row, spoken);
         const open = this.bossOpen(5);
         if (row === "chair") return `Taking the chair, the opening scene: ${!open ? "locked" : this.finalRecord().opening_seen === true ? "hear it again" : "not played yet. It also plays before your first fight"}`;
         if (!open) return "The Final Exam: " + this.bossLockText(5);
@@ -1603,7 +1603,7 @@ if (KC.hub) Object.assign(KC.hub, {
 
         const row = onStart
             ? this.startRowSpeech(startDetail, total, total)
-            : `${onHowto ? KC.setupHelp.HOWTO_ROW : this.finalRowText(rows[this.finalCursor - 1])}, ${this.finalCursor + 1} of ${total}.`;
+            : `${onHowto ? KC.setupHelp.HOWTO_ROW : this.finalRowText(rows[this.finalCursor - 1], true)}, row ${this.finalCursor + 1} of ${total}.`;
         const lead = isEntering ? `The Final Exam setup. Use the arrow keys to choose, Enter to begin. Press X to hear the mission instructions. ${KC.setupHelp.HOWTO_NEW} ` : "";
         const off = (KC.state.profile && KC.state.profile.disabled_intros) || {};
         const wantIntro = isEntering && !skipIntro && off[this.finalIntroId] !== true;

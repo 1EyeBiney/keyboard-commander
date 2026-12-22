@@ -91,13 +91,15 @@ KC.bossOptions = {
         return out;
     },
 
-    rowText: function(boss, row) {
-        return this.describe(this.find(boss, row), this.saved(boss, row));
+    // spoken: with the choice's number, "Fire speed: Steady, 1 of 2" (v3.180.0, Brian).
+    rowText: function(boss, row, spoken) {
+        return this.describe(this.find(boss, row), this.saved(boss, row), spoken);
     },
 
-    describe: function(o, c) {
-        if (o.plain) return `${o.name}: ${c.name}. ${c.text[0].toUpperCase()}${c.text.slice(1)}. Left and Right change it`;
-        return `${o.name}: ${c.name}, ${c.bonus ? `plus ${c.bonus} Data Blocks for a win` : "no extra Data Blocks"}. ${c.text[0].toUpperCase()}${c.text.slice(1)}. Left and Right change it`;
+    describe: function(o, c, spoken) {
+        const name = `${o.name}: ${c.name}${spoken ? `, ${o.choices.indexOf(c) + 1} of ${o.choices.length}` : ""}`;
+        if (o.plain) return `${name}. ${c.text[0].toUpperCase()}${c.text.slice(1)}. Left and Right change it`;
+        return `${name}, ${c.bonus ? `plus ${c.bonus} Data Blocks for a win` : "no extra Data Blocks"}. ${c.text[0].toUpperCase()}${c.text.slice(1)}. Left and Right change it`;
     },
 
     change: function(boss, row, dir) {

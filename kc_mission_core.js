@@ -182,7 +182,7 @@ KC.mission = {
         const isReflex = (lesson.generator === "reflex");
         const isStream = (lesson.generator === "stream");
         const isLaunch = (lesson.generator === "launch") || (lesson.id === "D00-MISSION-LAUNCH");
-        const hasSpecialRow = isRace || isReflex || isLaunch;
+        const hasSpecialRow = isLaunch;
 
         // Apply theme class to body
         document.body.classList.remove('theme-race', 'theme-reflex', 'theme-stream');
@@ -249,15 +249,10 @@ KC.mission = {
         }
         lesson.time_floor = diffFloor;
 
-        // Special row label (Row 5: Speed for Race, Window for Reflex, Code Length for Launch)
+        // Special row label (Launch Codes only). v3.180.0 (Brian): the race's Speed row
+        // and System Override's Window row were Difficulty a second time, so they went.
         let specialLabel = "";
-        if (isRace) {
-            const speedSec = ((2400 - params.difficulty * 400) / 1000).toFixed(1);
-            specialLabel = `Speed:       ${speedSec}s per tile`;
-        } else if (isReflex) {
-            const wMap = { 1: "1600ms", 2: "1400ms", 3: "1200ms", 4: "1000ms", 5: "800ms" };
-            specialLabel = `Window:      ${wMap[params.difficulty] || "1200ms"} reaction`;
-        } else if (isLaunch && params.launchMode === "sequence") {
+        if (isLaunch && params.launchMode === "sequence") {
             specialLabel = `Start Length: ${params.seqStartLength || 3}`;
         } else if (isLaunch) {
             specialLabel = `Code Length: ${params.codeLength || 4}`;
@@ -266,9 +261,9 @@ KC.mission = {
         // Cursor bounds
         // v3.76.0: row 0 = How to play (H = 1) for missions with a guide; the
         // setting rows follow it.
-        // Settings: 0..3 always, 4 = Tactical Voice, 5 if special, 6 = Launch Mode (Launch) or Word spelling (Race)
+        // Settings: 0..3 always, 4 = Tactical Voice, 5 = Word spelling (Race) or Code Length (Launch), 6 = Launch Mode (Launch)
         const H = this._howtoOffset();
-        const settingRowCount = ((isLaunch || isRace) ? 7 : (hasSpecialRow ? 6 : 5)) + H;
+        const settingRowCount = (isLaunch ? 7 : (isRace ? 6 : 5)) + H;
         // v3.68.0: Start mission is the last row (standard for every setup menu).
         const exitRow  = settingRowCount;      // EXIT TO DECK HUB row index
         const startRow = settingRowCount + 1;  // START MISSION row index
@@ -301,7 +296,7 @@ KC.mission = {
         }
         // v3.177.0: Word spelling row (race only), saved in the profile.
         const spellingLabel = isRace ? (KC.handlers.race.spellingOn() ? "On" : "Off") : "";
-        if (isRace) content += R(H + 6, `Word Spelling: ${spellingLabel}`) + '\n';
+        if (isRace) content += R(H + 5, `Word Spelling: ${spellingLabel}`) + '\n';
         content += R(exitRow,  `[ EXIT TO DECK HUB ]`) + '\n';
         content += R(startRow, `[ START MISSION ]`) + '\n';
         // v3.27.1: Build row labels/values
@@ -363,8 +358,10 @@ KC.mission = {
         }
 
         // v3.61: Announce the row's position, e.g. "Mode: Sequence, 7 of 9".
+        // v3.180.0 (Brian): the choice's own number too, e.g. "Difficulty: CADET (2.0s), 1 of 5, row 4 of 9".
         const rowVal = rowValues[this.setupCursor];
-        let announceText = `${rowLabels[this.setupCursor]}${rowVal ? ": " + rowVal : ""}, ${this.setupCursor + 1} of ${rowLabels.length}`;
+        const choice = this._choicePos(this.setupCursor - H);
+        let announceText = `${rowLabels[this.setupCursor]}${rowVal ? ": " + rowVal : ""}${choice ? ", " + choice : ""}, ${this.setupCursor === startRow ? "" : "row "}${this.setupCursor + 1} of ${rowLabels.length}`;
         if (this.setupCursor === startRow) announceText += `. ${KC.hub.startRowHint.replace(/\.$/, "")}`;   // v3.68.0
 
         if (!silent && !navOnly) {
@@ -408,6 +405,29 @@ KC.mission = {
         KC.core.announce(text);
     },
 
+    // v3.180.0 (Brian): "2 of 5" for the choice on setting row c (0 = Quadrant, as in
+    // _adjustSettingRow). Empty for a row with nothing to choose.
+    _choicePos: function(c) {
+        const lesson = KC.state.activeLesson, p = KC.state.missionParams || {};
+        const at = (i, n) => `${i + 1} of ${n}`;
+        if (c === 0) {
+            const regions = this.getRegions(lesson), open = KC.gates.openSets(lesson.id);
+            const list = open.length ? open : regions.map((r, i) => i);
+            return at(Math.max(0, list.indexOf(p.regionMode || 0)), list.length);
+        }
+        if (c === 1) {
+            const region = this.getRegions(lesson)[p.regionMode || 0];
+            return (this._isLaunchMission() || (region && region.forceBoth)) ? "" : at(p.reflexMode || 0, 3);
+        }
+        if (c === 2) return at((p.difficulty || 1) - 1, 5);
+        if (c === 3) return this._isSequenceMode() ? "" : at(p.lengthMode || 0, 3);
+        if (c === 4) return at(p.voice === "Belle" ? 1 : 0, 2);
+        if (c === 5 && this._isRaceMission()) return at(KC.handlers.race.spellingOn() ? 1 : 0, 2);
+        if (c === 5 && this._isLaunchMission()) return this._isSequenceMode() ? at((p.seqStartLength || 3) - 2, 5) : at((p.codeLength || 4) - 4, 9);
+        if (c === 6 && this._isLaunchMission()) return at(Math.max(0, ["shadow", "recall", "sequence"].indexOf(p.launchMode || "shadow")), 3);
+        return "";
+    },
+
     _isSequenceMode: function() {
         return this._isLaunchMission() && KC.state.missionParams && KC.state.missionParams.launchMode === "sequence";
     },
@@ -443,7 +463,7 @@ KC.mission = {
         this.renderMissionStart(KC.state.activeLesson, true);
         
         const hands = ["Left Hand", "Right Hand", "Both Hands"];
-        KC.core.announce(`${hands[current]}`);
+        this._say(`${hands[current]}, ${this._choicePos(1)}`);
     },
 
     changeMissionRegion: function(dir) {
@@ -516,7 +536,7 @@ KC.mission = {
             else if (current === 1) label = "MEDIUM (24 Items)";
             else label = "LONG (36 Items)";
         }
-        KC.core.announce(`Length set to ${label}`);
+        this._say(`Length set to ${label}, ${this._choicePos(3)}`);
     },
 
     changeDifficulty: function(dir) {
@@ -539,13 +559,7 @@ KC.mission = {
             const diffMap = { 1: "NOVICE (1600ms)", 2: "STANDARD (1400ms)", 3: "HARD (1200ms)", 4: "ELITE (1000ms)", 5: "COMMANDER (800ms)" };
             desc = diffMap[current];
         }
-        KC.core.announce(`Difficulty: ${desc}`);
-    },
-
-    _getHasSpecialRow: function() {
-        const lesson = KC.state.activeLesson;
-        if (!lesson) return false;
-        return (lesson.generator === "race") || (lesson.id === "D00-MISSION-RACE") || (lesson.generator === "reflex") || (lesson.generator === "launch") || (lesson.id === "D00-MISSION-LAUNCH");
+        this._say(`Difficulty: ${desc}, ${this._choicePos(2)}`);
     },
 
     _isLaunchMission: function() {
@@ -574,7 +588,7 @@ KC.mission = {
     },
 
     _getExitRow: function() {
-        const base = (this._isLaunchMission() || this._isRaceMission()) ? 7 : (this._getHasSpecialRow() ? 6 : 5);
+        const base = this._isLaunchMission() ? 7 : (this._isRaceMission() ? 6 : 5);
         return base + this._howtoOffset();
     },
 
@@ -605,19 +619,12 @@ KC.mission = {
         else if (c === 2) { this.changeDifficulty(dir); }
         else if (c === 3) { this.changeMissionLength(dir); }
         else if (c === 4) { this.changeVoice(dir); }
-        else if (c === 5 && this._getHasSpecialRow()) {
-            const lesson = KC.state.activeLesson;
-            if (lesson && (lesson.generator === "launch" || lesson.id === "D00-MISSION-LAUNCH")) {
-                this.changeCodeLength(dir);
-            } else {
-                this.changeDifficulty(dir);
-            }
-        }
+        else if (c === 5 && this._isLaunchMission()) this.changeCodeLength(dir);
+        else if (c === 5 && this._isRaceMission()) this.changeRaceSpelling();
         // v3.43: Row 6 — Launch Mode (Shadow / Recall). Launch missions only.
         else if (c === 6 && this._isLaunchMission()) {
             this.changeLaunchMode(dir);
         }
-        else if (c === 6 && this._isRaceMission()) this.changeRaceSpelling();
     },
 
     // v3.177.0 (Brian): Word spelling in the race, Off unless the player turns it on.
@@ -683,7 +690,7 @@ KC.mission = {
         if (current >= tacticalVoices.length) current = 0;
         KC.state.missionParams.voice = tacticalVoices[current];
         this.renderMissionStart(KC.state.activeLesson, true);
-        KC.core.announce(`Tactical Voice: ${tacticalVoices[current]}`);
+        this._say(`Tactical Voice: ${tacticalVoices[current]}, ${this._choicePos(4)}`);
     },
 
     executeMission: function() {

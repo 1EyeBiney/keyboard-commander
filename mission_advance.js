@@ -930,8 +930,8 @@ if (KC.hub) Object.assign(KC.hub, {
 
     advanceTalkNeeded: function() { return !this.advanceTalked() && !this.noGates(); },
 
-    advanceRowText: function(row) {
-        if (KC.bossOptions.find("advance", row)) return KC.bossOptions.rowText("advance", row);
+    advanceRowText: function(row, spoken) {
+        if (KC.bossOptions.find("advance", row)) return KC.bossOptions.rowText("advance", row, spoken);
         if (row === "talk") return `Talk to Snippy: ${this.advanceTalked() ? "talked" : "not talked yet"}`;
         if (this.advanceTalkNeeded()) return "The Advance Guard: locked, talk to Snippy first";
         if (!this.bossOpen(4)) return "The Advance Guard: " + this.bossLockText(4);
@@ -964,7 +964,7 @@ if (KC.hub) Object.assign(KC.hub, {
 
         const row = onStart
             ? this.startRowSpeech(startDetail, total, total)
-            : `${onHowto ? KC.setupHelp.HOWTO_ROW : this.advanceRowText(rows[this.advanceCursor - 1])}, ${this.advanceCursor + 1} of ${total}.`;
+            : `${onHowto ? KC.setupHelp.HOWTO_ROW : this.advanceRowText(rows[this.advanceCursor - 1], true)}, row ${this.advanceCursor + 1} of ${total}.`;
         const lead = isEntering ? `The Advance Guard setup. Use the arrow keys to choose, Enter to begin. Press X to hear the mission instructions. ${KC.setupHelp.HOWTO_NEW} ` : "";
         const off = (KC.state.profile && KC.state.profile.disabled_intros) || {};
         const wantIntro = isEntering && !skipIntro && off[this.advanceIntroId] !== true;
