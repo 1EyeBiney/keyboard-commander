@@ -1,4 +1,4 @@
-/* kc_tips.js - v3.178.0
+/* kc_tips.js - v3.179.0
  *
  * Helpful tips on the deck hubs (Brian, 2026-12-22), after a tester played on
  * without knowing that 500 Data Blocks open the boss and the boss opens the
@@ -64,8 +64,7 @@ GAME_DATA.tips = {
 
 // v3.178.0 (Brian): the elevator is open. Not a tip: it always plays, once, on the
 // first return to the hub after that deck's boss is beaten, even with tips off.
-// Clips: tip_open_d0 to d4 in audio/tips, not recorded yet; add them to the audio
-// bank below once they are. Until then the screen reader reads the line.
+// Clips: tip_open_d0 to d4 in audio/tips.
 GAME_DATA.lift_open = { who: "Snippy", lines: [
     "The elevator is unlocked, Cadet. The Incinerator has cooled down, so you can go up to the Crew Quarters Deck. Choose Elevator on the deck menu when you're ready.",
     "The elevator is unlocked, Cadet. Deiter has signed your badge, so you can go up to the Engineering Deck. Choose Elevator on the deck menu.",
@@ -232,5 +231,5 @@ KC.tips.clipTexts = function() {
 };
 (function() {
     const bank = GAME_DATA.audio_bank = GAME_DATA.audio_bank || {};
-    Object.keys(KC.tips.clipTexts()).forEach(id => { bank[id] = `audio/tips/${id}.mp3?v=1`; });
+    Object.keys(KC.tips.clipTexts()).concat(GAME_DATA.lift_open.lines.map((t, d) => `tip_open_d${d}`)).forEach(id => { bank[id] = `audio/tips/${id}.mp3?v=1`; });
 })();
