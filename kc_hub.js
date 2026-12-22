@@ -1989,12 +1989,12 @@ KC.hub = {
         } else if (KC.state.archive.tab === 3) {
             // v3.174.0 (Brian): Crew files, the character bios (kc_crew.js).
             header += "CATEGORY: CREW FILES\n--------------------------------\n";
-            const crew = KC.crew.open();
+            const crew = KC.crew.list;
             if (KC.state.archive.index >= crew.length) KC.state.archive.index = 0;
-            crew.forEach((c, i) => { content += `${i === KC.state.archive.index ? "> " : "  "}${c.name}\n`; });
+            crew.forEach((c, i) => { content += `${i === KC.state.archive.index ? "> " : "  "}${c.name}${KC.crew.isMet(c) ? "" : " (locked)"}\n`; });
             const cur = crew[KC.state.archive.index];
-            content = `${cur.line}\n\n${content}\n${KC.crew.count()}`;
-            audioPrompt = `${cur.line} ${KC.state.archive.index + 1} of ${crew.length}.`;
+            content = `${cur.line}${KC.crew.lock(cur) ? "\n" + KC.crew.lock(cur) : ""}\n\n${content}\n${KC.crew.count()}`;
+            audioPrompt = `${cur.line} ${KC.crew.place(KC.state.archive.index)}`;
             if (tabChanged) audioPrompt = `${KC.crew.count()} Up and Down move between them, and Enter opens the full file. ${audioPrompt}`;
         } else {
             header += "CATEGORY: ZONE MASTERY\n--------------------------------\n";
@@ -2013,7 +2013,7 @@ KC.hub = {
         }
 
         KC.els.displayText.textContent = header + "\n" + content + "\n\n[Left/Right: Switch Category | Up/Down: Scroll Entries | Enter: Play a scene or open a crew file | Esc: Exit]";
-        KC.hub.showHubImage(null, null, KC.state.archive.tab === 3 ? KC.crew.open()[KC.state.archive.index].image : null);
+        KC.hub.showHubImage(null, null, KC.state.archive.tab === 3 ? KC.crew.list[KC.state.archive.index].image : null);
         // v3.123.0 (Brian): say how the tabs work on the way in, and name the tab when it changes.
         const tabNames = ["Recent history", "Zone mastery", "Story scenes", "Crew files"];
         const tabName = `${tabNames[KC.state.archive.tab]} tab, ${KC.state.archive.tab + 1} of 4.`;
@@ -2022,8 +2022,8 @@ KC.hub = {
         KC.crew.stop();
         // Crew files are voiced: only arriving on the tab is left to the screen reader.
         if (KC.state.archive.tab === 3 && !isEntering && !tabChanged) {
-            const crew = KC.crew.open(), i = KC.state.archive.index;
-            KC.crew.playLine(crew[i], `${i + 1} of ${crew.length}.`);
+            const i = KC.state.archive.index;
+            KC.crew.playLine(KC.crew.list[i], KC.crew.place(i));
             return;
         }
         KC.core.announce(audioPrompt);
@@ -2037,7 +2037,7 @@ KC.hub = {
         } else if (KC.state.archive.tab === 2) {
             max = KC.scenes.replayList().length;
         } else if (KC.state.archive.tab === 3) {
-            max = KC.crew.open().length;
+            max = KC.crew.list.length;
         } else {
             max = Object.keys(career.zone_stats || {}).length;
         }

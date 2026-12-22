@@ -859,7 +859,7 @@ KC.input = {
             else if (e.key === "ArrowDown") { KC.audio.playSound('click'); KC.hub.navigateArchiveContent(1); }
             else if (e.key === "ArrowUp") { KC.audio.playSound('click'); KC.hub.navigateArchiveContent(-1); }
             else if (e.key === "Enter" && KC.state.archive.tab === 2) { this.flush(); KC.hub.replayArchiveScene(); }
-            else if (e.key === "Enter" && KC.state.archive.tab === 3) { KC.audio.playSound('click'); KC.crew.read(KC.state.archive.index); }
+            else if (e.key === "Enter" && KC.state.archive.tab === 3) { KC.crew.read(KC.state.archive.index); }
             else if (e.key === "Escape") { this.flush(); KC.hub.enterHub(); }
             return;
         }
