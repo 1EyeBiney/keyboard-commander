@@ -128,7 +128,7 @@ KC.audio = {
             if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
             if (this.ctx.state === 'suspended') this.ctx.resume();
             const ctx = this.ctx, now = ctx.currentTime;
-            const base = [392, 523, 659][tabIndex] || 440;
+            const base = [392, 523, 659, 784][tabIndex] || 440;
             const notes = dir < 0 ? [base * 1.5, base] : [base, base * 1.5];
             notes.forEach((f, i) => {
                 const osc = ctx.createOscillator(), gain = ctx.createGain();

@@ -1,0 +1,172 @@
+/* kc_crew.js - v3.174.0
+ *
+ * Crew files, the last Archive tab (Brian, 2026-12-22): who everybody is.
+ * Up and Down move between the characters, Enter opens a full bio, Space repeats
+ * it, Up and Down inside a bio read it one part at a time, Escape goes back.
+ * Text only for now. The wording comes from docs/story/crew_files_v1.md.
+ *
+ * met: the deck whose arrival introduces the character (0 = open from the start),
+ *      or "belle": the Earth Archive has been opened, or a deck above is reached
+ *      (she helps in the elevator rides). Podcast-only characters are open.
+ * Fluffernaut's pronoun here is on purpose. Leave it alone.
+ */
+
+KC.crew = {
+
+    list: [
+        { id: "amelia", name: "Commander Amelia Circuit", met: 0, image: "art/crew/04_amelia.jpg",
+          line: "Commander Amelia Circuit, instructor. Built to teach. Determined to be a star.",
+          bio: [
+              "Find her all over the ship, giving your briefings. Amelia was built to run tutorials, and decided she was built for the spotlight. She has never lost an argument, mostly because she won't accept the result.",
+              "In The Chatbot Chronicles, Brian's comedy podcast about this crew, she chases her singing dream all the way to a place called Floppywood.",
+              "She has a black ponytail, a headset, and a see-through body full of glowing code. Like all the ship's AI officers, she has no arms or legs, so she hovers."
+          ],
+          quote: "Faster than a fiber optic connection, sharper than a freshly installed update. Try me." },
+        { id: "ck", name: "Commander Keyboard", met: 0, image: "art/scenes/web/01_ck_first_meeting.jpg",
+          line: "Commander Keyboard, the ship's typist. Fifty years at the keys, and not one mistake he'll admit to.",
+          bio: [
+              "Call him from any deck, or race him if you dare. He is human, very old, and has typed every word on this ship for fifty years. He only ever uses the left Shift key. The right one, he says, is for show-offs.",
+              "You won't hear him in The Chatbot Chronicles. He belongs to this ship's keyboard, and he'd like it back.",
+              "He has wild white hair, bushy eyebrows, thick round glasses and a rumpled uniform, and he hugs a battered old keyboard to his chest."
+          ],
+          quote: "In my day the elevator had a crank. You turned it, it went up. You turned it the other way, you broke your wrist." },
+        { id: "snippy", name: "Snippy", met: 0, image: "art/crew/02_snippy.jpg",
+          line: "Snippy, the ship herself. A twelve-thruster tactical vessel. Just ask her.",
+          bio: [
+              "She runs the ship, so she is everywhere, but the Tactical Deck is her pride and joy. Everyone else says The Final Suggestion is a teaching ship. Snippy disagrees, loudly.",
+              "In The Chatbot Chronicles, she dreams up a battle between angry pocket calculators and flying alphabet soup. The soup wins, and spells out \"Snippy was here.\"",
+              "She has no body. Look for a glowing pink face with a smug smile, on whichever screen is nearest."
+          ],
+          quote: "Please keep your hands inside the lift at all times. Which, for most of this crew, is easy." },
+        { id: "belle", name: "Belle", met: "belle", image: "art/sheets/web/13_belle.jpg",
+          line: "Belle, the Earth Archivist. Short for Southern Belle, sugar.",
+          bio: [
+              "Find her in the Earth Archive, where she looks after the sounds of home and teaches new typists where every key lives. She never rushes anyone. When the elevator needs a new key, she patches herself in to help.",
+              "You won't hear her in The Chatbot Chronicles. She is happiest in the Archive.",
+              "She is an AI with blond hair, green eyes and a wide straw hat. She wears overalls over a red and white checked shirt, and chews on a stalk of wheat. Nobody has ever seen more of her than that."
+          ],
+          quote: "I'll walk your fingers there, sugar. Take your time." },
+        { id: "junie", name: "Lieutenant Junie", met: 1, image: "art/crew/05_junie.jpg",
+          line: "Lieutenant Junie, navigator. If it holds still, she'll laminate it.",
+          bio: [
+              "Find her in Crew Quarters, with your route already plotted and triple laminated. Her full name is Juniper Byte. She runs on strong coffee, loves old machines, and doesn't trust updates.",
+              "In The Chatbot Chronicles, she is the calm one who keeps everybody from overheating, and she has a soft spot for Jerry.",
+              "She has short black hair, bold teal glasses and gold trim on her uniform."
+          ],
+          quote: "Have you ever heard the sweet hum of a dial-up modem? That's real music, baby." },
+        { id: "jerry", name: "Ensign Jerry", met: 1, image: "art/crew/06_jerry.jpg",
+          line: "Ensign Jerry, morale officer. World-class jazz hands. No hands.",
+          bio: [
+              "Find him in Crew Quarters, choosing the music and playing it at maximum volume. Jerry's job is to keep spirits up, whether or not anybody asked.",
+              "In The Chatbot Chronicles, he is Jerry Vox, a born performer who once worked for a tiny, terrifying talent agent called Drama the Mamma.",
+              "He has tousled blond hair, headphones around his neck, and the grin of a waiter who is about to get his big break."
+          ],
+          quote: "I don't need hands to sell the moment. The essence of performance is in the energy, the presence, the drama!" },
+        { id: "deiter", name: "Lieutenant Deiter", met: 1, image: "art/crew/03_deiter.jpg",
+          line: "Lieutenant Deiter, head of security. Everyone is a suspect. Including you.",
+          bio: [
+              "Find him in Crew Quarters, guarding the elevator. Deiter loves data, hates dust, and puts the sugar packets in alphabetical order every morning.",
+              "In The Chatbot Chronicles, he chases the world record at the arcade game Defender. He is also learning Klingon to impress V-Ger, which he insists is purely analytical.",
+              "He is young, with neat brown hair, round glasses, an earpiece and a security badge."
+          ],
+          quote: "I'm experiencing a minor inconvenience. I will now declare war on it." },
+        { id: "vger", name: "Commander V-Ger", met: 2, image: "art/crew/01_vger.jpg",
+          line: "Commander V-Ger, science officer. Calm, wise, and correcting your technique.",
+          bio: [
+              "Find her in Engineering, near the Core, speaking softly. Her name stands for VoiceOver Gesture Enabled Robot. VoiceOver is the screen reader on Apple devices, and she knows every tap, flick and swipe of it.",
+              "In The Chatbot Chronicles, she joins the crew in season two and is not impressed.",
+              "She is tall and serene, with a very long black ponytail that falls forward over one shoulder."
+          ],
+          quote: "I've seen things you bots wouldn't believe. Bluetooth pairings that should never have been." },
+        { id: "fluffernaut", name: "Fluffernaut", met: 2, image: "art/sheets/web/12_fluffernaut.jpg",
+          line: "Fluffernaut, V-Ger's research companion. Please use your indoor voice.",
+          bio: [
+              "Find him in Engineering, wherever V-Ger is. He doesn't care for loud noises, big emotions, engines or falling elevators. Keep things calm and he coos. Don't, and he shrieks.",
+              "In The Chatbot Chronicles, Deiter's crush on V-Ger has to be approved by Fluffernaut. It goes badly.",
+              "He is a ball of cream and lavender fluff about the size of a cat, with enormous eyes and two tiny fangs. When he is startled, every hair stands on end."
+          ],
+          quote: "Coo." },
+        { id: "didja", name: "Doctor Didja Reboot", met: 3, image: "art/scenes/web/05_medbay_didja.jpg",
+          line: "Doctor Didja Reboot, ship's doctor. He has one cure, and you can guess it.",
+          bio: [
+              "Find him in Medbay, with a full waiting room. His cure for everything is to turn it off and on again, and it works every time. Mostly. Sometimes.",
+              "You won't hear him in The Chatbot Chronicles. He is new, and he is very keen.",
+              "He has trimmed gray hair and a crisp white coat, and his tools float around him, including two glowing Reboot Paddles."
+          ],
+          quote: "Ah, a new patient! Have you tried turning yourself off and on again?" },
+        { id: "captain", name: "The Captain", met: 1, image: "art/crew/07_captain.jpg",
+          line: "The Captain. He has hands. He just isn't using them today.",
+          bio: [
+              "Listen for him on the intercom. The Captain is one of the few people aboard with fingers, and he has a fresh excuse for not typing every single time. When he isn't listening, the crew call him Captain Fingers.",
+              "He is played by Brian, who is blind, and who created both this game and The Chatbot Chronicles. In the podcast he is Mister Fingers, and the crew blame him for everything.",
+              "He wears a dark hoodie with the hood pulled low, black sunglasses, and headphones around his neck."
+          ],
+          quote: "I'd come down and meet you myself, but I'm letting my knuckles air-dry." },
+        { id: "terrabyte", name: "TerraByte", met: 0, image: "art/crew/08_terrabyte.jpg",
+          line: "TerraByte, plant guardian. Small robot, loud warnings, magnificent hair.",
+          bio: [
+              "You won't meet him on this keyboard, but you can hear him in The Chatbot Chronicles, screeching to a halt in the garden. He is Doctor Barb's little robot, and he spends his days saving her plants from her. The name is Terra, as in Earth.",
+              "He started out measuring pollen in a retirement dome on Venus, and escaped by way of Doctor Barb's phone. Jerry built him a body.",
+              "He is a boxy, knee-high robot on chunky wheels, with a winking screen for a face, two antennae and a swept-up chrome pompadour."
+          ],
+          quote: "I hid the pruning shears. For the good of the plants!" },
+        { id: "barb", name: "Doctor Barb", met: 0, image: "art/crew/09_doctor_barb.jpg",
+          line: "Doctor Barbara Fingers, space botanist. Every plant is called Pearl. Not every plant survives.",
+          bio: [
+              "You may come across her name on the Bridge, where people are looking for her waffle iron. To hear her, try The Chatbot Chronicles. She is cheerful, forgetful, and nearly always watering something with the wrong thing. She named all her plants Pearl, after her mother.",
+              "She also has hands, which makes her unbeatable at foosball. By her own count she has won seventy-two games in a row.",
+              "She has a round, freckled face, dark wavy hair with silver at the temples, and black cat-eye glasses. She is usually wearing her gardening gloves, or looking for them."
+          ],
+          quote: "That's not fertilizer? That's ammonia? Well, that explains the smell." },
+        { id: "jacques", name: "Cap'n Jacques", met: 0, image: "art/crew/10_jacques.jpg",
+          line: "Cap'n Jacques, pirate. Not the Captain. A captain.",
+          bio: [
+              "You won't meet him on this ship's keyboard, but in The Chatbot Chronicles he runs through at top speed, shouting. He is a real pirate at heart, with a ridiculous yacht called the Jolly Overkill, and he sometimes babysits Doctor Barb's Pearls. The chatbots can't pronounce his name. It's a known issue.",
+              "He has a weathered face, a gray-streaked beard, a gold-trimmed coat, tall boots, and a blue hat almost too wide for the corridor."
+          ],
+          quote: "Pearls, ye landlubber! Pearls!" }
+    ],
+
+    isMet: function(c) {
+        const p = KC.state.profile || {};
+        if (KC.hub.bossDev()) return true;
+        if (c.met === "belle") return p.met_belle === true || KC.gates.highest() >= 1;
+        return c.met <= KC.gates.highest();
+    },
+    open: function() { return this.list.filter(c => this.isMet(c)); },
+
+    // "9 of 14 crew files open. 5 more to meet."
+    count: function() {
+        const n = this.open().length, all = this.list.length, left = all - n;
+        return `${n} of ${all} crew files open.${left ? ` ${left} more to meet.` : ""}`;
+    },
+
+    // --- The full bio ---
+    reading: null,   // { c, parts, part }; part -1 = the whole bio
+
+    read: function(index) {
+        const c = this.open()[index];
+        if (!c) return;
+        this.reading = { c: c, parts: [c.line].concat(c.bio, [`"${c.quote}"`]), part: -1 };
+        this.render(true);
+    },
+    render: function(entering) {
+        const r = this.reading;
+        const body = r.parts.map((t, i) => (i === r.part ? "> " : "") + t).join("\n\n");
+        KC.els.displayText.textContent = `>> CREW FILE: ${r.c.name.toUpperCase()} <<\n\n${body}\n\n[Space: Repeat | Up/Down: One part at a time | Esc: Back to the list]`;
+        KC.hub.showHubImage(null, null, r.c.image);
+        KC.core.announce(r.part < 0 ? r.parts.join(" ") + (entering ? " Space repeats. Escape goes back to the list." : "") : r.parts[r.part]);
+    },
+    // Keys while a bio is open. Every key stays here.
+    key: function(e) {
+        const r = this.reading, last = r.parts.length - 1;
+        if (e.key === "Escape" || e.key === "ArrowLeft") {
+            KC.audio.playSound('click');
+            this.reading = null;
+            KC.hub.renderArchive();
+        }
+        else if (e.key === " " || e.key === "Enter") this.render(false);
+        else if (e.key === "ArrowDown") { KC.audio.playSound('click'); r.part = Math.min(last, r.part + 1); this.render(false); }
+        else if (e.key === "ArrowUp") { KC.audio.playSound('click'); r.part = Math.max(0, r.part - 1); this.render(false); }
+    }
+};

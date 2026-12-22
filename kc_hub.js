@@ -808,6 +808,7 @@ KC.hub = {
     // the chosen level and skip Amelia's intro.
     enterArchiveSetup: function(replay = false) {
         KC.state.status = "ARCHIVE_SETUP";
+        if (KC.state.profile && !KC.state.profile.met_belle) { KC.state.profile.met_belle = true; KC.core.saveProgress(); }   // v3.174.0: her crew file
         if (KC.bgm && KC.bgm.switchToStyle) KC.bgm.switchToStyle("archive");   // v3.67.0
         if (KC.input && KC.input.flush) KC.input.flush();
         this.archiveSetupIndex = 0;
@@ -1937,6 +1938,7 @@ KC.hub = {
     },
 
     enterArchive: function() {
+        KC.crew.reading = null;
         Object.keys(this.HUB_BRIEFINGS).forEach(d => this.registerHubBriefing(+d));   // so Story scenes can replay it
         KC.state.status = "ARCHIVE";
         if(KC.input && KC.input.flush) KC.input.flush();
@@ -1984,6 +1986,16 @@ KC.hub = {
             list.forEach((sc, i) => { content += `${i === KC.state.archive.index ? "> " : "  "}${sc.title}\n`; });
             const cur = list[KC.state.archive.index];
             audioPrompt = `${cur ? cur.title : "None yet"}, ${KC.state.archive.index + 1} of ${list.length}. Enter to play it.`;
+        } else if (KC.state.archive.tab === 3) {
+            // v3.174.0 (Brian): Crew files, the character bios (kc_crew.js).
+            header += "CATEGORY: CREW FILES\n--------------------------------\n";
+            const crew = KC.crew.open();
+            if (KC.state.archive.index >= crew.length) KC.state.archive.index = 0;
+            crew.forEach((c, i) => { content += `${i === KC.state.archive.index ? "> " : "  "}${c.name}\n`; });
+            const cur = crew[KC.state.archive.index];
+            content = `${cur.line}\n\n${content}\n${KC.crew.count()}`;
+            audioPrompt = `${cur.line} ${KC.state.archive.index + 1} of ${crew.length}.`;
+            if (tabChanged) audioPrompt = `${KC.crew.count()} Up and Down move between them, and Enter opens the full file. ${audioPrompt}`;
         } else {
             header += "CATEGORY: ZONE MASTERY\n--------------------------------\n";
             if (zones.length === 0) {
@@ -2000,11 +2012,12 @@ KC.hub = {
             }
         }
 
-        KC.els.displayText.textContent = header + "\n" + content + "\n\n[Left/Right: Switch Category | Up/Down: Scroll Entries | Enter: Play a story scene | Esc: Exit]";
+        KC.els.displayText.textContent = header + "\n" + content + "\n\n[Left/Right: Switch Category | Up/Down: Scroll Entries | Enter: Play a scene or open a crew file | Esc: Exit]";
+        KC.hub.showHubImage(null, null, KC.state.archive.tab === 3 ? KC.crew.open()[KC.state.archive.index].image : null);
         // v3.123.0 (Brian): say how the tabs work on the way in, and name the tab when it changes.
-        const tabNames = ["Recent history", "Zone mastery", "Story scenes"];
-        const tabName = `${tabNames[KC.state.archive.tab]} tab, ${KC.state.archive.tab + 1} of 3.`;
-        if (isEntering) audioPrompt = `Archive. Use the Left and Right arrows to move between the three Archive tabs: Recent history, Zone mastery and Story scenes. Up and Down read each tab. Left Arrow from the first tab goes back to the deck menu. ${tabName} ${audioPrompt}`;
+        const tabNames = ["Recent history", "Zone mastery", "Story scenes", "Crew files"];
+        const tabName = `${tabNames[KC.state.archive.tab]} tab, ${KC.state.archive.tab + 1} of 4.`;
+        if (isEntering) audioPrompt = `Archive. Use the Left and Right arrows to move between the four Archive tabs: Recent history, Zone mastery, Story scenes and Crew files. Up and Down read each tab. Left Arrow from the first tab goes back to the deck menu. ${tabName} ${audioPrompt}`;
         else if (tabChanged) audioPrompt = `${tabName} ${audioPrompt}`;
         KC.core.announce(audioPrompt);
     },
@@ -2016,6 +2029,8 @@ KC.hub = {
             max = (career.history_buffer) ? career.history_buffer.length : 0;
         } else if (KC.state.archive.tab === 2) {
             max = KC.scenes.replayList().length;
+        } else if (KC.state.archive.tab === 3) {
+            max = KC.crew.open().length;
         } else {
             max = Object.keys(career.zone_stats || {}).length;
         }

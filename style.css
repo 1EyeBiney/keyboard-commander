@@ -252,3 +252,11 @@ body:has(#input-trap:focus) {
 /* v3.139.0: deck hub picture, same look as the scene picture. */
 #hub-image { display: block; max-width: min(800px, 90vw); max-height: 45vh; margin: 0 auto 1rem auto; border-radius: 8px; object-fit: contain; }
 #hub-image[hidden] { display: none; }
+/* v3.174.0: Crew files (the only Archive tab with a picture): picture beside the text on
+   wide screens, small above it on narrow ones, so keyboard players can read it all. */
+#hub-image[data-status="ARCHIVE"]:not([hidden]) { max-height: 26vh; }
+@media (min-width: 800px) {
+    #display-area:has(#hub-image[data-status="ARCHIVE"]:not([hidden])) { display: flex; gap: 1.5rem; align-items: flex-start; }
+    #hub-image[data-status="ARCHIVE"]:not([hidden]) { width: 42%; max-width: 42%; max-height: 80vh; margin: 0; flex: none; position: sticky; top: 0; }
+    #display-area:has(#hub-image[data-status="ARCHIVE"]:not([hidden])) #display-text { flex: 1; min-width: 0; text-align: left; }
+}

@@ -843,10 +843,11 @@ KC.input = {
         // --- ARCHIVE ---
         if (KC.state.status === "ARCHIVE") {
             e.preventDefault(); 
+            if (KC.crew.reading) { KC.crew.key(e); return; }   // v3.174.0: a crew file is open
             if (e.key === "ArrowRight" || e.key === "ArrowLeft") { 
-                // v3.119.0: three tabs (history, zones, story scenes)
+                // v3.174.0: four tabs (history, zones, story scenes, crew files)
                 // v3.131.0 (Brian): no wrap. Left from the first tab goes back to the hub.
-                const step = this.tabStep(KC.state.archive.tab, 3, e.key === "ArrowRight" ? 1 : -1);
+                const step = this.tabStep(KC.state.archive.tab, 4, e.key === "ArrowRight" ? 1 : -1);
                 if (step === "exit") { this.flush(); KC.hub.enterHub(); return; }
                 if (step === "edge") { KC.audio.playSound('error'); KC.core.announce("Last tab. Left Arrow goes back."); return; }
                 KC.state.archive.tab = step;
@@ -858,6 +859,7 @@ KC.input = {
             else if (e.key === "ArrowDown") { KC.audio.playSound('click'); KC.hub.navigateArchiveContent(1); }
             else if (e.key === "ArrowUp") { KC.audio.playSound('click'); KC.hub.navigateArchiveContent(-1); }
             else if (e.key === "Enter" && KC.state.archive.tab === 2) { this.flush(); KC.hub.replayArchiveScene(); }
+            else if (e.key === "Enter" && KC.state.archive.tab === 3) { KC.audio.playSound('click'); KC.crew.read(KC.state.archive.index); }
             else if (e.key === "Escape") { this.flush(); KC.hub.enterHub(); }
             return;
         }
