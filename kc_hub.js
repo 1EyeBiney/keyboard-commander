@@ -260,6 +260,7 @@ KC.hub = {
 
         // v3.126.0 (Brian): Amelia's one-time hub briefing, first time on the deck.
         if (this.playHubBriefing(this.currentDeckID())) return;
+        if (arriving && KC.tips.liftOpen(this.currentDeckID())) return;   // v3.178.0: always, before any tip
         if (this.playSettingsHint()) return;
         if (arriving && KC.tips.arrive(this.currentDeckID())) return;   // v3.176.0: kc_tips.js
 

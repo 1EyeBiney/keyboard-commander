@@ -1,4 +1,4 @@
-/* kc_tips.js - v3.176.0
+/* kc_tips.js - v3.178.0
  *
  * Helpful tips on the deck hubs (Brian, 2026-12-22), after a tester played on
  * without knowing that 500 Data Blocks open the boss and the boss opens the
@@ -18,7 +18,7 @@
  * without a clip is read by the screen reader, together with the menu row.
  *
  * profile.tips = { played: {id: n}, at: {id: runs}, decks: {id: [decks]}, run, deck,
- *                  wait, priced: {deck: true}, lost: {deck, tries}, crew, crew_seen, echo }
+ *                  opened: {deck: true}, wait, priced: {deck: true}, lost: {deck, tries}, crew, crew_seen, echo }
  */
 
 GAME_DATA.tips = {
@@ -61,6 +61,17 @@ GAME_DATA.tips = {
         "You could call Commander Keyboard, you know. He tells you what's left to do on this deck. He also complains the whole time, but that part is free.",
         "Commander Keyboard's phone hasn't rung all day. Choose Call Commander Keyboard on the deck menu. He'll tell you what to do next, and pretend he hates it."] }
 };
+
+// v3.178.0 (Brian): the elevator is open. Not a tip: it always plays, once, on the
+// first return to the hub after that deck's boss is beaten, even with tips off.
+// Clips: tip_open_d0 to d4 in audio/tips, not recorded yet; add them to the audio
+// bank below once they are. Until then the screen reader reads the line.
+GAME_DATA.lift_open = { who: "Snippy", lines: [
+    "The elevator is unlocked, Cadet. The Incinerator has cooled down, so you can go up to the Crew Quarters Deck. Choose Elevator on the deck menu when you're ready.",
+    "The elevator is unlocked, Cadet. Deiter has signed your badge, so you can go up to the Engineering Deck. Choose Elevator on the deck menu.",
+    "The elevator is unlocked, Cadet. The Core is steady, so you can go up to the Medbay Deck. Choose Elevator on the deck menu.",
+    "The elevator is unlocked, Cadet. The virus is gone, so you can go up to the Tactical Deck. That's my favorite. Choose Elevator on the deck menu.",
+    "The elevator is unlocked, Cadet. The Advance Guard has run for it, so you can go up to the Bridge Deck. Choose Elevator on the deck menu, and wipe your feet."] };
 
 KC.tips = {
     MAX: 2,
@@ -136,6 +147,20 @@ KC.tips = {
         return out;
     },
 
+    // The boss is beaten and the player has not been further up yet: say it once.
+    liftOpen: function(d) {
+        const p = KC.state.profile;
+        if (!p || !p.tutorial_done || !GAME_DATA.lift_open.lines[d]) return false;
+        if (!KC.hub.bossBeaten(d) || d !== KC.gates.highest()) return false;
+        const t = this.notes();
+        t.opened = t.opened || {};
+        if (t.opened[d]) return false;
+        t.opened[d] = true;
+        KC.core.saveProgress();
+        this._play(GAME_DATA.lift_open.who, [{ clip: `tip_open_d${d}`, text: GAME_DATA.lift_open.lines[d] }], d, "THE ELEVATOR IS UNLOCKED");
+        return true;
+    },
+
     // Called on every arrival at a deck hub. True when a tip plays; the menu is read after it.
     arrive: function(d) {
         const p = KC.state.profile, quiet = this.quiet;
@@ -164,11 +189,11 @@ KC.tips = {
     quiet: false,           // set after Amelia's hub tour: no tip on that arrival
     token: 0,
 
-    _play: function(who, parts, d) {
+    _play: function(who, parts, d, title = "HELPFUL TIP") {
         const token = ++this.token, bank = GAME_DATA.audio_bank || {};
         const text = parts.map(x => x.text).join(" ");
         this.playing = true;
-        KC.els.displayText.textContent = `HELPFUL TIP\n\n${who}: ${text}\n\n[Any key: skip]`;
+        KC.els.displayText.textContent = `${title}\n\n${who}: ${text}\n\n[Any key: skip]`;
         KC.hub.showHubImage(d, null);
         const read = () => { KC.core.announceWithNext(`${who}: ${text}`); this._end(); };   // no recording: the screen reader
         if (!parts.every(x => bank[x.clip])) { read(); return; }
