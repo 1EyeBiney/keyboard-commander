@@ -2019,6 +2019,13 @@ KC.hub = {
         const tabName = `${tabNames[KC.state.archive.tab]} tab, ${KC.state.archive.tab + 1} of 4.`;
         if (isEntering) audioPrompt = `Archive. Use the Left and Right arrows to move between the four Archive tabs: Recent history, Zone mastery, Story scenes and Crew files. Up and Down read each tab. Left Arrow from the first tab goes back to the deck menu. ${tabName} ${audioPrompt}`;
         else if (tabChanged) audioPrompt = `${tabName} ${audioPrompt}`;
+        KC.crew.stop();
+        // Crew files are voiced: only arriving on the tab is left to the screen reader.
+        if (KC.state.archive.tab === 3 && !isEntering && !tabChanged) {
+            const crew = KC.crew.open(), i = KC.state.archive.index;
+            KC.crew.playLine(crew[i], `${i + 1} of ${crew.length}.`);
+            return;
+        }
         KC.core.announce(audioPrompt);
     },
 

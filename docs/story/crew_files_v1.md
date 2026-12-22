@@ -1,6 +1,6 @@
 # Crew files, version 1
 
-The bios for the Crew files tab, approved by Brian on 22 December 2026 with the lines he picked. Nothing is recorded yet. Doctor Barb can't record new lines, so hers must stay one that exists in podcast audio.
+The bios for the Crew files tab, approved by Brian on 22 December 2026 with the lines he picked. Recorded on 22 December 2026: Hope reads the bios and each character speaks their own line. Doctor Barb is a real person, so her line is podcast audio, not a new recording.
 
 In each one, "In the list" is what the player hears on Up and Down Arrow. The rest is the full bio, on Enter. The quotes are Brian's picks, some from the game or podcast and some new.
 

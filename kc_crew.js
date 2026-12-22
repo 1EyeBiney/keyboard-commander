@@ -3,7 +3,10 @@
  * Crew files, the last Archive tab (Brian, 2026-12-22): who everybody is.
  * Up and Down move between the characters, Enter opens a full bio, Space repeats
  * it, Up and Down inside a bio read it one part at a time, Escape goes back.
- * Text only for now. The wording comes from docs/story/crew_files_v1.md.
+ * Hope reads the files and each character speaks their own line (audio/crew,
+ * built by tools/crew_voice_gen.py and tools/crew_voice_export.py). The screen
+ * reader only speaks when no clip is playing, or when a clip can't play.
+ * The wording comes from docs/story/crew_files_v1.md.
  *
  * met: the deck whose arrival introduces the character (0 = open from the start),
  *      or "belle": the Earth Archive has been opened, or a deck above is reached
@@ -141,13 +144,50 @@ KC.crew = {
         return `${n} of ${all} crew files open.${left ? ` ${left} more to meet.` : ""}`;
     },
 
+    // --- Voices ---
+    // The clips for part i of a character: 0 = the list line, then the bio, then their own line.
+    clips: function(c, i) {
+        if (i <= c.bio.length) return [`audio/crew/crew_${c.id}_${i}.mp3`];
+        const own = `audio/crew/crew_${c.id}_q.mp3`;
+        return c.id === "fluffernaut" ? ["audio/mg_engine/eng_fluff_chatter.mp3", own] : [own];
+    },
+    audio: null,
+    stop: function() {
+        clearInterval(this._watch);
+        if (this.audio) { this.audio.onended = null; this.audio.pause(); this.audio = null; }
+    },
+    // After the whole bio, Up and Down start again from the top.
+    _heardAll: function() { if (this.reading && this.reading.part < 0) this.reading.at = -1; },
+    // Plays queue items { src, part } in order, then says `after`. If a clip can't
+    // play, the screen reader gets `fallback` instead.
+    play: function(queue, after, fallback) {
+        this.stop();
+        if (!queue.length) { this._heardAll(); if (after) KC.core.announce(after); return; }
+        const a = new Audio(queue[0].src);
+        this.audio = a;
+        if (this.reading && queue[0].part != null) this.reading.at = queue[0].part;
+        a.onended = () => { if (this.audio === a) this.play(queue.slice(1), after, fallback); };
+        a.play().catch(() => {
+            if (this.audio !== a) return;      // stopped while loading
+            this.stop();
+            this._heardAll();
+            KC.core.announce(fallback);
+        });
+        // However the player leaves the Archive, the voice stops.
+        this._watch = setInterval(() => { if (KC.state.status !== "ARCHIVE") this.stop(); }, 200);
+    },
+    // Up and Down in the list: Hope says who it is, then the screen reader says the place.
+    playLine: function(c, place) {
+        this.play([{ src: this.clips(c, 0)[0] }], place, `${c.line} ${place}`);
+    },
+
     // --- The full bio ---
-    reading: null,   // { c, parts, part }; part -1 = the whole bio
+    reading: null,   // { c, parts, part, at }; part -1 = the whole bio, at = the part being heard
 
     read: function(index) {
         const c = this.open()[index];
         if (!c) return;
-        this.reading = { c: c, parts: [c.line].concat(c.bio, [c.quote]), part: -1 };
+        this.reading = { c: c, parts: [c.line].concat(c.bio, [c.quote]), part: -1, at: 0 };
         this.render(true);
     },
     render: function(entering) {
@@ -155,7 +195,13 @@ KC.crew = {
         const body = r.parts.map((t, i) => (i === r.part ? "> " : "") + t).join("\n\n");
         KC.els.displayText.textContent = `>> CREW FILE: ${r.c.name.toUpperCase()} <<\n\n${body}\n\n[Space: Repeat | Up/Down: One part at a time | Esc: Back to the list]`;
         KC.hub.showHubImage(null, null, r.c.image);
-        KC.core.announce(r.part < 0 ? r.parts.join(" ") + (entering ? " Space repeats. Escape goes back to the list." : "") : r.parts[r.part]);
+        const keys = "Space repeats. Escape goes back to the list.";
+        // The list has just said the first line, so the whole bio starts after it.
+        const from = r.part < 0 ? 1 : r.part, to = r.part < 0 ? r.parts.length - 1 : r.part;
+        const queue = [];
+        for (let i = from; i <= to; i++) this.clips(r.c, i).forEach(src => queue.push({ src: src, part: i }));
+        const text = r.parts.slice(from, to + 1).join(" ");
+        this.play(queue, entering ? keys : "", entering ? `${text} ${keys}` : text);
     },
     // Keys while a bio is open. Every key stays here.
     key: function(e) {
@@ -166,7 +212,8 @@ KC.crew = {
             KC.hub.renderArchive();
         }
         else if (e.key === " " || e.key === "Enter") this.render(false);
-        else if (e.key === "ArrowDown") { KC.audio.playSound('click'); r.part = Math.min(last, r.part + 1); this.render(false); }
-        else if (e.key === "ArrowUp") { KC.audio.playSound('click'); r.part = Math.max(0, r.part - 1); this.render(false); }
+        // Up and Down move from the part being heard.
+        else if (e.key === "ArrowDown") { KC.audio.playSound('click'); r.part = Math.min(last, r.at + 1); this.render(false); }
+        else if (e.key === "ArrowUp") { KC.audio.playSound('click'); r.part = Math.max(0, r.at - 1); this.render(false); }
     }
 };
