@@ -57,8 +57,8 @@ KC.economy = {
     },
 
     // 0 to 3: how fast the run was. Keyboard Commander and Data Dump go by their
-    // Difficulty (Hard and up). System Override's Difficulty changes nothing, so
-    // it goes by the time taken for each key.
+    // Difficulty (Hard and up). System Override goes by the time taken for
+    // each key, on any level.
     _speedStep: function(info, keys) {
         if (info.id === "D00-MISSION-REFLEX") {
             if (!(info.durationMs > 0) || !(keys > 0)) return 0;

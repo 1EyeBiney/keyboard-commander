@@ -1,4 +1,4 @@
-/* mission_reflex.js - v3.42.4 */
+/* mission_reflex.js - v3.181.0 */
 
 KC.handlers.reflex = {
     // State
@@ -10,7 +10,46 @@ KC.handlers.reflex = {
     
     // v1.73.5: Hint Timer
     hintTimer: null,
-    
+
+    // v3.181.0 (Brian): Difficulty is the time allowed for each system. Running out
+    // is a miss for the sparks and the streak, but not a wrong key in the accuracy.
+    // Novice has no limit, as the mission always played, and is the default.
+    LEVELS: {
+        1: { name: "NOVICE",    limit: 0 },
+        2: { name: "STANDARD",  limit: 5000 },
+        3: { name: "HARD",      limit: 4000 },
+        4: { name: "ELITE",     limit: 3000 },
+        5: { name: "COMMANDER", limit: 2000 }
+    },
+    HINT_MS: 2500,
+    RETRY_EXTRA_MS: 1000,    // after a miss the letter is being spoken first
+    limitTimer: null,
+
+    level: function() {
+        return this.LEVELS[(KC.state.missionParams || {}).difficulty] || this.LEVELS[1];
+    },
+
+    levelLabel: function(n) {
+        const L = this.LEVELS[n] || this.LEVELS[1];
+        return `${L.name} (${L.limit ? `${L.limit / 1000} seconds` : "no time limit"})`;
+    },
+
+    startLimit: function(extra) {
+        clearTimeout(this.limitTimer);
+        const ms = this.level().limit;
+        this.limitTimer = ms ? setTimeout(() => this.timeUp(), ms + (extra || 0)) : null;
+    },
+
+    timeUp: function() {
+        if (!this.isActive || KC.state.status !== "ACTIVE_TYPING") return;
+        this.miss("Too slow. ");
+    },
+
+    // The game was paused and Enter carries on: the full time again.
+    resume: function() {
+        if (this.isActive) this.startLimit(this.RETRY_EXTRA_MS);
+    },
+
     // Logic
     currentTarget: "",
     
@@ -94,12 +133,16 @@ KC.handlers.reflex = {
             }
         }
         
-        // Hint Timer
+        this.startLimit();
+
+        // Hint Timer. Left out when the time runs out too soon after it.
+        const limit = this.level().limit;
+        if (limit && limit < this.HINT_MS + 1000) return;
         this.hintTimer = setTimeout(() => {
             if (this.isActive) {
                 KC.core.announce(`Type ${this.currentTarget.toUpperCase()}.`);
             }
-        }, 2500);
+        }, this.HINT_MS);
     },
 
     handleInput: function(e) {
@@ -130,27 +173,33 @@ KC.handlers.reflex = {
             setTimeout(() => this.nextEvent(), 50); 
         } else {
             // FAILURE
-            // v1.74.0: Streak Reset
-            KC.state.currentStreak = 0;
-            
-            KC.audio.playSound('error');
             KC.state.stats.errors++;
-            { const m = KC.state.stats.missed || (KC.state.stats.missed = {}); const t = this.currentTarget.toLowerCase(); m[t] = (m[t] || 0) + 1; }   // v3.120.0
-            
-            const exploded = KC.mission.updateInstability(true); // Worsen hazard
-            
-            if (exploded) {
-                this.isActive = false;
-                this.clearHint();
-                return;
-            }
-            
-            this.clearHint();
-            const target = this.currentTarget.toUpperCase();
-            setTimeout(() => {
-                if (this.isActive) KC.core.announce(`Type ${target}.`);
-            }, 300);
+            this.miss("");
         }
+    },
+
+    // A wrong key, or no key in time.
+    miss: function(lead) {
+        // v1.74.0: Streak Reset
+        KC.state.currentStreak = 0;
+        
+        KC.audio.playSound('error');
+        { const m = KC.state.stats.missed || (KC.state.stats.missed = {}); const t = this.currentTarget.toLowerCase(); m[t] = (m[t] || 0) + 1; }   // v3.120.0
+        
+        const exploded = KC.mission.updateInstability(true); // Worsen hazard
+        
+        if (exploded) {
+            this.isActive = false;
+            this.clearHint();
+            return;
+        }
+        
+        this.clearHint();
+        const target = this.currentTarget.toUpperCase();
+        setTimeout(() => {
+            if (this.isActive) KC.core.announce(`${lead}Type ${target}.`);
+        }, 300);
+        this.startLimit(this.RETRY_EXTRA_MS);
     },
     
     clearHint: function() {
@@ -158,6 +207,8 @@ KC.handlers.reflex = {
             clearTimeout(this.hintTimer);
             this.hintTimer = null;
         }
+        clearTimeout(this.limitTimer);
+        this.limitTimer = null;
     },
 
     endMission: function() {

@@ -81,10 +81,10 @@ KC.setupHelp = {
     howto: {
         reflex: [
             "Starting. After you press Enter on Start mission, you hear three, two, one, go. Then the first ship system is called.",
-            "Each call. You hear a ship system, such as Boosters or Cargo. Press the key for its first letter: B for Boosters, C for Cargo. If you wait about two seconds, you hear the letter itself, for example Type B.",
+            "Each call. You hear a ship system, such as Boosters or Cargo. Press the key for its first letter: B for Boosters, C for Cargo. If you wait about two seconds, you hear the letter itself, for example Type B. On Elite and Commander you hear it only after a miss.",
             "Right and wrong. A click means right, and the next system is called at once. A buzz means wrong, and you hear the letter to type.",
-            "Sparks. Every wrong key makes the sparking sound louder. Four wrong keys before you recover blow up the system and end the mission. Five right keys in a row calm the sparks by one step.",
-            "Settings. Quadrant chooses which keys are used, and more key sets open on each new deck. Hand Mode chooses left hand, right hand or both. Length is 12, 24 or 36 systems.",
+            "Sparks. Every wrong key, and every time you are too slow, makes the sparking sound louder. Four of these before you recover blow up the system and end the mission. Five right keys in a row calm the sparks by one step.",
+            "Settings. Difficulty is the time you have for each system. Novice has no limit, Standard is 5 seconds, Hard is 4, Elite is 3 and Commander is 2. Run out of time and you hear Too slow and the letter, and you try again. Quadrant chooses which keys are used, and more key sets open on each new deck. Hand Mode chooses left hand, right hand or both. Length is 12, 24 or 36 systems.",
             "The end. After the last system, your report gives your speed and accuracy. Clean, quick typing earns more Data Blocks. A Short run pays half, and a Long run pays one and a half times. Escape goes back to the setup screen. The run is saved as unfinished and earns no Data Blocks."
         ],
         race: [

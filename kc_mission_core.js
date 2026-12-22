@@ -182,7 +182,6 @@ KC.mission = {
         const isReflex = (lesson.generator === "reflex");
         const isStream = (lesson.generator === "stream");
         const isLaunch = (lesson.generator === "launch") || (lesson.id === "D00-MISSION-LAUNCH");
-        const hasSpecialRow = isLaunch;
 
         // Apply theme class to body
         document.body.classList.remove('theme-race', 'theme-reflex', 'theme-stream');
@@ -235,6 +234,8 @@ KC.mission = {
             const raceTitles = { 1: "CADET", 2: "ENSIGN", 3: "VETERAN", 4: "ELITE", 5: "COMMANDER" };
             diffName = `${raceTitles[params.difficulty]} (${speedSec}s)`;
             diffFloor = raceSpeed;
+        } else if (isReflex) {
+            diffName = KC.handlers.reflex.levelLabel(params.difficulty);   // v3.181.0
         } else {
             const diffMap = {
                 1: { name: "NOVICE (1600ms)",    floor: 3000 },
@@ -249,21 +250,12 @@ KC.mission = {
         }
         lesson.time_floor = diffFloor;
 
-        // Special row label (Launch Codes only). v3.180.0 (Brian): the race's Speed row
-        // and System Override's Window row were Difficulty a second time, so they went.
-        let specialLabel = "";
-        if (isLaunch && params.launchMode === "sequence") {
-            specialLabel = `Start Length: ${params.seqStartLength || 3}`;
-        } else if (isLaunch) {
-            specialLabel = `Code Length: ${params.codeLength || 4}`;
-        }
-
         // Cursor bounds
         // v3.76.0: row 0 = How to play (H = 1) for missions with a guide; the
-        // setting rows follow it.
-        // Settings: 0..3 always, 4 = Tactical Voice, 5 = Word spelling (Race) or Code Length (Launch), 6 = Launch Mode (Launch)
+        // setting rows follow it, in the order of _settingRows().
         const H = this._howtoOffset();
-        const settingRowCount = (isLaunch ? 7 : (isRace ? 6 : 5)) + H;
+        const settings = this._settingRows();
+        const settingRowCount = settings.length + H;
         // v3.68.0: Start mission is the last row (standard for every setup menu).
         const exitRow  = settingRowCount;      // EXIT TO DECK HUB row index
         const startRow = settingRowCount + 1;  // START MISSION row index
@@ -280,42 +272,29 @@ KC.mission = {
         content += `${lesson.briefing || "No intel available."}\n\n`;
         content += `[ MISSION CONFIGURATION ]\n`;
         if (H) content += R(0, KC.setupHelp.HOWTO_ROW) + '\n';
-        content += R(H + 0, `Quadrant:    ${region ? region.name : "N/A"}${KC.gates.setIsOld(lesson.id, rMode) ? ` (${KC.gates.OLD_NOTE})` : ""}`) + '\n';
-        content += R(H + 1, `Hand Mode:   ${handLabel}`)                      + '\n';
-        content += R(H + 2, `Difficulty:  ${diffName}`)                       + '\n';
-        content += R(H + 3, `Length:      ${lenLabel}`)                       + '\n';
-        content += R(H + 4, `Tact. Voice: ${voiceLabel}`)                     + '\n';
-        if (hasSpecialRow) {
-            content += R(H + 5, specialLabel) + '\n';
-        }
-        // v3.43: Launch Mode row (Shadow vs Recall)
-        let launchModeLabel = "";
-        if (isLaunch) {
-            launchModeLabel = (params.launchMode === "recall") ? "Recall" : (params.launchMode === "sequence") ? "Sequence" : "Shadow";
-            content += R(H + 6, `Mode:        ${launchModeLabel}`) + '\n';
-        }
-        // v3.177.0: Word spelling row (race only), saved in the profile.
-        const spellingLabel = isRace ? (KC.handlers.race.spellingOn() ? "On" : "Off") : "";
-        if (isRace) content += R(H + 5, `Word Spelling: ${spellingLabel}`) + '\n';
+        const oldSet = KC.gates.setIsOld(lesson.id, rMode) ? KC.gates.OLD_NOTE : "";   // v3.169.0
+        const launchModeLabel = (params.launchMode === "recall") ? "Recall" : (params.launchMode === "sequence") ? "Sequence" : "Shadow";
+        const regionText = region ? region.name : "N/A";
+        // Each setting: its name on screen, its spoken name, its value.
+        const info = {
+            region:     ["Quadrant:    ", "Quadrant",       regionText + (oldSet ? `, ${oldSet}` : "")],
+            hand:       ["Hand Mode:   ", "Hand Mode",      handLabel],
+            difficulty: ["Difficulty:  ", "Difficulty",     diffName],
+            length:     ["Length:      ", "Length",         lenLabel],
+            voice:      ["Tact. Voice: ", "Tactical Voice", voiceLabel],
+            spelling:   ["Word Spelling: ", "Word spelling", isRace && KC.handlers.race.spellingOn() ? "On" : "Off"],
+            code:       params.launchMode === "sequence" ? ["Start Length: ", "Start Length", `${params.seqStartLength || 3}`]
+                                                         : ["Code Length: ", "Code Length", `${params.codeLength || 4}`],
+            mode:       ["Mode:        ", "Mode",           launchModeLabel]
+        };
+        settings.forEach((k, i) => {
+            const value = k === "region" ? regionText + (oldSet ? ` (${oldSet})` : "") : info[k][2];
+            content += R(H + i, info[k][0] + value) + '\n';
+        });
         content += R(exitRow,  `[ EXIT TO DECK HUB ]`) + '\n';
         content += R(startRow, `[ START MISSION ]`) + '\n';
-        // v3.27.1: Build row labels/values
-        const rowLabels = ["Quadrant", "Hand Mode", "Difficulty", "Length", "Tactical Voice"];
-        const oldSet = KC.gates.setIsOld(lesson.id, rMode) ? `, ${KC.gates.OLD_NOTE}` : "";   // v3.169.0
-        const rowValues = [(region ? region.name : "N/A") + oldSet, handLabel, diffName, lenLabel, voiceLabel];
-        if (hasSpecialRow) {
-            const parts = specialLabel.split(':');
-            rowLabels.push(parts[0].trim());
-            rowValues.push(parts.slice(1).join(':').trim());
-        }
-        if (isLaunch) {
-            rowLabels.push("Mode");
-            rowValues.push(launchModeLabel);
-        }
-        if (isRace) {
-            rowLabels.push("Word spelling");
-            rowValues.push(spellingLabel);
-        }
+        const rowLabels = settings.map(k => info[k][1]);
+        const rowValues = settings.map(k => info[k][2]);
         if (H) { rowLabels.unshift(KC.setupHelp.HOWTO_ROW); rowValues.unshift(""); }   // v3.76.0
         rowLabels.push("Exit to Deck Hub"); rowValues.push("");
         rowLabels.push("Start mission");    rowValues.push("");
@@ -360,7 +339,7 @@ KC.mission = {
         // v3.61: Announce the row's position, e.g. "Mode: Sequence, 7 of 9".
         // v3.180.0 (Brian): the choice's own number too, e.g. "Difficulty: CADET (2.0s), 1 of 5, row 4 of 9".
         const rowVal = rowValues[this.setupCursor];
-        const choice = this._choicePos(this.setupCursor - H);
+        const choice = this._choicePos(settings[this.setupCursor - H]);
         let announceText = `${rowLabels[this.setupCursor]}${rowVal ? ": " + rowVal : ""}${choice ? ", " + choice : ""}, ${this.setupCursor === startRow ? "" : "row "}${this.setupCursor + 1} of ${rowLabels.length}`;
         if (this.setupCursor === startRow) announceText += `. ${KC.hub.startRowHint.replace(/\.$/, "")}`;   // v3.68.0
 
@@ -405,26 +384,37 @@ KC.mission = {
         KC.core.announce(text);
     },
 
-    // v3.180.0 (Brian): "2 of 5" for the choice on setting row c (0 = Quadrant, as in
-    // _adjustSettingRow). Empty for a row with nothing to choose.
-    _choicePos: function(c) {
+    // The setting rows of this mission's setup screen, in order. v3.180.0 and v3.181.0
+    // (Brian): no row that only repeats another, or that changes nothing in play. So
+    // the race has no Speed, System Override no Window, Launch Codes no Difficulty.
+    _settingRows: function() {
+        if (this._isLaunchMission()) return ["region", "hand", "length", "voice", "code", "mode"];
+        const rows = ["region", "hand", "difficulty", "length", "voice"];
+        return this._isRaceMission() ? rows.concat("spelling") : rows;
+    },
+
+    // v3.180.0 (Brian): "2 of 5" for the choice on a setting row. Empty for a row
+    // with nothing to choose, and for the rows that are not settings.
+    _choicePos: function(row) {
         const lesson = KC.state.activeLesson, p = KC.state.missionParams || {};
         const at = (i, n) => `${i + 1} of ${n}`;
-        if (c === 0) {
-            const regions = this.getRegions(lesson), open = KC.gates.openSets(lesson.id);
-            const list = open.length ? open : regions.map((r, i) => i);
-            return at(Math.max(0, list.indexOf(p.regionMode || 0)), list.length);
+        switch (row) {
+            case "region": {
+                const open = KC.gates.openSets(lesson.id);
+                const list = open.length ? open : this.getRegions(lesson).map((r, i) => i);
+                return at(Math.max(0, list.indexOf(p.regionMode || 0)), list.length);
+            }
+            case "hand": {
+                const region = this.getRegions(lesson)[p.regionMode || 0];
+                return (this._isLaunchMission() || (region && region.forceBoth)) ? "" : at(p.reflexMode || 0, 3);
+            }
+            case "difficulty": return at((p.difficulty || 1) - 1, 5);
+            case "length":     return this._isSequenceMode() ? "" : at(p.lengthMode || 0, 3);
+            case "voice":      return at(p.voice === "Belle" ? 1 : 0, 2);
+            case "spelling":   return at(KC.handlers.race.spellingOn() ? 1 : 0, 2);
+            case "code":       return this._isSequenceMode() ? at((p.seqStartLength || 3) - 2, 5) : at((p.codeLength || 4) - 4, 9);
+            case "mode":       return at(Math.max(0, ["shadow", "recall", "sequence"].indexOf(p.launchMode || "shadow")), 3);
         }
-        if (c === 1) {
-            const region = this.getRegions(lesson)[p.regionMode || 0];
-            return (this._isLaunchMission() || (region && region.forceBoth)) ? "" : at(p.reflexMode || 0, 3);
-        }
-        if (c === 2) return at((p.difficulty || 1) - 1, 5);
-        if (c === 3) return this._isSequenceMode() ? "" : at(p.lengthMode || 0, 3);
-        if (c === 4) return at(p.voice === "Belle" ? 1 : 0, 2);
-        if (c === 5 && this._isRaceMission()) return at(KC.handlers.race.spellingOn() ? 1 : 0, 2);
-        if (c === 5 && this._isLaunchMission()) return this._isSequenceMode() ? at((p.seqStartLength || 3) - 2, 5) : at((p.codeLength || 4) - 4, 9);
-        if (c === 6 && this._isLaunchMission()) return at(Math.max(0, ["shadow", "recall", "sequence"].indexOf(p.launchMode || "shadow")), 3);
         return "";
     },
 
@@ -463,7 +453,7 @@ KC.mission = {
         this.renderMissionStart(KC.state.activeLesson, true);
         
         const hands = ["Left Hand", "Right Hand", "Both Hands"];
-        this._say(`${hands[current]}, ${this._choicePos(1)}`);
+        this._say(`${hands[current]}, ${this._choicePos("hand")}`);
     },
 
     changeMissionRegion: function(dir) {
@@ -536,7 +526,7 @@ KC.mission = {
             else if (current === 1) label = "MEDIUM (24 Items)";
             else label = "LONG (36 Items)";
         }
-        this._say(`Length set to ${label}, ${this._choicePos(3)}`);
+        this._say(`Length set to ${label}, ${this._choicePos("length")}`);
     },
 
     changeDifficulty: function(dir) {
@@ -555,11 +545,13 @@ KC.mission = {
             const speedSec = (raceSpeed / 1000).toFixed(1);
             const raceTitles = { 1: "CADET", 2: "ENSIGN", 3: "VETERAN", 4: "ELITE", 5: "COMMANDER" };
             desc = `${raceTitles[current]} (${speedSec}s)`;
+        } else if (KC.state.activeLesson.generator === "reflex") {
+            desc = KC.handlers.reflex.levelLabel(current);
         } else {
             const diffMap = { 1: "NOVICE (1600ms)", 2: "STANDARD (1400ms)", 3: "HARD (1200ms)", 4: "ELITE (1000ms)", 5: "COMMANDER (800ms)" };
             desc = diffMap[current];
         }
-        this._say(`Difficulty: ${desc}, ${this._choicePos(2)}`);
+        this._say(`Difficulty: ${desc}, ${this._choicePos("difficulty")}`);
     },
 
     _isLaunchMission: function() {
@@ -588,8 +580,7 @@ KC.mission = {
     },
 
     _getExitRow: function() {
-        const base = this._isLaunchMission() ? 7 : (this._isRaceMission() ? 6 : 5);
-        return base + this._howtoOffset();
+        return this._settingRows().length + this._howtoOffset();
     },
 
     // v3.76.0: Enter on the How to play row opens the mission's guide.
@@ -614,16 +605,15 @@ KC.mission = {
     },
 
     _adjustSettingRow: function(c, dir) {
-        if (c === 0) { this.changeMissionRegion(dir); }
-        else if (c === 1) { this.changeMissionSetting(dir); }
-        else if (c === 2) { this.changeDifficulty(dir); }
-        else if (c === 3) { this.changeMissionLength(dir); }
-        else if (c === 4) { this.changeVoice(dir); }
-        else if (c === 5 && this._isLaunchMission()) this.changeCodeLength(dir);
-        else if (c === 5 && this._isRaceMission()) this.changeRaceSpelling();
-        // v3.43: Row 6 — Launch Mode (Shadow / Recall). Launch missions only.
-        else if (c === 6 && this._isLaunchMission()) {
-            this.changeLaunchMode(dir);
+        switch (this._settingRows()[c]) {
+            case "region":     this.changeMissionRegion(dir); break;
+            case "hand":       this.changeMissionSetting(dir); break;
+            case "difficulty": this.changeDifficulty(dir); break;
+            case "length":     this.changeMissionLength(dir); break;
+            case "voice":      this.changeVoice(dir); break;
+            case "spelling":   this.changeRaceSpelling(); break;
+            case "code":       this.changeCodeLength(dir); break;
+            case "mode":       this.changeLaunchMode(dir); break;
         }
     },
 
@@ -690,7 +680,7 @@ KC.mission = {
         if (current >= tacticalVoices.length) current = 0;
         KC.state.missionParams.voice = tacticalVoices[current];
         this.renderMissionStart(KC.state.activeLesson, true);
-        this._say(`Tactical Voice: ${tacticalVoices[current]}, ${this._choicePos(4)}`);
+        this._say(`Tactical Voice: ${tacticalVoices[current]}, ${this._choicePos("voice")}`);
     },
 
     executeMission: function() {

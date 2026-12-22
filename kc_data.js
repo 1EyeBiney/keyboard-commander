@@ -223,7 +223,7 @@ const GAME_DATA = {
       id: "D00-MISSION-REFLEX",
       name: "System Override: Reflex Calibration",
       generator: "reflex",
-      params: { regionMode: 0, difficulty: 3 }
+      params: { regionMode: 0, difficulty: 1 }
     },
     "D00-MISSION-RACE": {
       id: "D00-MISSION-RACE",
