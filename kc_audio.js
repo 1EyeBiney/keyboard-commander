@@ -215,11 +215,11 @@ KC.audio = {
         }
     },
 
-    playSFX: function(key) {
+    playSFX: function(key, volume = 1.0) {
         let path = GAME_DATA.audio_bank[key];
         if (!path) return;
         const sfx = new Audio(path);
-        sfx.volume = 1.0; 
+        sfx.volume = volume;
         sfx.play().catch(e => console.warn("SFX Fail:", e));
     },
 

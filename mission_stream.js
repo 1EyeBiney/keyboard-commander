@@ -1,4 +1,4 @@
-/* mission_stream.js - v3.45.1 */
+/* mission_stream.js - v3.177.0 */
 
 KC.handlers.stream = {
     // State
@@ -59,24 +59,10 @@ KC.handlers.stream = {
         // 3. Centralized Keyboard Mapping
         this.activeKeys = KC.mission.getActiveKeys();
         
-        const modeParams = KC.state.missionParams || {};
-        const currentRegions = KC.mission.getRegions(lesson);
-        const rMode = modeParams.regionMode || 0;
-        const region = currentRegions[rMode] || currentRegions[0];
-        const regionName = region.name;
-        
-        let targetZoneStr = regionName;
-        if (!region.forceBoth) {
-            const handName = ["Left Hand", "Right Hand", "Both Hands"];
-            targetZoneStr += ` - ${handName[modeParams.reflexMode || 0]}`;
-        }
-        
+        // v3.177.0 (Brian): kc_mission_core.js has already played 3, 2, 1, go;
+        // counting again here made players hear it twice.
         this.render();
-        KC.core.announce(`Data Dump Initialized. Target Zone: ${targetZoneStr}. Drops calibrated to ${this.currentSpeed} milliseconds.`);
-
-        KC.mission.runCountdown(() => {
-            this.startPhaseBreak(1);
-        });
+        this.startPhaseBreak(1);
     },
 
     startPhaseBreak: function(targetPhase) {

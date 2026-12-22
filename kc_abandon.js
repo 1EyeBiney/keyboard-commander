@@ -127,7 +127,7 @@ KC.abandon.missions = {
     stream: {
         busy: (m) => m.ending === true,
         info: () => { const s = KC.state.stats; return KC.abandon._shared(KC.state.missionParams.difficulty, s.totalKeys, s.errors, s.startTime, s.missed); },
-        quit: (m) => { KC.mission.cancelCountdown(); m.stop(); }
+        quit: (m) => m.stop()
     },
     race: {
         busy: (m) => !m.isActive,                              // Commander Keyboard's closing line

@@ -17,3 +17,7 @@ The JavaScript depends on these exact IDs. Do not rename or remove them:
 * **Rule:** Pressing `PageUp` triggers diagnostic overlays (like `dumpDiag()`).
 * **Constraint:** This shifts focus to a `textarea` and sets `isActive = false`. 
 * **Recovery:** Do not auto-restore focus. This overlay requires a full browser reload to dismiss. Do not "fix" this behavior.
+
+## Screen Reader Modes (Brian, 2026-12-22, v3.177.0)
+* **Rule:** Never call `location.reload()` to return a player to the launch screen. Use `KC.core.restart(notice)`: a fresh page starts in browse mode, and restart puts the launch button inside `role="application"` so focus mode holds.
+* **Rule:** `#reader-notice` on the launch screen is real page text, readable in browse mode. Keep it outside any application region and never aria-hidden.

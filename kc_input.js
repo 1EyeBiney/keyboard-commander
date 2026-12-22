@@ -65,7 +65,12 @@ KC.input = {
         return next;
     },
 
+    // v3.177.0: false until a key reaches the game after the launch screen. In
+    // browse mode none does, so the profile screen's reminder says what to do.
+    keysHeard: false,
+
     handleGlobalKeys: function(e) {
+        this.keysHeard = true;
         // v3.70.0: any key restarts the mission setup idle prompt clock.
         if (KC.setupHelp) KC.setupHelp.activity();
         this.countTyped(e);
@@ -472,7 +477,7 @@ KC.input = {
                         KC.dev.toggleConsole();
                     }, 1500); // Give the TTS time to read the warning before popping the console
                 }
-                else if (selected.type === "save_exit") { KC.core.saveProgress(); location.reload(); }
+                else if (selected.type === "save_exit") { KC.core.saveProgress(); KC.core.restart("Progress saved."); }
             } else if (e.key === "Escape") {
                 this.flush();
                 KC.hub.enterHub();

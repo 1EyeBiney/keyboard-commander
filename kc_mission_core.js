@@ -266,9 +266,9 @@ KC.mission = {
         // Cursor bounds
         // v3.76.0: row 0 = How to play (H = 1) for missions with a guide; the
         // setting rows follow it.
-        // Settings: 0..3 always, 4 = Tactical Voice, 5 if special, 6 = Launch Mode (Launch only)
+        // Settings: 0..3 always, 4 = Tactical Voice, 5 if special, 6 = Launch Mode (Launch) or Word spelling (Race)
         const H = this._howtoOffset();
-        const settingRowCount = (isLaunch ? 7 : (hasSpecialRow ? 6 : 5)) + H;
+        const settingRowCount = ((isLaunch || isRace) ? 7 : (hasSpecialRow ? 6 : 5)) + H;
         // v3.68.0: Start mission is the last row (standard for every setup menu).
         const exitRow  = settingRowCount;      // EXIT TO DECK HUB row index
         const startRow = settingRowCount + 1;  // START MISSION row index
@@ -299,6 +299,9 @@ KC.mission = {
             launchModeLabel = (params.launchMode === "recall") ? "Recall" : (params.launchMode === "sequence") ? "Sequence" : "Shadow";
             content += R(H + 6, `Mode:        ${launchModeLabel}`) + '\n';
         }
+        // v3.177.0: Word spelling row (race only), saved in the profile.
+        const spellingLabel = isRace ? (KC.handlers.race.spellingOn() ? "On" : "Off") : "";
+        if (isRace) content += R(H + 6, `Word Spelling: ${spellingLabel}`) + '\n';
         content += R(exitRow,  `[ EXIT TO DECK HUB ]`) + '\n';
         content += R(startRow, `[ START MISSION ]`) + '\n';
         // v3.27.1: Build row labels/values
@@ -313,6 +316,10 @@ KC.mission = {
         if (isLaunch) {
             rowLabels.push("Mode");
             rowValues.push(launchModeLabel);
+        }
+        if (isRace) {
+            rowLabels.push("Word spelling");
+            rowValues.push(spellingLabel);
         }
         if (H) { rowLabels.unshift(KC.setupHelp.HOWTO_ROW); rowValues.unshift(""); }   // v3.76.0
         rowLabels.push("Exit to Deck Hub"); rowValues.push("");
@@ -547,6 +554,11 @@ KC.mission = {
         return (lesson.generator === "launch") || (lesson.id === "D00-MISSION-LAUNCH");
     },
 
+    _isRaceMission: function() {
+        const lesson = KC.state.activeLesson;
+        return !!lesson && ((lesson.generator === "race") || (lesson.id === "D00-MISSION-RACE"));
+    },
+
     // v3.76.0: 1 when row 0 is How to play (missions with a guide), else 0.
     _howtoOffset: function() {
         return (KC.setupHelp && KC.setupHelp.lessonHowtoKey(KC.state.activeLesson)) ? 1 : 0;
@@ -562,7 +574,7 @@ KC.mission = {
     },
 
     _getExitRow: function() {
-        const base = this._isLaunchMission() ? 7 : (this._getHasSpecialRow() ? 6 : 5);
+        const base = (this._isLaunchMission() || this._isRaceMission()) ? 7 : (this._getHasSpecialRow() ? 6 : 5);
         return base + this._howtoOffset();
     },
 
@@ -605,6 +617,19 @@ KC.mission = {
         else if (c === 6 && this._isLaunchMission()) {
             this.changeLaunchMode(dir);
         }
+        else if (c === 6 && this._isRaceMission()) this.changeRaceSpelling();
+    },
+
+    // v3.177.0 (Brian): Word spelling in the race, Off unless the player turns it on.
+    changeRaceSpelling: function() {
+        if (KC.audio.playSynth) KC.audio.playSynth(34); else KC.audio.playSound('click');
+        const on = !KC.handlers.race.spellingOn();
+        KC.state.profile.settings.race_spelling = on;
+        KC.core.saveProgress();
+        this.renderMissionStart(KC.state.activeLesson, true);
+        this._say(on
+            ? `Word spelling: On. ${KC.state.missionParams.voice || "Amelia"} spells each word after Junie says it. 2 of 2`
+            : "Word spelling: Off. You hear only the word. Tab or Slash spells it when you ask. 1 of 2");
     },
 
     changeCodeLength: function(dir) {

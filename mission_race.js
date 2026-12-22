@@ -1,4 +1,4 @@
-/* mission_race.js - v3.173.0 */
+/* mission_race.js - v3.177.0 */
 
 KC.handlers.race = {
     // State
@@ -21,6 +21,17 @@ KC.handlers.race = {
     
     // Settings
     isActive: false,
+
+    // v3.177.0 (Brian): Commander Keyboard's voice is 33% quieter than the others.
+    CK_VOLUME: 0.67,
+
+    // v3.177.0 (Brian): three voices at once is a lot for a new player, so words
+    // are spelled by themselves only when the Word spelling row is On. Tab and
+    // Slash spell on demand either way.
+    spellingOn: function() {
+        const p = KC.state.profile;
+        return !!(p && p.settings && p.settings.race_spelling === true);
+    },
 
     // v3.173.0 (Brian): help with the top row keys in the Garbage Deck's words.
     // After COACH_AFTER misses of one key, Belle says its finger guide before the
@@ -160,7 +171,7 @@ KC.handlers.race = {
             this.roundLive = true;
             this.render();
             this.runCKBehavior(this.currentWord);
-            this.spellWord(this.currentWord, this.currentIndex);
+            if (this.spellingOn()) this.spellWord(this.currentWord, this.currentIndex);
         });
     },
 
@@ -267,7 +278,7 @@ KC.handlers.race = {
         }
     },
 
-    // v3.86.0: Junie says the word again, then it is spelled.
+    // v3.86.0: Junie says the word again, then it is spelled if spelling is on.
     sayWordAgain: function() {
         if (!this.isActive || !this.currentWord) return;
         if (this.spellTimers) this.spellTimers.forEach(t => clearTimeout(t));
@@ -276,7 +287,7 @@ KC.handlers.race = {
         let audioKey = "word_" + this.currentWord;
         if (this.audioMap && this.audioMap[this.currentWord]) audioKey = this.audioMap[this.currentWord];
         KC.audio.playAudio(audioKey, this.currentWord.toUpperCase(), () => {
-            if (this.isActive && this.currentIndex === roundIndex) this.spellFrom(0);
+            if (this.isActive && this.currentIndex === roundIndex && this.spellingOn()) this.spellFrom(0);
         });
     },
 
@@ -296,7 +307,7 @@ KC.handlers.race = {
                      "ck_mut_woah1", "ck_mut_woah2"
                  ];
                  const randKey = mutterKeys[Math.floor(Math.random() * mutterKeys.length)];
-                 KC.audio.playSFX(randKey);
+                 KC.audio.playSFX(randKey, this.CK_VOLUME);
                  
                  this.ckTimer = setTimeout(tick, this.ckSpeed * 0.6);
                  return; 
@@ -307,7 +318,7 @@ KC.handlers.race = {
             if (charIndex < word.length) {
                 const char = word[charIndex];
                 if (GAME_DATA.audio_bank["ck_char_" + char]) {
-                     KC.audio.playSFX("ck_char_" + char);
+                     KC.audio.playSFX("ck_char_" + char, this.CK_VOLUME);
                 }
                 
                 // v2.69: Increased delay slightly to 120ms so the key click is clearly audible AFTER CK speaks the letter
@@ -348,7 +359,7 @@ KC.handlers.race = {
         // v3.86.0 (Brian): the repeat keys from Typing Certification. Commander
         // Keyboard keeps typing while you listen, so a repeat costs time.
         // Tab spells the rest of the word from where you are; Shift Tab or Up
-        // Arrow says the word and spells it; Slash spells the whole word.
+        // Arrow says the word again; Slash spells the whole word.
         if (e.key === "Tab" || e.key === "ArrowUp") {
             e.preventDefault();
             if (!this.roundLive) { KC.audio.playSound('wait'); return; }
@@ -489,6 +500,7 @@ KC.handlers.race = {
         KC.audio.playAudio(audioCue, resultText, () => {
              KC.mission.showReportCard(acc, wpm, KC.state.missionMaxStreak, grade, timeStr, `MISSION COMPLETE. ${resultText}`, rewardLog, this.resultsTip());
         });
+        if (KC.audio.activeAudio) KC.audio.activeAudio.volume = this.CK_VOLUME;   // his closing line
     },
 
     render: function() {

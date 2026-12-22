@@ -89,13 +89,13 @@ KC.setupHelp = {
         ],
         race: [
             "The race. You and Commander Keyboard race to type the same word. Whoever finishes it first wins the point.",
-            "Each word. Junie says the word, and then it is spelled letter by letter. Commander Keyboard starts typing straight away. You hear him say each letter with a key click, and sometimes he mutters while he thinks.",
+            "Each word. Junie says the word, and Commander Keyboard starts typing straight away. You hear him say each letter with a key click, and sometimes he mutters while he thinks.",
             "The keys. On the Garbage Deck the words use the home row, plus E, I, O, U and Y from the row above. If you miss one of those three times, Belle tells you which finger to use before the next word. Commander Keyboard waits for her, and Enter skips her. To learn the keys first, visit the Earth Archive or the Echo Chamber.",
             "Your answer. Type the word and press Space or Enter. A success sound means the point is yours. Backspace fixes a typo before you press Space.",
             "A wrong word. If what you typed does not match, you hear a buzz and your typing is cleared. Type the whole word again. Commander Keyboard keeps going while you do.",
-            "Hearing it again. Tab spells the rest of the word, from the letter you are on. Shift Tab or Up Arrow says the word again and spells it. Slash spells the whole word. Commander Keyboard keeps typing while you listen, so a repeat costs time.",
+            "Hearing it again. Shift Tab or Up Arrow says the word again. Tab spells the rest of the word, from the letter you are on. Slash spells the whole word. Commander Keyboard keeps typing while you listen, so a repeat costs time.",
             "If he finishes first, you hear Point to Commander, and the next word starts.",
-            "Settings. Difficulty sets his speed, from Cadet at 2 seconds a letter to Commander at less than half a second. Length is 8, 14 or 20 words. Quadrant chooses which keys the words use, and more key sets open on each new deck.",
+            "Settings. Difficulty sets his speed, from Cadet at 2 seconds a letter to Commander at less than half a second. Length is 8, 14 or 20 words. Quadrant chooses which keys the words use, and more key sets open on each new deck. Word spelling is off at first. Turn it on to have every word spelled for you, letter by letter, after Junie says it.",
             "Winning. Win more words than Commander Keyboard. Clean typing earns more Data Blocks, and so does winning at Veteran, Elite or Commander. A Short race pays half, and a Long one pays one and a half times. Escape goes back to the setup screen. The run is saved as unfinished and earns no Data Blocks."
         ],
         stream: [

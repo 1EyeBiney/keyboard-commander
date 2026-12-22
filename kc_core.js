@@ -1,4 +1,4 @@
-/* kc_core.js - v3.37.0 */
+/* kc_core.js - v3.177.0 */
 
 window.KC = {
     state: {
@@ -57,6 +57,16 @@ KC.core = {
         KC.input.init();
         this.initDisplay();
         this.loadProgress();
+        if (window.kcRestarted && KC.els.btnInit) KC.els.btnInit.focus();
+    },
+
+    // v3.177.0 (Brian): back to the launch screen without dropping the screen
+    // reader into browse mode. A fresh page starts in browse mode, so this
+    // leaves a note for it; index.html then puts the launch button inside an
+    // application region, the same thing that keeps focus mode on in the game.
+    restart: function(notice) {
+        try { sessionStorage.setItem('kc_restart', notice); } catch (err) { /* no storage: a plain launch screen */ }
+        location.reload();
     },
 
     // v3.69.0: sighted keyboard players. Every screen writes plain text into
@@ -146,6 +156,7 @@ KC.core = {
         KC.els.footer.hidden = false;
         
         KC.els.inputTrap.focus();
+        KC.input.keysHeard = false;      // the Enter that got here does not count
         KC.hub.renderMenu();
     },
 
@@ -240,9 +251,7 @@ KC.core = {
         };
         this.saveProgress();
         KC.core.announce("System Reset. Profile Cleared.");
-        setTimeout(() => {
-            location.reload();
-        }, 1000);
+        setTimeout(() => this.restart("Progress wiped."), 1000);
     },
 
     updateStatusBar: function() {

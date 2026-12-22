@@ -130,6 +130,9 @@ h1 { font-size: 1.5rem; letter-spacing: 2px; margin: 0; }
     line-height: 1.5;
 }
 .boot-notice strong { font-size: 1.8rem; display: block; margin-bottom: 0.5rem; }
+.reader-notice { font-size: 1.2rem; margin-top: 1.5rem; }
+.reader-notice h2 { font-size: 1.4rem; margin: 0 0 0.5rem; }
+.reader-notice p { margin: 0 0 0.75rem; }
 .boot-press { margin-top: 1.5rem; font-size: 1.6rem; animation: kc-blink 1.2s steps(2, start) infinite; }
 @keyframes kc-blink { to { visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) { .boot-press { animation: none; } }

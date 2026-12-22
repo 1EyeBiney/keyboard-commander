@@ -119,7 +119,7 @@ KC.hub = {
             if(KC.els.inputTrap) KC.els.inputTrap.focus();
         } else {
             KC.audio.playSound('click');
-            location.reload();
+            KC.core.restart("You are back at the launch screen.");
         }
     },
 
@@ -171,8 +171,16 @@ KC.hub = {
         this.renderLogin(false, yes ? `Profile ${name} deleted.` : `Profile ${name} kept.`);
     },
 
+    // v3.177.0 (Brian): said when no key has reached the game yet.
+    LOGIN_MODE_HELP: "If the arrow keys do nothing, your screen reader is keeping them. With NVDA, press NVDA plus Space to switch to focus mode. With JAWS, press Insert plus Z to turn off the virtual cursor.",
+
     // The idle reminder for each of the three screens (kc_setup_help.js).
     loginReminder: function() {
+        const text = this.loginReminderText();
+        return KC.input.keysHeard ? text : `${text} ${this.LOGIN_MODE_HELP}`;
+    },
+
+    loginReminderText: function() {
         const name = this.loginProfile();
         if (KC.state.status === "LOGIN_DELETE") return `Delete profile ${name}? Press Enter to delete it, or Escape to keep it.`;
         if (KC.state.status === "LOGIN_INPUT") {
