@@ -27,6 +27,7 @@ KC.echoc = {
      */
     init: function() {
         console.log("Echo Chamber: Initializing...");
+        KC.tips.sawEcho();   // v3.176.0
         
         // 1. Set Global State
         KC.state.status = "ECHOC_START";

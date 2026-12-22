@@ -419,6 +419,7 @@ KC.input = {
         // --- MENU NAVIGATION ---
         if (KC.state.status === "MENU_NAV") {
             e.preventDefault(); 
+            if (KC.tips.playing) { if (!e.repeat) KC.tips.skip(); return; }   // v3.176.0: any key skips a tip
             const deckID = KC.hub.currentDeckID();
             const menuItems = KC.hub.getHubMenu(deckID);
             const menuMax = menuItems.length;
@@ -871,11 +872,11 @@ KC.input = {
 
             if (e.key === "ArrowUp") {
                 KC.audio.playSound('click');
-                sm.row = (sm.row - 1 + 5) % 5;
+                sm.row = (sm.row - 1 + 6) % 6;
                 KC.hub.renderSettingsMenu(false);
             } else if (e.key === "ArrowDown") {
                 KC.audio.playSound('click');
-                sm.row = (sm.row + 1) % 5;
+                sm.row = (sm.row + 1) % 6;
                 KC.hub.renderSettingsMenu(false);
             } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
                 KC.audio.playSound('click');
@@ -908,6 +909,10 @@ KC.input = {
                     // Tactical Voice
                     sm.voiceIndex = (sm.voiceIndex + dir + sm.tacticalVoices.length) % sm.tacticalVoices.length;
                     settings.preferred_voice = sm.tacticalVoices[sm.voiceIndex];
+                    KC.core.saveProgress();
+                } else if (sm.row === 5) {
+                    // Helpful Tips (v3.176.0, kc_tips.js)
+                    settings.helpful_tips = !KC.tips.on();
                     KC.core.saveProgress();
                 }
 

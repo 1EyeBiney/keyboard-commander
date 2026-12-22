@@ -56,3 +56,8 @@
 ## Profile Screen (Brian, 2026-12-20, v3.170.0)
 * **Rule:** Deleting a profile has no row. The Delete key asks first, and the screen must say so: in the welcome, in the bottom lines, and in the idle reminder.
 * **Rule:** The idle reminder (15 s, +30 s, then every 60 s) is spoken and shown, and fits the selected row (`KC.hub.loginReminder`). A screen that wants its reminder shown sets `showNav` in `KC.setupHelp.screens`.
+
+## Helpful Tips (Brian, 2026-12-22, v3.176.0)
+* **Rule:** Tips on the deck hubs live in kc_tips.js and are condition based: they speak only when the game can see the player may need them. One per visit, at most twice each, any key skips, never again once the player has done the thing.
+* **Rule:** Amelia gives instructions, Snippy nudges. A new way to do what a tip suggests must be noted there (see `sawPrice`, `sawCrew`, `sawEcho`).
+* **Rule:** The deck's goal and progress are said in one row, Deck status (`KC.hub.deckGoal`).

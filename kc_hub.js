@@ -234,6 +234,7 @@ KC.hub = {
     },
 
     enterHub: function() {
+        const arriving = KC.state.status !== "MENU_NAV";   // Escape on the hub itself is not an arrival
         // --- v3.19.0 Contextual BGM Restore ---
         if (KC.bgm && typeof KC.bgm.restoreStyle === 'function') {
             KC.bgm.restoreStyle();
@@ -252,6 +253,7 @@ KC.hub = {
         // v3.126.0 (Brian): Amelia's one-time hub briefing, first time on the deck.
         if (this.playHubBriefing(this.currentDeckID())) return;
         if (this.playSettingsHint()) return;
+        if (arriving && KC.tips.arrive(this.currentDeckID())) return;   // v3.176.0: kc_tips.js
 
         this.renderGameMenu(true);
     },
@@ -310,7 +312,7 @@ KC.hub = {
         if (!b || !p || !p.tutorial_done || !KC.scenes || !this.registerHubBriefing(deckID)) return false;
         const id = "hub_" + deckID;
         if (KC.scenes.seen(id)) return false;
-        KC.scenes.play(id, { onDone: () => this.enterHub() });
+        KC.scenes.play(id, { onDone: () => { KC.tips.quiet = true; this.enterHub(); } });   // v3.176.0: no tip right after the tour
         return true;
     },
 
@@ -342,7 +344,7 @@ KC.hub = {
         { label: "Arcade", type: "arcade", desc: "Every special mission and boss you have opened so far, in one place. It fills up as you climb the ship." },
         { label: "Archive", type: "archive", desc: "Meet the crew in the Crew files, replay story scenes and briefings, and review your recent missions and keyboard zones." },
         { label: "Data Cache", type: "cache", desc: "Check your digital wallet and currency balances." },
-        { label: "Sound and Sight Settings", type: "settings", desc: "Adjust themes, text size, and ambient music." },
+        { label: "Sound and Sight Settings", type: "settings", desc: "Adjust themes, text size and ambient music, and turn helpful tips on or off." },
         { label: "Stay Out", type: "stay_out", desc: "For authorized personnel only. Opens the Dev Console with a verbal warning." },
         { label: "Save and Exit", type: "save_exit", desc: "Save your current progress and power down the terminal." }
     ],
@@ -369,6 +371,7 @@ KC.hub = {
         const devUnlocked = callsign === "BRIAN" || callsign.toLowerCase().includes("bot");
         return baseMenu.filter(item => item.type !== "stay_out" || devUnlocked).map(item => {
             // v3.123.0 (Brian): a locked boss says so in its row.
+            if (item.type === "deck_status") return Object.assign({}, item, this.deckGoal(deckID));   // v3.176.0
             if (item.type === "incinerator_mission" && !this.bossOpen(0)) return this.lockedRow(item, 0);
             if (item.type === "comms_mission" && deckID === 1 && !this.bossOpen(1)) return Object.assign({}, item, { label: item.label + " (boss locked)" });
             if (item.type === "core_mission" && !this.bossOpen(2)) return this.lockedRow(item, 2);
@@ -378,6 +381,26 @@ KC.hub = {
             if (item.type === "arcade" && !KC.gates.arcade().some(dept => dept.items.length)) return Object.assign({}, item, { label: "Arcade (empty for now)" });
             return item;
         });
+    },
+
+    // v3.176.0 (Brian): the Deck status row says the goal and how far along the
+    // player is, so there is one row for it. Enter still opens the full list.
+    deckGoal: function(d) {
+        const G = KC.gates, boss = G.bossName(d), more = "Press Enter for the full list.";
+        const up = d < 5 ? `the elevator to the ${this.deckSpokenName(d + 1)}` : "";
+        const row = (state, desc) => ({ label: `Deck status: ${state}`, desc: `${desc} ${more}` });
+        if (this.bossBeaten(d)) return row(`${boss} beaten`, d < 5 ? `${up.charAt(0).toUpperCase() + up.slice(1)} is open.` : "The Bridge stations are open, in the Arcade.");
+        if (d === 5) {
+            return this.bossOpen(5) ? row(`${boss} is open`, "Beat it to become the Keyboard Commander.")
+                : row("Typing Certification not passed yet", `Pass it at 25 words per minute and 85 percent accuracy, on Level 2 or 3, to open ${boss}.`);
+        }
+        if (G.forSale(d)) {
+            const have = KC.economy.balance(), short = G.short(d);
+            if (short) return row(`${have} of ${G.price()} Data Blocks`, `Earn ${short} more to unlock ${boss}. Beat the boss to open ${up}.`);
+            return row(`${boss} is ready to unlock`, `You have ${have} Data Blocks, and it costs ${G.price()}. Beat the boss to open ${up}.`);
+        }
+        const talk = !this.noGates() && KC.call.missingTalk(d);
+        return row(`${boss} is open`, `${talk ? `First ${G.TALKS[d]}, then the fight.` : "Beat the boss"}${talk ? ` Win to open ${up}.` : ` to open ${up}.`}`);
     },
 
     // v3.172.0: the story, then the price, instead of "Talk to Snippy, then ...".
@@ -588,7 +611,7 @@ KC.hub = {
                     announcement += ` Reward ${est}.`;
                     KC.els.statusBar.textContent = `${item.label} | Est. Reward: ${est}`;
                 } else {
-                    KC.els.statusBar.textContent = "Deck Menu | Navigation Active";
+                    KC.els.statusBar.textContent = this.deckGoal(deckID).label;   // v3.176.0: the goal, for sighted players
                 }
             }
         });
@@ -1992,6 +2015,7 @@ KC.hub = {
             const crew = KC.crew.list;
             if (KC.state.archive.index >= crew.length) KC.state.archive.index = 0;
             crew.forEach((c, i) => { content += `${i === KC.state.archive.index ? "> " : "  "}${c.name}${KC.crew.isMet(c) ? "" : " (locked)"}\n`; });
+            KC.tips.sawCrew();
             const cur = crew[KC.state.archive.index];
             content = `${cur.line}${KC.crew.lock(cur) ? "\n" + KC.crew.lock(cur) : ""}\n\n${content}\n${KC.crew.count()}`;
             audioPrompt = `${cur.line} ${KC.crew.place(KC.state.archive.index)}`;
@@ -2080,13 +2104,14 @@ KC.hub = {
     renderSettingsMenu: function(isEntering = false) {
         const sm = this.settingsMenu;
         const styleNames = { default: "Default", spaghetti: "Spaghetti Western", arcade: "Arcade", bluegrass: "Bluegrass", celestial: "Celestial", spacebattle: "Space Battle", spacewonder: "Space Wonder" };
-        const rowLabels = ["Theme", "Font Size", "Music Style", "Volume", "Tactical Voice"];
+        const rowLabels = ["Theme", "Font Size", "Music Style", "Volume", "Tactical Voice", "Helpful Tips"];
         const rowValues = [
             sm.themes[sm.themeIndex],
             sm.fontSizes[sm.fontIndex] + "%",
             styleNames[sm.musicStyles[sm.styleIndex]] || sm.musicStyles[sm.styleIndex],
             sm.volumeStages[sm.volumeIndex],
-            sm.tacticalVoices[sm.voiceIndex]
+            sm.tacticalVoices[sm.voiceIndex],
+            KC.tips.on() ? "On" : "Off"
         ];
 
         let content = ">> SOUND AND SIGHT SETTINGS <<\n------------------------------\n\n";

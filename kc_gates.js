@@ -176,6 +176,7 @@ KC.gates = {
 
     // back: where Escape goes. paid: where the player lands after paying.
     openUnlock: function(d, back, paid = back) {
+        KC.tips.sawPrice(d);                                  // v3.176.0: no more tips about paying
         const can = this.short(d) === 0;
         const exit = can ? "Press Enter to pay, or Escape to go back." : "Press Escape to go back.";
         const lines = this.unlockLines(d).concat(exit);
