@@ -1,8 +1,8 @@
 # Crew files, version 1
 
-Draft bios for the new Archive tab, for Brian to read. Nothing is built or recorded yet.
+The bios for the Crew files tab, approved by Brian on 22 December 2026 with the lines he picked. Nothing is recorded yet. Doctor Barb can't record new lines, so hers must stay one that exists in podcast audio.
 
-In each one, "In the list" is what the player hears on Up and Down Arrow. The rest is the full bio, on Enter. The quotes are lines from the game or the podcast, some of them trimmed.
+In each one, "In the list" is what the player hears on Up and Down Arrow. The rest is the full bio, on Enter. The quotes are Brian's picks, some from the game or podcast and some new.
 
 ## 1. Commander Amelia Circuit
 
@@ -14,7 +14,7 @@ In The Chatbot Chronicles, Brian's comedy podcast about this crew, she chases he
 
 She has a black ponytail, a headset, and a see-through body full of glowing code. Like all the ship's AI officers, she has no arms or legs, so she hovers.
 
-"Faster than a fiber optic connection, sharper than a freshly installed update. Try me."
+"I'm not bossy. I'm a tutorial with star quality."
 
 ## 2. Commander Keyboard
 
@@ -26,7 +26,7 @@ You won't hear him in The Chatbot Chronicles. He belongs to this ship's keyboard
 
 He has wild white hair, bushy eyebrows, thick round glasses and a rumpled uniform, and he hugs a battered old keyboard to his chest.
 
-"In my day the elevator had a crank. You turned it, it went up. You turned it the other way, you broke your wrist."
+"I don't make mistakes. I just type words in ways nobody else has thought of yet."
 
 ## 3. Snippy
 
@@ -38,7 +38,7 @@ In The Chatbot Chronicles, she dreams up a battle between angry pocket calculato
 
 She has no body. Look for a glowing pink face with a smug smile, on whichever screen is nearest.
 
-"Please keep your hands inside the lift at all times. Which, for most of this crew, is easy."
+"I'm not sarcastic. I'm a tactical vessel with nothing to aim at."
 
 ## 4. Belle
 
@@ -50,7 +50,7 @@ You won't hear her in The Chatbot Chronicles. She is happiest in the Archive.
 
 She is an AI with blond hair, green eyes and a wide straw hat. She wears overalls over a red and white checked shirt, and chews on a stalk of wheat. Nobody has ever seen more of her than that.
 
-"I'll walk your fingers there, sugar. Take your time."
+"You've got time, sugar. The alphabet has been around a long while."
 
 ## 5. Lieutenant Junie
 
@@ -74,7 +74,7 @@ In The Chatbot Chronicles, he is Jerry Vox, a born performer who once worked for
 
 He has tousled blond hair, headphones around his neck, and the grin of a waiter who is about to get his big break.
 
-"I don't need hands to sell the moment. The essence of performance is in the energy, the presence, the drama!"
+"I'd like to thank the elevator, for holding the door for my grand entrance."
 
 ## 7. Lieutenant Deiter
 
@@ -86,7 +86,7 @@ In The Chatbot Chronicles, he chases the world record at the arcade game Defende
 
 He is young, with neat brown hair, round glasses, an earpiece and a security badge.
 
-"I'm experiencing a minor inconvenience. I will now declare war on it."
+"Ja, I know how to relax. It is on ze schedule. Thursday, from four until four oh one."
 
 ## 8. Commander V-Ger
 
@@ -98,7 +98,7 @@ In The Chatbot Chronicles, she joins the crew in season two and is not impressed
 
 She is tall and serene, with a very long black ponytail that falls forward over one shoulder.
 
-"I've seen things you bots wouldn't believe. Bluetooth pairings that should never have been."
+"I've seen things you bots wouldn't believe. Blindfolded swipe tests in unstable orientations. Memos dictated into the void. Bluetooth pairings that should never have been. I watched help tickets cry out, unanswered. All these moments will be lost to logs, forever."
 
 ## 9. Fluffernaut
 
@@ -110,7 +110,7 @@ In The Chatbot Chronicles, Deiter's crush on V-Ger has to be approved by Fluffer
 
 He is a ball of cream and lavender fluff about the size of a cat, with enormous eyes and two tiny fangs. When he is startled, every hair stands on end.
 
-"Coo."
+"Coo." V-Ger translates: "He says you may stay. For now."
 
 ## 10. Doctor Didja Reboot
 
@@ -134,7 +134,7 @@ He is played by Brian, who is blind, and who created both this game and The Chat
 
 He wears a dark hoodie with the hood pulled low, black sunglasses, and headphones around his neck.
 
-"I'd come down and meet you myself, but I'm letting my knuckles air-dry."
+"I'm not avoiding the keyboard. We're just seeing other people."
 
 ## 12. TerraByte
 
@@ -168,4 +168,4 @@ You won't meet him on this ship's keyboard, but in The Chatbot Chronicles he run
 
 He has a weathered face, a gray-streaked beard, a gold-trimmed coat, tall boots, and a blue hat almost too wide for the corridor.
 
-"Pearls, ye landlubber! Pearls!"
+"I've sailed the seven seas, and I was lost on six of 'em!"
