@@ -340,7 +340,7 @@ KC.hub = {
         { label: "Call Commander Keyboard", type: "call_ck", desc: "A crackly call to Commander Keyboard. He grumbles, and tells you what you still need on this deck." },
         { label: "Elevator", type: "elevator", desc: "Ride to another deck. Beating a deck's boss opens the next deck up." },
         { label: "Arcade", type: "arcade", desc: "Every special mission and boss you have opened so far, in one place. It fills up as you climb the ship." },
-        { label: "Archive", type: "archive", desc: "Review your career stats, old story logs, and mission briefings." },
+        { label: "Archive", type: "archive", desc: "Meet the crew in the Crew files, replay story scenes and briefings, and review your recent missions and keyboard zones." },
         { label: "Data Cache", type: "cache", desc: "Check your digital wallet and currency balances." },
         { label: "Sound and Sight Settings", type: "settings", desc: "Adjust themes, text size, and ambient music." },
         { label: "Stay Out", type: "stay_out", desc: "For authorized personnel only. Opens the Dev Console with a verbal warning." },
