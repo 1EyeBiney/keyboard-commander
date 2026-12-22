@@ -289,7 +289,7 @@ KC.hub = {
             lines: [
                 ["hub0_1", "Amelia: Welcome to the Garbage Deck, cadet. This is the deck hub, your home base down here. The Up and Down arrows move through the menu, and Enter picks a row."],
                 ["hub0_2", "Amelia: The first three rows are your everyday training: System Override, Keyboard Commander and Data Dump. Every round you finish earns Data Blocks."],
-                ["hub0_3", "Amelia: The Earth Archive is for brand new typists, still learning where the keys are. No timer, no pressure. You hear a sound from old Earth, and you spell what you hear."],
+                ["hub0_3", "Amelia: The Earth Archive is for brand new typists, still learning where the keys are. It's also the place to learn the vowels, up on the row above. No timer, no pressure. You hear a sound from old Earth, and you spell what you hear."],
                 ["hub0_4", "Amelia: The Incinerator is this deck's boss, and it's locked. Snippy will open it for a pile of Data Blocks. Pay her once, and it stays open. And yes, cadet, it's a bribe. She prefers processing fee."],
                 ["hub0_5", "Amelia: And if you're ever stuck, Call Commander Keyboard. He'll grumble, but he'll tell you what's left to do on this deck."],
                 ["hub0_6", "Amelia: That's the tour. Press Enter, and the deck is yours."]

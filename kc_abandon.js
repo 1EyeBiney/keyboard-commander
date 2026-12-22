@@ -131,10 +131,11 @@ KC.abandon.missions = {
     },
     race: {
         busy: (m) => !m.isActive,                              // Commander Keyboard's closing line
-        info: (m) => Object.assign(KC.abandon._shared(KC.state.missionParams.difficulty, m.totalKeys, m.errors, m.startTime),
+        info: (m) => Object.assign(KC.abandon._shared(KC.state.missionParams.difficulty, m.totalKeys, m.errors, m.startTime, m.missed),
             { id: (KC.state.activeLesson || {}).id || "D00-MISSION-RACE", name: "Keyboard Commander race" }),
         quit: (m) => {
             m.isActive = false;
+            m.stopCoach();
             if (m.ckTimer) clearTimeout(m.ckTimer);
             m.ckTimer = null;
             (m.spellTimers || []).forEach(clearTimeout);

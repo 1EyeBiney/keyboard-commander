@@ -1,4 +1,4 @@
-/* mission_race.js - v3.86.0 */
+/* mission_race.js - v3.173.0 */
 
 KC.handlers.race = {
     // State
@@ -22,6 +22,23 @@ KC.handlers.race = {
     // Settings
     isActive: false,
 
+    // v3.173.0 (Brian): help with the top row keys in the Garbage Deck's words.
+    // After COACH_AFTER misses of one key, Belle says its finger guide before the
+    // next word (at most COACH_MAX times a key). The results suggest where to
+    // learn the keys after TIP_AFTER misses.
+    HELP_KEYS: "eiouy",
+    COACH_AFTER: 3,
+    COACH_MAX: 2,
+    TIP_AFTER: 4,
+    STALL_MS: 2000,      // stuck this long in front of a help key when he wins is a miss too
+    helpOn: false,
+    missed: {},          // every letter missed in this race, for the session log
+    coachCount: {},      // misses of a help key since its last guide
+    coached: {},         // guides given
+    coaching: null,      // { key, since } while Belle talks
+    typedAt: 0,
+    between: false,      // the word is decided and the next one has not started
+
     start: function(lesson) {
         this.isActive = true;
         this.playerScore = 0;
@@ -31,6 +48,11 @@ KC.handlers.race = {
         this.startTime = Date.now();
         this.totalKeys = 0;
         this.errors = 0;
+        this.missed = {};
+        this.coachCount = {};
+        this.coached = {};
+        this.coaching = null;
+        this.between = false;
         
         KC.state.currentStreak = 0;
         KC.state.missionMaxStreak = 0;
@@ -40,6 +62,7 @@ KC.handlers.race = {
         
         const modeParams = KC.state.missionParams || {};
         const rMode = modeParams.regionMode || 0;
+        this.helpOn = rMode === 0;
         
         // v2.85: Smart Voice Routing & Strict Universal Junie Enforcement
         const allAudioKeys = Object.keys(GAME_DATA.audio_bank).filter(k => k.startsWith('word_'));
@@ -112,6 +135,9 @@ KC.handlers.race = {
             return;
         }
 
+        const stuckKey = this.coachDue();
+        if (stuckKey) { this.coach(stuckKey); return; }
+
         const word = this.getNextWord();
         if (!word || word === "error") {
             this.endRace(); // End if no words are available
@@ -119,6 +145,8 @@ KC.handlers.race = {
         }
         this.currentWord = word;
         this.inputBuffer = "";
+        this.typedAt = Date.now();
+        this.between = false;
         this.ckProgress = 0;
         
         // v2.85: Use the audioMap to play the correct voice actor
@@ -134,6 +162,57 @@ KC.handlers.race = {
             this.runCKBehavior(this.currentWord);
             this.spellWord(this.currentWord, this.currentIndex);
         });
+    },
+
+    /* --- Help with the top row keys (v3.173.0) --- */
+
+    // The letter the player needs next; null after a typo or a finished word.
+    nextLetter: function() {
+        const typed = this.inputBuffer.toLowerCase(), word = (this.currentWord || "").toLowerCase();
+        return typed.length < word.length && word.indexOf(typed) === 0 ? word[typed.length] : null;
+    },
+
+    noteMiss: function(key) {
+        this.missed[key] = (this.missed[key] || 0) + 1;
+        if (this.HELP_KEYS.includes(key)) this.coachCount[key] = (this.coachCount[key] || 0) + 1;
+    },
+
+    coachDue: function() {
+        if (!this.helpOn || this.currentIndex >= (KC.state.activeLesson.drill_length || 14)) return null;
+        return [...this.HELP_KEYS].find(k => (this.coachCount[k] || 0) >= this.COACH_AFTER && (this.coached[k] || 0) < this.COACH_MAX) || null;
+    },
+
+    // Belle: the letter, then its finger guide. Her time is not race time.
+    coach: function(key) {
+        const mine = this.coaching = { key: key, since: Date.now() };
+        this.coachCount[key] = 0;
+        this.coached[key] = (this.coached[key] || 0) + 1;
+        KC.els.displayText.textContent = `BELLE: THE ${key.toUpperCase()} KEY\n\nListen for the finger to use. The race waits.\n\n[Enter: Skip]`;
+        const live = (next) => () => { if (this.coaching === mine) next(); };
+        KC.audio.playAudio(`char_${key}_snu`, key.toUpperCase(), live(() =>
+            KC.audio.playAudio(`guide_${key}_snu`, "", live(() => this.endCoach()))));
+    },
+
+    stopCoach: function() {
+        if (!this.coaching) return false;
+        this.startTime += Date.now() - this.coaching.since;
+        this.coaching = null;
+        KC.audio.stopActiveAudio();
+        return true;
+    },
+
+    endCoach: function() {
+        if (this.stopCoach() && this.isActive) this.startRound();
+    },
+
+    helpMisses: function(missed) {
+        return [...this.HELP_KEYS].reduce((n, k) => n + (missed[k] || 0), 0);
+    },
+
+    resultsTip: function() {
+        if (!this.helpOn || (!Object.keys(this.coached).length && this.helpMisses(this.missed) < this.TIP_AFTER)) return "";
+        const keys = [...this.HELP_KEYS].filter(k => this.missed[k]).sort((a, b) => this.missed[b] - this.missed[a]).slice(0, 3).map(k => k.toUpperCase());
+        return `Tip: ${KC.call.list(keys)} gave you trouble. To learn the keys on the row above the home row, visit the Earth Archive or the Echo Chamber on the Garbage Deck.`;
     },
 
     spellWord: function(word, roundIndex) {
@@ -257,6 +336,15 @@ KC.handlers.race = {
 
         if (!this.isActive) return;
 
+        if (this.coaching) {
+            e.preventDefault();
+            if (e.key === "Enter") this.endCoach(); else KC.audio.playSound('wait');
+            return;
+        }
+
+        // v3.173.0: the last word is over. A second Space used to score it twice.
+        if (this.between) { e.preventDefault(); return; }
+
         // v3.86.0 (Brian): the repeat keys from Typing Certification. Commander
         // Keyboard keeps typing while you listen, so a repeat costs time.
         // Tab spells the rest of the word from where you are; Shift Tab or Up
@@ -283,6 +371,7 @@ KC.handlers.race = {
                 KC.audio.playSound('error');
                 this.errors++;
                 this.inputBuffer = "";
+                this.typedAt = Date.now();
                 this.render();
             }
             return;
@@ -290,13 +379,17 @@ KC.handlers.race = {
 
         if (e.key === "Backspace") {
             this.inputBuffer = this.inputBuffer.slice(0, -1);
+            this.typedAt = Date.now();
             KC.audio.playSound('click');
             this.render();
             return;
         }
 
         if (e.key.length === 1) {
+            const want = this.nextLetter();
+            if (want && e.key.toLowerCase() !== want) this.noteMiss(want);
             this.inputBuffer += e.key;
+            this.typedAt = Date.now();
             this.totalKeys++;
             KC.audio.playSound('click');
             this.render();
@@ -305,6 +398,7 @@ KC.handlers.race = {
 
     resolveRound: function(winner) {
         if (this.ckTimer) clearTimeout(this.ckTimer);
+        this.between = true;
         
         if (winner === "PLAYER") {
             this.playerScore++;
@@ -318,6 +412,8 @@ KC.handlers.race = {
             KC.audio.playSound('success');
         } else {
             this.ckScore++;
+            const want = this.nextLetter();
+            if (want && this.inputBuffer && this.HELP_KEYS.includes(want) && Date.now() - this.typedAt >= this.STALL_MS) this.noteMiss(want);
             
             // v1.74.0: Streak Reset
             KC.state.currentStreak = 0;
@@ -327,7 +423,8 @@ KC.handlers.race = {
         }
 
         this.currentIndex++;
-        setTimeout(() => this.startRound(), 500);
+        // Let "Point to Commander" finish before Belle speaks.
+        setTimeout(() => this.startRound(), winner !== "PLAYER" && this.coachDue() ? 1500 : 500);
     },
 
     endRace: function(aborted = false) {
@@ -380,7 +477,7 @@ KC.handlers.race = {
         const pay = KC.economy.pay({
             id: lesson.id || "D00-MISSION-RACE", name: "Keyboard Commander race",
             level: (KC.state.missionParams || {}).difficulty, keySet: KC.mission.regionName(),
-            keys: this.totalKeys, errors: this.errors, wpm: wpm, durationMs: durationMs,
+            keys: this.totalKeys, errors: this.errors, wpm: wpm, durationMs: durationMs, missed: this.missed,
             result: aborted ? "left" : "finished", won: this.playerScore > this.ckScore
         });
         rewardLog.push(pay.line);
@@ -390,7 +487,7 @@ KC.handlers.race = {
         // go on the report card instead of relying on the spoken fallback.
         const resultText = `${result}. Final Score: You ${this.playerScore}, Commander ${this.ckScore}.`;
         KC.audio.playAudio(audioCue, resultText, () => {
-             KC.mission.showReportCard(acc, wpm, KC.state.missionMaxStreak, grade, timeStr, `MISSION COMPLETE. ${resultText}`, rewardLog);
+             KC.mission.showReportCard(acc, wpm, KC.state.missionMaxStreak, grade, timeStr, `MISSION COMPLETE. ${resultText}`, rewardLog, this.resultsTip());
         });
     },
 

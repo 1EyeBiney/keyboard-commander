@@ -135,7 +135,7 @@ Object.assign(GAME_DATA.audio_bank, {
  "cs5_s6_4": "audio/scenes/cs5_s6_4.mp3?v=674a6d0e",
  "hub0_1": "audio/scenes/hub0_1.mp3?v=eb4fff71",
  "hub0_2": "audio/scenes/hub0_2.mp3?v=a1326b2d",
- "hub0_3": "audio/scenes/hub0_3.mp3?v=a52d6231",
+ "hub0_3": "audio/scenes/hub0_3.mp3?v=f39f7379",
  "hub0_4": "audio/scenes/hub0_4.mp3?v=bc4e8d5e",
  "hub0_5": "audio/scenes/hub0_5.mp3?v=4436c111",
  "hub0_6": "audio/scenes/hub0_6.mp3?v=a5160027",

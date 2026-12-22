@@ -366,7 +366,7 @@ KC.mission = {
 
             if (!KC.state.profile.disabled_intros[lesson.id] && lesson.audio_briefing) {
                 if (KC.audio && KC.audio.playIntro) {
-                    KC.audio.playIntro(lesson.audio_briefing, (prefix) => {
+                    KC.audio.playIntro(this.introFor(lesson), (prefix) => {
                         let finalAnnounce = prefix ? (prefix + " " + announceText) : announceText;
                         KC.core.announce(finalAnnounce);
                     });
@@ -379,6 +379,15 @@ KC.mission = {
         } else if (!silent) {
             this._say(announceText);
         }
+    },
+
+    // v3.173.0 (Brian): on the Garbage Deck's keys the race adds Amelia's line about
+    // the vowels, and where to learn them, to its intro.
+    VOWEL_INTRO: "audio/intros/keyboard_vowels.mp3",
+    introFor: function(lesson) {
+        const src = lesson.audio_briefing || null;
+        const vowels = src && lesson.id === "D00-MISSION-RACE" && ((KC.state.missionParams || {}).regionMode || 0) === 0;
+        return vowels ? [src, this.VOWEL_INTRO] : src;
     },
 
     // v3.61: Announce, re-sending when the text matches the last announcement so it is still read.
@@ -865,7 +874,7 @@ KC.mission = {
         this.showReportCard(accuracyPct, transmissionRate, maxStreak, this.calculateGrade(accuracyPct, wpm), timeStr, titleText, rewardLog);
     },
 
-    showReportCard: function(acc, transmissionRate, maxStreak, grade, time, note, rewardLog) {
+    showReportCard: function(acc, transmissionRate, maxStreak, grade, time, note, rewardLog, tip = "") {
         if (KC.input && KC.input.forgetTyped) KC.input.forgetTyped("Mission report");   // v3.148.0
         if (KC.input && KC.input.flush) KC.input.flush();
 
@@ -919,6 +928,7 @@ KC.mission = {
             lines.push("REWARDS:");
             rewardLog.forEach(r => lines.push(r));
         }
+        if (tip) lines.push(tip);   // v3.173.0
         
         // v3.60.0: missions replay from the report (Enter = setup screen,
         // Escape = Hub). Tutorials still just continue.
@@ -931,6 +941,7 @@ KC.mission = {
         
         let audioSum = `${note}. Rating ${grade.split(' ')[0]}. Time ${time}. Accuracy ${acc} percent. Transmission Rate ${transmissionRate}. Max Streak ${maxStreak}. `;
         if (rewardLog && rewardLog.length > 0) audioSum += `Rewards: ${rewardLog.join(', ')}. `;
+        if (tip) audioSum += `${tip} `;
         // v3.62.0: every results screen names Enter, Escape and Down Arrow (Brian's standard).
         audioSum += isTutorial ? "Press Enter to continue, or Down Arrow to review the report." : "Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.";
         

@@ -47,6 +47,7 @@ GAME_DATA.ck_call = {
         short:     "Stop doing the short runs. Short runs, short pay.",
         old:       "Leave the old keys alone. You know them already, so they only pay a quarter.",
         accuracy:  "Slow down. Clean typing pays more than sloppy typing. I've been telling people that for fifty years.",
+        vowels:    "Can't find the vowels? E, I, O and U live on the row above. The Earth Archive will show you, or poke about in the Echo Chamber. They haven't moved in fifty years.",
         general:   "Keep at the everyday training. Clean runs pay best."
     },
     exam: {
@@ -95,7 +96,17 @@ KC.call = {
         if (runs.filter(r => KC.gates.setIsOld(r.id, r.keySet)).length >= 3) out.push("old");
         const acc = runs.filter(r => typeof r.acc === "number").map(r => r.acc);
         if (acc.length && acc.reduce((a, b) => a + b, 0) / acc.length < 90) out.push("accuracy");
-        return out.concat("general");
+        out.push("general");
+        // v3.173.0 (Brian): the Garbage Deck race needs the vowels. First for a player
+        // who has not raced there yet or missed them last time, otherwise last.
+        if (d === 0) { if (this._vowelTrouble(p)) out.unshift("vowels"); else out.push("vowels"); }
+        return out;
+    },
+
+    _vowelTrouble: function(p) {
+        const race = KC.handlers.race, id = "D00-MISSION-RACE";
+        const last = (p.session_log || []).filter(r => r.id === id && KC.gates.setDeck(id, r.keySet) === 0).pop();
+        return !last || race.helpMisses(Object.fromEntries(last.missed || [])) >= race.TIP_AFTER;
     },
 
     // Rounded up to a multiple of 5, and joined from "three hundred" and "forty five".

@@ -25,10 +25,18 @@ KC.audio = {
             if(onComplete) onComplete();
             return;
         }
-        this.introNode = new Audio(src);
+        // v3.173.0: src may be a list; the clips play one after the other.
+        const list = Array.isArray(src) ? src : [src];
+        this.introNode = new Audio(list[0]);
         this.introCallback = onComplete;
 
         this.introNode.onended = () => {
+            if (list.length > 1) {
+                const cb = this.introCallback;       // null once the player has moved on the setup screen
+                this.introCallback = null;
+                this.playIntro(list.slice(1), cb);
+                return;
+            }
             if (this.introCallback) {
                 let cb = this.introCallback;
                 this.introCallback = null;

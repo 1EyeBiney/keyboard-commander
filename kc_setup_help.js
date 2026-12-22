@@ -34,7 +34,7 @@ KC.setupHelp = {
     screens: {
         MISSION_START: function() {
             const l = KC.state.activeLesson;
-            return l ? { id: l.id, src: l.audio_briefing || null, text: null, howto: !!KC.setupHelp.lessonHowtoKey(l) } : null;
+            return l ? { id: l.id, src: KC.mission.introFor(l), text: null, howto: !!KC.setupHelp.lessonHowtoKey(l) } : null;
         },
         ARCHIVE_SETUP:  function() { return { id: KC.hub.archiveIntroId,  src: KC.hub.archiveIntroSrc,  text: null, howto: true }; },
         // v3.126.0 (Brian): the deck hub menu gets the same idle prompt.
@@ -90,6 +90,7 @@ KC.setupHelp = {
         race: [
             "The race. You and Commander Keyboard race to type the same word. Whoever finishes it first wins the point.",
             "Each word. Junie says the word, and then it is spelled letter by letter. Commander Keyboard starts typing straight away. You hear him say each letter with a key click, and sometimes he mutters while he thinks.",
+            "The keys. On the Garbage Deck the words use the home row, plus E, I, O, U and Y from the row above. If you miss one of those three times, Belle tells you which finger to use before the next word. Commander Keyboard waits for her, and Enter skips her. To learn the keys first, visit the Earth Archive or the Echo Chamber.",
             "Your answer. Type the word and press Space or Enter. A success sound means the point is yours. Backspace fixes a typo before you press Space.",
             "A wrong word. If what you typed does not match, you hear a buzz and your typing is cleared. Type the whole word again. Commander Keyboard keeps going while you do.",
             "Hearing it again. Tab spells the rest of the word, from the letter you are on. Shift Tab or Up Arrow says the word again and spells it. Slash spells the whole word. Commander Keyboard keeps typing while you listen, so a repeat costs time.",
