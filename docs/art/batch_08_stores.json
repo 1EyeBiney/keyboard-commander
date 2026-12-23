@@ -3,193 +3,263 @@
   {
    "name": "glove",
    "title": "Left Glove, Never Worn",
-   "refs": [],
+   "refs": [
+    "art/locations/web/04_garbage_deck.jpg"
+   ],
    "prompt": "Picture 1 of 32: Left Glove, Never Worn. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. One object, large and centered, on a softly lit shop shelf aboard a starship. A single yellow rubber glove, a left glove, resting on a purple velvet cushion like a priceless jewel, under a small spotlight."
   },
   {
    "name": "fish",
    "title": "Singing Fish on a Board",
-   "refs": [],
+   "refs": [
+    "art/locations/web/04_garbage_deck.jpg"
+   ],
    "prompt": "Picture 2 of 32: Singing Fish on a Board. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. One object, large and centered, on a softly lit shop shelf aboard a starship. A goofy rubber fish mounted on a wooden plaque, mouth wide open in song, tail in the middle of a flap."
   },
   {
    "name": "phone",
    "title": "Rotary Telephone",
-   "refs": [],
+   "refs": [
+    "art/locations/web/04_garbage_deck.jpg"
+   ],
    "prompt": "Picture 3 of 32: Rotary Telephone. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. One object, large and centered, on a softly lit shop shelf aboard a starship. A heavy glossy red rotary telephone with a round dial and a badly tangled curly cord. The dial holes are blank."
   },
   {
    "name": "typewriter",
    "title": "Typewriter Keys",
-   "refs": [],
+   "refs": [
+    "art/locations/web/04_garbage_deck.jpg"
+   ],
    "prompt": "Picture 4 of 32: Typewriter Keys. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. One object, large and centered, on a softly lit shop shelf aboard a starship. A dented old black typewriter with round blank keys, one key missing, a sheet of blank paper in it."
   },
   {
    "name": "jazzhands",
    "title": "Jazz Hands on Sticks",
-   "refs": [],
+   "refs": [
+    "art/locations/web/13_crew_quarters.jpg"
+   ],
    "prompt": "Picture 5 of 32: Jazz Hands on Sticks. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. One object, large and centered, on a softly lit shop shelf aboard a starship. Two sparkly white gloves with spread fingers on the ends of two long sticks, glitter flying off them."
   },
   {
    "name": "napkin",
    "title": "Laminated Napkin",
-   "refs": [],
+   "refs": [
+    "art/locations/web/13_crew_quarters.jpg"
+   ],
    "prompt": "Picture 6 of 32: Laminated Napkin. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. One object, large and centered, on a softly lit shop shelf aboard a starship. A paper napkin sealed flat inside very shiny stiff clear plastic, coming out of a laminating machine."
   },
   {
    "name": "photo",
    "title": "Signed Photo of Jerry",
-   "refs": [],
-   "prompt": "Picture 7 of 32: Signed Photo of Jerry. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. One object, large and centered, on a softly lit shop shelf aboard a starship. An ornate gold picture frame lit by theater bulbs, holding a glossy photo of a big cheerful showbiz grin and a bow tie on a glowing robot-like stage host, with one squiggle scribbled across the corner."
+   "refs": [
+    "art/locations/web/13_crew_quarters.jpg",
+    "art/sheets/web/04_jerry.jpg"
+   ],
+   "prompt": "Picture 7 of 32: Signed Photo of Jerry. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. One object, large and centered, on a softly lit shop shelf aboard a starship. An ornate gold picture frame lit by small theater bulbs. In the frame is a glossy portrait of Jerry, the character on the attached character sheet, exactly as he looks there, with his very best showbiz grin, head and shoulders only, no arms or hands. One squiggle is scribbled across the corner of the photo."
   },
   {
    "name": "liftmusic",
    "title": "Jerry's Elevator Music",
-   "refs": [],
+   "refs": [
+    "art/locations/web/13_crew_quarters.jpg",
+    "art/locations/web/05_lift_interior.jpg"
+   ],
    "prompt": "Picture 8 of 32: Jerry's Elevator Music. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. One object, large and centered, on a softly lit shop shelf aboard a starship. A tiny gold vintage microphone standing alone in the middle of a very small, very fancy open elevator, with music notes floating."
   },
   {
    "name": "bolts",
    "title": "Box of Mostly Bolts",
-   "refs": [],
+   "refs": [
+    "art/locations/web/14_engineering.jpg"
+   ],
    "prompt": "Picture 9 of 32: Box of Mostly Bolts. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. One object, large and centered, on a softly lit shop shelf aboard a starship. An open tin box holding steel bolts, one springy spring, and half a biscuit. One bolt is rolling away."
   },
   {
    "name": "earmuffs",
    "title": "Fluffernaut's Old Earmuffs",
-   "refs": [],
+   "refs": [
+    "art/locations/web/14_engineering.jpg",
+    "art/sheets/web/12_fluffernaut.jpg"
+   ],
    "prompt": "Picture 10 of 32: Fluffernaut's Old Earmuffs. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. One object, large and centered, on a softly lit shop shelf aboard a starship. Tiny lavender earmuffs covered in tufts of cream colored fluff."
   },
   {
    "name": "windchime",
    "title": "Pocket Wind Chime",
-   "refs": [],
+   "refs": [
+    "art/locations/web/14_engineering.jpg"
+   ],
    "prompt": "Picture 11 of 32: Pocket Wind Chime. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. One object, large and centered, on a softly lit shop shelf aboard a starship. A small wind chime made of shiny wrenches of different sizes, hanging from a loop of copper wire, one wrench much too big."
   },
   {
    "name": "purr",
    "title": "The Purring Engine",
-   "refs": [],
+   "refs": [
+    "art/locations/web/14_engineering.jpg",
+    "art/sheets/web/12_fluffernaut.jpg"
+   ],
    "prompt": "Picture 12 of 32: The Purring Engine. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. One object, large and centered, on a softly lit shop shelf aboard a starship. A small round engine wrapped in fluffy cream and lavender fur, with two happy little lights and soft vibration lines."
   },
   {
    "name": "bandage",
    "title": "Bandage for a Keyboard",
-   "refs": [],
+   "refs": [
+    "art/locations/web/15_medbay.jpg"
+   ],
    "prompt": "Picture 13 of 32: Bandage for a Keyboard. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. One object, large and centered, on a softly lit shop shelf aboard a starship. A computer keyboard with blank keys and a big white bandage wrapped around its space bar, tied in a bow."
   },
   {
    "name": "stethoscope",
    "title": "Stethoscope for Machines",
-   "refs": [],
+   "refs": [
+    "art/locations/web/15_medbay.jpg"
+   ],
    "prompt": "Picture 14 of 32: Stethoscope for Machines. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. One object, large and centered, on a softly lit shop shelf aboard a starship. A stethoscope made of network cable, plugged into a nervous looking chrome toaster with worried cartoon eyes."
   },
   {
    "name": "capitals",
    "title": "Jar of Spare Capitals",
-   "refs": [],
-   "prompt": "Picture 15 of 32: Jar of Spare Capitals. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. One object, large and centered, on a softly lit shop shelf aboard a starship. A glass jar with a cork lid, stuffed full of big colorful chunky glowing block shapes pushing to get out, the lid lifting."
+   "refs": [
+    "art/locations/web/15_medbay.jpg"
+   ],
+   "prompt": "Picture 15 of 32: Jar of Spare Capitals. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. The only letters allowed are the big capital letters inside the jar. Friendly and fun, never frightening. No people or crew in the picture. One object, large and centered, on a softly lit shop shelf aboard a starship. A glass jar with a cork lid, stuffed full of big chunky colorful three dimensional capital letters of the alphabet, such as A, B, K, M and R, with bossy little frowning faces, all pushing to get out and lifting the lid."
   },
   {
    "name": "farewell",
    "title": "The Farewell Reboot",
-   "refs": [],
+   "refs": [
+    "art/locations/web/15_medbay.jpg"
+   ],
    "prompt": "Picture 16 of 32: The Farewell Reboot. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. One object, large and centered, on a softly lit shop shelf aboard a starship. Two crossed futuristic paddles with glowing pads, mounted above one big, round, tempting glowing red button."
   },
   {
    "name": "soup",
    "title": "Can of Alphabet Soup",
-   "refs": [],
+   "refs": [
+    "art/locations/web/16_tactical.jpg"
+   ],
    "prompt": "Picture 17 of 32: Can of Alphabet Soup. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. One object, large and centered, on a softly lit shop shelf aboard a starship. A dented soup can with a plain picture of a steaming bowl on the label, sitting in a metal rack meant for torpedoes."
   },
   {
    "name": "thruster",
    "title": "Inflatable Thruster",
-   "refs": [],
+   "refs": [
+    "art/locations/web/16_tactical.jpg"
+   ],
    "prompt": "Picture 18 of 32: Inflatable Thruster. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. One object, large and centered, on a softly lit shop shelf aboard a starship. A big inflatable pool toy shaped like a rocket thruster, slightly saggy, with one very visible sticking plaster patch."
   },
   {
    "name": "snowglobe",
    "title": "Not a Teaching Ship Snow Globe",
-   "refs": [],
-   "prompt": "Picture 19 of 32: Not a Teaching Ship Snow Globe. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. One object, large and centered, on a softly lit shop shelf aboard a starship. A snow globe with a sleek silver starship inside, tiny comma shaped flakes falling like snow, and one tiny red alert light."
+   "refs": [
+    "art/locations/web/16_tactical.jpg",
+    "art/locations/web/01_ship_exterior.jpg"
+   ],
+   "prompt": "Picture 19 of 32: Not a Teaching Ship Snow Globe. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. One object, large and centered, on a softly lit shop shelf aboard a starship. A snow globe. Inside it is a tiny model of the exact starship shown in the attached picture of a ship in space, with the same shape and colors. Tiny white comma shaped flakes fall around it like snow, and one tiny red alert light glows on the ship."
   },
   {
    "name": "cannon",
    "title": "Ceremonial Cannon",
-   "refs": [],
+   "refs": [
+    "art/locations/web/16_tactical.jpg"
+   ],
    "prompt": "Picture 20 of 32: Ceremonial Cannon. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. One object, large and centered, on a softly lit shop shelf aboard a starship. A very small brass cannon wearing an enormous red satin bow, a wisp of smoke, and confetti."
   },
   {
    "name": "gloves",
    "title": "The Captain's Typing Gloves",
-   "refs": [],
+   "refs": [
+    "art/locations/web/12_bridge.jpg"
+   ],
    "prompt": "Picture 21 of 32: The Captain's Typing Gloves. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. One object, large and centered, on a softly lit shop shelf aboard a starship. A pair of brand new white typing gloves still sealed in clear packaging in an open gift box with tissue paper, a blank price tag hanging off."
   },
   {
    "name": "waffle",
    "title": "Doctor Barb's Waffle Iron",
-   "refs": [],
+   "refs": [
+    "art/locations/web/12_bridge.jpg"
+   ],
    "prompt": "Picture 22 of 32: Doctor Barb's Waffle Iron. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. One object, large and centered, on a softly lit shop shelf aboard a starship. A shiny waffle iron with golden waffles, a blinking blue wireless light on its side, and a pat of melting butter."
   },
   {
    "name": "brochure",
    "title": "Chrome Armada Brochure",
-   "refs": [],
+   "refs": [
+    "art/locations/web/12_bridge.jpg"
+   ],
    "prompt": "Picture 23 of 32: Chrome Armada Brochure. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. One object, large and centered, on a softly lit shop shelf aboard a starship. A very glossy folded leaflet showing sleek chrome spaceships and no writing, with a big orange soup stain on the front."
   },
   {
    "name": "carpet",
    "title": "The Red Carpet",
-   "refs": [],
-   "prompt": "Picture 24 of 32: The Red Carpet. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. One object, large and centered, on a softly lit shop shelf aboard a starship. A rolled out red carpet with gold posts and ropes that stops just short of a starship door, with camera flashes around it."
+   "refs": [
+    "art/locations/web/12_bridge.jpg"
+   ],
+   "prompt": "Picture 24 of 32: The Red Carpet. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. One object, large and centered, on a softly lit shop shelf aboard a starship. A long red carpet between gold posts and ropes leads toward a closed starship door, but it is too short. It ends with a neatly cut edge well before the door, with a wide gap of bare metal floor between the end of the carpet and the door. Camera flashes sparkle around it."
   },
   {
    "name": "store_0",
    "title": "The Second Hand Store",
-   "refs": [],
+   "refs": [
+    "art/locations/web/04_garbage_deck.jpg"
+   ],
    "prompt": "Picture 25 of 32: The Second Hand Store. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. A wide view of a shop. A cozy junk shop inside a starship garbage deck, wooden shelves of old Earth things, warm lamps, scrap metal walls."
   },
   {
    "name": "store_1",
    "title": "The Jazz Hands Emporium",
-   "refs": [],
+   "refs": [
+    "art/locations/web/13_crew_quarters.jpg"
+   ],
    "prompt": "Picture 26 of 32: The Jazz Hands Emporium. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. A wide view of a shop. A glittery showbiz gift shop aboard a starship, theater bulbs, red curtains, gold stars, and a laminating machine on the counter."
   },
   {
    "name": "store_2",
    "title": "Spare Parts and Inner Peace",
-   "refs": [],
+   "refs": [
+    "art/locations/web/14_engineering.jpg"
+   ],
    "prompt": "Picture 27 of 32: Spare Parts and Inner Peace. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. A wide view of a shop. A calm parts shop in a starship engine room, bins of bolts beside candles, a tiny zen sand garden raked with a wrench, tufts of lavender fluff."
   },
   {
    "name": "store_3",
    "title": "The Reboot-ique",
-   "refs": [],
+   "refs": [
+    "art/locations/web/15_medbay.jpg"
+   ],
    "prompt": "Picture 28 of 32: The Reboot-ique. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. A wide view of a shop. A stylish clinic boutique aboard a starship, glowing medical displays, a toaster on an examination table, crossed reboot paddles on the wall."
   },
   {
    "name": "store_4",
    "title": "The Twelve Thruster Gift Shop",
-   "refs": [],
+   "refs": [
+    "art/locations/web/16_tactical.jpg"
+   ],
    "prompt": "Picture 29 of 32: The Twelve Thruster Gift Shop. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. A wide view of a shop. A gift shop inside a starship weapons room, soup cans stacked in torpedo racks, snow globes, toy rockets, red alert lamps."
   },
   {
    "name": "store_5",
    "title": "The Final Sale",
-   "refs": [],
+   "refs": [
+    "art/locations/web/12_bridge.jpg"
+   ],
    "prompt": "Picture 30 of 32: The Final Sale. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. A wide view of a shop. An elegant shop on a starship bridge, big window full of stars, a red carpet, velvet ropes, a nearly empty display shelf."
   },
   {
    "name": "p_core",
    "title": "Prize: Core Stability",
-   "refs": [],
+   "refs": [
+    "art/story/web/09_prize_access_card.jpg",
+    "art/story/web/03_core_boss.jpg"
+   ],
    "prompt": "Picture 31 of 32: Prize: Core Stability. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. One object, large and centered, on a softly lit shop shelf aboard a starship. A small glowing glass orb holding a calm swirling blue and gold reactor light, on a brass stand."
   },
   {
    "name": "p_pass",
    "title": "Prize: Bridge Pass",
-   "refs": [],
+   "refs": [
+    "art/story/web/09_prize_access_card.jpg"
+   ],
    "prompt": "Picture 32 of 32: Prize: Bridge Pass. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. One object, large and centered, on a softly lit shop shelf aboard a starship. A gleaming silver and teal access pass on a lanyard, stamped twice with a round star shaped stamp, no writing."
   }
  ]

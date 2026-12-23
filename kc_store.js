@@ -173,19 +173,20 @@ GAME_DATA.store_finale = {
         ["Snippy", "For the record, no teaching ship has a museum this good. Fire the cannon."], ["sfx", "cannon"], ["Amelia", "Ladies and gentlemen, the Curator of The Final Suggestion!"]]
 };
 
-// Won from the bosses, never sold. The pictures are ones Barb approved.
+// Won from the bosses, never sold.
 GAME_DATA.boss_prizes = [
     { id: "p_card", name: "Access Card", from: "The Incinerator", image: "art/story/web/09_prize_access_card.jpg", desc: "The card that opens the Service Elevator. It still smells faintly of smoke." },
     { id: "p_badge", name: "Security Badge", from: "Lieutenant Deiter", image: "art/story/web/10_prize_security_badge.jpg", desc: "A gold security badge from Lieutenant Deiter. He has polished it, and he will check on it." },
-    { id: "p_core", name: "Core Stability", from: "The Core", image: "art/victories/web/11_win_core.jpg", desc: "The Core's steady hum. It isn't really a thing you can hold, but V-Ger says you can keep it." },
+    { id: "p_core", name: "Core Stability", from: "The Core", image: "art/store/web/p_core.jpg", desc: "The Core's steady hum. It isn't really a thing you can hold, but V-Ger says you can keep it." },
     { id: "p_patch", name: "Antivirus Patch", from: "The Virus", image: "art/story/web/11_prize_antivirus.jpg", desc: "A glowing green patch from Doctor Didja. It goes on the ship, not on your arm." },
-    { id: "p_pass", name: "Bridge Pass", from: "The Armada's Advance Guard", image: "art/victories/web/13_win_advance_guard.jpg", desc: "Your pass to the Bridge. Snippy has stamped it twice, once by accident." }
+    { id: "p_pass", name: "Bridge Pass", from: "The Armada's Advance Guard", image: "art/store/web/p_pass.jpg", desc: "Your pass to the Bridge. Snippy has stamped it twice, once by accident." }
 ];
 
 KC.store = {
 
     // Items and stores that have a picture (art/store/web/<id>.jpg, store_<deck>.jpg).
-    ART: [],
+    ART: ["glove", "fish", "phone", "typewriter", "jazzhands", "napkin", "photo", "liftmusic", "bolts", "earmuffs", "windchime", "purr", "bandage", "stethoscope", "capitals", "farewell", "soup", "thruster", "snowglobe", "cannon", "gloves", "waffle", "brochure", "carpet",
+        "store_0", "store_1", "store_2", "store_3", "store_4", "store_5"],
     // Set to a file name in audio/music when Brian's song for all six sets is ready.
     SONG: null,
 

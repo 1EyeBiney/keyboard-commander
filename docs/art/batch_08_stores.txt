@@ -26,7 +26,7 @@ Picture 6 of 32: Laminated Napkin. Generate a 16:9 image. Clean, modern sci-fi c
 
 Picture 7 of 32: Signed Photo of Jerry
 
-Picture 7 of 32: Signed Photo of Jerry. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. One object, large and centered, on a softly lit shop shelf aboard a starship. An ornate gold picture frame lit by theater bulbs, holding a glossy photo of a big cheerful showbiz grin and a bow tie on a glowing robot-like stage host, with one squiggle scribbled across the corner.
+Picture 7 of 32: Signed Photo of Jerry. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. One object, large and centered, on a softly lit shop shelf aboard a starship. An ornate gold picture frame lit by small theater bulbs. In the frame is a glossy portrait of Jerry, the character on the attached character sheet, exactly as he looks there, with his very best showbiz grin, head and shoulders only, no arms or hands. One squiggle is scribbled across the corner of the photo.
 
 Picture 8 of 32: Jerry's Elevator Music
 
@@ -58,7 +58,7 @@ Picture 14 of 32: Stethoscope for Machines. Generate a 16:9 image. Clean, modern
 
 Picture 15 of 32: Jar of Spare Capitals
 
-Picture 15 of 32: Jar of Spare Capitals. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. One object, large and centered, on a softly lit shop shelf aboard a starship. A glass jar with a cork lid, stuffed full of big colorful chunky glowing block shapes pushing to get out, the lid lifting.
+Picture 15 of 32: Jar of Spare Capitals. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. The only letters allowed are the big capital letters inside the jar. Friendly and fun, never frightening. No people or crew in the picture. One object, large and centered, on a softly lit shop shelf aboard a starship. A glass jar with a cork lid, stuffed full of big chunky colorful three dimensional capital letters of the alphabet, such as A, B, K, M and R, with bossy little frowning faces, all pushing to get out and lifting the lid.
 
 Picture 16 of 32: The Farewell Reboot
 
@@ -74,7 +74,7 @@ Picture 18 of 32: Inflatable Thruster. Generate a 16:9 image. Clean, modern sci-
 
 Picture 19 of 32: Not a Teaching Ship Snow Globe
 
-Picture 19 of 32: Not a Teaching Ship Snow Globe. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. One object, large and centered, on a softly lit shop shelf aboard a starship. A snow globe with a sleek silver starship inside, tiny comma shaped flakes falling like snow, and one tiny red alert light.
+Picture 19 of 32: Not a Teaching Ship Snow Globe. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. One object, large and centered, on a softly lit shop shelf aboard a starship. A snow globe. Inside it is a tiny model of the exact starship shown in the attached picture of a ship in space, with the same shape and colors. Tiny white comma shaped flakes fall around it like snow, and one tiny red alert light glows on the ship.
 
 Picture 20 of 32: Ceremonial Cannon
 
@@ -94,7 +94,7 @@ Picture 23 of 32: Chrome Armada Brochure. Generate a 16:9 image. Clean, modern s
 
 Picture 24 of 32: The Red Carpet
 
-Picture 24 of 32: The Red Carpet. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. One object, large and centered, on a softly lit shop shelf aboard a starship. A rolled out red carpet with gold posts and ropes that stops just short of a starship door, with camera flashes around it.
+Picture 24 of 32: The Red Carpet. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. No people or crew in the picture. One object, large and centered, on a softly lit shop shelf aboard a starship. A long red carpet between gold posts and ropes leads toward a closed starship door, but it is too short. It ends with a neatly cut edge well before the door, with a wide gap of bare metal floor between the end of the carpet and the door. Camera flashes sparkle around it.
 
 Picture 25 of 32: The Second Hand Store
 

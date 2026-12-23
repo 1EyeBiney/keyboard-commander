@@ -1,6 +1,6 @@
 # Deck stores and items
 
-Brian approved this plan on 23 December 2026 (yes to every question). It is built in kc_store.js, live from v3.182.0. Where this file and the game differ, the game is right. Still to come: the pictures (docs/art/batch_08_stores.txt) and Brian's song for finishing all six sets.
+Brian approved this plan on 23 December 2026 (yes to every question). It is built in kc_store.js, live from v3.182.0. Where this file and the game differ, the game is right. The pictures came in v3.183.0 (docs/art/batch_08_stores.txt). Still to come: Brian's song for finishing all six sets.
 
 Written 22 December 2026. It builds on release_gates_and_pay_plan.md, which stays as it is: one currency, 500 Data Blocks for each boss, and the pay table.
 
