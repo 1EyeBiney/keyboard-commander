@@ -508,7 +508,7 @@ KC.mission.engine = {
         const tok = this._newToken();
         const p = this.pattern;
         const spb = 60 / this.bpm;
-        const lag = Math.max(0, (performance.now() - (e.timeStamp || performance.now())) / 1000);
+        const lag = KCClock.since(e) / 1000;
         // Beat 0 of your bar is the moment of this press (heard time).
         const t0 = ctx.currentTime - lag - this._offset();
         const at = (b) => t0 + b * spb;
@@ -580,7 +580,7 @@ KC.mission.engine = {
         if (!ctx) return;
         let k = (typeof e.key === "string") ? e.key.toLowerCase() : "";
         if (this.keyset && this.keyset.numpad && !(e.code || "").startsWith("Numpad")) k = "!row";   // number row, not the numpad
-        const lag = Math.max(0, (performance.now() - (e.timeStamp || performance.now())) / 1000);
+        const lag = KCClock.since(e) / 1000;
         const t = ctx.currentTime - lag - this._offset();
         if (t < this.respStart - this.rw.ok || t > this.respEnd + this.rw.ok) return;   // during the call: ignored
 
@@ -920,7 +920,7 @@ KC.mission.engine = {
     _calTap: function(e) {
         const ctx = this._ctx();
         if (!ctx || !this.calTimes || !this.calTimes.length) return;
-        const lag = Math.max(0, (performance.now() - (e.timeStamp || performance.now())) / 1000);
+        const lag = KCClock.since(e) / 1000;
         const t = ctx.currentTime - lag;
         let bi = -1, bd = Infinity;
         this.calTimes.forEach((ct, i) => { const d = t - ct; if (Math.abs(d) < Math.abs(bd)) { bd = d; bi = i; } });

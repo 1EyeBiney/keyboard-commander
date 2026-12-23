@@ -263,3 +263,18 @@ body:has(#input-trap:focus) {
     #hub-image[data-status="ARCHIVE"]:not([hidden]) { width: 42%; max-width: 42%; max-height: 80vh; margin: 0; flex: none; position: sticky; top: 0; }
     #display-area:has(#hub-image[data-status="ARCHIVE"]:not([hidden])) #display-text { flex: 1; min-width: 0; text-align: left; }
 }
+/* v3.185.0: the feedback box (kc_feedback.js), over any screen */
+#feedback-box {
+    position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 10000;
+    width: min(44rem, 92vw); max-height: 94vh; overflow: auto; box-sizing: border-box; padding: 1.4rem 1.8rem;
+    background: #111; color: #fff; border: 3px solid #ffd84d; border-radius: 14px;
+    font-size: 1.1rem; line-height: 1.5; box-shadow: 0 0 60px #000;
+}
+#feedback-box h2 { margin: 0 0 0.8rem; color: #ffd84d; }
+#feedback-box label { display: block; margin-top: 0.9rem; font-weight: bold; }
+#feedback-box textarea, #feedback-box input, #feedback-box select {
+    width: 100%; box-sizing: border-box; margin-top: 0.3rem; padding: 0.6rem;
+    font: inherit; background: #fff; color: #111; border: 2px solid #888; border-radius: 6px; opacity: 1; position: static;
+}
+#feedback-box :focus { outline: 4px solid #ffd84d; outline-offset: 2px; }
+#feedback-box p { margin: 0.5rem 0 0; }

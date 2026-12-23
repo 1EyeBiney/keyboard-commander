@@ -477,6 +477,7 @@ KC.input = {
                 else if (selected.type === "archive") KC.hub.enterArchive();
                 else if (selected.type === "echoc") KC.echoc.init(); 
                 else if (selected.type === "settings") KC.hub.openSettingsMenu();
+                else if (selected.type === "feedback") KC.feedback.show();   // v3.185.0
                 else if (selected.type === "stay_out") {
                     KC.core.announce("Abandon all hope, yee who enter.");
                     setTimeout(() => {
@@ -927,6 +928,7 @@ KC.input = {
 
     handleFocusLoss: function() {
         if (this._swapping) return;              // v3.148.0: forgetTyped
+        if (KC.feedback && KC.feedback.open) return;   // v3.185.0: the feedback box freezes the game itself
         // v3.69.0: a stray mouse click on the page (header, footer, margins)
         // drops focus to the body. Take it straight back so the keyboard keeps
         // working, and do not pause. Focus moved on purpose to another element

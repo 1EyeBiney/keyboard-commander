@@ -357,6 +357,7 @@ KC.hub = {
         { label: "Store", type: "store", desc: "" },          // v3.182.0: named and counted by KC.store.row
         { label: "Data Cache", type: "cache", desc: "Your Data Blocks, your collection, the prizes you won from bosses, and your titles." },
         { label: "Sound and Sight Settings", type: "settings", desc: "Adjust themes, text size and ambient music, and turn helpful tips on or off." },
+        { label: "Send feedback", type: "feedback", desc: "Tell us about a problem or an idea. Control Shift F does the same from anywhere in the game, even during a mission." },   // v3.185.0
         { label: "Stay Out", type: "stay_out", desc: "For authorized personnel only. Opens the Dev Console with a verbal warning." },
         { label: "Save and Exit", type: "save_exit", desc: "Save your current progress and power down the terminal." }
     ],
