@@ -403,6 +403,10 @@ KC.input = {
             return;
         }
 
+        // --- DECK STORES and the DATA CACHE (v3.182.0) --- kc_store.js
+        if (["STORE", "STORE_SCENE", "CACHE"].includes(KC.state.status)) { KC.store.key(e); return; }
+        if (KC.state.status === "FAREWELL") { e.preventDefault(); return; }
+
         // --- CALL COMMANDER KEYBOARD (v3.169.0) ---
         if (KC.state.status === "CK_CALL") {
             e.preventDefault();
@@ -446,7 +450,8 @@ KC.input = {
                 const selected = menuItems[KC.state.menuSelection];
                 
                 // v2.73.1: Dynamic Menu Audio Routing
-                if (selected.type === "echoc") {
+                if (KC.store.menuSound("enter")) { /* v3.182.0: Typewriter Keys */ }
+                else if (selected.type === "echoc") {
                     if (KC.audio.playSynth) KC.audio.playSynth(24);
                 } else if (selected.type === "cache" || selected.type === "archive") {
                     if (KC.audio.playSynth) KC.audio.playSynth(30);
@@ -467,6 +472,7 @@ KC.input = {
                 else if (selected.type === "arcade") KC.hub.enterArcade();
                 else if (selected.type === "fabricator") KC.hub.enterFabricator();
                 else if (selected.type === "engineering") KC.hub.enterEngineering();
+                else if (selected.type === "store") KC.store.enter(deckID);
                 else if (selected.type === "cache") KC.hub.enterDataCache();
                 else if (selected.type === "archive") KC.hub.enterArchive();
                 else if (selected.type === "echoc") KC.echoc.init(); 
@@ -477,7 +483,7 @@ KC.input = {
                         KC.dev.toggleConsole();
                     }, 1500); // Give the TTS time to read the warning before popping the console
                 }
-                else if (selected.type === "save_exit") { KC.core.saveProgress(); KC.core.restart("Progress saved."); }
+                else if (selected.type === "save_exit") { KC.core.saveProgress(); KC.store.farewell(() => KC.core.restart("Progress saved.")); }
             } else if (e.key === "Escape") {
                 this.flush();
                 KC.hub.enterHub();
@@ -832,17 +838,6 @@ KC.input = {
                 this.flush();                                                            // S6 step 3
                 KC.hub.enterHub();                                                       // S6 step 4
             }
-            return;
-        }
-
-        // --- CACHE ---
-        if (KC.state.status === "CACHE") {   // v3.120.0: unused, the Data Cache is a line reader now
-            e.preventDefault(); 
-            if (e.key === "ArrowRight") { KC.audio.playSound('click'); KC.state.cache.tab++; KC.state.cache.index=0; KC.hub.renderDataCache(); }
-            else if (e.key === "ArrowLeft") { KC.audio.playSound('click'); KC.state.cache.tab--; KC.state.cache.index=0; KC.hub.renderDataCache(); }
-            else if (e.key === "ArrowDown") { KC.audio.playSound('click'); KC.hub.navigateCacheContent(1); }
-            else if (e.key === "ArrowUp") { KC.audio.playSound('click'); KC.hub.navigateCacheContent(-1); }
-            else if (e.key === "Escape") { this.flush(); KC.hub.enterHub(); }
             return;
         }
 

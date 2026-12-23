@@ -206,6 +206,7 @@ KC.hub = {
             else KC.scenes.play("opening", { onDone: () => this.askTutorial() });
             return;
         }
+        KC.store.greet();                                     // v3.182.0: the chosen title
         this.enterHub();
     },
 
@@ -257,6 +258,7 @@ KC.hub = {
         }
         
         KC.state.status = "MENU_NAV";
+        KC.store.arrive();                                    // v3.182.0: The Purring Engine
 
         // v3.126.0 (Brian): Amelia's one-time hub briefing, first time on the deck.
         if (this.playHubBriefing(this.currentDeckID())) return;
@@ -352,7 +354,8 @@ KC.hub = {
         { label: "Elevator", type: "elevator", desc: "Ride to another deck. Beating a deck's boss opens the next deck up." },
         { label: "Arcade", type: "arcade", desc: "Every special mission and boss you have opened so far, in one place. It fills up as you climb the ship." },
         { label: "Archive", type: "archive", desc: "Meet the crew in the Crew files, replay story scenes and briefings, and review your recent missions and keyboard zones." },
-        { label: "Data Cache", type: "cache", desc: "Check your digital wallet and currency balances." },
+        { label: "Store", type: "store", desc: "" },          // v3.182.0: named and counted by KC.store.row
+        { label: "Data Cache", type: "cache", desc: "Your Data Blocks, your collection, the prizes you won from bosses, and your titles." },
         { label: "Sound and Sight Settings", type: "settings", desc: "Adjust themes, text size and ambient music, and turn helpful tips on or off." },
         { label: "Stay Out", type: "stay_out", desc: "For authorized personnel only. Opens the Dev Console with a verbal warning." },
         { label: "Save and Exit", type: "save_exit", desc: "Save your current progress and power down the terminal." }
@@ -380,6 +383,7 @@ KC.hub = {
         const devUnlocked = callsign === "BRIAN" || callsign.toLowerCase().includes("bot");
         return baseMenu.filter(item => item.type !== "stay_out" || devUnlocked).map(item => {
             // v3.123.0 (Brian): a locked boss says so in its row.
+            if (item.type === "store") return KC.store.row(deckID);
             if (item.type === "deck_status") return Object.assign({}, item, this.deckGoal(deckID));   // v3.176.0
             if (item.type === "incinerator_mission" && !this.bossOpen(0)) return this.lockedRow(item, 0);
             if (item.type === "comms_mission" && deckID === 1 && !this.bossOpen(1)) return Object.assign({}, item, { label: item.label + " (boss locked)" });
@@ -561,6 +565,7 @@ KC.hub = {
         const ride = "ride_" + deckID;
         if (GAME_DATA.scenes && GAME_DATA.scenes[ride] && KC.scenes && !KC.scenes.seen(ride)) {
             // v3.136.0 (Brian): the blast doors open on the way out of a ride, so the player knows they're in the hub.
+            KC.store.arriving = true;
             KC.scenes.play(ride, { onDone: (skipped) => {
                 const bank = GAME_DATA.audio_bank || {};
                 if (skipped || !bank.sfx_blast_door || !KC.audio || !KC.audio.playAudio) { this.enterHub(); return; }
@@ -578,10 +583,12 @@ KC.hub = {
             KC.state.status = "LIFT_TRAVEL";
             KC.core.announce(`Riding to the ${this.deckSpokenName(deckID)}.`);
             let done = false;
-            const arrive = () => { if (done) return; done = true; this.enterHub(); };
+            const endMusic = KC.store.liftMusic();            // v3.182.0: Jerry's Elevator Music
+            KC.store.arriving = true;
+            const arrive = () => { if (done) return; done = true; endMusic(); this.enterHub(); };
             // v3.134.0: Snippy announces the deck once the doors open.
             const greet = bank["arrive_" + deckID] ? () => KC.audio.playAudio("arrive_" + deckID, "", arrive) : arrive;
-            KC.audio.playAudio("sfx_lift_up", "", () => KC.audio.playAudio("sfx_lift_open", "", greet));
+            KC.audio.playAudio("sfx_lift_up", "", () => { endMusic(); KC.audio.playAudio("sfx_lift_open", "", greet); });
             setTimeout(arrive, 14000); // never strand the player if a sound fails
             return;
         }
@@ -701,12 +708,14 @@ KC.hub = {
             const area = document.getElementById("display-area");
             if (!area) return;
             area.insertBefore(img, area.firstChild);
+            img.addEventListener("load", () => KC.core.fitDisplay());   // v3.182.0: the text makes room once the picture is in
             setInterval(() => { if (!img.hidden && KC.state.status !== img.dataset.status) img.hidden = true; }, 300);
         }
         let src = (deckID != null) ? (this.DECK_IMAGES[deckID] || null) : null;
         const label = (item && (item.label || item.name)) || "";
         const row = this.ROW_IMAGES.find(r => label.indexOf(r[0]) === 0 || (r[0] === "Elevator" && item && item.type === "elevator"));
         if (row) src = row[1];
+        if (item && item.image) src = item.image;             // v3.182.0: deck stores
         if (forceSrc) src = forceSrc;
         if (!src) { img.hidden = true; return; }
         if (img.getAttribute("src") !== src) img.src = src;
@@ -1887,10 +1896,11 @@ KC.hub = {
             `Your first talk with each crew member pays ${T.talk.first}. A boss pays ${T.boss.finish} or more each time you beat it, and ${T.boss.firstWin} extra the first time.`,
             `A new personal best pays ${T.personalBest} more.`,
             "Keys and special missions from a deck below the highest one you have reached pay a quarter. First wins always pay in full.",
-            "To be paid, finish the run with at least half of the keys right. Nothing is ever taken away."
+            "To be paid, finish the run with at least half of the keys right. Nothing is ever taken away.",
+            `Spare Data Blocks buy silly things at the store on each deck, for ${T.STORE_PRICES[0]} to ${T.STORE_PRICES[3]}. The four things in a store make a set, and a set earns a title.`
         ];
         if (KC.gates.forSale(d)) lines.splice(1, 0, KC.gates.short(d) ? `You need ${KC.gates.short(d)} more to open ${KC.gates.bossName(d)}.` : `That is enough to open ${KC.gates.bossName(d)}.`);
-        this.openLineReader("DATA CACHE", lines, isEntering ? `Data Cache. You have ${bal} Data Blocks. Up and Down read more, Escape returns to the deck hub.` : null);
+        KC.store.openCache(lines);                            // v3.182.0: four tabs, Balance first
     },
 
     // v3.120.0: Deck status. What is done and what is left before this deck's boss.

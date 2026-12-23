@@ -29,6 +29,7 @@ KC.economy = {
     // Every amount in Data Blocks. Each payment is rounded up to a multiple of ROUND.
     TABLE: {
         BOSS_PRICE: 500,
+        STORE_PRICES: [25, 50, 75, 100],                 // the four items in every deck store (kc_store.js)
         ROUND: 5,
         standard: { finish: 10, firstWin: 50 },          // firstWin: Garbage Deck keys only
         special:  { finish: 20, firstWin: 50 },
@@ -171,6 +172,7 @@ KC.economy = {
 
         const out = (finished && !info.noPay) ? this._payout(info, keys, acc, wpm) : { blocks: 0, parts: [], best: false };
         const blocks = out.blocks, parts = out.parts, personalBest = out.best;
+        let extra = "";
 
         if (p) {
             if (!p.wallet) p.wallet = { data_blocks: 0 };
@@ -187,14 +189,16 @@ KC.economy = {
             c.runs += 1;
             if (result === "left") c.runs_left += 1;
             this._log(p, info, { result, keys: typed, errors, acc, wpm, secs, blocks });
-            if (KC.core && KC.core.saveProgress) KC.core.saveProgress();
             if (KC.fanfare) KC.fanfare.consider(info, result, acc);   // v3.162.0
+            extra = KC.store.noteRun(info, finished, acc, personalBest);   // v3.182.0: store favors, titles and ship sounds
+            if (KC.core && KC.core.saveProgress) KC.core.saveProgress();
         }
 
         let line;
         if (info.noPay) line = "";
         else if (blocks > 0) line = `Earned ${blocks} Data Blocks: ${parts.join(", ")}.`;
         else line = `No Data Blocks this time. ${out.why || "Finish a run to earn them."}`;
+        if (line) line += extra;
         return { blocks: blocks, line: line, parts: parts, accuracy: acc, wpm: wpm, personalBest: personalBest };
     },
 

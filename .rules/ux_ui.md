@@ -61,3 +61,8 @@
 * **Rule:** Tips on the deck hubs live in kc_tips.js and are condition based: they speak only when the game can see the player may need them. One per visit, at most twice each, any key skips, never again once the player has done the thing.
 * **Rule:** Amelia gives instructions, Snippy nudges. A new way to do what a tip suggests must be noted there (see `sawPrice`, `sawCrew`, `sawEcho`).
 * **Rule:** The deck's goal and progress are said in one row, Deck status (`KC.hub.deckGoal`).
+
+## Deck Stores (Brian, 2026-12-23, v3.182.0)
+* **Rule:** Items, words, scenes and titles live in kc_store.js; prices in `KC.economy.TABLE.STORE_PRICES`. Nothing sold makes typing easier or pays more.
+* **Rule:** Every item has a sound, a spoken description and a crew line as well as a picture, and its sound can be heard before buying. A purchase always takes two presses of Enter, and the first says what is left.
+* **Rule:** Ship sounds never play during a mission, stay quieter than speech, stop on any key, and each has its own switch in the Data Cache, Collection tab.

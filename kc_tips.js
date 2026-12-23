@@ -57,6 +57,9 @@ GAME_DATA.tips = {
     crew: { who: "Snippy", lines: [
         "A new file has opened in the Crew files. Choose Archive on the deck menu, and go right to the last tab. You can meet everybody in there. Mine is the best one.",
         "Another crew file is open, Cadet. Archive, last tab. Go and read about somebody. Preferably me."] },
+    store: { who: "Amelia", lines: [
+        "You have some spare Data Blocks, cadet, and there's a store on this deck. It sells very silly things. Look for it on the deck menu, just above Data Cache.",
+        "Every deck has its own store, cadet. Buy all four things in one, and you earn a title. The store is on the deck menu, just above Data Cache."] },
     ck: { who: "Snippy", lines: [
         "You could call Commander Keyboard, you know. He tells you what's left to do on this deck. He also complains the whole time, but that part is free.",
         "Commander Keyboard's phone hasn't rung all day. Choose Call Commander Keyboard on the deck menu. He'll tell you what to do next, and pretend he hates it."] }
@@ -123,6 +126,7 @@ KC.tips = {
         // From half to four fifths of the price: later than that, "halfway" is old news.
         { id: "half", once: true, when: (T, d) => KC.gates.forSale(d) && KC.economy.balance() >= KC.gates.price() / 2 && KC.economy.balance() <= KC.gates.price() * 0.8 },
         { id: "crew", when: (T, d, t) => !t.crew_seen && KC.crew.open().length > t.crew },
+        { id: "store", when: (T, d) => !KC.gates.forSale(d) && KC.economy.balance() >= KC.economy.TABLE.STORE_PRICES[0] && !Object.keys(KC.store.data().seen).length },
         { id: "ck", when: (T, d) => !KC.state.profile.ck_calls && T._runs() >= T.CK_RUNS }
     ],
     _had: function(t, id, d) { return (t.decks[id] || []).includes(d); },

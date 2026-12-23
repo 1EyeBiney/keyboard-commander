@@ -77,6 +77,7 @@ KC.audio = {
     },
 
     playSound: function(type) {
+        if (type === 'click' && KC.store && KC.store.menuSound(type)) return;   // v3.182.0: Typewriter Keys
         if (!this.ctx) return;
         this.ctx.resume();
         const osc = this.ctx.createOscillator();

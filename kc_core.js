@@ -324,7 +324,7 @@ KC.dev = {
         "Close Console",
         "Warp to Deck 0",
         "Unlock All Missions",
-        "Add 10000 Credits",
+        "Add 1000 Data Blocks",
         "Add 10000 EXP",
         "Clear Save Data",
         "Shortcut Capture Test"
@@ -342,6 +342,7 @@ KC.dev = {
             KC.core.announce("Console closed.");
             if (el) el.style.display = 'none';
             if (KC.state.status === "HUB" && KC.hub) KC.hub.render();
+            if (KC.state.status === "MENU_NAV" && KC.hub) KC.hub.renderGameMenu();   // v3.182.0
         }
     },
     moveCursor: function(dir) {
@@ -369,15 +370,13 @@ KC.dev = {
                 KC.core.announce("All missions unlocked. Every deck is open from the Elevator row.");
                 break;
             case 3: // Currencies
+                // v3.182.0: it added old currencies that nothing uses.
                 if (KC.state.profile) {
-                    if (!KC.state.profile.wallet) {
-                        KC.state.profile.wallet = { credits: 0, dataBlocks: 0, components: 0 };
-                    }
-                    KC.state.profile.wallet.credits += 10000;
-                    KC.state.profile.wallet.dataBlocks += 10000;
-                    KC.state.profile.wallet.components += 10000;
+                    const w = KC.state.profile.wallet = KC.state.profile.wallet || {};
+                    w.data_blocks = (w.data_blocks || 0) + 1000;
+                    KC.core.saveProgress();
+                    KC.core.announce(`Added 1000. You have ${w.data_blocks} Data Blocks.`);
                 }
-                KC.core.announce("Ten thousand units added to all wallet currencies.");
                 break;
             case 4: // EXP
                 KC.core.announce("EXP Booster applied. Placeholder active.");
