@@ -29,6 +29,7 @@
  * A scene with belle_intro plays Belle's patch-in line before her first help.
  *   film       one finished recording (audio_briefing) with pictures and captions
  *              by time: [{ at: seconds, image, text }]. It ends by itself.
+ *              Optional: said (the words before it), lead (ms to wait for them), volume.
  *
  * Cut scenes live in kc_scene_data.js, generated from the scripts file.
  *
@@ -73,7 +74,7 @@ KC.scenes = {
 
     // Scenes the Archive's replay list offers: the opening and the tutorial always, the rest once seen.
     // v3.135.0 (Brian): in the order the player meets them, with short labels.
-    REPLAY_ORDER: ["opening", "tutorial", "hub_0", "ride_1", "hub_1", "ride_2", "hub_2", "ride_3", "hub_3", "ride_4", "hub_4", "ride_5", "hub_5", "final_chair", "final_ending"],
+    REPLAY_ORDER: ["opening", "tutorial", "hub_0", "ride_1", "hub_1", "ride_2", "hub_2", "ride_3", "hub_3", "ride_4", "hub_4", "ride_5", "hub_5", "final_chair", "final_ending", "store_song"],
     REPLAY_LABELS: {
         tutorial: "Tutorial: Welcome aboard",
         hub_0: "Amelia's Garbage Deck briefing",
@@ -87,7 +88,8 @@ KC.scenes = {
         const all = GAME_DATA.scenes || {};
         const order = this.REPLAY_ORDER;
         const rank = id => { const i = order.indexOf(id); return i < 0 ? order.length : i; };
-        return Object.keys(all).filter(id => id === "tutorial" || id === "opening" || (this.seen(id) && !all[id].hidden))
+        return Object.keys(all).filter(id => id === "tutorial" || id === "opening" || (this.seen(id) && !all[id].hidden)
+            || (id === "store_song" && KC.store.allSets()))
             .sort((a, b) => rank(a) - rank(b))
             .map(id => ({ id: id, title: this.REPLAY_LABELS[id] || all[id].title || id }));
     },
@@ -143,7 +145,7 @@ KC.scenes = {
         step.film.forEach(f => { if (f.image) new Image().src = f.image; });
         this._filmOn = this._filmDuck = true;
         if (KC.bgm && KC.bgm.duck) KC.bgm.duck(true);
-        KC.core.announce(`${this.scene.title}. Press Escape to skip.`);
+        KC.core.announce(step.said || `${this.scene.title}. Press Escape to skip.`);
         let shown = -1, played = false;
         const timer = this._filmTimer = setInterval(() => {
             if (token !== this._token) { clearInterval(timer); return; }
@@ -161,13 +163,19 @@ KC.scenes = {
             KC.els.displayText.classList.toggle("film-title", !!f.title);
             KC.els.statusBar.textContent = `${this.scene.title.toUpperCase()} | Esc: skip`;
         }, 100);
-        KC.audio.playAudio(step.audio_briefing, step.briefing + " Press Enter to continue.", () => {
-            if (token !== this._token || KC.state.status !== "TUTORIAL") return;
-            clearInterval(timer);
-            this._filmOn = false;
-            if (played) { this.finish(false); return; }
-            this._showContinue("Press Enter to continue.");      // no recording: the screen reader reads the story
-        });
+        const roll = () => {
+            if (token !== this._token) return;
+            KC.audio.playAudio(step.audio_briefing, step.briefing + " Press Enter to continue.", () => {
+                if (token !== this._token || KC.state.status !== "TUTORIAL") return;
+                clearInterval(timer);
+                this._filmOn = false;
+                if (played) { this.finish(false); return; }
+                this._showContinue("Press Enter to continue.");      // no recording: the screen reader reads the story
+            });
+            if (step.volume && KC.audio.activeAudio) KC.audio.activeAudio.volume = step.volume;
+        };
+        if (step.lead) { KC.audio.stopActiveAudio(); KC.skipAsk.later(step.lead, roll); }
+        else roll();
     },
 
     // Spoken dialogue: recorded clips, or the screen reader for lines not recorded yet.
@@ -666,6 +674,81 @@ GAME_DATA.scenes.opening = {
     }]
 };
 GAME_DATA.scenes.opening.steps[0].briefing = GAME_DATA.scenes.opening.steps[0].film.map(f => f.text).filter(t => t && t[0] !== "(").join(" ");
+
+// v3.184.0 (Brian): the prize for all six store sets. He made the song in Suno with
+// Amelia's voice; the words and the store pictures follow it line by line.
+GAME_DATA.scenes.store_song = {
+    title: "A Whole Lot of Nothing",
+    steps: [{
+        id: "store_song_1",
+        name: "Song",
+        audio_briefing: "audio/music/whole_lot_of_nothin.mp3?v=1",
+        said: "A Whole Lot of Nothing, sung by Commander Amelia. Press Escape to skip.",
+        lead: 4500,                                          // the song waits for those words
+        volume: 0.5,                                         // the file is much louder than speech
+        film: [
+            { at: 0, image: "art/store/web/song_stage.jpg", text: "A WHOLE LOT OF NOTHING\nSung by Commander Amelia Circuit" },
+            { at: 13.4, image: "art/store/web/song_shop.jpg", text: "I popped in to browse, I was just passing through," },
+            { at: 16.4, image: "art/store/web/glove.jpg", text: "Walked out with one glove, 'cause they didn't have two!" },
+            { at: 19.8, image: "art/store/web/fish.jpg", text: "A fish on a board that can sing half a song," },
+            { at: 23.0, image: "art/store/web/song_duet.jpg", text: "It flaps and it croaks and it gets the words wrong!" },
+            { at: 26.5, image: "art/store/web/song_bags.jpg", text: "Data Blocks here, Data Blocks there," },
+            { at: 29.6, text: "I spent my whole fortune, and what do I care?" },
+            { at: 32.9, image: "art/store/web/napkin.jpg", text: "A napkin in plastic, a phone off the hook," },
+            { at: 34.5, image: "art/store/web/phone.jpg", text: "A napkin in plastic, a phone off the hook," },
+            { at: 36.2, image: "art/store/web/song_shop.jpg", text: "I said I'd buy nothing, I just came to look!" },
+            { at: 39.2, image: "art/store/web/song_stage.jpg", text: "Oh, it's a whole lot of nothing," },
+            { at: 41.0, text: "And all of it's mine!" },
+            { at: 42.7, text: "A whole lot of nothing," },
+            { at: 44.3, text: "And doesn't it shine!" },
+            { at: 46.1, image: "art/store/web/song_bags.jpg", text: "Fifteen hundred Data Blocks, gone in a flash," },
+            { at: 49.0, image: "art/store/web/song_queen.jpg", text: "I'm the queen of the bargains, the star of the trash!" },
+            { at: 53, image: "art/store/web/song_stage.jpg", text: "" },
+            { at: 57.1, image: "art/store/web/bolts.jpg", text: "A box full of bolts and a biscuit, just half," },
+            { at: 62.2, image: "art/store/web/windchime.jpg", text: "A chime made of spanners, a signed photograph!" },
+            { at: 63.9, image: "art/store/web/photo.jpg", text: "A chime made of spanners, a signed photograph!" },
+            { at: 65.5, image: "art/store/web/capitals.jpg", text: "A jar full of capitals, all shouting \"A!\"" },
+            { at: 68.7, image: "art/store/web/soup.jpg", text: "A dented old soup can that drips every day!" },
+            { at: 72.2, image: "art/store/web/earmuffs.jpg", text: "Earmuffs with fluff, jazz hands on sticks," },
+            { at: 73.6, image: "art/store/web/jazzhands.jpg", text: "Earmuffs with fluff, jazz hands on sticks," },
+            { at: 75.2, image: "art/store/web/bandage.jpg", text: "A bandage for keyboards that nothing can fix!" },
+            { at: 78.4, image: "art/store/web/carpet.jpg", text: "The red carpet's short, but I strut like a queen," },
+            { at: 81.7, text: "The shortest parade that you've ever seen!" },
+            { at: 84.6, image: "art/store/web/song_stage.jpg", text: "Oh, it's a whole lot of nothing," },
+            { at: 86.5, text: "And all of it's mine!" },
+            { at: 88.2, text: "A whole lot of nothing," },
+            { at: 89.8, text: "And doesn't it shine!" },
+            { at: 91.6, image: "art/store/web/song_bags.jpg", text: "Fifteen hundred Data Blocks, gone in a flash," },
+            { at: 94.5, image: "art/store/web/song_queen.jpg", text: "I'm the queen of the bargains, the star of the trash!" },
+            { at: 98.2, image: "art/store/web/store_0.jpg", text: "" },
+            { at: 100.2, image: "art/store/web/store_1.jpg", text: "" },
+            { at: 102.2, image: "art/store/web/store_2.jpg", text: "" },
+            { at: 104.2, image: "art/store/web/store_3.jpg", text: "" },
+            { at: 106.2, image: "art/store/web/store_4.jpg", text: "" },
+            { at: 108.2, image: "art/store/web/store_5.jpg", text: "" },
+            { at: 110.2, image: "art/store/web/stethoscope.jpg", text: "Did I need a stethoscope made for a toaster?" },
+            { at: 113.4, text: "No! But I bought it!" },
+            { at: 116.5, image: "art/store/web/thruster.jpg", text: "A thruster you blow up, a cannon with bows?" },
+            { at: 118.1, image: "art/store/web/cannon.jpg", text: "A thruster you blow up, a cannon with bows?" },
+            { at: 119.7, text: "Yes! Don't you knock it!" },
+            { at: 123.2, image: "art/store/web/song_shop.jpg", text: "Twenty-four treasures from six little stores," },
+            { at: 129.2, image: "art/store/web/song_bags.jpg", text: "And if they restock, I'll be back for some more!" },
+            { at: 136.3, image: "art/store/web/song_stage.jpg", text: "Oh, it's a whole lot of nothing," },
+            { at: 138.3, text: "And all of it's mine!" },
+            { at: 139.9, text: "A whole lot of nothing," },
+            { at: 141.5, text: "And doesn't it shine!" },
+            { at: 143.5, image: "art/store/web/song_bags.jpg", text: "Fifteen hundred Data Blocks, gone in a flash," },
+            { at: 146.1, image: "art/store/web/song_queen.jpg", text: "I'm the queen of the bargains, the star of the trash!" },
+            { at: 149.3, image: "art/store/web/napkin.jpg", text: "It's plastic, fantastic," },
+            { at: 151.0, image: "art/store/web/song_bags.jpg", text: "My spending was drastic," },
+            { at: 152.6, image: "art/store/web/thruster.jpg", text: "My budget's elastic," },
+            { at: 154.4, image: "art/store/web/cannon.jpg", text: "Completely bombastic!" },
+            { at: 155.9, image: "art/store/web/song_finale.jpg", text: "A whole lot of nothing!" },
+            { at: 161.9, text: "And I bought it all!" }
+        ]
+    }]
+};
+GAME_DATA.scenes.store_song.steps[0].briefing = GAME_DATA.scenes.store_song.steps[0].film.map(f => f.text).filter((t, i, all) => t && t !== all[i - 1]).join(" ");
 
 // v3.167.0 (Brian): what a player who skips the tutorial still needs to know.
 GAME_DATA.scenes.skip_tips = {

@@ -187,8 +187,8 @@ KC.store = {
     // Items and stores that have a picture (art/store/web/<id>.jpg, store_<deck>.jpg).
     ART: ["glove", "fish", "phone", "typewriter", "jazzhands", "napkin", "photo", "liftmusic", "bolts", "earmuffs", "windchime", "purr", "bandage", "stethoscope", "capitals", "farewell", "soup", "thruster", "snowglobe", "cannon", "gloves", "waffle", "brochure", "carpet",
         "store_0", "store_1", "store_2", "store_3", "store_4", "store_5"],
-    // Set to a file name in audio/music when Brian's song for all six sets is ready.
-    SONG: null,
+    // v3.184.0: Brian's song for all six sets, a music video in the scene player (kc_scenes.js).
+    playSong: function(then) { KC.scenes.play("store_song", { onDone: then }); },
 
     /* --- What the player has --- */
 
@@ -303,7 +303,6 @@ KC.store = {
         const s = this.scene(key), last = s.script.length - 1;
         const q = s.script.map((x, i) => x[0] === "sfx" ? { clip: `item_${x[1]}`, src: x[1] === "shriek" ? "audio/scenes/sfx/sfx_shriek.mp3" : null }
             : { clip: `set_${key}_${i}`, text: x[1], who: this.who(x[0]), show: `${s.scene.toUpperCase()}\n\n${this.who(x[0])}: ${x[1]}\n\n[Enter: next line | Esc: stop]` });
-        if (key === "all" && this.SONG) q.push({ src: `audio/music/${this.SONG}`, show: `${s.scene.toUpperCase()}\n\n[Esc: stop the song]` });
         return last < 0 ? [] : q;
     },
     // back: draws the screen the player came from.
@@ -444,7 +443,10 @@ KC.store = {
         const home = () => { KC.state.status = "STORE"; this.draw(news); KC.core.announce(this.rowText()); };
         const lead = this.itemQueue(it).concat(this.shopLine(d, "set"));
         const topNews = `${news} That is every set on the ship! You have also earned the title ${GAME_DATA.store_finale.title}.`;
-        if (all) this.playScene(d, () => this.playScene("all", home, [], topNews), lead);
+        if (all) this.playScene(d, () => this.playScene("all", () => this.playSong(() => {
+            KC.core.announceWithNext(`${topNews} Amelia's song is yours too, in the Collection.`);
+            home();
+        })), lead);
         else this.playScene(d, home, lead, news);
     },
 
@@ -475,6 +477,7 @@ KC.store = {
                 });
             });
             out.push({ all: true, text: this.allSets() ? `All six sets. Enter plays the scene, ${GAME_DATA.store_finale.scene}.` : `All six sets, ${GAME_DATA.stores.filter((s, d) => this.complete(d)).length} of 6 complete.` });
+            out.push({ all: true, song: true, text: this.allSets() ? "Amelia's song, A Whole Lot of Nothing. Enter plays it." : "A song from Amelia. Complete all six sets to hear it." });
             return out;
         }
         if (this.tab === 2) return GAME_DATA.boss_prizes.map((z, d) => {
@@ -493,7 +496,7 @@ KC.store = {
         const body = shown.map(r => (r === cur ? "> " : "  ") + r.text).join("\n");
         const thing = cur.mine ? cur.item || cur.prize : null;
         this.show(`DATA CACHE: ${this.TABS[this.tab].toUpperCase()}, TAB ${this.tab + 1} OF 4\n\n${body}\n${note || thing ? `\n${note || thing.desc}\n` : ""}\n[Left/Right: Tabs | ${this.KEYS[this.tab]} | Esc: Back to the deck hub]`);
-        KC.hub.showHubImage(null, null, cur.prize ? (cur.mine ? cur.prize.image : null) : cur.item && this.image(cur.item.id) || (cur.deck !== undefined && this.image(`store_${cur.deck}`)) || "art/rows/web/03_row_data_cache.jpg");
+        KC.hub.showHubImage(null, null, cur.song && this.allSets() ? "art/store/web/song_stage.jpg" : cur.prize ? (cur.mine ? cur.prize.image : null) : cur.item && this.image(cur.item.id) || (cur.deck !== undefined && this.image(`store_${cur.deck}`)) || "art/rows/web/03_row_data_cache.jpg");
         return cur;
     },
     sayRow: function(lead = "") {
@@ -532,9 +535,9 @@ KC.store = {
             } else this.play(this.itemQueue(cur.item));
         } else if (this.tab === 1) {
             const key = cur.all ? "all" : cur.deck;
-            if (!(cur.all ? this.allSets() : this.complete(key))) { this.no("That scene opens when the set is complete."); return; }
-            const row = this.row0;
-            this.playScene(key, () => { KC.state.status = "CACHE"; this.row0 = row; this.sayRow(); });
+            if (!(cur.all ? this.allSets() : this.complete(key))) { this.no(cur.song ? "Complete all six sets to hear the song." : "That scene opens when the set is complete."); return; }
+            const row = this.row0, back = () => { KC.state.status = "CACHE"; this.row0 = row; this.sayRow(); };
+            if (cur.song) this.playSong(back); else this.playScene(key, back);
         } else this.no("Nothing to choose on this tab.");
     },
     no: function(text) { this.stop(); KC.audio.playSound('error'); KC.core.announce(text); },

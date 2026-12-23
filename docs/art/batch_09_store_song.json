@@ -1,0 +1,61 @@
+{
+ "shots": [
+  {
+   "name": "song_stage",
+   "title": "Amelia on stage",
+   "refs": [
+    "art/scenes/web/02_amelia_welcome.jpg",
+    "art/sheets/web/01_amelia.jpg"
+   ],
+   "prompt": "Picture 1 of 6: Amelia on stage. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. The character is Commander Amelia, exactly as in the attached pictures: a young woman with black hair in a high ponytail, a small headset, and a teal and navy uniform jacket over a see-through torso full of glowing circuits. She is an AI hologram who HOVERS: NO arms, NO hands, NO legs. Her shoulders end in smooth rounded white caps and her body ends in a rounded glowing base above the floor. She is the only character in the picture. Amelia sings with all her heart on a small theater stage aboard a starship, mouth open in a big note, eyes closed, a microphone on a stand in front of her. Red curtains, a warm spotlight, colored beams of light and sparkles."
+  },
+  {
+   "name": "song_shop",
+   "title": "Amelia goes shopping",
+   "refs": [
+    "art/scenes/web/02_amelia_welcome.jpg",
+    "art/sheets/web/01_amelia.jpg"
+   ],
+   "prompt": "Picture 2 of 6: Amelia goes shopping. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. The character is Commander Amelia, exactly as in the attached pictures: a young woman with black hair in a high ponytail, a small headset, and a teal and navy uniform jacket over a see-through torso full of glowing circuits. She is an AI hologram who HOVERS: NO arms, NO hands, NO legs. Her shoulders end in smooth rounded white caps and her body ends in a rounded glowing base above the floor. She is the only character in the picture. Amelia hovers in the doorway of a bright little gift shop aboard a starship, eyes huge with delight, looking at shelves crowded with silly odds and ends: a red telephone, a rubber fish on a plaque, a snow globe, a jar, tiny fluffy earmuffs. A few shopping bags float beside her in a soft blue glow."
+  },
+  {
+   "name": "song_bags",
+   "title": "Amelia and too many bags",
+   "refs": [
+    "art/scenes/web/02_amelia_welcome.jpg",
+    "art/sheets/web/01_amelia.jpg"
+   ],
+   "prompt": "Picture 3 of 6: Amelia and too many bags. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. The character is Commander Amelia, exactly as in the attached pictures: a young woman with black hair in a high ponytail, a small headset, and a teal and navy uniform jacket over a see-through torso full of glowing circuits. She is an AI hologram who HOVERS: NO arms, NO hands, NO legs. Her shoulders end in smooth rounded white caps and her body ends in a rounded glowing base above the floor. She is the only character in the picture. Amelia is up to her shoulders in an enormous heap of colorful shopping bags, ribboned boxes and parcels that fills a starship corridor. Only her head and shoulders show above it. She laughs, thrilled with herself. One parcel is sliding off the top."
+  },
+  {
+   "name": "song_duet",
+   "title": "Amelia and the fish",
+   "refs": [
+    "art/scenes/web/02_amelia_welcome.jpg",
+    "art/sheets/web/01_amelia.jpg",
+    "art/store/web/fish.jpg"
+   ],
+   "prompt": "Picture 4 of 6: Amelia and the fish. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. The character is Commander Amelia, exactly as in the attached pictures: a young woman with black hair in a high ponytail, a small headset, and a teal and navy uniform jacket over a see-through torso full of glowing circuits. She is an AI hologram who HOVERS: NO arms, NO hands, NO legs. Her shoulders end in smooth rounded white caps and her body ends in a rounded glowing base above the floor. She is the only character in the picture. A duet: Amelia on the left and a goofy green rubber fish mounted on a wooden plaque on the right, both singing into the same microphone on a stand between them, mouths wide open, in a warm spotlight on a starship stage. The fish's plaque hangs on a small easel. Musical notes made of light float above."
+  },
+  {
+   "name": "song_queen",
+   "title": "Queen of the bargains",
+   "refs": [
+    "art/scenes/web/02_amelia_welcome.jpg",
+    "art/sheets/web/01_amelia.jpg"
+   ],
+   "prompt": "Picture 5 of 6: Queen of the bargains. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. The character is Commander Amelia, exactly as in the attached pictures: a young woman with black hair in a high ponytail, a small headset, and a teal and navy uniform jacket over a see-through torso full of glowing circuits. She is an AI hologram who HOVERS: NO arms, NO hands, NO legs. Her shoulders end in smooth rounded white caps and her body ends in a rounded glowing base above the floor. She is the only character in the picture. Amelia hovers proudly above a throne-like heap of tidy, colorful junk: old bolts, springs, tin cans, a typewriter, a telephone. She wears a lopsided crown made of bottle caps and a bent spoon, chin up like a queen, one eyebrow raised. Spotlights cross behind her in a starship cargo hold."
+  },
+  {
+   "name": "song_finale",
+   "title": "The grand finale",
+   "refs": [
+    "art/scenes/web/02_amelia_welcome.jpg",
+    "art/sheets/web/01_amelia.jpg",
+    "art/store/web/fish.jpg",
+    "art/store/web/cannon.jpg"
+   ],
+   "prompt": "Picture 6 of 6: The grand finale. Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Friendly and fun, never frightening. The character is Commander Amelia, exactly as in the attached pictures: a young woman with black hair in a high ponytail, a small headset, and a teal and navy uniform jacket over a see-through torso full of glowing circuits. She is an AI hologram who HOVERS: NO arms, NO hands, NO legs. Her shoulders end in smooth rounded white caps and her body ends in a rounded glowing base above the floor. She is the only character in the picture. The big finish of a stage show: Amelia hovers at the center of a grand starship stage, singing the last note with her head back, under falling golden confetti and bright stage lights. Around her on lit museum pedestals stand a yellow rubber glove, a rubber fish on a plaque, a red telephone, a black typewriter, a snow globe and a tiny cannon with a big red bow. A short red carpet leads to her."
+  }
+ ]
+}
