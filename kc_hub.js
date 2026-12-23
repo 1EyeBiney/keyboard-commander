@@ -528,6 +528,10 @@ KC.hub = {
         });
         content += "\n[Up/Down: Choose a deck | Enter: Ride | Escape: Back to the deck hub]";
         KC.els.displayText.textContent = content;
+        // An open deck shows its own picture; a locked one keeps the lift, so nothing is given away.
+        const chosen = decks[KC.state.elevatorIndex];
+        if (KC.gates.deckOpen(chosen)) this.showHubImage(chosen, null);
+        else this.showHubImage(null, { type: "elevator" });
         KC.els.statusBar.textContent = `Elevator | ${decks.filter(d => KC.gates.deckOpen(d)).length} of ${decks.length} decks open`;
         if (isEntering) speech = "Elevator. Choose a deck with Up and Down, Enter to ride, Escape to go back. " + speech;
         setTimeout(() => KC.core.announce(speech), 100);
