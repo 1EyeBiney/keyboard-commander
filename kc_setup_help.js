@@ -115,7 +115,7 @@ KC.setupHelp = {
             "Winning. Last all three phases and clear the queue. Clean typing earns more Data Blocks, and so do Hard, Elite and Commander. A Short run pays half, and a Long run pays one and a half times. Escape goes back to the setup screen. The run is saved as unfinished and earns no Data Blocks."
         ],
         launch: [
-            "The goal. The Core reads a launch code one character at a time. Type it back exactly. Press Space to begin, and Space again for each new code.",
+            "The goal. The Core reads a launch code one character at a time. Type it back exactly. Press Space to begin. Snippy counts 3, 2, 1, go, and then the first code is read. Press Space again for each new code.",
             "Modes. The Mode row picks Shadow, Recall or Sequence.",
             "Shadow. Type along while the code is read. You do not have to wait.",
             "Recall. Wait for the tone at the end of the code, then type it. Typing before the tone is an early launch: 10 seconds off the clock, and you type the code again after the tone.",

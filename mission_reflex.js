@@ -1,4 +1,4 @@
-/* mission_reflex.js - v3.181.0 */
+/* mission_reflex.js - v3.192.0 */
 
 KC.handlers.reflex = {
     // State
@@ -120,18 +120,13 @@ KC.handlers.reflex = {
         // Visual Update
         KC.els.displayText.textContent = `>> SYSTEM OVERRIDE ACTIVE <<\nTarget: ${this.currentTarget.toUpperCase()}\nRemaining: ${this.sequence.length - this.currentIndex}`;
 
-        // Audio Cue
-        if (this.customCues && this.customCues[this.currentIndex]) {
-            KC.core.announce(this.customCues[this.currentIndex]);
-        }
-        
-        if (this.audioCues && this.audioCues[this.currentIndex]) {
-            KC.audio.playSFX(this.audioCues[this.currentIndex]); 
-        } else {
-            if (!this.customCues[this.currentIndex]) {
-                KC.core.announce(this.currentTarget.toUpperCase());
-            }
-        }
+        // v3.192.0 (Brian): only Snippy calls the system. The screen reader
+        // says it only when her clip is missing or cannot play.
+        const index = this.currentIndex;
+        const cue = (this.customCues && this.customCues[index]) || this.currentTarget.toUpperCase();
+        KC.audio.playSFX(this.audioCues && this.audioCues[index], 1.0, () => {
+            if (this.isActive && this.currentIndex === index) KC.core.announce(cue);
+        });
         
         this.startLimit();
 

@@ -79,10 +79,10 @@ GAME_DATA.acoustic_messages = [
 
     // ---------------- Level 3 ----------------
     { id: "l3_library",   level: 3, text: "The ship's {library} is open late tonight. Please return your books by Friday." },
-    { id: "l3_badge",     level: 3, text: "Chief Deiter wants every crew member to wear a security {badge} at all times." },
+    { id: "l3_badge",     level: 3, text: "Lieutenant Deiter wants every crew member to wear a security {badge} at all times." },
     { id: "l3_popcorn",   level: 3, text: "Movie night in the lounge. Bring {popcorn}, a blanket and your best laugh." },
     { id: "l3_microwave", level: 3, text: "The galley {microwave} is broken. Somebody tried to heat a metal fork in it." },
-    { id: "l3_elevator",  level: 3, text: "The {elevator} to Deck two is locked. Only Chief Deiter can open it.", alt: ["lift"] },
+    { id: "l3_elevator",  level: 3, text: "The {elevator} to Deck two is locked. Only Lieutenant Deiter can open it.", alt: ["lift"] },
     { id: "l3_teeth",     level: 3, text: "A reminder from the medbay: brush your {teeth} twice a day." },
     { id: "l3_chocolate", level: 3, text: "The snack machine took my coin and kept my {chocolate} bar." },
     { id: "l3_clothes",   level: 3, text: "Laundry day! Put your dirty {clothes} in the basket by the door." },

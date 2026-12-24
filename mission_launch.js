@@ -1,4 +1,4 @@
-/* mission_launch.js - v3.61.0 */
+/* mission_launch.js - v3.192.0 */
 window.KC = window.KC || {};
 
 KC.mission_launch = {
@@ -173,18 +173,21 @@ KC.mission_launch = {
     },
 
     start: function() {
+        // v3.192.0 (Brian): 3, 2, 1, go before the first code, as in the other
+        // missions. Until "go" this is still the setup, so Escape cancels it
+        // (kc_input.js) and no run is saved. The clock starts after "go".
         this.state = "STARTING";
-        const run = this.runNo;
-        if (KC.audio && KC.audio.playSound) KC.audio.playSound('powerup');
-        if (this.isSequence()) {
-            // v3.61: Sequence mode is untimed.
-            KC.core.announce("Linking to the Core. Stand by.");
-            setTimeout(() => { if (this.runNo === run) this.generateCode(); }, 1500);
-            return;
-        }
-        KC.core.announce("Intercepting launch codes. Stand by.");
-        this.startTimer();
-        setTimeout(() => { if (this.runNo === run) this.generateCode(); }, 1500);
+        this.isActive = false;
+        KC.mission.activeHandler = null;
+        KC.state.status = "MISSION_START";
+        KC.mission.runCountdown(() => {
+            this.isActive = true;
+            this.startedAt = Date.now();
+            KC.mission.activeHandler = this;
+            KC.state.status = "ACTIVE_TYPING";
+            if (!this.isSequence()) this.startTimer();     // v3.61: Sequence mode is untimed
+            this.generateCode();
+        });
     },
 
     startTimer: function() {

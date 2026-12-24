@@ -721,7 +721,7 @@ KC.mission = {
             document.body.classList.add('theme-launch');
         }
 
-        // v3.25.0: Launch Codes uses its own init/handleInput pattern — bypass countdown
+        // v3.25.0: Launch Codes uses its own init/handleInput pattern; its countdown runs after the first Space (v3.192.0)
         if (lesson.generator === "launch" || lesson.id === "D00-MISSION-LAUNCH") {
             const launchRegions = this.regionsLaunch;
             const rMode = KC.state.missionParams.regionMode || 0;

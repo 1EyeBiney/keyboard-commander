@@ -216,12 +216,13 @@ KC.audio = {
         }
     },
 
-    playSFX: function(key, volume = 1.0) {
+    // v3.192.0: onFail runs if the clip is missing or cannot play.
+    playSFX: function(key, volume = 1.0, onFail = null) {
         let path = GAME_DATA.audio_bank[key];
-        if (!path) return;
+        if (!path) { if (onFail) onFail(); return; }
         const sfx = new Audio(path);
         sfx.volume = volume;
-        sfx.play().catch(e => console.warn("SFX Fail:", e));
+        sfx.play().catch(e => { console.warn("SFX Fail:", e); if (onFail) onFail(); });
     },
 
     playPannedSFX: function(key, panValue = 0) {
