@@ -207,11 +207,16 @@ KC.mission.incinerator = {
     pools:       {},
     queue:       [],         // stage 2
     dropAcc:     0,
+    letterUntil: 0,          // when the letter being spoken is over
+    thunkWaiting: false,
+    thunk:       null,
     words:       [],         // stage 3
     word:        null,
     pos:         0,
 
     TICK_MS: 100,
+    LETTER_MS: 650,          // Belle's letters are at most 0.55 seconds
+    THUNK_VOLUME: 0.5,
     WARN_AT: 75,
     WARN_RESET: 60,
     REWARD_FIRST: 100,
@@ -301,6 +306,8 @@ KC.mission.incinerator = {
         this.pools       = {};
         this.queue       = [];
         this.dropAcc     = 0;
+        this.letterUntil = 0;
+        this.thunkWaiting = false;
         this.word        = null;
         this.pos         = 0;
         this.words       = (this.stage.kind === "words") ? this._pickWords(this.stage.count) : [];
@@ -530,17 +537,42 @@ KC.mission.incinerator = {
         this.lastKey = k;
         this.queue.push(k);
         this.issued += 1;
-        const clank = "inc_sfx_clank_" + (Math.floor(Math.random() * 3) + 1);
-        if (this._hasSfx(clank)) KC.audio.playSFX(clank);
-        else this._dropSound(false);
         if (this.queue.length === 1) this._speakLetter(k);
+        this._thunk();
         this._render();
     },
 
+    // v3.191.1: Belle only (char_<k>_snu). A tester found some of Amelia's
+    // letters sound odd to American ears (Brian, 2026-12-24).
     _speakLetter: function(k) {
-        const key = "char_" + k;
+        this._stopThunk();
+        this.letterUntil = Date.now() + this.LETTER_MS;
+        const key = "char_" + k + "_snu";
         if (GAME_DATA.audio_bank && GAME_DATA.audio_bank[key] && KC.audio && KC.audio.playSFX) KC.audio.playSFX(key);
         else this._say(k.toUpperCase());
+    },
+
+    // v3.191.1 (Brian): a dropped letter's thunk, at half volume. The spoken
+    // letter comes first: the thunk waits until it is over, and one still
+    // ringing stops when a letter starts. Drops that pile up share one thunk.
+    _thunk: function() {
+        if (this.thunkWaiting) return;
+        const wait = this.letterUntil - Date.now();
+        if (wait > 0) {
+            this.thunkWaiting = true;
+            this._later(wait, () => { this.thunkWaiting = false; this._thunk(); });
+            return;
+        }
+        const clank = "inc_sfx_clank_" + (Math.floor(Math.random() * 3) + 1);
+        if (!this._hasSfx(clank)) { this._dropSound(false); return; }
+        this.thunk = new Audio(GAME_DATA.audio_bank[clank]);
+        this.thunk.volume = this.THUNK_VOLUME;
+        this.thunk.play().catch(() => {});
+    },
+
+    _stopThunk: function() {
+        if (this.thunk) this.thunk.pause();
+        this.thunk = null;
     },
 
     // A falling blip whose pitch drops as the queue fills.
