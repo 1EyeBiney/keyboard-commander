@@ -27,6 +27,7 @@ KC.hub = {
      * and in the idle reminder (kc_setup_help.js, LOGIN). */
     LOGIN_NEW: "Create New Cadet",
     LOGIN_EXIT: "Exit",
+    LOGIN_MAX: 40,              // profiles in one browser (v3.189.0, Brian)
     loginHoldUntil: 0,          // the welcome is probably still being read: no reminder yet
     _loginTipGiven: false,      // "Enter to play, Delete to remove" was said on a profile row
 
@@ -55,15 +56,23 @@ KC.hub = {
 
         const has = KC.state.roster.length > 0;
         let content = "TERMINAL LOGIN\nKeyboard only. No mouse needed.\n";
+        if (notice) content += `\n${notice}\n\n`;
         content += has ? "Choose your profile, or create a new one:\n\n" : "New here? Press Enter to create your profile:\n\n";
 
-        this.loginOptions().forEach((opt, index) => {
-            const cursor = (index === KC.state.menuSelection) ? "> " : "  ";
+        // v3.189.0: a long list shows the rows around the selected one, so that the
+        // directions below it stay on the screen.
+        const options = this.loginOptions(), SHOWN = 11;
+        const from = options.length > SHOWN + 2 ? Math.max(0, Math.min(options.length - SHOWN, KC.state.menuSelection - 5)) : 0;
+        const to = options.length > SHOWN + 2 ? from + SHOWN : options.length;
+        if (from > 0) content += `(${from} more above)\n`;
+        options.slice(from, to).forEach((opt, i) => {
+            const cursor = (from + i === KC.state.menuSelection) ? "> " : "  ";
             content += `${cursor}${opt}\n`;
         });
+        if (to < options.length) content += `(${options.length - to} more below)\n`;
 
         content += "\n[Up and Down Arrows: move | Enter: choose]";
-        if (has) content += "\n[First letter of a name: jump to it]\n[T: send the selected profile to another computer]\n[Delete: remove the selected profile. It asks first.]";
+        if (has) content += "\n[First letter of a name: jump to it]\n[T: send the selected profile to another computer | R: rename it]\n[Delete: remove the selected profile. It asks first.]";
         content += `\n["${KC.transfer.BRING}", the last row: get yours from another computer]`;
         KC.els.displayText.textContent = content;
         KC.els.statusBar.textContent = "Awaiting Login...";
@@ -74,8 +83,8 @@ KC.hub = {
                 KC.bgm.start("default", 10);
             }
             const guide = has
-                ? "Select your profile. Use the Up and Down Arrows to move, and Enter to choose. To play on another computer, move to your profile and press T. To remove a profile, move to it and press Delete. You will be asked first."
-                : `New here? Press Enter to create your profile. If you already have one on another computer, press the Up Arrow for ${KC.transfer.BRING}.`;
+                ? "Select your profile. Use the Up and Down Arrows to move, and Enter to choose. When you are on a profile, T sends it to another computer, R renames it, and Delete removes it. Delete asks you first."
+                : `New here? Press Enter to create your profile. A name is filled in for you, so you can press Enter again to start. If you already have one on another computer, press the Up Arrow for ${KC.transfer.BRING}.`;
             const welcome = `Welcome to Keyboard Commander. This game is played with the keyboard only; you never need the mouse. ${guide}`;
             this._loginTipGiven = false;
             this.loginHoldUntil = Date.now() + 600 + KC.setupHelp.speechMs(welcome);
@@ -91,7 +100,7 @@ KC.hub = {
         if (notice) text = `${notice} ${text}`;
         else if (this.loginProfile() && !this._loginTipGiven) {
             this._loginTipGiven = true;
-            text += " Enter to play, T to send it to another computer, Delete to remove.";
+            text += " Enter to play, T to send it to another computer, R to rename, Delete to remove.";
         }
         KC.core.announce(text);
     },
@@ -114,10 +123,15 @@ KC.hub = {
             }
             this.routeProfileBoot();
         } else if (KC.state.menuSelection === 0) {
+            if (KC.state.roster.length >= this.LOGIN_MAX) {
+                KC.audio.playSound('error');
+                this.renderLogin(false, this.loginFullText());
+                return;
+            }
             KC.state.status = "LOGIN_INPUT";
-            this.drawNameEntry("");
-            KC.core.announce("New Cadet Registration. Type a name for your profile and press Enter. Escape goes back.");
-            if(KC.els.inputTrap) KC.els.inputTrap.focus();
+            const name = this.freeCadet();
+            this.fillName(name);
+            KC.core.announce(`New Cadet Registration. The name ${name} is filled in for you. Press Enter to use it, or type your own name and press Enter. Escape goes back.`);
         } else if (this.loginOptions()[KC.state.menuSelection] === KC.transfer.BRING) {
             KC.transfer.openBring();
         } else {
@@ -126,7 +140,41 @@ KC.hub = {
         }
     },
 
+    loginFullText: function() {
+        return `This computer has ${KC.state.roster.length} profiles and has no room for more. To make room, move to one nobody needs and press Delete.`;
+    },
+
+    // v3.189.0 (Brian): a player who cannot type yet takes this name with Enter.
+    freeCadet: function() { return this.freeName("Cadet 1"); },
+
+    // The name itself, or with the next free number: Cadet 1, Cadet 2; Perpi, Perpi 2.
+    freeName: function(name) {
+        const used = this.loginOptions();
+        if (!used.includes(name)) return name;
+        const m = name.match(/^(.*\S) (\d{1,6})$/);
+        const base = m ? m[1] : name;
+        let n = m ? Number(m[2]) + 1 : 2;
+        while (used.includes(`${base} ${n}`)) n++;
+        return `${base} ${n}`;
+    },
+
+    // The name is selected, so typing replaces it.
+    fillName: function(name, notice = "") {
+        this.nameFilled = name;
+        const trap = KC.els.inputTrap;
+        if (trap) { trap.value = name; trap.focus(); trap.select(); }
+        this.drawNameEntry(name, notice);
+    },
+
     drawNameEntry: function(typed, notice = "") {
+        if (KC.state.status === "LOGIN_RENAME") {
+            KC.els.displayText.textContent = `>> RENAME ${this.loginProfile()} <<\n\n${notice ? notice + "\n\n" : ""}Type the new name:\n\n> ${typed}_\n\n[Enter: save the name | Escape: keep the old name]`;
+            return;
+        }
+        if (typed === this.nameFilled) {
+            KC.els.displayText.textContent = `>> NEW CADET REGISTRATION <<\n\n${notice ? notice + "\n\n" : ""}Press Enter to use this name, or type your own:\n\n> ${typed}\n\n[Enter: create the profile | Escape: go back]`;
+            return;
+        }
         KC.els.displayText.textContent = `>> NEW CADET REGISTRATION <<\n\n${notice ? notice + "\n\n" : ""}Type a name for your profile:\n\n> ${typed}_\n\n[Enter: create the profile | Escape: go back]`;
     },
 
@@ -140,12 +188,39 @@ KC.hub = {
             this.routeProfileBoot();
             return;
         }
-        const msg = name.length > 0
-            ? `The name ${name} is already used. Type a different name and press Enter, or press Escape to go back to the list.`
-            : "The name is empty. Type a name for your profile and press Enter, or press Escape to go back.";
-        if(KC.input && KC.input.flush) KC.input.flush();
-        this.drawNameEntry("", msg);
+        const free = this.freeCadet();
+        const msg = `${name.length > 0 ? `The name ${name} is already used` : "The name is empty"}, so ${free} is filled in. Press Enter to use it, or type a different name. Escape goes back.`;
+        this.fillName(free, msg);
         KC.core.announce(msg);
+    },
+
+    /* --- R renames the selected profile (v3.189.0, Brian) --- */
+    openRename: function() {
+        const name = this.loginProfile();
+        KC.audio.playSound('click');
+        this.loginHoldUntil = 0;
+        KC.state.status = "LOGIN_RENAME";
+        this.fillName(name);
+        KC.core.announce(`Rename ${name}. Type the new name and press Enter, or press Escape to keep ${name}.`);
+    },
+
+    submitRename: function() {
+        const old = this.loginProfile(), name = KC.els.inputTrap.value.trim();
+        if (name === old) { this.closeRename(); return; }
+        if (!name || this.loginOptions().includes(name)) {
+            const msg = `${name ? `The name ${name} is already used` : "The name is empty"}. Type a different name and press Enter, or press Escape to keep ${old}.`;
+            KC.audio.playSound('error');
+            this.fillName(old, msg);
+            KC.core.announce(msg);
+            return;
+        }
+        KC.audio.playSound('click');
+        this.renderLogin(false, KC.core.renameProfile(old, name) ? `${old} is now called ${name}.` : `The new name could not be saved, so the profile is still called ${old}.`);
+    },
+
+    closeRename: function() {
+        KC.audio.playSound('click');
+        this.renderLogin(false, `The name is still ${this.loginProfile()}.`);
     },
 
     askDeleteLogin: function() {
@@ -189,14 +264,20 @@ KC.hub = {
         if (KC.state.status === "LOGIN_DELETE") return `Delete profile ${name}? Press Enter to delete it, or Escape to keep it.`;
         if (KC.state.status === "LOGIN_INPUT") {
             const typed = KC.els.inputTrap ? KC.els.inputTrap.value.trim() : "";
+            if (typed && typed === this.nameFilled) return `The name ${typed} is filled in. Press Enter to use it, or type your own name. Escape goes back.`;
             return typed ? `You have typed ${typed}. Press Enter to create this profile, or Escape to go back.`
                          : "Type a name for your profile and press Enter, or press Escape to go back.";
         }
-        if (name) return `${name} is selected. Press Enter to play, T to send it to another computer, or Delete to remove this profile. Use the Up and Down Arrows for the other choices.`;
+        if (KC.state.status === "LOGIN_RENAME") {
+            const typed = KC.els.inputTrap ? KC.els.inputTrap.value.trim() : "";
+            return typed && typed !== name ? `You have typed ${typed}. Press Enter to rename ${name}, or Escape to keep the old name.`
+                                           : `Type a new name for ${name} and press Enter, or press Escape to keep it.`;
+        }
+        if (name) return `${name} is selected. Press Enter to play, T to send it to another computer, R to rename it, or Delete to remove it. Use the Up and Down Arrows for the other choices.`;
         if (this.loginOptions()[KC.state.menuSelection] === KC.transfer.BRING) return `${KC.transfer.BRING} is selected. Press Enter if your profile is on another computer and you have a code for it. Use the Up and Down Arrows for the other choices.`;
         if (KC.state.menuSelection > 0) return "Exit is selected. Use the Up and Down Arrows to find your profile or Create New Cadet, then press Enter.";
-        if (KC.state.roster.length) return "Press Enter to create a new profile, or use the Down Arrow to find yours. On your profile, T sends it to another computer and Delete removes it.";
-        return `Press Enter to create your profile and start the game. If you already have one on another computer, press the Up Arrow for ${KC.transfer.BRING}.`;
+        if (KC.state.roster.length) return "Press Enter to create a new profile, or use the Down Arrow to find yours. On your profile, T sends it to another computer, R renames it and Delete removes it.";
+        return `Press Enter to create your profile and start the game. You don't have to type a name. If you already have one on another computer, press the Up Arrow for ${KC.transfer.BRING}.`;
     },
 
     routeProfileBoot: function() {

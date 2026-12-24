@@ -197,7 +197,7 @@ KC.feedback = {
     /* ---------------- the report ---------------- */
     _who: function() { try { return JSON.parse(localStorage.getItem(this.WHO)) || {}; } catch (err) { return {}; } },
 
-    PLACES: { BOOT: "Launch screen", LOGIN: "Profile screen", LOGIN_INPUT: "Typing a profile name", LOGIN_SEND: "Sending a profile", LOGIN_SHORT: "Sending a profile, short code", LOGIN_LONG: "Sending a profile, full code",
+    PLACES: { BOOT: "Launch screen", LOGIN: "Profile screen", LOGIN_INPUT: "Typing a profile name", LOGIN_RENAME: "Renaming a profile", LOGIN_SEND: "Sending a profile", LOGIN_SHORT: "Sending a profile, short code", LOGIN_LONG: "Sending a profile, full code",
         LOGIN_BRING: "Bringing in a profile", LOGIN_WAIT: "Moving a profile, waiting", LOGIN_FOUND: "Bringing in a profile, found", MENU_NAV: "Deck hub", ACTIVE_TYPING: "In a mission",
         PAUSED: "In a mission, paused", MISSION_START: "Mission setup", BRIEFING: "Mission setup", REPORT: "Mission results", TUTORIAL: "Tutorial",
         LINES: "Data Cache or Deck status", CK_CALL: "Call Commander Keyboard", SCENE_ASK: "Yes or no question", CACHE: "Data Cache" },

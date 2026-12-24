@@ -29,7 +29,7 @@ KC.transfer = {
 
     init: function() {
         document.addEventListener("input", (e) => {
-            if (KC.state.status !== "LOGIN_BRING") return;
+            if (KC.state.status !== "LOGIN_BRING" || KC.feedback.open) return;
             this.drawBring();
             if (/^insertFrom(Paste|Drop)/.test(e.inputType || "")) KC.core.announce("Code pasted. Press Enter to check it.");
         });
@@ -243,27 +243,28 @@ KC.transfer = {
         return `${hub.here.deck.replace(/^the /, "")}, ${(p.wallet && Number(p.wallet.data_blocks)) || 0} Data Blocks, ${runs} mission ${runs === 1 ? "run" : "runs"}`;
     },
 
-    _freeName: function(name) {
-        let n = 2;
-        while (KC.hub.loginOptions().includes(`${name} ${n}`)) n++;
-        return `${name} ${n}`;
-    },
-
     offer: function(p, short) {
+        const dup = KC.state.roster.includes(p.name), full = KC.state.roster.length >= KC.hub.LOGIN_MAX;
+        if (full && !dup) {
+            KC.audio.playSound('error');
+            this._back(`Profile ${p.name} was not brought in. ${KC.hub.loginFullText()} Then bring it in again: the code still works.`);
+            return;
+        }
         KC.input.flush();
         this.found = { p: p, short: short };
         this.row = 0;
-        if (KC.state.roster.includes(p.name)) {
+        if (dup) {
             const here = this._saved(p.name);
             this.found.rows = [
-                { text: `Keep both. The new one is called ${this._freeName(p.name)}`, as: this._freeName(p.name) },
+                { text: `Keep both. The new one is called ${KC.hub.freeName(p.name)}`, as: KC.hub.freeName(p.name) },
                 { text: `Replace the ${p.name} on this computer. Its progress here will be lost`, as: p.name },
                 { text: "Cancel. Bring in nothing", as: "" }
             ];
-            this.found.intro = `Found profile ${p.name}: ${this.about(p)}. This computer already has a ${p.name}: ${here ? this.about(here) : "no saved progress"}.`;
+            if (full) this.found.rows.reverse().pop();     // no room for both: Cancel, then Replace
+            this.found.intro = `Found profile ${p.name}: ${this.about(p)}. This computer already has a ${p.name}: ${here ? this.about(here) : "no saved progress"}.${full ? ` There is no room to keep both: ${KC.hub.LOGIN_MAX} profiles is the most.` : ""}`;
         } else if (KC.hub.loginOptions().includes(p.name)) {
             // Named like one of the screen's own rows.
-            this.found.as = this._freeName(p.name);
+            this.found.as = KC.hub.freeName(p.name);
         }
         this.drawFound(true);
     },
@@ -271,7 +272,7 @@ KC.transfer = {
     foundText: function() {
         const f = this.found;
         if (!f.rows) return `Found profile ${f.p.name}: ${this.about(f.p)}. Press Enter to add it to this computer, or Escape to cancel.`;
-        return `${f.rows[this.row].text}, ${this.row + 1} of 3.`;
+        return `${f.rows[this.row].text}, ${this.row + 1} of ${f.rows.length}.`;
     },
 
     drawFound: function(first) {
@@ -288,6 +289,9 @@ KC.transfer = {
         const as = f.rows ? f.rows[this.row].as : (f.as || f.p.name);
         if (!as) { this._back("Cancelled. Nothing was brought in."); return; }
         const replaced = KC.state.roster.includes(as);
+        const old = replaced ? this._saved(as) : null;
+        KC.economy.logMove(f.p, replaced ? "replaced" : "brought in",
+            `${f.p.name}, ${this.about(f.p)}${replaced ? `. It replaced ${as}, ${old ? this.about(old) : "no saved progress"}` : as !== f.p.name ? `. Now called ${as}` : ""}.`);
         f.p.name = as;
         try {
             localStorage.setItem(KC.core.SAVE_PREFIX + as, JSON.stringify(f.p));

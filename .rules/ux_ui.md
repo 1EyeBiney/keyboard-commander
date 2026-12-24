@@ -58,6 +58,7 @@
 * **Rule:** The idle reminder (15 s, +30 s, then every 60 s) is spoken and shown, and fits the selected row (`KC.hub.loginReminder`). A screen that wants its reminder shown sets `showNav` in `KC.setupHelp.screens`.
 
 * **Rule:** T on a profile sends it to another computer, and the last row, "Bring in a profile", takes it in (kc_transfer.js, v3.188.0). Nothing is replaced unless the player picks that row, and both must stay in the welcome, the bottom lines, the row tip and the idle reminder.
+* **Rule:** Nobody has to type to start: a new profile's name is filled in and selected (`KC.hub.freeCadet`, v3.189.0). R on a profile renames it, and is told in the same places as T. At most `KC.hub.LOGIN_MAX` (40) profiles.
 
 ## Helpful Tips (Brian, 2026-12-22, v3.176.0)
 * **Rule:** Tips on the deck hubs live in kc_tips.js and are condition based: they speak only when the game can see the player may need them. One per visit, at most twice each, any key skips, never again once the player has done the thing.

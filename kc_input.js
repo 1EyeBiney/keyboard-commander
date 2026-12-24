@@ -3,6 +3,10 @@
 KC.input = {
     init: function() {
         window.addEventListener('keydown', (e) => this.handleGlobalKeys(e));
+        // The name as it is typed, pasted or deleted, for sighted players.
+        document.addEventListener('input', () => {
+            if (["LOGIN_INPUT", "LOGIN_RENAME"].includes(KC.state.status) && !(KC.feedback && KC.feedback.open)) KC.hub.drawNameEntry(KC.els.inputTrap.value);
+        });
         if (KC.els.inputTrap) {
             KC.els.inputTrap.addEventListener('blur', (e) => this.handleFocusLoss(e));
         }
@@ -81,7 +85,7 @@ KC.input = {
 
         // v3.73.0: the typing test needs every printable key, including
         // capital V and M (Shift+V / Shift+M are music shortcuts elsewhere).
-        const typingTest = ["TUTORIAL", "LOGIN_INPUT", "LOGIN_BRING"].includes(KC.state.status) ||   // v3.188.0: a name may have a capital V or M
+        const typingTest = ["TUTORIAL", "LOGIN_INPUT", "LOGIN_RENAME", "LOGIN_BRING"].includes(KC.state.status) ||   // v3.188.0: a name may have a capital V or M
              (KC.state.status === "ACTIVE_TYPING" && KC.mission && KC.handlers && (KC.mission.activeHandler === KC.handlers.typetest || KC.mission.activeHandler === KC.handlers.shift || KC.mission.activeHandler === KC.handlers.intercept || KC.mission.activeHandler === KC.handlers.safari
             || KC.mission.activeHandler === KC.handlers.virus || KC.mission.activeHandler === KC.handlers.advance || KC.mission.activeHandler === KC.handlers.finalexam || (KC.mission.activeHandler === KC.handlers.comms && (KC.mission.comms.wantsCaps() || KC.mission.comms.wantsSymbols()))));   // v3.149.0
         // v3.101.0: Shortcut Safari needs Control+R and must never wipe progress by accident.
@@ -198,10 +202,11 @@ KC.input = {
 
             if (e.key === "ArrowDown") { KC.audio.playSound('click'); KC.hub.navigateLogin(1); }
             else if (e.key === "ArrowUp") { KC.audio.playSound('click'); KC.hub.navigateLogin(-1); }
-            else if (e.key === "Enter") { KC.audio.playSound('click'); KC.hub.selectLogin(); }
+            else if (e.key === "Enter") { if (!e.repeat) { KC.audio.playSound('click'); KC.hub.selectLogin(); } }
             else if (e.key === "Delete") KC.hub.askDeleteLogin();
             // v3.188.0 (Brian): on a profile, T sends it out; on the other rows it still finds a name.
             else if (e.key.toLowerCase() === "t" && !e.ctrlKey && !e.altKey && !e.metaKey && KC.hub.loginProfile()) { if (!e.repeat) KC.transfer.openSend(KC.hub.loginProfile()); }
+            else if (e.key.toLowerCase() === "r" && !e.ctrlKey && !e.altKey && !e.metaKey && KC.hub.loginProfile()) { if (!e.repeat) KC.hub.openRename(); }   // v3.189.0
             else if (e.key.length === 1 && /[a-zA-Z]/.test(e.key)) {
                 const char = e.key.toLowerCase();
                 let nextIndex = -1;
@@ -222,21 +227,19 @@ KC.input = {
         }
 
         // --- LOGIN INPUT CAPTURE ---
-        if (KC.state.status === "LOGIN_INPUT") {
+        if (KC.state.status === "LOGIN_RENAME" && (e.key === "Enter" || e.key === "Escape")) {
+            e.preventDefault();
+            if (!e.repeat) { if (e.key === "Enter") KC.hub.submitRename(); else KC.hub.closeRename(); }
+            return;
+        }
+        if (KC.state.status === "LOGIN_INPUT" || KC.state.status === "LOGIN_RENAME") {
             if (e.key === "Enter") {
                 e.preventDefault();
-                KC.hub.submitLoginName();
+                if (!e.repeat) KC.hub.submitLoginName();     // a held Enter must not take the name unheard
             } else if (e.key === "Escape") {
                 e.preventDefault();
                 KC.audio.playSound('click');
                 KC.hub.renderLogin(false);
-            } else if (e.key.length === 1 || e.key === "Backspace") {
-                // Visual Echo
-                setTimeout(() => {
-                    if (KC.els.inputTrap && KC.els.displayText) {
-                        if (KC.state.status === "LOGIN_INPUT") KC.hub.drawNameEntry(KC.els.inputTrap.value);
-                    }
-                }, 10);
             }
             return;
         }

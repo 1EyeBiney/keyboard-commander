@@ -45,6 +45,7 @@ KC.setupHelp = {
         LOGIN:        function() { return KC.setupHelp.loginInfo(); },
         LOGIN_INPUT:  function() { return KC.setupHelp.loginInfo(); },
         LOGIN_DELETE: function() { return KC.setupHelp.loginInfo(); },
+        LOGIN_RENAME: function() { return KC.setupHelp.loginInfo(); },
         LOGIN_SEND:   function() { return KC.setupHelp.loginInfo(); },   // v3.188.0: kc_transfer.js
         LOGIN_SHORT:  function() { return KC.setupHelp.loginInfo(); },
         LOGIN_LONG:   function() { return KC.setupHelp.loginInfo(); },

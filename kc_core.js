@@ -228,6 +228,22 @@ KC.core = {
         }
     },
 
+    // v3.189.0 (Brian): R on the profile screen. False if it could not be saved.
+    renameProfile: function(name, to) {
+        try {
+            const p = JSON.parse(localStorage.getItem(this.SAVE_PREFIX + name));
+            if (p) { p.name = to; localStorage.setItem(this.SAVE_PREFIX + to, JSON.stringify(p)); }
+            const roster = KC.state.roster.map(n => n === name ? to : n);
+            localStorage.setItem(this.ROSTER_KEY, JSON.stringify(roster));
+            KC.state.roster = roster;
+        } catch (err) {
+            localStorage.removeItem(this.SAVE_PREFIX + to);
+            return false;
+        }
+        localStorage.removeItem(this.SAVE_PREFIX + name);
+        return true;
+    },
+
     deleteProfile: function(name) {
         KC.state.roster = KC.state.roster.filter(p => p !== name);
         localStorage.setItem(this.ROSTER_KEY, JSON.stringify(KC.state.roster));

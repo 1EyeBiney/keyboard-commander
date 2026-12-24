@@ -271,6 +271,16 @@ KC.economy = {
         if (p.session_log.length > this.LOG_MAX) p.session_log.splice(0, p.session_log.length - this.LOG_MAX);
     },
 
+    // v3.189.0 (Brian): a quiet line when a profile is brought in or replaced (kc_transfer.js),
+    // for a teacher's report. Not a run: no keys, and the totals leave it out.
+    logMove: function(p, result, note) {
+        this.seedCareer(p);                                // counts the log, so before this line is in it
+        p.session_log = p.session_log || [];
+        p.session_log.push({ t: new Date().toISOString(), id: "PROFILE", mission: "Profile moved", level: null, deck: null, keySet: null,
+            secs: 0, keys: 0, errors: 0, acc: null, wpm: null, missed: [], result: result, len: null, blocks: 0, note: note });
+        if (p.session_log.length > this.LOG_MAX) p.session_log.splice(0, p.session_log.length - this.LOG_MAX);
+    },
+
     balance: function() {
         const p = KC.state.profile;
         return (p && p.wallet && p.wallet.data_blocks) || 0;
