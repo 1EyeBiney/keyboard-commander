@@ -1,4 +1,4 @@
-/* kc_feedback.js - v3.185.0 (Brian, 2026-12-23)
+/* kc_feedback.js - v3.191.0 (Brian, 2026-12-23)
  * Testers send feedback from anywhere: Control+Shift+F, or "Send feedback" on a
  * deck hub. The game is frozen (kc_clock.js) while the box is open, so nothing
  * is lost in a mission.
@@ -77,6 +77,8 @@ KC.feedback = {
 
     _boxKey: function(e) {
         const el = this.els;
+        // The list never opens, so nothing in the browser may try: Alt+Down, F4.
+        if (document.activeElement === el.reader && (e.key === "F4" || (e.altKey && /^Arrow/.test(e.key)))) { e.preventDefault(); return; }
         if (e.key === "F5" || e.key === "F1") { e.preventDefault(); return; }   // would lose what is typed
         if (e.key === "Escape") {
             e.preventDefault();
@@ -86,6 +88,9 @@ KC.feedback = {
             const order = [el.text, el.name, el.reader];
             const at = order.indexOf(document.activeElement);
             order[(at + (e.shiftKey ? 2 : 1)) % 3].focus();
+        } else if (e.key === " " && document.activeElement === el.reader) {
+            e.preventDefault();                           // v3.191.0: a tester pressed it and was stuck in the opened box
+            this._say(`${el.reader.value} is chosen. Up and Down Arrow change it. Press Enter to send your feedback.`);
         } else if (e.key === "Enter" && !(e.shiftKey && document.activeElement === el.text)) {
             e.preventDefault();
             if (this.busy || e.repeat) return;
@@ -112,6 +117,7 @@ KC.feedback = {
         el.text.value = this.draft;
         el.name.value = who.name || "";
         el.reader.value = who.reader || this.READERS[0];
+        this._guide();
         el.box.hidden = false;
         el.text.focus();
     },
@@ -124,15 +130,15 @@ KC.feedback = {
         box.setAttribute("aria-label", "Send feedback");
         box.innerHTML = `
             <h2 aria-hidden="true">SEND FEEDBACK</h2>
-            <label for="fb-text">Type your feedback, then press Enter to send. Escape cancels.</label>
+            <label for="fb-text"></label>
             <textarea id="fb-text" rows="5" maxlength="4000" aria-describedby="fb-about"></textarea>
-            <p id="fb-about">The last lines the game said and your last keys are sent with it.</p>
-            <label for="fb-name">Your name, if you like, then press Enter.</label>
+            <p id="fb-about"></p>
+            <label for="fb-name"></label>
             <input type="text" id="fb-name" maxlength="60" autocomplete="off" spellcheck="false">
-            <label for="fb-reader">Which screen reader do you use? Up and Down choose, Enter sends. The game remembers your answer.</label>
-            <select id="fb-reader"></select>
+            <label for="fb-reader"></label>
+            <select id="fb-reader" size="4"></select>
             <div id="fb-say" class="sr-only" aria-live="assertive"></div>
-            <p id="fb-state" aria-hidden="true">[Enter: send | Tab: next field | Escape: cancel]</p>`;
+            <p id="fb-state" aria-hidden="true"></p>`;
         document.body.appendChild(box);
         const get = (id) => box.querySelector("#" + id);
         this.els = { box: box, text: get("fb-text"), name: get("fb-name"), reader: get("fb-reader"), say: get("fb-say"), state: get("fb-state") };
@@ -141,6 +147,22 @@ KC.feedback = {
         box.addEventListener("focusout", () => KCClock.real.setTimeout(() => {
             if (this.open && document.hasFocus() && !box.contains(document.activeElement)) this.els.text.focus();
         }, 0));
+    },
+
+    // v3.191.0: every field says which one it is and what Enter and Tab do there.
+    // The first time, Enter walks through all three; after that it sends from any field.
+    _guide: function() {
+        const el = this.els, first = !this._who().reader;
+        const label = (id, text) => { el.box.querySelector(`label[for="${id}"]`).textContent = text; };
+        label("fb-text", first ? "Field 1 of 3. Type your feedback, then press Enter or Tab for the next field. Escape cancels."
+            : "Field 1 of 3. Type your feedback, then press Enter to send. Escape cancels.");
+        el.box.querySelector("#fb-about").textContent = (first ? "Two short questions follow, asked only once: your name and your screen reader."
+            : "Tab moves to your name and your screen reader, if you want to change them.") + " The last lines the game said and your last keys are sent too.";
+        label("fb-name", first ? "Field 2 of 3. Your name, if you like. Press Enter or Tab for the next field."
+            : "Field 2 of 3. Your name, if you like. Enter sends, Tab moves to the next field.");
+        label("fb-reader", "Field 3 of 3. Which screen reader do you use? Up and Down Arrow choose. Enter sends your feedback, Tab goes back to field 1.");
+        this.hint = `[${first ? "Enter: next field, sends from the last one" : "Enter: send"} | Tab: next field | Shift+Tab: back | Escape: cancel]`;
+        el.state.textContent = this.hint;
     },
 
     // Spoken now, even while the game is frozen.
@@ -157,7 +179,6 @@ KC.feedback = {
     _close: function(line) {
         const el = this.els;
         this.draft = el.text.value;
-        el.state.textContent = "[Enter: send | Tab: next field | Escape: cancel]";
         const trap = KC.els.inputTrap;
         const back = this.back && this.back !== document.body && this.back.isConnected ? this.back : trap;
         if (back === trap && trap) trap.setAttribute("aria-label", "Game");   // not "Type the sequence"
