@@ -588,12 +588,12 @@ KC.hub = {
             KC.state.status = "LIFT_TRAVEL";
             KC.core.announce(`Riding to the ${this.deckSpokenName(deckID)}.`);
             let done = false;
-            const endMusic = KC.store.liftMusic();            // v3.182.0: Jerry's Elevator Music
+            const jerry = KC.store.liftMusic();               // v3.182.0: Jerry's Elevator Music
             KC.store.arriving = true;
-            const arrive = () => { if (done) return; done = true; endMusic(); this.enterHub(); };
+            const arrive = () => { if (done) return; done = true; jerry.end(); this.enterHub(); };
             // v3.134.0: Snippy announces the deck once the doors open.
             const greet = bank["arrive_" + deckID] ? () => KC.audio.playAudio("arrive_" + deckID, "", arrive) : arrive;
-            KC.audio.playAudio("sfx_lift_up", "", () => { endMusic(); KC.audio.playAudio("sfx_lift_open", "", greet); });
+            KC.audio.playAudio("sfx_lift_up", "", () => { jerry.low(); KC.audio.playAudio("sfx_lift_open", "", greet); });
             setTimeout(arrive, 14000); // never strand the player if a sound fails
             return;
         }

@@ -295,7 +295,7 @@ KC.store = {
     WHO: { CK: "Commander Keyboard", Captain: "The Captain", Didja: "Doctor Didja" },
     who: function(w) { return this.WHO[w] || w; },
     shopLine: function(d, kind) { const s = GAME_DATA.stores[d]; return { clip: `shop_${d}_${kind}`, text: s[kind], who: this.who(s.keeper) }; },
-    itemQueue: function(it) { return [{ clip: `item_${it.id}` }, { clip: `line_${it.id}`, text: it.line, who: this.who(it.who) }]; },
+    itemQueue: function(it) { return [{ clip: this.itemClip(it.id) }, { clip: `line_${it.id}`, text: it.line, who: this.who(it.who) }]; },
 
     // A comic scene. key: the deck, or "all".
     scene: function(key) { return key === "all" ? GAME_DATA.store_finale : GAME_DATA.stores[key]; },
@@ -531,7 +531,7 @@ KC.store = {
                 KC.core.saveProgress();
                 this.drawCache();
                 if (off[id]) { this.stop(); KC.core.announce(`${cur.item.name} is off.`); }
-                else this.play([{ clip: `item_${id}` }], `${cur.item.name} is on.`);
+                else this.play([{ clip: this.itemClip(id) }], `${cur.item.name} is on.`);
             } else this.play(this.itemQueue(cur.item));
         } else if (this.tab === 1) {
             const key = cur.all ? "all" : cur.deck;
@@ -574,7 +574,7 @@ KC.store = {
                 KC.core.announce(this.rowText());
             }
             else if (k === "Enter") { KC.input.flush(); this.buy(); }
-            else if (k === " ") { this.armed = false; this.play([{ clip: `item_${items[this.index].id}` }]); }
+            else if (k === " ") { this.armed = false; this.play([{ clip: this.itemClip(items[this.index].id) }]); }
             else if (k === "d" || k === "D") { this.armed = false; this.describe(items[this.index]); }
             else if (k === "Escape") {
                 KC.input.flush();
@@ -600,7 +600,7 @@ KC.store = {
         else if (k === "Enter") { KC.input.flush(); this.use(); }
         else if (k === " ") {
             const thing = cur.item || cur.prize;
-            if (thing && (cur.mine || cur.item)) this.play([{ clip: `item_${thing.id}` }]);
+            if (thing && (cur.mine || cur.item)) this.play([{ clip: this.itemClip(thing.id) }]);
         }
         else if ((k === "d" || k === "D") && (cur.item || cur.mine)) this.describe(cur.item || cur.prize);
         else if (k === "Escape") { KC.input.flush(); KC.hub.enterHub(); }
@@ -631,12 +631,50 @@ KC.store = {
         a.play().catch(() => {});
         return true;
     },
-    // Jerry's Elevator Music, under an ordinary ride. Returns how to end it.
+    // Jerry's Elevator Music, under an ordinary ride. Four tunes take turns, one for each ride
+    // (v3.187.0, Brian). It drops low for the doors and Snippy's line, and fades out on the hub,
+    // where the deck's own music comes back. Any key on the hub stops it.
+    TUNES: 4,
+    LIFT_VOLUME: 0.45,
+    LIFT_LOW: 0.2,
+    lift: null,
+    tune: function(n) { return n % this.TUNES ? `item_liftmusic${n % this.TUNES + 1}` : "item_liftmusic"; },
     liftMusic: function() {
-        if (!this.on("liftmusic")) return () => {};
-        const a = this.ship("item_liftmusic", 0.45);
-        return () => { if (this.fx === a) this.hush(); };
+        this.hushLift();
+        if (!this.on("liftmusic")) return { low: () => {}, end: () => {} };
+        const d = this.data(), n = d.tune || 0;
+        d.tune = (n + 1) % this.TUNES;                        // saved with the trip's next save
+        const a = new Audio(this.clip(this.tune(n)));
+        a.volume = this.LIFT_VOLUME;
+        this.lift = a;
+        a.play().catch(() => {});
+        const ducked = !!(KC.bgm && KC.bgm.duck && !KC.bgm.ducked);
+        if (ducked) KC.bgm.duck(true);
+        return {
+            low: () => this._fadeLift(a, this.LIFT_LOW, 600),
+            end: () => { if (ducked) KC.bgm.duck(false); this._fadeLift(a, 0, 3000); }
+        };
     },
+    _fadeLift: function(a, to, ms) {
+        if (this.lift !== a) return;
+        clearInterval(this._liftTimer);
+        const from = a.volume, steps = Math.round(ms / 100);
+        let i = 0;
+        this._liftTimer = setInterval(() => {
+            i += 1;
+            a.volume = Math.max(0, from + (to - from) * i / steps);
+            if (i < steps) return;
+            clearInterval(this._liftTimer);
+            if (!to && this.lift === a) this.hushLift();
+        }, 100);
+    },
+    hushLift: function() {
+        clearInterval(this._liftTimer);
+        if (this.lift) { this.lift.pause(); this.lift = null; }
+    },
+    // Space and Enter in the store and the Collection: each press plays the next tune.
+    heard: 0,
+    itemClip: function(id) { return id === "liftmusic" ? this.tune(this.heard++) : `item_${id}`; },
     // The Purring Engine, on signing in and after the elevator.
     arriving: false,
     arrive: function() {
@@ -686,5 +724,5 @@ KC.store = {
 // Any key cuts a ship sound short, before the game handles the key.
 window.addEventListener("keydown", () => {
     if (KC.state && KC.state.status === "FAREWELL") { KC.store.bye(); return; }
-    if (KC.store.fx && KC.state.status !== "LIFT_TRAVEL") KC.store.hush();
+    if (KC.state.status !== "LIFT_TRAVEL") { KC.store.hush(); KC.store.hushLift(); }
 }, true);
