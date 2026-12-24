@@ -204,7 +204,7 @@ Object.assign(GAME_DATA.audio_bank, {
  "sfx_klaxon_loop": "audio/scenes/sfx/sfx_klaxon_loop.mp3?v=24b76dea",
  "sfx_lift_close": "audio/scenes/sfx/sfx_lift_close.mp3?v=3901f2a5",
  "sfx_lift_fall": "audio/scenes/sfx/sfx_lift_fall.mp3?v=fe93ee7b",
- "sfx_lift_fall_loop": "audio/scenes/sfx/sfx_lift_fall_loop.mp3?v=9f83527f",
+ "sfx_lift_fall_loop": "audio/scenes/sfx/sfx_lift_fall_loop.mp3?v=9c7617ad",
  "sfx_lift_grind": "audio/scenes/sfx/sfx_lift_grind.mp3?v=59103a1b",
  "sfx_lift_open": "audio/scenes/sfx/sfx_lift_open.mp3?v=f289fc01",
  "sfx_lift_smooth": "audio/scenes/sfx/sfx_lift_smooth.mp3?v=d85556ba",

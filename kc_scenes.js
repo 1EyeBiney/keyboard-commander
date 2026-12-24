@@ -603,16 +603,62 @@ KC.scenes = {
     },
 
     AMBIENT_VOLUME: 0.8,
+    // v3.193.0 (Brian heard a gap each time the falling lift looped): an Audio element
+    // pauses for a moment before it starts over. These loops play through Web Audio
+    // instead, which does not. Each file has half a second extra at both ends, so the
+    // loop [start, end] in seconds never touches the silence an MP3 decoder may add.
+    SEAMLESS: { sfx_lift_fall_loop: [0.5, 14.5] },
     _startAmbient: function(key) {
         const path = (GAME_DATA.audio_bank || {})[key];
         if (!path || (this._ambAudio && this._ambKey === key)) return;
         this._stopAmbient();
+        this._ambKey = key;
+        if (this.SEAMLESS[key] && this._startSeamless(key, path)) return;
+        this._ambAudio = this._ambientElement(path);
+    },
+    _ambientElement: function(path) {
         const a = new Audio(path);
         a.loop = true;
         a.volume = this.AMBIENT_VOLUME;
         const p = a.play();
         if (p && typeof p.catch === "function") p.catch(() => {});
-        this._ambAudio = a; this._ambKey = key;
+        return a;
+    },
+    _startSeamless: function(key, path) {
+        let ctx;
+        try {
+            if (!KC.audio.ctx) KC.audio.init();
+            ctx = KC.audio.ctx;
+            if (ctx.state === "suspended") ctx.resume();
+        } catch (e) { return false; }
+        // paused: true keeps the skip question from pausing it by hand; the question
+        // suspends the whole audio context, which freezes this sound and lets it go on.
+        const h = { paused: true, src: null, gain: null, stopped: false };
+        h.pause = () => {
+            h.stopped = true;
+            if (!h.src) return;
+            const t = ctx.currentTime;
+            h.gain.gain.setValueAtTime(this.AMBIENT_VOLUME, t);
+            h.gain.gain.linearRampToValueAtTime(0, t + 0.03);
+            h.src.stop(t + 0.04);
+        };
+        this._ambAudio = h;
+        fetch(path).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+            .then(b => ctx.decodeAudioData(b))
+            .then(buf => {
+                if (h.stopped) return;
+                const src = ctx.createBufferSource(), gain = ctx.createGain();
+                src.buffer = buf;
+                src.loop = true;
+                src.loopStart = this.SEAMLESS[key][0];
+                src.loopEnd = this.SEAMLESS[key][1];
+                gain.gain.value = this.AMBIENT_VOLUME;
+                src.connect(gain); gain.connect(ctx.destination);
+                src.start(0, src.loopStart);
+                h.src = src; h.gain = gain;
+            })
+            .catch(() => { if (!h.stopped && this._ambAudio === h) this._ambAudio = this._ambientElement(path); });
+        return true;
     },
     _stopAmbient: function() {
         if (!this._ambAudio) return;
