@@ -31,10 +31,10 @@ KC.hub = {
     _loginTipGiven: false,      // "Enter to play, Delete to remove" was said on a profile row
 
     loginOptions: function() {
-        return [this.LOGIN_NEW, ...KC.state.roster, this.LOGIN_EXIT];
+        return [this.LOGIN_NEW, ...KC.state.roster, this.LOGIN_EXIT, KC.transfer.BRING];   // v3.188.0: Bring in a profile
     },
 
-    // The selected profile's name, or null on Create New Cadet and Exit.
+    // The selected profile's name, or null on the other rows.
     loginProfile: function() {
         const i = KC.state.menuSelection;
         return (i >= 1 && i <= KC.state.roster.length) ? KC.state.roster[i - 1] : null;
@@ -63,7 +63,8 @@ KC.hub = {
         });
 
         content += "\n[Up and Down Arrows: move | Enter: choose]";
-        if (has) content += "\n[First letter of a name: jump to it]\n[Delete: remove the selected profile. It asks first.]";
+        if (has) content += "\n[First letter of a name: jump to it]\n[T: send the selected profile to another computer]\n[Delete: remove the selected profile. It asks first.]";
+        content += `\n["${KC.transfer.BRING}", the last row: get yours from another computer]`;
         KC.els.displayText.textContent = content;
         KC.els.statusBar.textContent = "Awaiting Login...";
 
@@ -73,8 +74,8 @@ KC.hub = {
                 KC.bgm.start("default", 10);
             }
             const guide = has
-                ? "Select your profile. Use the Up and Down Arrows to move, and Enter to choose. To remove a profile, move to it and press Delete. You will be asked first."
-                : "New here? Press Enter to create your profile.";
+                ? "Select your profile. Use the Up and Down Arrows to move, and Enter to choose. To play on another computer, move to your profile and press T. To remove a profile, move to it and press Delete. You will be asked first."
+                : `New here? Press Enter to create your profile. If you already have one on another computer, press the Up Arrow for ${KC.transfer.BRING}.`;
             const welcome = `Welcome to Keyboard Commander. This game is played with the keyboard only; you never need the mouse. ${guide}`;
             this._loginTipGiven = false;
             this.loginHoldUntil = Date.now() + 600 + KC.setupHelp.speechMs(welcome);
@@ -90,7 +91,7 @@ KC.hub = {
         if (notice) text = `${notice} ${text}`;
         else if (this.loginProfile() && !this._loginTipGiven) {
             this._loginTipGiven = true;
-            text += " Enter to play, Delete to remove.";
+            text += " Enter to play, T to send it to another computer, Delete to remove.";
         }
         KC.core.announce(text);
     },
@@ -117,6 +118,8 @@ KC.hub = {
             this.drawNameEntry("");
             KC.core.announce("New Cadet Registration. Type a name for your profile and press Enter. Escape goes back.");
             if(KC.els.inputTrap) KC.els.inputTrap.focus();
+        } else if (this.loginOptions()[KC.state.menuSelection] === KC.transfer.BRING) {
+            KC.transfer.openBring();
         } else {
             KC.audio.playSound('click');
             KC.core.restart("You are back at the launch screen.");
@@ -182,16 +185,18 @@ KC.hub = {
 
     loginReminderText: function() {
         const name = this.loginProfile();
+        if (KC.transfer.active()) return KC.transfer.reminder();
         if (KC.state.status === "LOGIN_DELETE") return `Delete profile ${name}? Press Enter to delete it, or Escape to keep it.`;
         if (KC.state.status === "LOGIN_INPUT") {
             const typed = KC.els.inputTrap ? KC.els.inputTrap.value.trim() : "";
             return typed ? `You have typed ${typed}. Press Enter to create this profile, or Escape to go back.`
                          : "Type a name for your profile and press Enter, or press Escape to go back.";
         }
-        if (name) return `${name} is selected. Press Enter to play, or Delete to remove this profile. Use the Up and Down Arrows for the other choices.`;
+        if (name) return `${name} is selected. Press Enter to play, T to send it to another computer, or Delete to remove this profile. Use the Up and Down Arrows for the other choices.`;
+        if (this.loginOptions()[KC.state.menuSelection] === KC.transfer.BRING) return `${KC.transfer.BRING} is selected. Press Enter if your profile is on another computer and you have a code for it. Use the Up and Down Arrows for the other choices.`;
         if (KC.state.menuSelection > 0) return "Exit is selected. Use the Up and Down Arrows to find your profile or Create New Cadet, then press Enter.";
-        if (KC.state.roster.length) return "Press Enter to create a new profile, or use the Down Arrow to find yours. To remove a profile, move to it and press Delete.";
-        return "Press Enter to create your profile and start the game.";
+        if (KC.state.roster.length) return "Press Enter to create a new profile, or use the Down Arrow to find yours. On your profile, T sends it to another computer and Delete removes it.";
+        return `Press Enter to create your profile and start the game. If you already have one on another computer, press the Up Arrow for ${KC.transfer.BRING}.`;
     },
 
     routeProfileBoot: function() {

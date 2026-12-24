@@ -4,7 +4,11 @@
  * as a web app. The game posts one report at a time; tools/feedback/feedback.py
  * reads new rows and marks them handled.
  *
- * Reading needs a key. Only its SHA-256 is here, so this file can be public.
+ * It also keeps profiles that players move to another computer with a short code
+ * (kc_transfer.js), in the "Transfers" tab: deleted when brought in, or after
+ * seven days. cleanTransfers runs every hour from a time trigger.
+ *
+ * Reading feedback needs a key. Only its SHA-256 is here, so this file can be public.
  * @OnlyCurrentDoc
  */
 var KEY_HASH = "433f8e5a0783abce6db5000dcace956ee650e5ac4ea8f5c3a23968147870c121";
@@ -47,6 +51,9 @@ function doPost(e) {
       if (!keyOk_(body.key)) return out_({ ok: false, error: "key" });
       return body.action === "list" ? list_(body.all) : handled_(body.ids || []);
     }
+    if (body.action === "transfer_put") return put_(body.data);
+    if (body.action === "transfer_get") return get_(body.code);
+    if (body.action === "transfer_used") return used_(body.code);
     return add_(body);
   } catch (err) {
     return out_({ ok: false, error: "failed" });
@@ -92,6 +99,74 @@ function handled_(ids) {
     if (r[0] === "new" && ids.indexOf(r[1]) !== -1) { s.getRange(i + 2, 2).setValue("handled"); n++; }
   });
   return out_({ ok: true, changed: n });
+}
+
+/* ---------------- moving a profile ---------------- */
+var LETTERS = "BCDFGHJKMNPQRSTVWXZ";     // same list in kc_transfer.js
+var KEEP_MS = 7 * 864e5;
+var CHUNK = 45000, CHUNKS = 5;           // a cell holds 50,000 characters
+var TRANSFER_LIMIT = 500;                // profiles waiting at one time
+
+function transfers_() {
+  var book = SpreadsheetApp.getActiveSpreadsheet();
+  var s = book.getSheetByName("Transfers");
+  if (!s) {
+    s = book.insertSheet("Transfers", book.getSheets().length);
+    s.appendRow(["code", "stored", "profile"]);
+    s.setFrozenRows(1);
+  }
+  return s;
+}
+
+// The waiting codes as [code, stored], from row 2 on. Old ones are deleted first.
+function waiting_(s) {
+  if (s.getLastRow() < 2) return [];
+  var rows = s.getRange(2, 1, s.getLastRow() - 1, 2).getValues();
+  for (var i = rows.length - 1; i >= 0; i--) {
+    if (!(Date.now() - new Date(rows[i][1]).getTime() < KEEP_MS)) { s.deleteRow(i + 2); rows.splice(i, 1); }
+  }
+  return rows;
+}
+
+function findCode_(s, code) {
+  var want = String(code || "").toUpperCase(), rows = waiting_(s);
+  for (var i = 0; i < rows.length; i++) if (rows[i][0] === want) return i + 2;
+  return 0;
+}
+
+function put_(data) {
+  if (typeof data !== "string" || !/^KC1\.\d+\.[0-9a-f]{8}\.[\w-]+\.END$/.test(data)) return out_({ ok: false, error: "bad" });
+  if (data.length > CHUNK * CHUNKS) return out_({ ok: false, error: "size" });
+  var s = transfers_(), taken = waiting_(s).map(function (r) { return r[0]; }), code;
+  if (taken.length >= TRANSFER_LIMIT) return out_({ ok: false, error: "full" });
+  do {
+    var bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.getUuid() + Utilities.getUuid());
+    code = bytes.slice(0, 8).map(function (b) { return LETTERS.charAt((b & 255) % LETTERS.length); }).join("");
+  } while (taken.indexOf(code) !== -1);
+  var row = [code, new Date()];
+  for (var i = 0; i < data.length; i += CHUNK) row.push("x" + data.slice(i, i + CHUNK));   // "x": never a formula or a number
+  s.appendRow(row);
+  return out_({ ok: true, code: code });
+}
+
+function get_(code) {
+  var s = transfers_(), at = findCode_(s, code);
+  if (!at) return out_({ ok: false, error: "none" });
+  var cells = s.getRange(at, 3, 1, Math.max(1, s.getLastColumn() - 2)).getValues()[0];
+  return out_({ ok: true, data: cells.map(function (c) { return String(c).slice(1); }).join("") });
+}
+
+function used_(code) {
+  var s = transfers_(), at = findCode_(s, code);
+  if (at) s.deleteRow(at);
+  return out_({ ok: true });
+}
+
+// Every hour, from a time trigger, so that nothing stays longer than it should.
+function cleanTransfers() {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try { waiting_(transfers_()); } finally { lock.releaseLock(); }
 }
 
 // Run once from the editor: makes the heading row and asks Google for permission.

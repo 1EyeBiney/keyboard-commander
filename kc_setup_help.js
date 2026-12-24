@@ -45,6 +45,11 @@ KC.setupHelp = {
         LOGIN:        function() { return KC.setupHelp.loginInfo(); },
         LOGIN_INPUT:  function() { return KC.setupHelp.loginInfo(); },
         LOGIN_DELETE: function() { return KC.setupHelp.loginInfo(); },
+        LOGIN_SEND:   function() { return KC.setupHelp.loginInfo(); },   // v3.188.0: kc_transfer.js
+        LOGIN_SHORT:  function() { return KC.setupHelp.loginInfo(); },
+        LOGIN_LONG:   function() { return KC.setupHelp.loginInfo(); },
+        LOGIN_BRING:  function() { return KC.setupHelp.loginInfo(); },
+        LOGIN_FOUND:  function() { return KC.setupHelp.loginInfo(); },
         ACOUSTIC_SETUP: function() { return { id: KC.hub.acousticIntroId, src: KC.hub.acousticIntroSrc, text: null, howto: true }; },
         COMMS_SETUP:    function() { return { id: KC.hub.commsIntroId,    src: KC.hub.commsIntroSrc,    text: null, howto: true }; },
         INCIN_SETUP:    function() { return { id: KC.hub.incinIntroId,    src: KC.hub.incinIntroSrc,    text: null, howto: true }; },

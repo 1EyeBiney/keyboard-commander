@@ -278,3 +278,5 @@ body:has(#input-trap:focus) {
 }
 #feedback-box :focus { outline: 4px solid #ffd84d; outline-offset: 2px; }
 #feedback-box p { margin: 0.5rem 0 0; }
+/* v3.188.0: the full code when a profile is sent to another computer (kc_transfer.js) */
+#transfer-code { display: block; flex: none; box-sizing: border-box; width: min(90%, 800px); margin: 1rem auto 0; font: inherit; font-size: 1.1rem; background: transparent; color: inherit; border: 2px solid currentColor; padding: 0.4em; resize: none; word-break: break-all; }

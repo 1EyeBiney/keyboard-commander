@@ -81,7 +81,8 @@ KC.input = {
 
         // v3.73.0: the typing test needs every printable key, including
         // capital V and M (Shift+V / Shift+M are music shortcuts elsewhere).
-        const typingTest = KC.state.status === "TUTORIAL" || (KC.state.status === "ACTIVE_TYPING" && KC.mission && KC.handlers && (KC.mission.activeHandler === KC.handlers.typetest || KC.mission.activeHandler === KC.handlers.shift || KC.mission.activeHandler === KC.handlers.intercept || KC.mission.activeHandler === KC.handlers.safari
+        const typingTest = ["TUTORIAL", "LOGIN_INPUT", "LOGIN_BRING"].includes(KC.state.status) ||   // v3.188.0: a name may have a capital V or M
+             (KC.state.status === "ACTIVE_TYPING" && KC.mission && KC.handlers && (KC.mission.activeHandler === KC.handlers.typetest || KC.mission.activeHandler === KC.handlers.shift || KC.mission.activeHandler === KC.handlers.intercept || KC.mission.activeHandler === KC.handlers.safari
             || KC.mission.activeHandler === KC.handlers.virus || KC.mission.activeHandler === KC.handlers.advance || KC.mission.activeHandler === KC.handlers.finalexam || (KC.mission.activeHandler === KC.handlers.comms && (KC.mission.comms.wantsCaps() || KC.mission.comms.wantsSymbols()))));   // v3.149.0
         // v3.101.0: Shortcut Safari needs Control+R and must never wipe progress by accident.
         const safari = (KC.state.status === "ACTIVE_TYPING" && KC.mission && KC.handlers && KC.mission.activeHandler === KC.handlers.safari);   // v3.80.0: Shift Change too; v3.95.0: Interception
@@ -199,6 +200,8 @@ KC.input = {
             else if (e.key === "ArrowUp") { KC.audio.playSound('click'); KC.hub.navigateLogin(-1); }
             else if (e.key === "Enter") { KC.audio.playSound('click'); KC.hub.selectLogin(); }
             else if (e.key === "Delete") KC.hub.askDeleteLogin();
+            // v3.188.0 (Brian): on a profile, T sends it out; on the other rows it still finds a name.
+            else if (e.key.toLowerCase() === "t" && !e.ctrlKey && !e.altKey && !e.metaKey && KC.hub.loginProfile()) { if (!e.repeat) KC.transfer.openSend(KC.hub.loginProfile()); }
             else if (e.key.length === 1 && /[a-zA-Z]/.test(e.key)) {
                 const char = e.key.toLowerCase();
                 let nextIndex = -1;
@@ -237,6 +240,9 @@ KC.input = {
             }
             return;
         }
+
+        // --- MOVING A PROFILE (v3.188.0) --- kc_transfer.js
+        if (KC.transfer.active()) { KC.transfer.key(e); return; }
 
         // --- LOGIN DELETE CONFIRMATION ---
         if (KC.state.status === "LOGIN_DELETE") {
