@@ -142,7 +142,7 @@ At fast tempos the windows shrink so they never overlap the next beat.
 - Every round starts with a count-in. Nobody is thrown in cold.
 - The first round of every play is a warm-up that does not count.
 - Tempo never speeds up during a play. A setup option "Speed up each round" exists but is off by default.
-- Engine Stall is off by default. When turned on, the engine stalls at 0 percent and you restart that round only (the same rule you chose for the Incinerator).
+- Engine Stall is off by default. When turned on, the engine stalls after a round with fewer than half the beats right, once it is 25 percent tuned, and you play the same round again with 10 percent less tuning (v3.190.0; before that it had to fall to 0 percent, which hardly ever happened).
 - Timing calibration (below) means slow speakers or Bluetooth headphones do not make every hit sound late.
 
 ## Timing calibration

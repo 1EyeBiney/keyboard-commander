@@ -1665,8 +1665,15 @@ KC.hub = {
         "What each press sounds like. A clean cylinder firing means you were on the beat, and a sparkle means perfect. A rattle means close, but a little off. A cough means too early, too late, or a missed beat. A clang means the wrong key.",
         "The engine hum. It starts rough and wobbly. Every press on the beat smooths it out, and misses roughen it again. At 100 percent it becomes one clean tone.",
         "Between rounds. Enter starts the next round. Space plays the last pattern again. Escape goes back to the setup screen. The run is saved as unfinished and earns no Data Blocks.",
+        "The Challenge row makes it harder. Speed up each round: every round is a little faster than the last. Engine Stall: once the engine is 25 percent tuned, a round with fewer than half the beats right stalls it. The tuning drops by 10 percent, and you play the same round again. You can have both, or leave it Off.",
         "Tips. The first round is a warm-up and doesn't count. If every hit sounds late, run Calibrate timing, row 10."
     ],
+    // v3.190.0: said and shown on the Challenge row, after the choice.
+    engineChallengeHelp: {
+        speed: "Every round is a little faster than the last.",
+        stall: "Once the engine is 25 percent tuned, a round with fewer than half the beats right stalls it, and you play that round again.",
+        both: "Every round is a little faster. Once the engine is 25 percent tuned, a round with fewer than half the beats right stalls it, and you play that round again."
+    },
     engineTempos: ["auto", 50, 60, 70, 80, 90, 100, 110, 120, 130, 140],
     engineChoices: {
         voice:     [["letters", "Letters and tones"], ["tones", "Tones only"]],
@@ -1747,12 +1754,14 @@ KC.hub = {
         rows.forEach((row, i) => {
             content += `${i === this.engineIndex ? "> " : "  "}${this.engineRowText(row)}\n`;
         });
+        const help = rows[this.engineIndex] === "challenge" ? this.engineChallengeHelp[this.engineSettings().challenge] || "" : "";
+        if (help) content += `\n${help}\n`;
         content += "\n[Up/Down: row | Left/Right: change | Enter: start | Escape: return to the deck hub]";
         KC.els.displayText.textContent = content;
 
         const row = (rows[this.engineIndex] === "start")
             ? this.startRowSpeech("Engine Tuning", this.engineIndex + 1, n)
-            : `${this.engineRowText(rows[this.engineIndex], true)}, row ${this.engineIndex + 1} of ${n}.`;
+            : `${this.engineRowText(rows[this.engineIndex], true)}, row ${this.engineIndex + 1} of ${n}.${help ? " " + help : ""}`;
         let lead = "";
         if (isEntering) {
             lead = "Engine Tuning setup. Up and Down choose a row, Left and Right change it, Enter starts. Press X to hear the mission instructions. ";

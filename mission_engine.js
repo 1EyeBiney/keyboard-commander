@@ -215,6 +215,8 @@ KC.mission.engine = {
     offsets:     [],
     totals:      null,
     stalls:      0,
+    STALL_FROM:  25,         // percent tuned: below this a poor round never stalls the engine
+    STALL_COST:  10,         // percent lost with each stall
     startTime:   0,
     resultLines: null,
     resultIndex: 0,
@@ -252,6 +254,7 @@ KC.mission.engine = {
         this.lastPattern = null;
         this.lastWord = "";
         this.stalls = 0;
+        this.again = false;
         this.usedWords = [];
         this.totals = { notes: 0, perfect: 0, good: 0, ok: 0, missed: 0, wrong: 0, extra: 0, offsets: [] };
         this.startTime = Date.now();
@@ -406,12 +409,15 @@ KC.mission.engine = {
         const tok = this._newToken();
         this.state = "ANNOUNCE";
         this._clearTyped();
-        const p = this._makePattern();
+        const again = this.again;                             // v3.190.0: a stalled round plays its own pattern again
+        this.again = false;
+        const p = again ? this.pattern : this._makePattern();
+        this.tuneBefore = this.tune;
         this.pattern = p;
         this.lastPattern = p;
         this.shownRound = this.round;
         const n = this.round + 1;
-        const head = (this.round === 0) ? `Warm-up round, 1 of ${this.totalRounds}.` : `Round ${n} of ${this.totalRounds}.`;
+        const head = (this.round === 0) ? `Warm-up round, 1 of ${this.totalRounds}.` : `Round ${n} of ${this.totalRounds}${again ? " again" : ""}.`;
         let text;
         if (this.cfg.mode === "warmup") text = `${head} Cylinder ${this._keyName(p.key)}.`;
         else if (this.cfg.mode === "words") text = `${head} ${p.word}.`;
@@ -690,14 +696,18 @@ KC.mission.engine = {
             }
         });
 
-        // Engine Stall (a Challenge choice): once tuned past 25, falling to 0
-        // stalls the engine and the same round plays again.
+        // Engine Stall (a Challenge choice). v3.190.0 (Twig, Brian): with the engine
+        // at least STALL_FROM percent tuned, a round with fewer than half the beats
+        // right stalls it, and the same round plays again. It used to need a fall to 0,
+        // which hardly ever happened. Each stall costs STALL_COST, so it always ends.
         const stallOn = this.cfg.challenge === "stall" || this.cfg.challenge === "both";
         let stalled = false;
-        if (scored && stallOn && this.maxTune >= 25 && this.tune <= 0) {
+        if (scored && stallOn && this.tuneBefore >= this.STALL_FROM && hits * 2 < notes) {
             stalled = true;
+            this.again = true;
             this.stalls += 1;
-            this.tune = 10;
+            this.tune = Math.max(0, this.tune - this.STALL_COST);
+            text += " Fewer than half.";
             this._updateHum();
             lines.length = 0;
             lines.push("fluff_growl", "stall");
@@ -721,7 +731,8 @@ KC.mission.engine = {
                 } else {
                     this.state = "WAITING";
                     this._render();
-                    if (this._hasClip("eng_next_round")) this._sayLine("next_round");
+                    if (stalled) this._say(`Engine ${Math.round(this.tune)} percent tuned. Press Enter to play round ${this.round + 1} again, or Space to hear that pattern again.`);
+                    else if (this._hasClip("eng_next_round")) this._sayLine("next_round");
                     else this._say(`Press Enter when you're ready for round ${this.round + 1}, or Space to hear that pattern again.`);
                 }
             });
@@ -835,9 +846,10 @@ KC.mission.engine = {
             `Timing: ${habit}`,
             `Engine tuned: ${tune}%` + (this.maxTune > tune ? ` (peak ${Math.round(this.maxTune)}%)` : ""),
             `Score: ${score}` + (isBest ? " (new best)" : `, best ${best.score}`),
-            this.stalls ? `Stalls: ${this.stalls}` : `Tempo: ${Math.round(this.bpm)} beats a minute`,
+            `Tempo: ${Math.round(this.bpm)} beats a minute`,
             `Earned ${blocks} Data Blocks` + (firstTuned ? ` (includes ${KC.economy.FIRST_CLEAR} for your first full tune at this level)` : "")
         ];
+        if (this.cfg.challenge === "stall" || this.cfg.challenge === "both") this.resultLines.splice(-1, 0, `Engine stalls: ${this.stalls}`);
         this.resultLines.push(KC.RESULTS_EXIT_LINE);   // v3.94.0: the last review line is the exit instruction
         this.resultIndex = 0;
         this._renderResults();
