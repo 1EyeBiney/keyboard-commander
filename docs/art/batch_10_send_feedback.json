@@ -1,0 +1,10 @@
+{
+ "shots": [
+  {
+   "name": "09_row_send_feedback",
+   "title": "Menu: Send feedback",
+   "refs": ["art/crew/02_snippy.jpg", "art/rows/web/08_row_call_commander.jpg"],
+   "prompt": "Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters, numbers or logos anywhere in the image. Friendly and fun, never frightening. No people in the picture. Snippy, the ship's computer, is the glowing pink cartoon face on the wall screen in the first attached picture: draw her exactly as shown there, only eyes, eyebrows and mouth on a dark screen in a blue metal frame. In a starship corridor, Snippy's wall screen is on the left. She looks sideways, one eyebrow raised, amused and a little overwhelmed, at a metal suggestion box on a stand on the right. The box has a slot in the top and is stuffed far too full: blank folded paper notes burst out of the slot, spill down its sides and pile up on the floor. One more blank note is floating down towards the slot. All the notes are blank."
+  }
+ ]
+}

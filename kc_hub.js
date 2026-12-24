@@ -528,7 +528,7 @@ KC.hub = {
         });
         content += "\n[Up/Down: Choose a deck | Enter: Ride | Escape: Back to the deck hub]";
         KC.els.displayText.textContent = content;
-        // An open deck shows its own picture; a locked one keeps the lift, so nothing is given away.
+        // v3.186.0 (Brian): an open deck shows its own picture; a locked one keeps the lift, so nothing is given away.
         const chosen = decks[KC.state.elevatorIndex];
         if (KC.gates.deckOpen(chosen)) this.showHubImage(chosen, null);
         else this.showHubImage(null, { type: "elevator" });
@@ -686,7 +686,8 @@ KC.hub = {
         ["Deck status", "art/rows/web/05_row_deck_status.jpg"],
         ["Stay Out", "art/rows/web/06_row_stay_out.jpg"],
         ["Save and Exit", "art/rows/web/07_row_save_exit.jpg"],
-        ["Call Commander Keyboard", "art/rows/web/08_row_call_commander.jpg"]
+        ["Call Commander Keyboard", "art/rows/web/08_row_call_commander.jpg"],
+        ["Send feedback", "art/rows/web/09_row_send_feedback.jpg"]   // v3.186.0
     ],
     // v3.145.0: shown on a boss's results screen after a win. The last two wait for their bosses.
     VICTORY_IMAGES: {
