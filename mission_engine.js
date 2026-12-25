@@ -883,12 +883,12 @@ KC.mission.engine = {
             `Score: ${score}` + (isBest ? " (new best)" : `, best ${best.score}`),
             `Tempo: ${Math.round(this.bpm)} beats a minute`,
             `Earned ${blocks} Data Blocks` + (firstTuned ? ` (includes ${KC.economy.FIRST_CLEAR} for your first full tune at this level)` : "")
-        ];
+        ].concat(pay.numbers ? pay.numbers.replace(/\.$/, "") : []);
         if (this.cfg.challenge === "stall" || this.cfg.challenge === "both") this.resultLines.splice(-1, 0, `Engine stalls: ${this.stalls}`);
         this.resultLines.push(KC.RESULTS_EXIT_LINE);   // v3.94.0: the last review line is the exit instruction
         this.resultIndex = 0;
         this._renderResults();
-        this._say(`Engine Tuning complete. Accuracy ${acc} percent. Engine ${tune} percent tuned. You earned ${blocks} Data Blocks. Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`);
+        this._say(`Engine Tuning complete. Accuracy ${acc} percent. Engine ${tune} percent tuned. You earned ${blocks} Data Blocks. ${pay.numbers ? pay.numbers + " " : ""}Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`);
     },
 
     _renderResults: function() {

@@ -647,6 +647,7 @@ KC.mission_launch = {
             keys: this.totalKeys, errors: this.errors, result: "finished"
         });
         let blocksEarned = pay.blocks;
+        this.numbersNote = pay.numbers;                       // v3.196.0: number row keys for The Core
         
         KC.state.status = "REPORT";
         if (this.isSequence()) {
@@ -663,6 +664,7 @@ KC.mission_launch = {
             `FINAL SCORE: ${this.score}`,
             `REWARD: ${blocksEarned} Data Blocks`,
             `>> NEW BALANCE: ${(KC.state.profile && KC.state.profile.wallet) ? KC.state.profile.wallet.data_blocks : 0} Data Blocks <<`,
+            ...(this.numbersNote ? [this.numbersNote.toUpperCase()] : []),
             KC.RESULTS_EXIT_LINE   // v3.94.0: the last review line is the exit instruction
         ];
         KC.state.reportIndex = 0;
@@ -672,7 +674,7 @@ KC.mission_launch = {
         
         setTimeout(() => {
             if (KC.state.status !== "REPORT") return;   // v3.60.0: player already left the report
-            KC.core.announce(`Time expired. Mission Complete. Final Score: ${this.score}. Earned ${blocksEarned} Data Blocks. Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`);
+            KC.core.announce(`Time expired. Mission Complete. Final Score: ${this.score}. Earned ${blocksEarned} Data Blocks. ${this.numbersNote ? this.numbersNote + " " : ""}Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`);
         }, 4000);
     },
 
@@ -702,6 +704,7 @@ KC.mission_launch = {
             `ACCURACY: ${acc.toFixed(1)}%`,
             `REWARD: ${blocksEarned} Data Blocks`,
             `>> NEW BALANCE: ${(p && p.wallet) ? p.wallet.data_blocks : 0} Data Blocks <<`,
+            ...(this.numbersNote ? [this.numbersNote.toUpperCase()] : []),
             KC.RESULTS_EXIT_LINE   // v3.94.0: the last review line is the exit instruction
         ];
         KC.state.reportIndex = 0;
@@ -709,7 +712,7 @@ KC.mission_launch = {
         const recordText = isRecord ? "New record! " : "";
         setTimeout(() => {
             if (KC.state.status !== "REPORT") return;
-            this.say(`${status === "CHAIN BROKEN" ? "Chain broken." : "Run ended."} Longest chain: ${longest}. ${recordText}Earned ${blocksEarned} Data Blocks. Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`);
+            this.say(`${status === "CHAIN BROKEN" ? "Chain broken." : "Run ended."} Longest chain: ${longest}. ${recordText}Earned ${blocksEarned} Data Blocks. ${this.numbersNote ? this.numbersNote + " " : ""}Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`);
         }, 4000);
     }
 };

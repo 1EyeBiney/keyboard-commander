@@ -2,7 +2,7 @@
  *
  * Harder options for the older bosses (Brian, 2026-12-19): The Incinerator,
  * The Core and Lieutenant Deiter; The Advance Guard since v3.153.0. Each is a row on the setup screen worth 10
- * extra Data Blocks for a win. The easier choice comes first and is the
+ * extra store vouchers for a win. The easier choice comes first and is the
  * default. Same wording and keys as The Virus (GAME_DATA.virus_options).
  * Saved as profile.settings[boss][option]. The Core's Number pace row
  * (v3.147.0) keeps its own code and is added in by the mission.
@@ -99,7 +99,7 @@ KC.bossOptions = {
     describe: function(o, c, spoken) {
         const name = `${o.name}: ${c.name}${spoken ? `, ${o.choices.indexOf(c) + 1} of ${o.choices.length}` : ""}`;
         if (o.plain) return `${name}. ${c.text[0].toUpperCase()}${c.text.slice(1)}. Left and Right change it`;
-        return `${name}, ${c.bonus ? `plus ${c.bonus} Data Blocks for a win` : "no extra Data Blocks"}. ${c.text[0].toUpperCase()}${c.text.slice(1)}. Left and Right change it`;
+        return `${name}, ${c.bonus ? `plus ${c.bonus} store vouchers for a win` : "no extra vouchers"}. ${c.text[0].toUpperCase()}${c.text.slice(1)}. Left and Right change it`;
     },
 
     change: function(boss, row, dir) {

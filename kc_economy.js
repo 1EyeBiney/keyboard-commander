@@ -1,5 +1,5 @@
-/* kc_economy.js - v3.169.0
- * One currency (Data Blocks), one payout rule, and the shared session log
+/* kc_economy.js - v3.196.0
+ * Data Blocks, store vouchers, one payout rule, and the shared session log
  * (Brian, 2026-12-16; docs/story/progression_and_currency_plan.md).
  *
  * Every mission calls KC.economy.pay(info) once when a run ends, finished or
@@ -8,6 +8,10 @@
  * v3.169.0: the amounts and the boss price are in KC.economy.TABLE below; the
  * reasons are in docs/story/release_gates_and_pay_plan.md. Tune the amounts
  * there after play tests; the price of 500 is meant to stay.
+ *
+ * v3.196.0 (Brian, 2026-12-25): a boss win pays store vouchers instead of Data
+ * Blocks (wallet.vouchers). They only work in the stores (kc_store.js), so boss
+ * replays never help pay for the next boss.
  *
  * info: { id, name, level, keySet, keys, errors, accuracy, wpm, durationMs,
  *         result: "finished" | "cleared" | "passed" | "failed" | "left",
@@ -29,18 +33,19 @@ KC.economy = {
     // Every amount in Data Blocks. Each payment is rounded up to a multiple of ROUND.
     TABLE: {
         BOSS_PRICE: 500,
+        NUMBER_KEYS: 150,                                // correct number row keys The Core also needs (kc_gates.js)
         STORE_PRICES: [25, 50, 75, 100],                 // the four items in every deck store (kc_store.js)
         ROUND: 5,
         standard: { finish: 10, firstWin: 50 },          // firstWin: Garbage Deck keys only
         special:  { finish: 20, firstWin: 50 },
         talk:     { first: 20 },                         // a replay pays nothing
-        boss:     { finish: 25, firstWin: 50 },          // harder options add their own 10 each
+        boss:     { finish: 25, firstWin: 50 },          // in store vouchers; harder options add their own 10 each
         accuracy: [[100, 15], [95, 10], [90, 5]],
         speed:    [5, 10, 15],                           // good, fast, very fast
         speedReflexMs: [2000, 1500, 1100],               // System Override: average time for each key
         length:   [0.5, 1, 1.5],                         // Short, Medium, Long
         personalBest: 5,
-        oldDeck:  0.25, oldDeckMin: 5,                   // keys and missions from a lower deck
+        oldDeck:  0.25, oldDeckMin: 5,                   // keys and missions from a finished deck
         minAccuracy: 50,                                 // below this a run pays nothing
         cleanWin: 85                                     // a first win on a key set, Medium or longer
     },
@@ -96,8 +101,8 @@ KC.economy = {
         const T = this.TABLE, acc = T.accuracy[0][1];
         if (id === "DEV-SHORTCUT-TEST") return "none";
         if (this.STANDARD.includes(id)) return `${T.standard.finish} to ${T.standard.finish + acc + T.speed[2] + T.personalBest} Data Blocks`;
-        if (id === "D01-COMMS") return `${T.talk.first} Data Blocks for each first talk, and ${T.boss.finish} or more for beating Lieutenant Deiter`;
-        if (this.BOSS_IDS.includes(id)) return `${T.boss.finish} or more Data Blocks, and ${T.boss.firstWin} extra for the first win`;
+        if (id === "D01-COMMS") return `${T.talk.first} Data Blocks for each first talk, and ${T.boss.finish} or more store vouchers for beating Lieutenant Deiter`;
+        if (this.BOSS_IDS.includes(id)) return `${T.boss.finish} or more store vouchers, and ${T.boss.firstWin} extra for the first win`;
         const extra = `, and ${T.special.firstWin} extra for each first win`;
         if (id !== "D00-MISSION-LAUNCH" && KC.gates.runIsOld({ id })) return `5 to 10 Data Blocks${extra}`;
         return `${T.special.finish} to ${T.special.finish + acc + T.personalBest} Data Blocks${extra}`;
@@ -130,7 +135,7 @@ KC.economy = {
         run = this._up(run);
         if (kind !== "boss" && KC.gates.runIsOld(info)) {
             run = Math.max(T.oldDeckMin, Math.round(run * T.oldDeck / T.ROUND) * T.ROUND);
-            parts.push("a quarter of that, because it is from an earlier deck");
+            parts.push("a quarter of that, because it is from a finished deck");
         }
         let blocks = run;
         const first = this._firstKeySetWin(info, acc) || info.firstClear;
@@ -171,12 +176,15 @@ KC.economy = {
         if (typeof wpm === "number") wpm = Math.max(0, Math.floor(wpm));
 
         const out = (finished && !info.noPay) ? this._payout(info, keys, acc, wpm) : { blocks: 0, parts: [], best: false };
-        const blocks = out.blocks, parts = out.parts, personalBest = out.best;
-        let extra = "";
+        const boss = this._kind(info) === "boss";              // v3.196.0: bosses pay store vouchers
+        const blocks = boss ? 0 : out.blocks, vouchers = boss ? out.blocks : 0, parts = out.parts, personalBest = out.best;
+        let extra = "", numbers = "";
 
         if (p) {
             if (!p.wallet) p.wallet = { data_blocks: 0 };
             p.wallet.data_blocks = (p.wallet.data_blocks || 0) + blocks;
+            p.wallet.vouchers = (p.wallet.vouchers || 0) + vouchers;
+            numbers = KC.gates.noteNumbers(info, result, keys, acc);   // before the log: it may count older runs from it
             if (finished) {
                 p.finished_counts = p.finished_counts || {};
                 const k = this._countKey(info.id, info.level);
@@ -188,7 +196,7 @@ KC.economy = {
             c.errors += errors;
             c.runs += 1;
             if (result === "left") c.runs_left += 1;
-            this._log(p, info, { result, keys: typed, errors, acc, wpm, secs, blocks });
+            this._log(p, info, { result, keys: typed, errors, acc, wpm, secs, blocks, vouchers });
             if (KC.fanfare) KC.fanfare.consider(info, result, acc);   // v3.162.0
             extra = KC.store.noteRun(info, finished, acc, personalBest);   // v3.182.0: store favors, titles and ship sounds
             if (KC.core && KC.core.saveProgress) KC.core.saveProgress();
@@ -196,10 +204,12 @@ KC.economy = {
 
         let line;
         if (info.noPay) line = "";
+        else if (vouchers > 0) line = `Earned ${vouchers} store vouchers: ${parts.join(", ")}.`;
+        else if (boss) line = "No store vouchers this time. Beat the boss to earn them.";
         else if (blocks > 0) line = `Earned ${blocks} Data Blocks: ${parts.join(", ")}.`;
         else line = `No Data Blocks this time. ${out.why || "Finish a run to earn them."}`;
-        if (line) line += extra;
-        return { blocks: blocks, line: line, parts: parts, accuracy: acc, wpm: wpm, personalBest: personalBest };
+        if (line) line += extra + (numbers ? ` ${numbers}` : "");
+        return { blocks: blocks, vouchers: vouchers, numbers: numbers, line: line, parts: parts, accuracy: acc, wpm: wpm, personalBest: personalBest };
     },
 
     // Lifetime totals; a profile from before v3.155.0 starts from its session log.
@@ -266,7 +276,7 @@ KC.economy = {
             missed: missed,
             result: r.result,
             len: KC.gates._kind(info.id) ? this._lengthMode(info) : null,
-            blocks: r.blocks
+            blocks: r.blocks, vouchers: r.vouchers || undefined
         });
         if (p.session_log.length > this.LOG_MAX) p.session_log.splice(0, p.session_log.length - this.LOG_MAX);
     },
@@ -284,5 +294,11 @@ KC.economy = {
     balance: function() {
         const p = KC.state.profile;
         return (p && p.wallet && p.wallet.data_blocks) || 0;
-    }
+    },
+    vouchers: function() {
+        const p = KC.state.profile;
+        return (p && p.wallet && p.wallet.vouchers) || 0;
+    },
+    // The end of a boss's results line.
+    voucherNote: function() { return `. You have ${this.vouchers()} to spend in the stores`; }
 };

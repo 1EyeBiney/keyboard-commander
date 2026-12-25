@@ -1,4 +1,4 @@
-/* kc_tips.js - v3.179.0
+/* kc_tips.js - v3.196.0
  *
  * Helpful tips on the deck hubs (Brian, 2026-12-22), after a tester played on
  * without knowing that 500 Data Blocks open the boss and the boss opens the
@@ -60,6 +60,20 @@ GAME_DATA.tips = {
     store: { who: "Amelia", lines: [
         "You have some spare Data Blocks, cadet, and there's a store on this deck. It sells very silly things. Look for it on the deck menu, just above Data Cache.",
         "Every deck has its own store, cadet. Buy all four things in one, and you earn a title. The store is on the deck menu, just above Data Cache."] },
+    // v3.196.0 (Brian): store vouchers, each store's own invitation, and the number row.
+    voucher: { who: "Amelia", lines: [
+        "You won store vouchers for beating that boss, cadet. They only work in the stores, so they never cost you a boss. Every deck has a store, just above Data Cache. Go and buy something silly. You've earned it.",
+        "You still have store vouchers, cadet, and they're no good for anything but shopping. Want more? Beat a boss again. It pays every time."] },
+    shop: { whos: ["Belle", "Jerry", "V-Ger", "Didja", "Snippy", "Amelia"], lines: [
+        "Hey there, sugar. The Second Hand Store is open, and nobody's been in all day. Come and see what I saved from the chute.",
+        "You! Yes, you! The Jazz Hands Emporium is open, and everything in it is about me. No free samples. That's showbiz!",
+        "Spare Parts and Inner Peace is open. Please come in quietly. The stock startles.",
+        "The Rebootique is open! No appointment needed. Buy one thing, and call me in ze morning.",
+        "The gift shop is open, Cadet. Bring vouchers. I also accept gratitude, but it isn't worth anything.",
+        "The Final Sale is open, cadet! Everything must go. Do pop in before the Captain finds out."] },
+    numbers: { who: "Amelia", lines: [
+        "There's one extra thing on this deck, cadet. V-Ger won't open the Core until you've practiced the number row. Choose the number row in any mission that has it. The Deck status row keeps count.",
+        "Don't forget your numbers, cadet. The Core is nearly all numbers, and V-Ger is counting. Launch Codes, on the number row, is a good place to start."] },
     ck: { who: "Snippy", lines: [
         "You could call Commander Keyboard, you know. He tells you what's left to do on this deck. He also complains the whole time, but that part is free.",
         "Commander Keyboard's phone hasn't rung all day. Choose Call Commander Keyboard on the deck menu. He'll tell you what to do next, and pretend he hates it."] }
@@ -98,7 +112,7 @@ KC.tips = {
         return t;
     },
     // Things the player did that make a tip pointless.
-    sawPrice: function(d) { if (KC.state.profile && KC.gates.short(d) === 0) this.notes().priced[d] = true; },
+    sawPrice: function(d) { if (KC.state.profile && KC.gates.ready(d)) this.notes().priced[d] = true; },
     sawCrew: function() { if (KC.state.profile) this.notes().crew_seen = true; },
     sawEcho: function() { if (KC.state.profile) { this.notes().echo = true; KC.core.saveProgress(); } },
 
@@ -119,18 +133,23 @@ KC.tips = {
         { id: "goal", once: true, when: (T, d) => KC.gates.forSale(d) && d === KC.gates.highest() && KC.gates.short(d) > 0 },
         { id: "bridge", when: (T, d) => d === 5 && !KC.hub.bossOpen(5) },
         { id: "lift", when: (T, d, t) => d < 5 && KC.hub.bossBeaten(d) && d === KC.gates.highest() && t.wait >= T.LIFT_VISITS },
-        { id: "nudge", when: (T, d, t) => KC.gates.forSale(d) && KC.economy.balance() >= T.NUDGE_AT && !t.priced[d] && (T._had(t, "ready", d) || T._spent(t, "ready")) },
-        { id: "ready", once: true, when: (T, d, t) => KC.gates.forSale(d) && KC.gates.short(d) === 0 && !t.priced[d] },
+        { id: "nudge", when: (T, d, t) => KC.gates.forSale(d) && KC.gates.ready(d) && KC.economy.balance() >= T.NUDGE_AT && !t.priced[d] && (T._had(t, "ready", d) || T._spent(t, "ready")) },
+        { id: "ready", once: true, when: (T, d, t) => KC.gates.forSale(d) && KC.gates.ready(d) && !t.priced[d] },
+        { id: "numbers", when: (T, d) => KC.gates.numbersLeft(d) > 0 },
         { id: "lost", when: (T, d, t) => KC.hub.bossOpen(d) && !KC.hub.bossBeaten(d) && T._tries(d) - (t.lost && t.lost.deck === d ? t.lost.tries : 0) >= T.LOST },
         { id: "keys", when: (T, d, t) => d === 0 && !KC.state.profile.met_belle && !t.echo && T._weak() },
+        { id: "voucher", when: (T, d) => KC.economy.vouchers() >= KC.economy.TABLE.STORE_PRICES[0] && !KC.store.data().used && !KC.store.allSets() },
         // From half to four fifths of the price: later than that, "halfway" is old news.
         { id: "half", once: true, when: (T, d) => KC.gates.forSale(d) && KC.economy.balance() >= KC.gates.price() / 2 && KC.economy.balance() <= KC.gates.price() * 0.8 },
         { id: "crew", when: (T, d, t) => !t.crew_seen && KC.crew.open().length > t.crew },
         { id: "store", when: (T, d) => !KC.gates.forSale(d) && KC.economy.balance() >= KC.economy.TABLE.STORE_PRICES[0] && !Object.keys(KC.store.data().seen).length },
+        // Each shopkeeper calls once, if the player has never been in and can buy something.
+        { id: "shop", once: true, max: 6, when: (T, d) => !KC.store.data().seen[d] && !KC.store.complete(d)
+            && KC.economy.vouchers() + (KC.gates.forSale(d) ? 0 : KC.economy.balance()) >= KC.economy.TABLE.STORE_PRICES[0] },
         { id: "ck", when: (T, d) => !KC.state.profile.ck_calls && T._runs() >= T.CK_RUNS }
     ],
     _had: function(t, id, d) { return (t.decks[id] || []).includes(d); },
-    _spent: function(t, id) { return (t.played[id] || 0) >= this.MAX; },
+    _spent: function(t, id) { return (t.played[id] || 0) >= ((this.RULES.find(r => r.id === id) || {}).max || this.MAX); },
 
     // The tip for this visit, or null.
     pick: function(d) {
@@ -145,6 +164,7 @@ KC.tips = {
 
     // What is said: [{ clip, text }].
     parts: function(id, d, turn) {
+        if (id === "shop") return [{ clip: `tip_shop_d${d}`, text: GAME_DATA.tips.shop.lines[d] }];
         const out = [{ clip: `tip_${id}${turn + 1}`, text: GAME_DATA.tips[id].lines[turn] }];
         if (id === "lost") out.push({ clip: `tip_lost_d${d}`, text: GAME_DATA.tips.lost_deck.lines[d] });
         return out;
@@ -180,7 +200,7 @@ KC.tips = {
             t.deck = d;
             if (id === "lost") t.lost = { deck: d, tries: this._tries(d) };
             if (id === "crew") t.crew = KC.crew.open().length;
-            this._play(GAME_DATA.tips[id].who, this.parts(id, d, turn), d);
+            this._play(id === "shop" ? KC.store.who(GAME_DATA.tips.shop.whos[d]) : GAME_DATA.tips[id].who, this.parts(id, d, turn), d);
         }
         KC.core.saveProgress();
         return !!id;
@@ -226,14 +246,15 @@ KC.tips = {
 };
 
 // The recordings (audio/tips): clip id -> { who, text }.
+KC.tips.UNRECORDED = /^tip_(voucher|shop|numbers)/;            // the screen reader reads these until they are recorded
 KC.tips.clipTexts = function() {
     const out = {};
     Object.keys(GAME_DATA.tips).forEach(id => GAME_DATA.tips[id].lines.forEach((text, i) => {
-        out[id === "lost_deck" ? `tip_lost_d${i}` : `tip_${id}${i + 1}`] = { who: GAME_DATA.tips[id].who, text: text };
+        out[id === "lost_deck" ? `tip_lost_d${i}` : id === "shop" ? `tip_shop_d${i}` : `tip_${id}${i + 1}`] = { who: GAME_DATA.tips[id].who || GAME_DATA.tips[id].whos[i], text: text };
     }));
     return out;
 };
 (function() {
     const bank = GAME_DATA.audio_bank = GAME_DATA.audio_bank || {};
-    Object.keys(KC.tips.clipTexts()).concat(GAME_DATA.lift_open.lines.map((t, d) => `tip_open_d${d}`)).forEach(id => { bank[id] = `audio/tips/${id}.mp3?v=1`; });
+    Object.keys(KC.tips.clipTexts()).filter(id => !KC.tips.UNRECORDED.test(id)).concat(GAME_DATA.lift_open.lines.map((t, d) => `tip_open_d${d}`)).forEach(id => { bank[id] = `audio/tips/${id}.mp3?v=1`; });
 })();

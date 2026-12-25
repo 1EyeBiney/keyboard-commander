@@ -1,5 +1,7 @@
 # Release plan: gates, pay and Call Commander Keyboard (draft 1)
 
+**Changed 25 December 2026 (v3.196.0, Brian):** bosses pay store vouchers, a deck's keys pay a quarter as soon as its boss is beaten, and The Core also needs 150 correct number row keys. Where this file differs, the game is right.
+
 Approved by Brian on 19 December 2026 and built in v3.169.0. Two details were settled while building: Launch Codes also pays by its Length row (a Sequence chain of 7 or more counts as a full run), and the test profiles are paid by the deck they stand on.
 
 This replaces the unlock and payout parts of progression_and_currency_plan.md. The goal is that Brian can make a new profile and play the game from the start, the way a player will at release.

@@ -747,7 +747,7 @@ KC.mission.incinerator = {
             durationMs: Date.now() - this.startTime, result: "cleared", firstClear: firstTime,
             missed: this.missMap
         });
-        const blocks = pay.blocks;
+        const blocks = pay.vouchers;
         this._recordWin();
         if (KC.hub && KC.hub.showVictory) KC.hub.showVictory("incinerator");   // v3.145.0 victory picture
 
@@ -763,14 +763,14 @@ KC.mission.incinerator = {
             `Peak heat: ${Math.round(this.peakHeat)}%`,
             `Time: ${time}`,
             firstTime ? "Access Card: earned" : "Access Card: already yours",
-            `Earned ${blocks} Data Blocks${hard.tail}`
+            `Earned ${blocks} store vouchers${hard.tail}${KC.economy.voucherNote()}`
         ];
         this.resultLines.push(KC.RESULTS_EXIT_LINE);   // v3.94.0: the last review line is the exit instruction
         this.resultIndex = 0;
         this._renderResults();
         const meltText = melts === 0 ? "with no meltdowns" : `with ${melts} ${melts === 1 ? "meltdown" : "meltdowns"}`;
         const card = firstTime ? "You earned the Access Card and" : "You earned";
-        this._say(`The Incinerator is cool, ${meltText}. Accuracy ${acc} percent. ${card} ${blocks} Data Blocks${hard.tail}. Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`);
+        this._say(`The Incinerator is cool, ${meltText}. Accuracy ${acc} percent. ${card} ${blocks} store vouchers${hard.tail}. Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`);
     },
 
     _renderResults: function() {

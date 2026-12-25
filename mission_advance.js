@@ -800,7 +800,7 @@ KC.mission.advance = Object.assign(Object.create(KC.mission.virus), {
         const blocks = KC.economy.pay({
             id: this.id, name: "The Armada's Advance Guard", level: hard.names.length ? hard.names.join(" + ") : undefined, bonus: hard.extra, bonusLabel: hard.text, keys: this.keys, errors: this.errors,
             durationMs: ms, result: "cleared", firstClear: firstTime
-        }).blocks;
+        }).vouchers;
         this._recordWin();
         if (KC.hub && KC.hub.showVictory) KC.hub.showVictory("advance_guard");
 
@@ -817,14 +817,14 @@ KC.mission.advance = Object.assign(Object.create(KC.mission.virus), {
             `Symbols missed most: ${worst.length ? worst.join(", ") : "none"}`,
             `Time: ${mins} ${mins === 1 ? "minute" : "minutes"} ${rest} ${rest === 1 ? "second" : "seconds"}`,
             firstTime ? "Bridge Pass: earned" : "Bridge Pass: already yours",
-            `Earned ${blocks} Data Blocks${hard.tail}`,
+            `Earned ${blocks} store vouchers${hard.tail}${KC.economy.voucherNote()}`,
             KC.RESULTS_EXIT_LINE
         ];
         this.resultIndex = 0;
         this._renderResults();
         const bText = b === 0 ? "with no restarts" : `with ${b} ${b === 1 ? "restart" : "restarts"}`;
         const prize = firstTime ? "You earned the Bridge Pass and" : "You earned";
-        this._say(`The Advance Guard is on the run, ${bText}. Accuracy ${acc} percent. ${prize} ${blocks} Data Blocks${hard.tail}. Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`);
+        this._say(`The Advance Guard is on the run, ${bText}. Accuracy ${acc} percent. ${prize} ${blocks} store vouchers${hard.tail}. Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`);
     },
 
     // mission_records["D04-ADVANCE"] = { talked: {orders}, bridge_pass, tries,

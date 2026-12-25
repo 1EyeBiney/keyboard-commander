@@ -441,7 +441,7 @@ KC.hub = {
         { label: "Arcade", type: "arcade", desc: "Every special mission and boss you have opened so far, in one place. It fills up as you climb the ship." },
         { label: "Archive", type: "archive", desc: "Meet the crew in the Crew files, replay story scenes and briefings, and review your recent missions and keyboard zones." },
         { label: "Store", type: "store", desc: "" },          // v3.182.0: named and counted by KC.store.row
-        { label: "Data Cache", type: "cache", desc: "Your Data Blocks, your collection, the prizes you won from bosses, and your titles." },
+        { label: "Data Cache", type: "cache", desc: "Your Data Blocks and store vouchers, your collection, the prizes you won from bosses, and your titles." },
         { label: "Sound and Sight Settings", type: "settings", desc: "Adjust themes, text size and ambient music, and turn helpful tips on or off." },
         { label: "Send feedback", type: "feedback", desc: "Tell us about a problem or an idea. Control Shift F does the same from anywhere in the game, even during a mission." },   // v3.185.0
         { label: "Stay Out", type: "stay_out", desc: "For authorized personnel only. Opens the Dev Console with a verbal warning." },
@@ -496,6 +496,8 @@ KC.hub = {
         }
         if (G.forSale(d)) {
             const have = KC.economy.balance(), short = G.short(d);
+            // v3.196.0: The Core also needs number row keys.
+            if (G.numbersLeft(d)) return row(`${have} of ${G.price()} Data Blocks, ${G.numbersDone()} number row keys`, `${boss} needs both. Choose the number row in any mission that has it. Beat the boss to open ${up}.`);
             if (short) return row(`${have} of ${G.price()} Data Blocks`, `Earn ${short} more to unlock ${boss}. Beat the boss to open ${up}.`);
             return row(`${boss} is ready to unlock`, `You have ${have} Data Blocks, and it costs ${G.price()}. Beat the boss to open ${up}.`);
         }
@@ -550,7 +552,7 @@ KC.hub = {
     },
     bossLockText: function(deckID) {
         if (deckID === 5) return "Locked. To open it, pass Typing Certification at 25 words per minute and 85 percent accuracy, on Level 2 or Level 3";
-        return `Locked. It costs ${KC.gates.price()} Data Blocks, once. Press Enter to see what you have`;
+        return `Locked. It costs ${KC.gates.price()} Data Blocks, once${KC.gates.numbersLeft(deckID) ? `, and needs ${KC.economy.TABLE.NUMBER_KEYS} correct number row keys` : ""}. Press Enter to see what you have`;
     },
 
     // v3.118.0: open a mission row from a deck hub or the Arcade. Returns
@@ -1537,7 +1539,7 @@ KC.hub = {
         if (KC.bossOptions.find("core", row)) return KC.bossOptions.rowText("core", row, spoken);   // v3.151.1
         if (row === "pace") {
             const c = KC.mission.core, p = c.PACES[c.savedPace()];
-            return `Number pace: ${p.name}${spoken ? (c.savedPace() === "quick" ? ", 2 of 2" : ", 1 of 2") : ""}, ${p.bonus ? `plus ${p.bonus} Data Blocks for a win. Short` : "no extra Data Blocks. Long"} pauses in the codes. Left and Right change it`;
+            return `Number pace: ${p.name}${spoken ? (c.savedPace() === "quick" ? ", 2 of 2" : ", 1 of 2") : ""}, ${p.bonus ? `plus ${p.bonus} store vouchers for a win. Short` : "no extra vouchers. Long"} pauses in the codes. Left and Right change it`;
         }
         if (row === "talk") return `Talk to V-Ger: ${this.coreTalked() ? "talked" : "not talked yet"}`;
         if (row === "boss") {
@@ -2026,19 +2028,21 @@ KC.hub = {
         const T = KC.economy.TABLE, d = this.currentDeckID();
         const lines = [
             `Data Blocks: ${bal}.`,
-            `What they are for: every deck has a boss guarding the elevator. Each boss costs ${T.BOSS_PRICE} Data Blocks, once, and then it stays open.`,
+            `What Data Blocks are for: every deck has a boss guarding the elevator. Each boss costs ${T.BOSS_PRICE} Data Blocks, once, and then it stays open.`,
+            `Store vouchers: ${KC.economy.vouchers()}. You win them by beating a boss, and again each time you beat it. They only work in the stores, where one voucher is worth one Data Block.`,
             "The Final Exam on the Bridge is not for sale. Pass Commander Keyboard's typing test.",
             `The everyday training, System Override, Keyboard Commander and Data Dump: ${T.standard.finish} for finishing, and 5, 10 or 15 more for accuracy of 90, 95 or 100 percent.`,
             "Speed pays 5, 10 or 15 more. In Keyboard Commander, win the race at Veteran, Elite or Commander. In Data Dump, last to the end at Hard, Elite or Commander. In System Override, be quick on every key.",
             "Length matters there too. Short pays half, Medium pays in full, and Long pays one and a half times.",
             `Special missions: ${T.special.finish} for finishing, 5, 10 or 15 more for accuracy, and ${T.special.firstWin} more for your first win on each level.`,
-            `Your first talk with each crew member pays ${T.talk.first}. A boss pays ${T.boss.finish} or more each time you beat it, and ${T.boss.firstWin} extra the first time.`,
+            `Your first talk with each crew member pays ${T.talk.first}. A boss pays store vouchers instead: ${T.boss.finish} or more each time you beat it, and ${T.boss.firstWin} extra the first time.`,
             `A new personal best pays ${T.personalBest} more.`,
-            "Keys and special missions from a deck below the highest one you have reached pay a quarter. First wins always pay in full.",
+            "Once you beat a deck's boss, that deck's keys and special missions pay a quarter. First wins always pay in full.",
             "To be paid, finish the run with at least half of the keys right. Nothing is ever taken away.",
-            `Spare Data Blocks buy silly things at the store on each deck, for ${T.STORE_PRICES[0]} to ${T.STORE_PRICES[3]}. The four things in a store make a set, and a set earns a title.`
+            `The store on each deck sells silly things, for ${T.STORE_PRICES[0]} to ${T.STORE_PRICES[3]}. It takes your vouchers first, and then Data Blocks. The four things in a store make a set, and a set earns a title.`
         ];
-        if (KC.gates.forSale(d)) lines.splice(1, 0, KC.gates.short(d) ? `You need ${KC.gates.short(d)} more to open ${KC.gates.bossName(d)}.` : `That is enough to open ${KC.gates.bossName(d)}.`);
+        if (KC.gates.numbersLeft(d)) lines.splice(1, 0, KC.gates.numbersText());
+        if (KC.gates.forSale(d)) lines.splice(1, 0, KC.gates.short(d) ? `You need ${KC.gates.short(d)} more to open ${KC.gates.bossName(d)}.` : `You have the ${T.BOSS_PRICE} that ${KC.gates.bossName(d)} costs.`);
         KC.store.openCache(lines);                            // v3.182.0: four tabs, Balance first
     },
 
@@ -2068,6 +2072,7 @@ KC.hub = {
         else {
             const short = KC.gates.short(deckID);
             lines.push(`${boss} costs ${KC.gates.price()} Data Blocks. You have ${KC.economy.balance()}${short ? `, so you need ${short} more` : ", and that is enough"}.`);
+            if (KC.gates.numbersLeft(deckID)) lines.push(KC.gates.numbersText());
         }
         if (deckID === 0 && open) lines.push(`Talk to Snippy about the Incinerator: ${yes(talked("D00-INCINERATOR").snippy)}.`);
         if (deckID === 1) lines.push(`Talk to Junie in Crew Comms: ${yes(talked("D01-COMMS").junie)}. Talk to Jerry: ${yes(talked("D01-COMMS").jerry)}.`);
@@ -2080,6 +2085,7 @@ KC.hub = {
         }
         if (deckID < 5) lines.push(KC.gates.deckOpen(deckID + 1) ? `The elevator to the ${this.deckSpokenName(deckID + 1)} is open.` : `Beat ${boss} to open the elevator to the ${this.deckSpokenName(deckID + 1)}.`);
         else lines.push(beaten || this.bossDev() ? "The Bridge stations are open, in the Arcade." : "Beat The Final Exam to open the Bridge stations, in the Arcade.");
+        lines.push(`The store, ${KC.store.spoken(deckID)}: ${KC.store.count(deckID)} of ${GAME_DATA.stores[deckID].items.length} bought. You have ${KC.economy.vouchers()} store vouchers.`);
         return lines;
     },
 

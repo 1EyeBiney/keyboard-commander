@@ -1410,9 +1410,9 @@ KC.mission.comms = {
                     `Strikes: ${this.strikes} of ${this.maxStrikes()}`,
                     `First try: ${this.firstTry} of ${this.asked}`,
                     "Security Badge: earned",
-                    `Earned ${blocks} Data Blocks${hard.tail}`
+                    `Earned ${blocks} store vouchers${hard.tail}${KC.economy.voucherNote()}`
                 ];
-                summary = `You passed Deiter's Deductions with ${this.strikes} of ${this.maxStrikes()} strikes. You earned the Security Badge and ${blocks} Data Blocks${hard.tail}.`;
+                summary = `You passed Deiter's Deductions with ${this.strikes} of ${this.maxStrikes()} strikes. You earned the Security Badge and ${blocks} store vouchers${hard.tail}.`;
             } else {
                 this.resultLines = [
                     "Deiter's Deductions: thrown out",
@@ -1492,7 +1492,7 @@ KC.mission.comms = {
             firstClear: finished && firstTime
         });
         this.payLine = pay.line;
-        return pay.blocks;
+        return boss ? pay.vouchers : pay.blocks;
     },
 
     // v3.65.0: a conversation may keep its record under another mission's id.

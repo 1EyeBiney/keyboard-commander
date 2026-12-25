@@ -1,4 +1,4 @@
-/* kc_store.js - v3.182.0
+/* kc_store.js - v3.196.0
  *
  * Deck stores (Brian, 2026-12-23; docs/story/deck_stores_plan.md). One store on
  * each deck, four silly items in each. Three are keepsakes; the fourth is a
@@ -6,7 +6,11 @@
  * make a set: a title, a badge jingle and a comic scene. Nothing here makes
  * typing easier or pays more.
  *
- *   - Prices are in KC.economy.TABLE.STORE_PRICES.
+ *   - Prices are in KC.economy.TABLE.STORE_PRICES. A store takes vouchers first
+ *     (won from bosses), then Data Blocks (v3.196.0).
+ *   - v3.196.0 (Brian): an item's sound and picture come with buying it. Before
+ *     that there is only its name, price and description, and a store the player
+ *     has not been inside does not say what it sells.
  *   - The fourth item waits for the deck's boss, then one clean run on that
  *     deck's keys (noteRun, called from KC.economy.pay).
  *   - test1 owns everything; BRIAN pays, but skips the wait for the fourth item.
@@ -220,8 +224,15 @@ KC.store = {
     row: function(d) {
         const n = this.count(d), s = GAME_DATA.stores[d];
         return { label: `${this.spoken(d)}, ${n} of ${s.items.length} bought`, type: "store", image: this.image(`store_${d}`),
-            desc: `${s.about} Spend spare Data Blocks here on things that do nothing useful.` };
+            desc: `${s.about} ${n < s.items.length && KC.economy.vouchers() > 0 ? `You have ${KC.economy.vouchers()} store vouchers to spend.` : "Spend store vouchers, or spare Data Blocks, here on things that do nothing useful."}` };
     },
+
+    // What the player can spend here: vouchers first, then Data Blocks.
+    purse: function() {
+        const v = KC.economy.vouchers(), b = KC.economy.balance();
+        return v ? `${v} store ${v === 1 ? "voucher" : "vouchers"} and ${b} Data Blocks` : `${b} Data Blocks`;
+    },
+    split: function(cost) { const v = Math.min(cost, KC.economy.vouchers()); return { v: v, b: cost - v }; },
 
     /* --- Titles --- */
 
@@ -359,8 +370,8 @@ KC.store = {
         this.data().seen[d] = true;
         KC.core.saveProgress();
         this.draw();
-        const keys = "Up and Down choose an item. Space plays its sound. D describes it. Enter buys it. Escape goes back.";
-        const text = `${this.spoken(d)}. You have ${KC.economy.balance()} Data Blocks. ${this.rowText()} ${keys}`;
+        const keys = "Up and Down choose an item. D describes it. Enter buys it, and then you get its sound and its picture. Space plays an item you own. Escape goes back.";
+        const text = `${this.spoken(d)}. You have ${this.purse()}. ${this.rowText()} ${keys}`;
         if (this.welcomed[d]) { KC.core.announce(text); return; }
         this.welcomed[d] = true;
         this.pendingEntry = text;
@@ -369,7 +380,7 @@ KC.store = {
     state: function(i) {
         const it = GAME_DATA.stores[this.d].items[i];
         if (this.owned(it.id)) return "yours";
-        return this.onSale(this.d, i) ? `${this.price(i)} Data Blocks` : `${this.price(i)} Data Blocks, not on sale yet`;
+        return this.onSale(this.d, i) ? `price ${this.price(i)}` : `price ${this.price(i)}, not on sale yet`;
     },
     rowText: function() {
         const items = GAME_DATA.stores[this.d].items, it = items[this.index];
@@ -379,8 +390,8 @@ KC.store = {
         const s = GAME_DATA.stores[this.d], it = s.items[this.index];
         const rows = s.items.map((x, i) => `${i === this.index ? "> " : "  "}${x.name}: ${this.state(i)}`).join("\n");
         const about = it.ship ? `${it.desc}\nShip sound: ${it.ship}.` : it.desc;
-        this.show(`${s.name.toUpperCase()}\nYou have ${KC.economy.balance()} Data Blocks. Shopkeeper: ${this.who(s.keeper)}.\n\n${rows}\n\n${note || about}\n\n[Up/Down: Choose | Space: Hear it | D: Describe it | Enter: Buy | Esc: Back]`);
-        KC.hub.showHubImage(null, null, this.image(it.id) || this.image(`store_${this.d}`) || KC.hub.DECK_IMAGES[this.d]);
+        this.show(`${s.name.toUpperCase()}\nYou have ${this.purse()}. Shopkeeper: ${this.who(s.keeper)}.\n\n${rows}\n\n${note || about}\n\n[Up/Down: Choose | D: Describe it | Enter: Buy | Space: Hear it, once it is yours | Esc: Back]`);
+        KC.hub.showHubImage(null, null, (this.owned(it.id) && this.image(it.id)) || this.image(`store_${this.d}`) || KC.hub.DECK_IMAGES[this.d]);
     },
     describe: function(it) {
         const text = `${it.desc}${it.ship ? ` Ship sound: ${it.ship}.` : ""}`;
@@ -390,8 +401,10 @@ KC.store = {
 
     // What a purchase does to the next boss.
     leaves: function(cost) {
-        const left = KC.economy.balance() - cost, boss = KC.gates.price(), d = KC.gates.highest();
-        const say = `This costs ${cost} and leaves you ${left}.`;
+        const pay = this.split(cost), left = KC.economy.balance() - pay.b, boss = KC.gates.price(), d = KC.gates.highest();
+        const vLeft = KC.economy.vouchers() - pay.v;
+        if (!pay.b) return `This costs ${cost} vouchers and leaves you ${vLeft}. Your Data Blocks stay as they are.`;
+        const say = pay.v ? `This costs ${pay.v} vouchers and ${pay.b} Data Blocks, and leaves you ${left} Data Blocks.` : `This costs ${cost} Data Blocks and leaves you ${left}.`;
         if (KC.hub.bossDev() || d >= 5 || left >= boss) return say;
         if (KC.gates.forSale(d)) return `${say} You would then be ${boss - left} short of ${KC.gates.bossName(d)}.`;
         return d < 4 ? `${say} The next deck's boss costs ${boss}, so you would need ${boss - left} more.` : say;
@@ -406,26 +419,29 @@ KC.store = {
             this.play([this.shopLine(d, "favor")], this.favorLeft(d));
             return;
         }
-        const short = cost - KC.economy.balance();
+        const short = cost - KC.economy.balance() - KC.economy.vouchers();
         if (short > 0) {
             KC.audio.playSound('error');
-            const text = `${it.name} costs ${cost}. You need ${short} more Data Blocks.`;
+            const text = `${it.name} costs ${cost}. You have ${this.purse()}, so you need ${short} more. Beat a boss again for more vouchers.`;
             this.draw(text);
             this.play([this.shopLine(d, "short")], text);
             return;
         }
         if (!this.armed) {
             this.armed = true;
-            const text = `Buy ${it.name}? ${this.leaves(cost)} Press Enter again to buy it, or Escape to keep your Data Blocks.`;
+            const text = `Buy ${it.name}? ${this.leaves(cost)} Press Enter again to buy it, or Escape to keep them.`;
             this.draw(text);
             KC.core.announce(text);
             return;
         }
         this.armed = false;
         const p = KC.state.profile, data = this.data();
-        p.wallet.data_blocks = KC.economy.balance() - cost;
+        const pay = this.split(cost);
+        p.wallet.vouchers = KC.economy.vouchers() - pay.v;
+        p.wallet.data_blocks = KC.economy.balance() - pay.b;
+        if (pay.v) data.used = true;                          // no more tips about vouchers
         data.owned[it.id] = true;
-        const bought = `${it.name} is yours. You have ${p.wallet.data_blocks} Data Blocks left.${it.ship ? ` You will now hear ${it.ship}. The Collection in your Data Cache can turn it off.` : ""}`;
+        const bought = `${it.name} is yours. You have ${this.purse()} left.${it.ship ? ` You will now hear ${it.ship}. The Collection in your Data Cache can turn it off.` : ""}`;
         KC.audio.playSound('success');
         if (!this.complete(d)) {
             KC.core.saveProgress();
@@ -461,7 +477,7 @@ KC.store = {
         this.tab = 0;
         this.row0 = 0;
         this.drawCache();
-        KC.core.announce(`Data Cache. You have ${KC.economy.balance()} Data Blocks. Left and Right move between four tabs: Balance, Collection, Boss prizes and Titles. Up and Down read each tab. Escape returns to the deck hub.`);
+        KC.core.announce(`Data Cache. You have ${this.purse()}. Left and Right move between four tabs: Balance, Collection, Boss prizes and Titles. Up and Down read each tab. Escape returns to the deck hub.`);
     },
     // The rows of a tab: { text, key }.
     rows: function() {
@@ -470,10 +486,14 @@ KC.store = {
             const out = [];
             GAME_DATA.stores.forEach((s, d) => {
                 const done = this.complete(d);
+                if (!this.data().seen[d] && !this.count(d)) {
+                    out.push({ deck: d, text: `${this.spoken(d)}, on the ${KC.hub.deckSpokenName(d)}. Go inside to find out what it sells.` });
+                    return;
+                }
                 out.push({ deck: d, text: `${this.spoken(d)}, ${this.count(d)} of ${s.items.length}. ${done ? `Enter plays the scene, ${s.scene}.` : "Buy all four for a title and a scene."}` });
                 s.items.forEach((it, i) => {
                     const mine = this.owned(it.id), on = !this.data().off[it.id];
-                    out.push({ deck: d, item: it, mine, text: mine ? `${it.name}${it.ship ? `, ship sound, ${on ? "on" : "off"}` : ""}.` : `${it.name}, not bought. ${this.price(i)} Data Blocks at ${this.spoken(d)}, on the ${KC.hub.deckSpokenName(d)}.` });
+                    out.push({ deck: d, item: it, mine, text: mine ? `${it.name}${it.ship ? `, ship sound, ${on ? "on" : "off"}` : ""}.` : `${it.name}, not bought. Price ${this.price(i)}, at ${this.spoken(d)}, on the ${KC.hub.deckSpokenName(d)}.` });
                 });
             });
             out.push({ all: true, text: this.allSets() ? `All six sets. Enter plays the scene, ${GAME_DATA.store_finale.scene}.` : `All six sets, ${GAME_DATA.stores.filter((s, d) => this.complete(d)).length} of 6 complete.` });
@@ -496,7 +516,7 @@ KC.store = {
         const body = shown.map(r => (r === cur ? "> " : "  ") + r.text).join("\n");
         const thing = cur.mine ? cur.item || cur.prize : null;
         this.show(`DATA CACHE: ${this.TABS[this.tab].toUpperCase()}, TAB ${this.tab + 1} OF 4\n\n${body}\n${note || thing ? `\n${note || thing.desc}\n` : ""}\n[Left/Right: Tabs | ${this.KEYS[this.tab]} | Esc: Back to the deck hub]`);
-        KC.hub.showHubImage(null, null, cur.song && this.allSets() ? "art/store/web/song_stage.jpg" : cur.prize ? (cur.mine ? cur.prize.image : null) : cur.item && this.image(cur.item.id) || (cur.deck !== undefined && this.image(`store_${cur.deck}`)) || "art/rows/web/03_row_data_cache.jpg");
+        KC.hub.showHubImage(null, null, cur.song && this.allSets() ? "art/store/web/song_stage.jpg" : cur.prize ? (cur.mine ? cur.prize.image : null) : cur.mine && cur.item && this.image(cur.item.id) || (cur.deck !== undefined && this.image(`store_${cur.deck}`)) || "art/rows/web/03_row_data_cache.jpg");
         return cur;
     },
     sayRow: function(lead = "") {
@@ -574,7 +594,12 @@ KC.store = {
                 KC.core.announce(this.rowText());
             }
             else if (k === "Enter") { KC.input.flush(); this.buy(); }
-            else if (k === " ") { this.armed = false; this.play([{ clip: this.itemClip(items[this.index].id) }]); }
+            else if (k === " ") {
+                const it = items[this.index];
+                this.armed = false;
+                if (this.owned(it.id)) this.play([{ clip: this.itemClip(it.id) }]);
+                else this.no("You will hear it once you buy it. D describes it.");
+            }
             else if (k === "d" || k === "D") { this.armed = false; this.describe(items[this.index]); }
             else if (k === "Escape") {
                 KC.input.flush();
@@ -593,14 +618,15 @@ KC.store = {
         }
         else if ((k === "PageDown" || k === "PageUp") && this.tab === 1) {
             KC.audio.playSound('click');
-            const at = cur.all ? 6 : cur.deck;
-            this.row0 = Math.max(0, Math.min(6, k === "PageDown" ? at + 1 : this.row0 > at * 5 ? at : at - 1)) * 5;
+            const heads = this.rows().map((r, i) => r.item || r.song ? -1 : i).filter(i => i >= 0);   // each store, then all six sets
+            this.row0 = k === "PageDown" ? (heads.find(i => i > this.row0) || heads[heads.length - 1]) : (heads.filter(i => i < this.row0).pop() || 0);
             this.sayRow();
         }
         else if (k === "Enter") { KC.input.flush(); this.use(); }
         else if (k === " ") {
             const thing = cur.item || cur.prize;
-            if (thing && (cur.mine || cur.item)) this.play([{ clip: this.itemClip(thing.id) }]);
+            if (thing && cur.mine) this.play([{ clip: this.itemClip(thing.id) }]);
+            else if (thing) this.no(cur.item ? "You will hear it once you buy it." : "Not won yet.");
         }
         else if ((k === "d" || k === "D") && (cur.item || cur.mine)) this.describe(cur.item || cur.prize);
         else if (k === "Escape") { KC.input.flush(); KC.hub.enterHub(); }

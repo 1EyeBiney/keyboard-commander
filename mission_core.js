@@ -820,7 +820,7 @@ KC.mission.core = {
             id: this.id, name: "The Core", level: [this.paceId].concat(KC.bossOptions.pay(this.opt).names).join(" + "), bonus: hard.extra, bonusLabel: hard.text, keys: this.keys, errors: this.errors,
             durationMs: Date.now() - this.startTime, result: "cleared", firstClear: firstTime
         });
-        const blocks = pay.blocks;
+        const blocks = pay.vouchers;
         this._recordWin();
         if (KC.hub && KC.hub.showVictory) KC.hub.showVictory("core");
 
@@ -837,14 +837,14 @@ KC.mission.core = {
             `Time: ${time}`,
             firstTime ? "Core Stability: earned" : "Core Stability: already yours",
             `Number pace: ${pace.name}`,
-            `Earned ${blocks} Data Blocks${hard.tail}`
+            `Earned ${blocks} store vouchers${hard.tail}${KC.economy.voucherNote()}`
         ];
         this.resultLines.push(KC.RESULTS_EXIT_LINE);
         this.resultIndex = 0;
         this._renderResults();
         const bText = b === 0 ? "with no breaches" : `with ${b} ${b === 1 ? "breach" : "breaches"}`;
         const prize = firstTime ? "You earned Core Stability and" : "You earned";
-        this._say(`The Core is stable, ${bText}. Accuracy ${acc} percent. ${prize} ${blocks} Data Blocks${hard.tail}. Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`);
+        this._say(`The Core is stable, ${bText}. Accuracy ${acc} percent. ${prize} ${blocks} store vouchers${hard.tail}. Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`);
     },
 
     _renderResults: function() {

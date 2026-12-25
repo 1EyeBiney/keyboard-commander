@@ -151,8 +151,8 @@ KC.setupHelp = {
             "Help with Junie and Jerry. Miss once and you hear the question again. Miss twice and you get the first letter. Miss three times and the word is spelled for you.",
             "Remember your words. The words you type for Junie and Jerry are the ones Lieutenant Deiter respects, and he asks for every one.",
             "Deiter's Deductions. It unlocks after you talk to Junie and Jerry. No timer and no hints. Three wrong answers and you are out. A one-letter slip gets Precision! and no strike. Beat him for the Security Badge.",
-            "Harder options, for extra Data Blocks. Two rows after the crew, each worth 10 extra when you beat Deiter. Strikes One: the first wrong answer ends it, but a one-letter slip is still forgiven once on each question. Answer timer On: you have 10 seconds once he stops talking, with a tick for each of the last three. Running out counts as a wrong answer. Left and Right change them.",
-            "Escape goes back to the setup screen. The talk is saved as unfinished and earns no Data Blocks. Leaving Deiter counts as a try."
+            "Harder options, for extra store vouchers. Two rows after the crew, each worth 10 extra when you beat Deiter. Strikes One: the first wrong answer ends it, but a one-letter slip is still forgiven once on each question. Answer timer On: you have 10 seconds once he stops talking, with a tick for each of the last three. Running out counts as a wrong answer. Left and Right change them.",
+            "Escape goes back to the setup screen. The talk is saved as unfinished and earns nothing. Leaving Deiter counts as a try."
         ],
         incinerator: [
             "The goal. The garbage chute jammed and the incinerator is overheating. Talk to Snippy first. Then fight the Incinerator to win the Access Card to the Service Elevator.",
@@ -161,8 +161,8 @@ KC.setupHelp = {
             "Stage 1, Sort the Trash. Snippy calls a system, such as Fuel or Grid. Type its first letter before the call burns up.",
             "Stage 2, Burn Queue. Letters drop into a queue, faster and faster. Type the one at the front. A long queue runs hotter.",
             "Stage 3, Heavy Trash. Type home row words, letter by letter. Tab spells the rest of the word, and Slash spells the whole word.",
-            "Harder options, for extra Data Blocks. Two rows on the setup screen, each worth 10 extra when you win. Fire speed Fast: heat climbs faster, and the letters come sooner. One chance On: a meltdown sends you back to stage 1. Left and Right change them.",
-            "Keys. Home row only: A S D F G H J K L. Space, Up Arrow or Shift Tab repeats the current call, letter or word and tells you the heat. Enter skips Snippy's briefing. Escape goes back to the setup screen. The fight is saved as unfinished and counts as a try, and it earns no Data Blocks."
+            "Harder options, for extra store vouchers. Two rows on the setup screen, each worth 10 extra when you win. Fire speed Fast: heat climbs faster, and the letters come sooner. One chance On: a meltdown sends you back to stage 1. Left and Right change them.",
+            "Keys. Home row only: A S D F G H J K L. Space, Up Arrow or Shift Tab repeats the current call, letter or word and tells you the heat. Enter skips Snippy's briefing. Escape goes back to the setup screen. The fight is saved as unfinished and counts as a try, and it earns nothing."
         ],
         // v3.149.0: The Virus, the Medbay Deck boss.
         virus: [
@@ -175,8 +175,8 @@ KC.setupHelp = {
             "Stage 3, The Cure. Type eight patients' names, each with its capital. Belle spells every name letter by letter as you type. Then type the uninstall order, one word at a time. There is no timer there: only mistakes raise the infection. Belle spells these words too, and if you pause, she gives you the next letter. You never need to press Enter.",
             "Caps Lock. If Caps Lock is on, the fight pauses until you turn it off.",
             "The voice. The Prompt voice row on the setup screen chooses who says what to type: Belle or your screen reader.",
-            "Harder options, for extra Data Blocks. Three rows on the setup screen, each worth 10 extra when you win. Spelling help Off: Belle says each name and word but does not spell it, and Tab and Slash don't either. If you miss a letter, she tells you that letter, and she still helps if you pause in the uninstall order. Infection speed Fast: the infection rises faster, and the letters come sooner. Strict Shift On: a wrong Shift key does not count, and you type the letter again. Left and Right change them.",
-            "Keys. Space, Up Arrow or Shift Tab tells you the infection and repeats what to type. In Stage 3, Tab spells the rest of the word, and Slash spells the whole word. Enter skips a briefing. Escape goes back to the setup screen. The fight is saved as unfinished and counts as a try, and it earns no Data Blocks."
+            "Harder options, for extra store vouchers. Three rows on the setup screen, each worth 10 extra when you win. Spelling help Off: Belle says each name and word but does not spell it, and Tab and Slash don't either. If you miss a letter, she tells you that letter, and she still helps if you pause in the uninstall order. Infection speed Fast: the infection rises faster, and the letters come sooner. Strict Shift On: a wrong Shift key does not count, and you type the letter again. Left and Right change them.",
+            "Keys. Space, Up Arrow or Shift Tab tells you the infection and repeats what to type. In Stage 3, Tab spells the rest of the word, and Slash spells the whole word. Enter skips a briefing. Escape goes back to the setup screen. The fight is saved as unfinished and counts as a try, and it earns nothing."
         ],
         // v3.151.0: The Armada's Advance Guard, the Tactical Deck boss.
         advance: [
@@ -186,11 +186,11 @@ KC.setupHelp = {
             "Stage 1, Warning Shots. You hear a symbol, such as percent. Type it before the time runs out. The time starts after the symbol has been said.",
             "Stage 2, Side by Side. Commander Keyboard types some words, and you add the symbol at the end. If he types Surrender and you hear question mark, type a question mark.",
             "Stage 3, The Laminated Cannon. Type eight short orders, such as 50 percent, or Go with an exclamation point. If a word needs a capital, you hear cap first, such as cap Go. You hear the order, then each key as you type. Then type the firing order in turns with Commander Keyboard, while the upgrades hold still. You never need to press Enter.",
-            "Harder options, for extra Data Blocks. Three rows on the setup screen, each worth 10 extra when you win. Upgrade speed Fast: the upgrades rise faster, and you have less time for each symbol. Key by key help Off: in stage 3 you hear each order once, and then you type it on your own. Space repeats it, and Tab still tells you where the next key is. One chance On: at 100 percent you go back to stage 1. Left and Right change them.",
+            "Harder options, for extra store vouchers. Three rows on the setup screen, each worth 10 extra when you win. Upgrade speed Fast: the upgrades rise faster, and you have less time for each symbol. Key by key help Off: in stage 3 you hear each order once, and then you type it on your own. Space repeats it, and Tab still tells you where the next key is. One chance On: at 100 percent you go back to stage 1. Left and Right change them.",
             "Finding a key. Press Tab to hear where the next key is, such as Shift and 5. You also hear it after a miss. Either Shift key will do.",
             "Caps Lock. If Caps Lock is on, the fight pauses until you turn it off.",
             "The voice. The Target voice row on the setup screen chooses who names the symbols: Belle, Amelia or your screen reader.",
-            "Keys. Space, Up Arrow or Shift Tab tells you the upgrades and repeats what to type. Enter skips a briefing. Escape goes back to the setup screen. The fight is saved as unfinished and counts as a try, and it earns no Data Blocks."
+            "Keys. Space, Up Arrow or Shift Tab tells you the upgrades and repeats what to type. Enter skips a briefing. Escape goes back to the setup screen. The fight is saved as unfinished and counts as a try, and it earns nothing."
         ],
         // v3.158.0: The Final Exam, the Bridge Deck boss.
         finalexam: [
@@ -206,10 +206,10 @@ KC.setupHelp = {
             "Stage 5, Tactical: Interception. Sixteen ships, one at a time, and each one needs one symbol. The second half has the odd ones, such as caret and curly braces.",
             "Stage 6, The Final Suggestion. The Armada gives a reason to switch off each of the crew, and you type the answer: nine sentences, with capitals, spaces and punctuation. You hear the whole sentence first, with cap before each capital and the punctuation by name, and then each word as you get to it. If you slip, keep typing: the game finds your place again, and one slip counts once. You do not press Enter after a sentence.",
             "The last answer. Type No, with a capital and a period. Then sign it with the ship's name, and press Enter to send it. This is the only time you need Enter. The shutdown holds still, so take your time.",
-            "Harder options, for extra Data Blocks. Three rows on the setup screen, each worth 10 extra when you win. Shutdown speed Fast: the shutdown rises faster, and you have less time for each key. Key hints Off: a miss only buzzes, and Tab still tells you where the key is. One chance On: at 100 percent you go back to the Garbage Deck. Left and Right change them.",
+            "Harder options, for extra store vouchers. Three rows on the setup screen, each worth 10 extra when you win. Shutdown speed Fast: the shutdown rises faster, and you have less time for each key. Key hints Off: a miss only buzzes, and Tab still tells you where the key is. One chance On: at 100 percent you go back to the Garbage Deck. Left and Right change them.",
             "Caps Lock. If Caps Lock is on, the fight pauses until you turn it off. Either Shift key will do.",
             "The voice. The Target voice row on the setup screen chooses who names the letters, numbers and symbols: Belle, Amelia or your screen reader. With Amelia, Belle still reads the sentences.",
-            "Keys. Up Arrow or Shift Tab tells you the shutdown and repeats what to type. Space does too, except in a sentence, where it is a key you type. Tab tells you where the next key is, or reads the rest of a sentence, a code or a race word. In a sentence or the race, Slash spells the word. Enter skips whatever the crew or the Armada is saying. Escape goes back to the setup screen. The fight is saved as unfinished and counts as a try, and it earns no Data Blocks."
+            "Keys. Up Arrow or Shift Tab tells you the shutdown and repeats what to type. Space does too, except in a sentence, where it is a key you type. Tab tells you where the next key is, or reads the rest of a sentence, a code or a race word. In a sentence or the race, Slash spells the word. Enter skips whatever the crew or the Armada is saying. Escape goes back to the setup screen. The fight is saved as unfinished and counts as a try, and it earns nothing."
         ],
         // v3.146.0: The Core, the Engineering Deck boss.
         core: [
@@ -220,9 +220,9 @@ KC.setupHelp = {
             "Stage 1, Jammed Relays. Snippy calls an engine relay, such as Zenith or Vector, and you type its first letter before it sparks out. Some calls are just period or comma. Keys: Z X C V B N M, comma and period.",
             "Stage 2, Glitch Swarm. Digits pour in, faster and faster. Type the one at the front to squash it. A big swarm drains stability faster.",
             "Stage 3, Lock Codes. Six codes of six digits, read in two groups of three. Start typing whenever you like, even while the code is being read. After a wrong digit, you hear the digit you need. Between codes, Commander Keyboard tries to remember the old codes. He doesn't.",
-            "Harder options, for extra Data Blocks. Three rows on the setup screen, each worth 10 extra when you win. Number pace Quick: short pauses between the numbers of a code. Swarm speed Fast: the glitches in stage 2 come sooner. Codes read once On: Belle reads each code once, and no key repeats it. If you forget a digit, a wrong guess tells you the one you need. Left and Right change them.",
+            "Harder options, for extra store vouchers. Three rows on the setup screen, each worth 10 extra when you win. Number pace Quick: short pauses between the numbers of a code. Swarm speed Fast: the glitches in stage 2 come sooner. Codes read once On: Belle reads each code once, and no key repeats it. If you forget a digit, a wrong guess tells you the one you need. Left and Right change them.",
             "Number keys. The number row works, and so does the numpad with Num Lock on.",
-            "Keys. Space, Up Arrow or Shift Tab repeats the current call, digit or code and tells you the stability. In Stage 3, Tab says the digits you still need, and Slash says the whole code. Enter skips a briefing. Escape goes back to the setup screen. The fight is saved as unfinished and counts as a try, and it earns no Data Blocks."
+            "Keys. Space, Up Arrow or Shift Tab repeats the current call, digit or code and tells you the stability. In Stage 3, Tab says the digits you still need, and Slash says the whole code. Enter skips a briefing. Escape goes back to the setup screen. The fight is saved as unfinished and counts as a try, and it earns nothing."
         ]
     },
 

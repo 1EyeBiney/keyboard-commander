@@ -1,5 +1,7 @@
 # Deck stores and items
 
+**Changed 25 December 2026 (v3.196.0, Brian):** stores take vouchers from boss wins first, then Data Blocks. An item's sound and picture come only with buying it.
+
 Brian approved this plan on 23 December 2026 (yes to every question). It is built in kc_store.js, live from v3.182.0. Where this file and the game differ, the game is right. The pictures came in v3.183.0 (docs/art/batch_08_stores.txt). Brian's song for finishing all six sets, A Whole Lot of Nothing, came in v3.184.0 (docs/music/store_song_whole_lot_of_nothing.md).
 
 Written 22 December 2026. It builds on release_gates_and_pay_plan.md, which stays as it is: one currency, 500 Data Blocks for each boss, and the pay table.

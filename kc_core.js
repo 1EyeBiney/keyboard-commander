@@ -188,7 +188,7 @@ KC.core = {
             tutorial_done: false,   // v3.119.0: new cadets play the tutorial first
             scenes_seen: {},
             settings: { theme: "matrix", font_size: "100", bgm_style: "default", bgm_volume: 10, preferred_voice: "Belle", mission_voices: {}, archive_guide: "every", archive_home_row: true },
-            wallet: { data_blocks: 0, logic_shards: 0, sync_sparks: 0, consecutive_coins: 0, glitch: 0 },
+            wallet: { data_blocks: 0, vouchers: 0, logic_shards: 0, sync_sparks: 0, consecutive_coins: 0, glitch: 0 },
             career: { startTime: Date.now(), totalKeys: 0, errors: 0, runs: 0, runs_left: 0, missions_completed: 0, history_buffer: [], zone_stats: {} }
         };
         KC.state.profile = newProfile;
@@ -260,7 +260,7 @@ KC.core = {
             first_wins: {},
             gates_version: 1,
             currentLessonIndex: 0,
-            wallet: { data_blocks: 0, logic_shards: 0, sync_sparks: 0, glitch: 0 },
+            wallet: { data_blocks: 0, vouchers: 0, logic_shards: 0, sync_sparks: 0, glitch: 0 },
             inventory: { patches: 0 },
             mission_records: {},
             career: { totalKeys: 0, errors: 0, runs: 0, runs_left: 0, total_keys: 0, total_errors: 0, missions_completed: 0, playtime_seconds: 0, highest_streak: 0 }

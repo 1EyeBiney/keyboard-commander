@@ -1429,7 +1429,7 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
             id: this.id, name: "The Final Exam", level: hard.names.length ? hard.names.join(" + ") : undefined, bonus: hard.extra, bonusLabel: hard.text,
             keys: this.keys, errors: this.errors, wpm: wpm || null, missed: this.missMap,
             durationMs: ms, result: "cleared", firstClear: firstTime
-        }).blocks;
+        }).vouchers;
         this._recordWin();
         this.settled = { firstTime: firstTime, ms: ms, acc: acc, wpm: wpm, hard: hard, blocks: blocks };
         return this.settled;
@@ -1465,13 +1465,13 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
             `Highest shutdown: ${Math.round(this.highest)}%`,
             `Keys missed most: ${worst.length ? worst.join(", ") : "none"}`,
             `Time: ${mins} ${mins === 1 ? "minute" : "minutes"} ${rest} ${rest === 1 ? "second" : "seconds"}`,
-            `Earned ${blocks} Data Blocks${hard.tail}`,
+            `Earned ${blocks} store vouchers${hard.tail}${KC.economy.voucherNote()}`,
             KC.RESULTS_EXIT_LINE
         ];
         this.resultIndex = 0;
         this._renderResults();
         const bText = b === 0 ? "with no restarts" : `with ${b} ${b === 1 ? "restart" : "restarts"}`;
-        this._say(`You passed The Final Exam, ${bText}. ${firstTime ? "You are now the Keyboard Commander. " : ""}Accuracy ${acc} percent. ${wpm} words per minute on the sentences. You earned ${blocks} Data Blocks${hard.tail}. Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`);
+        this._say(`You passed The Final Exam, ${bText}. ${firstTime ? "You are now the Keyboard Commander. " : ""}Accuracy ${acc} percent. ${wpm} words per minute on the sentences. You earned ${blocks} store vouchers${hard.tail}. Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`);
     },
 
     // mission_records["D05-FINAL"] = { chair_seen, commander, tries, wins,

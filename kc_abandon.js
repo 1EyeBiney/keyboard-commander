@@ -108,7 +108,7 @@ KC.abandon = {
             bits.push(`${keys} ${keys === 1 ? "key" : "keys"}`);
             if (typeof pay.accuracy === "number") bits.push(`${pay.accuracy} percent accuracy`);
         }
-        return `Unfinished run saved.${bits.length ? ` ${bits.join(", ")}.` : ""}${info.noPay ? "" : " No Data Blocks."}`;
+        return `Unfinished run saved.${bits.length ? ` ${bits.join(", ")}.` : ""}${info.noPay ? "" : " Nothing earned."}`;
     }
 };
 

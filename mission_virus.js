@@ -1008,7 +1008,7 @@ KC.mission.virus = {
         const blocks = KC.economy.pay({
             id: this.id, name: "The Virus", level: hard.length ? names.join(" + ") : undefined, bonus: extra, bonusLabel: hardText, keys: this.keys, errors: this.errors,
             durationMs: ms, result: "cleared", firstClear: firstTime
-        }).blocks;
+        }).vouchers;
         this._recordWin();
         if (KC.hub && KC.hub.showVictory) KC.hub.showVictory("virus");
 
@@ -1029,14 +1029,14 @@ KC.mission.virus = {
             `Capitals missed most: ${worst.length ? worst.join(", ") : "none"}`,
             `Time: ${time}`,
             firstTime ? "Antivirus Patch: earned" : "Antivirus Patch: already yours",
-            `Earned ${blocks} Data Blocks${extra ? `, with ${extra} extra for ${hardText}` : ""}`,
+            `Earned ${blocks} store vouchers${extra ? `, with ${extra} extra for ${hardText}` : ""}${KC.economy.voucherNote()}`,
             KC.RESULTS_EXIT_LINE
         );
         this.resultIndex = 0;
         this._renderResults();
         const bText = b === 0 ? "with no outbreaks" : `with ${b} ${b === 1 ? "outbreak" : "outbreaks"}`;
         const prize = firstTime ? "You earned the Antivirus Patch and" : "You earned";
-        this._say(`The virus is uninstalled, ${bText}. Accuracy ${acc} percent. ${prize} ${blocks} Data Blocks${extra ? `, with ${extra} extra for ${hardText}` : ""}. Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`);
+        this._say(`The virus is uninstalled, ${bText}. Accuracy ${acc} percent. ${prize} ${blocks} store vouchers${extra ? `, with ${extra} extra for ${hardText}` : ""}. Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`);
     },
 
     _renderResults: function() {

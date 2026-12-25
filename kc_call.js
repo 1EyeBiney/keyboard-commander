@@ -36,6 +36,7 @@ GAME_DATA.ck_call = {
         4: "Then Snippy will let you at the Advance Guard. She calls it a war bond. I bought one fifty years ago. I'm still waiting for my change."
     },
     enough: "You've got enough Data Blocks. Choose the boss on the deck menu, and pay up.",
+    numbers: "And V-Ger wants to see you on the number row first. It's the one above the letters. It's been there the whole time.",   // v3.196.0
     paid: "It's paid for. The door's open. What are you calling me for? Go and fight it.",
     beaten: ["You've beaten the boss on this deck. The elevator's working. Up you go. I'll take the stairs.", "There's nothing left to fight on this deck. Try the elevator. I don't trust it, but you're young."],
     advice: {
@@ -140,10 +141,14 @@ KC.call = {
             const short = KC.gates.short(d);
             // The test profiles hear what a player would, although their bosses are open.
             if (KC.hub.bossBribed(d)) { if (!who) out.push(say(L.paid, "ck_call_paid")); }
+            else if (short === 0 && KC.gates.numbersLeft(d)) {
+                out.push(say(L.numbers, "ck_call_numbers"), say(L.advice.launch, "ck_call_advice_launch"));
+            }
             else if (short === 0) out.push(say(L.enough, "ck_call_enough"));
             else {
                 out.push(say(`${L.need} ${Math.ceil(short / 5) * 5} ${L.more}`, "ck_call_need", ...this.numberClips(short), "ck_call_more"));
                 out.push(say(L.price[d], `ck_call_price${d}`));
+                if (KC.gates.numbersLeft(d)) out.push(say(L.numbers, "ck_call_numbers"));
                 const all = this.adviceList(d), pick = all.find(a => a !== c.advice) || all[0];
                 c.advice = pick;
                 out.push(say(L.advice[pick], `ck_call_advice_${pick}`));
@@ -233,6 +238,7 @@ KC.call = {
 };
 
 // The recordings: every line above, the numbers and the sounds (audio/mg_call).
+KC.call.UNRECORDED = ["ck_call_numbers"];                 // the screen reader reads these until they are recorded
 KC.call.clipTexts = function() {
     const L = GAME_DATA.ck_call, out = {};
     const tens = ["", "ten", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
@@ -243,7 +249,7 @@ KC.call.clipTexts = function() {
     Object.keys(L.price).forEach(d => { out[`ck_call_price${d}`] = L.price[d]; });
     Object.keys(L.advice).forEach(k => { out[`ck_call_advice_${k}`] = L.advice[k]; });
     Object.keys(L.exam).forEach(k => { out[`ck_call_exam_${k}`] = L.exam[k]; });
-    ["need", "more", "enough", "paid", "rescued"].forEach(k => { out[`ck_call_${k}`] = L[k]; });
+    ["need", "more", "enough", "numbers", "paid", "rescued"].forEach(k => { out[`ck_call_${k}`] = L[k]; });
     for (let h = 1; h <= 9; h++) out[`ck_call_n${h * 100}`] = `${ones[h]} hundred`;
     for (let n = 5; n < 100; n += 5) {
         out[`ck_call_n${n}`] = n === 5 ? "five" : n === 15 ? "fifteen" : n % 10 ? `${tens[Math.floor(n / 10)]} five` : tens[n / 10];
@@ -252,6 +258,6 @@ KC.call.clipTexts = function() {
 };
 (function() {
     const bank = GAME_DATA.audio_bank = GAME_DATA.audio_bank || {};
-    Object.keys(KC.call.clipTexts()).concat("sfx_call_ring", "sfx_call_hangup", "sfx_call_zoo")
+    Object.keys(KC.call.clipTexts()).concat("sfx_call_ring", "sfx_call_hangup", "sfx_call_zoo").filter(id => !KC.call.UNRECORDED.includes(id))
         .forEach(id => { bank[id] = `audio/mg_call/${id}.mp3?v=1`; });
 })();
