@@ -40,7 +40,7 @@ window.GAME_DATA = window.GAME_DATA || {};
  *  1. GAME DATA
  * ========================================================================= */
 
-// Keys arrive a few at a time: a level uses the first N keys of `order`.
+// v3.195.0 (Brian): every level can use the whole set; each round deals its own keys.
 GAME_DATA.engine_keysets = {
     bottom:     { name: "Bottom Row", order: ["v", "m", "c", ",", "x", ".", "z", "b", "n"] },
     homebottom: { name: "Home and Bottom Rows", order: ["f", "j", "v", "m", "d", "k", "c", ",", "s", "l", "x", ".", "a", "z", "g", "h", "b", "n"] },
@@ -50,15 +50,15 @@ GAME_DATA.engine_keysets = {
 };
 GAME_DATA.engine_keyset_order = ["bottom", "homebottom", "number", "numpad", "letters"];
 
-// bpm = default tempo; keys = how many of the key set's keys; beats = bar
+// bpm = default tempo; keys = different keys in one round [least, most]; beats = bar
 // length; rests = silent beats in your bar; pairs = half-beat double presses;
 // breath: unused since v3.66.1; the player's first key press starts their turn.
 GAME_DATA.engine_levels = [
-    { n: 1, name: "Idle",          bpm: 60,  keys: 2,  beats: 4, rests: 0, pairs: 0, breath: true  },
-    { n: 2, name: "Warm",          bpm: 70,  keys: 4,  beats: 4, rests: 0, pairs: 0, breath: true  },
-    { n: 3, name: "Cruise",        bpm: 80,  keys: 6,  beats: 4, rests: 1, pairs: 0, breath: false },
-    { n: 4, name: "Full Throttle", bpm: 90,  keys: 99, beats: 8, rests: 2, pairs: 0, breath: false },
-    { n: 5, name: "Overdrive",     bpm: 100, keys: 99, beats: 8, rests: 1, pairs: 2, breath: false }
+    { n: 1, name: "Idle",          bpm: 60,  keys: [2, 2], beats: 4, rests: 0, pairs: 0, breath: true  },
+    { n: 2, name: "Warm",          bpm: 70,  keys: [2, 3], beats: 4, rests: 0, pairs: 0, breath: true  },
+    { n: 3, name: "Cruise",        bpm: 80,  keys: [3, 3], beats: 4, rests: 1, pairs: 0, breath: false },
+    { n: 4, name: "Full Throttle", bpm: 90,  keys: [3, 3], beats: 8, rests: 2, pairs: 0, breath: false },
+    { n: 5, name: "Overdrive",     bpm: 100, keys: [3, 3], beats: 8, rests: 1, pairs: 2, breath: false }
 ];
 
 // Windows in milliseconds either side of the beat.
@@ -245,7 +245,8 @@ KC.mission.engine = {
         this.bpm = (this.cfg.tempo === "auto") ? this.level.bpm : Math.max(40, Math.min(160, Number(this.cfg.tempo) || this.level.bpm));
         const set = GAME_DATA.engine_keysets[this.cfg.keys] || GAME_DATA.engine_keysets.bottom;
         this.keyset = set;
-        this.pool = set.order.slice(0, Math.min(set.order.length, this.level.keys));
+        this.pool = set.order.slice();
+        this.bag = [];
         this.round = 0;
         this.shownRound = 0;
         this.tune = 0;
@@ -328,15 +329,32 @@ KC.mission.engine = {
      *  Patterns
      * ==================================================================== */
 
+    // Deal n different keys. Every key in the set comes up once before any
+    // comes back, so a run covers the set and no two runs are the same.
+    _dealKeys: function(n) {
+        const out = [];
+        while (out.length < Math.min(n, this.pool.length)) {
+            if (!this.bag.length) {
+                const a = this.pool.filter(k => out.indexOf(k) === -1);
+                for (let i = a.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [a[i], a[j]] = [a[j], a[i]];
+                }
+                this.bag = a;
+            }
+            out.push(this.bag.pop());
+        }
+        return out;
+    },
+
     // A pattern: { beats, notes: [{ t (beats), k }], rests: [t], word, key }.
     _makePattern: function(depth) {
         depth = depth || 0;
         const L = this.level;
-        const pool = this.pool;
         const rnd = (a) => a[Math.floor(Math.random() * a.length)];
 
         if (this.cfg.mode === "warmup") {
-            const k = pool[this.round % pool.length];
+            const k = this._dealKeys(1)[0];
             const notes = [];
             for (let i = 0; i < 8; i++) notes.push({ t: i, k: k });
             return { beats: 8, notes: notes, rests: [], key: k, call: false };
@@ -378,22 +396,26 @@ KC.mission.engine = {
         let notes;
         if (L.n === 1) {
             // Two keys: AABB, ABAB, ABBA, AAAB...
-            const a = pool[0], b = pool[1] || pool[0];
+            const [a, b] = this._dealKeys(2);
             const shapes = [[a, a, b, b], [a, b, a, b], [a, b, b, a], [b, b, a, a], [b, a, b, a], [a, a, a, b], [b, b, b, a]];
             const shape = rnd(shapes);
             notes = times.map((t, i) => ({ t: t, k: shape[i % 4] }));
         } else {
             // 2 or 3 different keys per pattern, so it can be remembered.
-            const distinct = Math.min(pool.length, L.n === 2 ? 2 + Math.floor(Math.random() * 2) : 3);
-            const pick = pool.slice().sort(() => Math.random() - 0.5).slice(0, distinct);
-            let prev = null, run = 0;
-            notes = times.map((t) => {
-                let k = rnd(pick);
-                if (k === prev && run >= 2) k = pick.find(x => x !== prev) || k;
-                run = (k === prev) ? run + 1 : 1;
-                prev = k;
-                return { t: t, k: k };
-            });
+            const [least, most] = L.keys;
+            const pick = this._dealKeys(least + Math.floor(Math.random() * (most - least + 1)));
+            let tries2 = 0;
+            do {                                              // until every dealt key is in the pattern
+                let prev = null, run = 0;
+                notes = times.map((t) => {
+                    let k = rnd(pick);
+                    if (k === prev && run >= 2) k = pick.find(x => x !== prev) || k;
+                    run = (k === prev) ? run + 1 : 1;
+                    prev = k;
+                    return { t: t, k: k };
+                });
+                tries2 += 1;
+            } while (tries2 < 50 && !pick.every(k => notes.some(n => n.k === k)));
         }
         const sig = notes.map(n => n.t + n.k).join("|");
         if (this.lastPattern && sig === this.lastPattern.sig && depth < 5) return this._makePattern(depth + 1);

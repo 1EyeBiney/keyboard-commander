@@ -73,7 +73,7 @@ KC.setupHelp = {
         ENGINE_SETUP:   function() {
             return {
                 id: KC.hub.engineIntroId,
-                src: KC.hub.engineIntroSrc || null,
+                src: KC.hub.engineIntroSrcNow(),
                 text: KC.hub.engineIntroText || null,
                 howto: true,
                 navHowto: KC.hub.engineCalibrated() ? "How to play, row 2, explains the mission." : "Calibrate timing, row 1, comes before anything else. How to play is row 2."   // v3.194.0

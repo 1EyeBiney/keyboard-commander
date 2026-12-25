@@ -1655,12 +1655,17 @@ KC.hub = {
     engineRows: ["calibrate", "howto", "mode", "level", "keys", "tempo", "voice", "timing", "between", "challenge", "start"],
     engineIntroId: "D02-ENGINE",
     engineIntroSrc: "audio/intros/engine.mp3",              // v3.71.0: Amelia's recorded intro
+    // v3.195.0: Amelia adds "calibrate first" until the player has done it.
+    engineIntroCalSrc: "audio/intros/engine_calibrate.mp3",
+    engineIntroSrcNow: function() {
+        return this.engineCalibrated() ? this.engineIntroSrc : [this.engineIntroSrc, this.engineIntroCalSrc];
+    },
     engineIntroText: "Engine Tuning, on the Engineering Deck. The virus knocked the engine's timing out. The cylinders fire whenever they like, and the whole ship hiccups. Each key on your keyboard fires one cylinder. The crew are AIs with no hands, so you fire them yourself, in time with the beat. Snippy plays the timing first, and you copy her. Listen to the engine's hum as you go. Rough and wobbly means you're off the beat. Smooth and steady means you're getting it.",
     // v3.66.2: How to play, read one step at a time (Brian approved the wording).
     engineHowto: [
         "Before anything else, calibrate. Every computer plays sound a little late, and some headphones more than others. Calibrate timing, row 1, measures yours and allows for it, so a press on the beat counts as on the beat. It takes about 15 seconds. Do it again if you change speakers or headphones.",
         "Count-in. You hear clicks, and Snippy counts one, two, three, four. That sets the speed. Just listen.",
-        "Snippy's turn. She fires a pattern of cylinders and names each key, for example V, V, M, M. There are no clicks while she plays. Listen, and remember the keys and their order. A silent beat is a rest.",
+        "Snippy's turn. She fires a pattern of cylinders and names each key, for example V, V, M, M. The keys change every round. There are no clicks while she plays. Listen, and remember the keys and their order. A silent beat is a rest.",
         "Your turn starts when you're ready. When Snippy finishes, she says Your turn, and then she waits for you. There's no hurry and nothing to catch.",
         "Your first key starts your turn. Press the first key of the pattern whenever you like. From that moment, a woodblock knocks once on every following beat, at the same speed Snippy played. Press the next key with each knock, at the same moment as the knock. A softer knock is a rest, so press nothing.",
         "End of your turn. Two falling chimes. Snippy tells you how many you got, and whether you're rushing or dragging.",
@@ -1719,11 +1724,9 @@ KC.hub = {
         if (row === "challenge") return this.engineChallengeHelp[s.challenge] || "";
         if (row === "calibrate" && !this.engineCalibrated()) return "Do this before anything else. It takes about 15 seconds.";
         if (row === "level" && s.mode !== "words") {
-            const order = (GAME_DATA.engine_keysets[s.keys] || GAME_DATA.engine_keysets.bottom).order;
             const L = GAME_DATA.engine_levels[(s.level | 0) - 1] || GAME_DATA.engine_levels[0];
-            if (L.keys >= order.length) return "This level uses every key in the key set.";
-            const names = order.slice(0, L.keys).map(k => KC.mission.engine._keyName(k));
-            return `This level uses ${names.length} keys: ${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}. Higher levels add more.`;
+            const [least, most] = s.mode === "warmup" ? [1, 1] : L.keys;
+            return `Each round picks ${least === most ? least : `${least} or ${most}`} key${most > 1 ? "s" : ""} from the whole key set, and ${most > 1 ? "they change" : "it changes"} every round.`;
         }
         return "";
     },
@@ -1793,13 +1796,13 @@ KC.hub = {
             : `${this.engineRowText(rows[this.engineIndex], true)}, row ${this.engineIndex + 1} of ${n}.${help && !(rows[this.engineIndex] === "calibrate" && (isEntering || notice)) ? " " + help : ""}`;
         let lead = notice ? notice + " " : "";
         if (isEntering) {
-            if (!this.engineCalibrated()) lead = "Engine Tuning setup. First, calibrate your timing. Every computer plays sound a little late, and the game has to allow for yours. Press Enter on row 1 to do it now. How to play is row 2. Up and Down choose a row, Left and Right change it. Press X to hear the mission instructions. ";
+            if (!this.engineCalibrated()) lead = "Engine Tuning setup. " + (this.engineSkipIntro || this.isEngineIntroDisabled() ? "First, calibrate your timing. Every computer plays sound a little late, and the game has to allow for yours. " : "") + "Press Enter on row 1 to calibrate now. How to play is row 2. Up and Down choose a row, Left and Right change it. Press X to hear the mission instructions. ";
             else lead = "Engine Tuning setup. Up and Down choose a row, Left and Right change it, Enter starts. New here? Choose How to play, row 2. Press X to hear the mission instructions. ";
         }
         const announceText = `${lead}${row}`;
         if (isEntering && !this.engineSkipIntro && !this.isEngineIntroDisabled()) {
             if (this.engineIntroSrc && KC.audio && KC.audio.playIntro) {
-                KC.audio.playIntro(this.engineIntroSrc, (prefix) => {
+                KC.audio.playIntro(this.engineIntroSrcNow(), (prefix) => {
                     KC.core.announce(prefix ? `${prefix} ${announceText}` : announceText);
                 });
                 return;
