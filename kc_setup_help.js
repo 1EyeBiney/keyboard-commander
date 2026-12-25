@@ -75,7 +75,8 @@ KC.setupHelp = {
                 id: KC.hub.engineIntroId,
                 src: KC.hub.engineIntroSrc || null,
                 text: KC.hub.engineIntroText || null,
-                howto: true
+                howto: true,
+                navHowto: KC.hub.engineCalibrated() ? "How to play, row 2, explains the mission." : "Calibrate timing, row 1, comes before anything else. How to play is row 2."   // v3.194.0
             };
         }
     },
@@ -429,9 +430,10 @@ KC.setupHelp = {
 
     prompt: function(info) {
         let text;
-        const nav = info.nav || (info.howto ? `${this.MSG_NAV} ${this.MSG_NAV_HOWTO}` : this.MSG_NAV);
+        const howto = info.navHowto || this.MSG_NAV_HOWTO;
+        const nav = info.nav || (info.howto ? `${this.MSG_NAV} ${howto}` : this.MSG_NAV);
         if (!this.hasInstructions(info))       text = nav;
-        else if (this.isDisabled(info.id))     text = info.howto ? `${this.MSG_OFF_PROMPT} ${this.MSG_NAV_HOWTO}` : this.MSG_OFF_PROMPT;
+        else if (this.isDisabled(info.id))     text = info.howto ? `${this.MSG_OFF_PROMPT} ${howto}` : this.MSG_OFF_PROMPT;
         else                                   text = `${nav} ${this.MSG_ON_PROMPT_X}`;
         this.say(text);
         this.showHint(text, "prompt");

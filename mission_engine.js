@@ -19,8 +19,8 @@
  *          default windows, no speed-up and no stall unless chosen.
  * Audio  : voice lines have clip keys eng_<id>; until a clip exists the screen
  *          reader reads it. Count-in uses Snippy's number clips (num_sn_1..4),
- *          letter calls use Amelia's char_ clips, decoded and trimmed so the
- *          letter lands on the beat. Every other sound is synthesised.
+ *          letter calls use Belle's clips, or Amelia's from the Letter voice
+ *          row (v3.194.0), decoded and trimmed so the letter lands on the beat. Every other sound is synthesised.
  *
  * Sentinel Compliance:
  *   S1 — strict === checks on state, keys and ids.
@@ -237,7 +237,7 @@ KC.mission.engine = {
         this.stop();                                         // S3
         this.calibrating = false;
         this.isActive = true;
-        this.cfg = Object.assign({ mode: "cr", level: 1, keys: "bottom", tempo: "auto", voice: "letters", timing: "relaxed", between: "wait", challenge: "off" }, cfg || {});
+        this.cfg = Object.assign({ mode: "cr", level: 1, keys: "bottom", tempo: "auto", voice: "belle", timing: "relaxed", between: "wait", challenge: "off" }, cfg || {});
         if (this.cfg.mode === "words") this.cfg.keys = "letters";
         this.level = GAME_DATA.engine_levels[Math.max(0, Math.min(4, (this.cfg.level | 0) - 1))];
         const t = GAME_DATA.engine_timing[this.cfg.timing] || GAME_DATA.engine_timing.relaxed;
@@ -474,10 +474,7 @@ KC.mission.engine = {
         for (let i = 0; i < 4; i++) this._playBuffer("num_sn_" + (i + 1), at(i), 0, 0.9);
         // The call.
         if (p.call) {
-            p.notes.forEach(nt => {
-                this._cylinder(nt.k, at(4 + nt.t), "clean");
-                if (this.cfg.voice === "letters") this._playBuffer("char_" + nt.k, at(4 + nt.t), this._pan(nt.k) * 0.5, 0.95);
-            });
+            this._callNotes(p.notes, t => at(4 + t));
         }
         // Snippy's part is over: a rising chime (extra, never the only cue).
         this._chime(at(turnBeat), 523);
@@ -485,6 +482,25 @@ KC.mission.engine = {
         this.state = "CALL";
         this._render();
         this._timeout(Math.max(0, (at(turnBeat) - ctx.currentTime) * 1000), tok, () => this._awaitFirst(tok));
+    },
+
+    // Snippy's pattern: each cylinder, with its letter unless the player chose
+    // tones only. A letter ends when the next one starts, so fast ones stay clear.
+    _callNotes: function(notes, at) {
+        notes.forEach((nt, i) => {
+            this._cylinder(nt.k, at(nt.t), "clean");
+            if (this.cfg.voice === "tones") return;
+            const next = notes[i + 1];
+            this._playBuffer(this._letterKey(nt.k), at(nt.t), this._pan(nt.k) * 0.5, 0.95, 0, next ? at(next.t) - at(nt.t) : 0);
+        });
+    },
+
+    // The clip that names a key, in the chosen voice (Belle unless Amelia is chosen).
+    _letterKey: function(k) {
+        if (this.cfg && this.cfg.voice === "amelia") return "char_" + k;
+        if (k === ",") return "sym_comma_snu";
+        if (k === ".") return "sym_period_snu";
+        return (/^[0-9]$/.test(k) ? "num_" : "char_") + k + "_snu";
     },
 
     // Your turn: nothing happens until the first key press.
@@ -762,10 +778,7 @@ KC.mission.engine = {
         const T0 = ctx.currentTime + 0.1;
         this._newBus();
         for (let b = 0; b < p.beats; b++) this._thump(T0 + b * spb, 0.16);
-        p.notes.forEach(nt => {
-            this._cylinder(nt.k, T0 + nt.t * spb, "clean");
-            if (this.cfg.voice === "letters") this._playBuffer("char_" + nt.k, T0 + nt.t * spb, this._pan(nt.k) * 0.5, 0.95);
-        });
+        this._callNotes(p.notes, t => T0 + t * spb);
         this._timeout((p.beats * spb + 0.4) * 1000, tok, () => this._endReplay(tok));
     },
 
@@ -1351,7 +1364,7 @@ KC.mission.engine = {
         if (!ctx) return Promise.resolve();
         const keys = ["num_sn_1", "num_sn_2", "num_sn_3", "num_sn_4"];
         const set = GAME_DATA.engine_keysets[this.cfg.keys] || GAME_DATA.engine_keysets.bottom;
-        set.order.forEach(k => keys.push("char_" + k));
+        set.order.forEach(k => keys.push(this._letterKey(k)));
         keys.push("eng_sfx_sputter", "eng_sfx_stall", "eng_sfx_room");
         const extra = {};
         Object.keys(extra).forEach(k => keys.push(k));
@@ -1368,7 +1381,7 @@ KC.mission.engine = {
         return Promise.race([Promise.all(jobs), new Promise(res => setTimeout(res, 4000))]);
     },
 
-    _playBuffer: function(key, when, pan, vol, rate) {
+    _playBuffer: function(key, when, pan, vol, rate, maxLen) {
         const b = this.buffers[key];
         const ctx = this._ctx();
         const scheduled = ctx && when > ctx.currentTime + 0.02;
@@ -1386,13 +1399,20 @@ KC.mission.engine = {
             out = p;
         }
         s.connect(g); g.connect(out);
-        s.start(Math.max(when, ctx.currentTime), b.offset);
+        const t0 = Math.max(when, ctx.currentTime);
+        s.start(t0, b.offset);
+        if (maxLen > 0 && b.buf.duration - b.offset > maxLen) {
+            g.gain.setValueAtTime(vol, t0 + Math.max(0, maxLen - 0.03));
+            g.gain.linearRampToValueAtTime(0, t0 + maxLen);
+            s.stop(t0 + maxLen + 0.01);
+        }
     },
 
     _playLetterNow: function(k) {
         const ctx = this._ctx();
-        if (this.buffers["char_" + k] && ctx) this._playBuffer("char_" + k, ctx.currentTime + 0.02, 0, 0.95);
-        else if (this._hasClip("char_" + k)) KC.audio.playSFX("char_" + k);
+        const key = this._letterKey(k);
+        if (this.buffers[key] && ctx) this._playBuffer(key, ctx.currentTime + 0.02, 0, 0.95);
+        else if (this._hasClip(key)) KC.audio.playSFX(key);
     },
 
     /* ====================================================================

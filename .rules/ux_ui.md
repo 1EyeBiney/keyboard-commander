@@ -32,6 +32,8 @@
 * **Rule:** The spoken setup greeting ends with `New here? Choose How to play, the first row.` (or the mission intro text says it), and the idle prompt adds `How to play, the first row, explains the mission.`
 * **How:** use the shared guide reader, `KC.setupHelp.openGuide(title, steps, onClose)` in kc_setup_help.js. Steps live in `KC.setupHelp.howto`, written from how the mission actually plays. X still plays the mission's recorded intro, unchanged.
 
+* **Exception (Brian, 2026-12-25, v3.194.0):** in Engine Tuning, Calibrate timing is row 1 and How to play is row 2, because players must calibrate before anything else.
+
 ## Escape in a Mission (Brian, 2026-12-19, v3.155.0)
 * **Rule:** In every mission and boss (existing and future), Escape during a run goes to that mission's setup screen. Escape on the setup or results screen goes to the Hub.
 * **Rule:** The run is saved in `profile.session_log` with result `left`: keys, accuracy, time. No Data Blocks, personal best or first clear, and nothing taken away. A boss run counts as a try. Its keys count in the `profile.career` lifetime totals.

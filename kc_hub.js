@@ -1651,12 +1651,14 @@ KC.hub = {
     // the timing check on its row), X toggles the intro, Escape returns.
     // Choices are saved in profile.settings.engine.
     engineIndex: 0,
-    engineRows: ["howto", "mode", "level", "keys", "tempo", "voice", "timing", "between", "challenge", "calibrate", "start"],
+    // v3.194.0 (Brian): calibrating comes first, so it is row 1 here and How to play is row 2.
+    engineRows: ["calibrate", "howto", "mode", "level", "keys", "tempo", "voice", "timing", "between", "challenge", "start"],
     engineIntroId: "D02-ENGINE",
     engineIntroSrc: "audio/intros/engine.mp3",              // v3.71.0: Amelia's recorded intro
-    engineIntroText: "Engine Tuning, on the Engineering Deck. The virus knocked the engine's timing out. The cylinders fire whenever they like, and the whole ship hiccups. Each key on your keyboard fires one cylinder. The crew are AIs with no hands, so you fire them yourself, in time with the beat. Snippy plays the timing first, and you copy her. Listen to the engine's hum as you go. Rough and wobbly means you're off the beat. Smooth and steady means you're getting it. New here? Choose How to play, the first row, for a step-by-step guide.",
+    engineIntroText: "Engine Tuning, on the Engineering Deck. The virus knocked the engine's timing out. The cylinders fire whenever they like, and the whole ship hiccups. Each key on your keyboard fires one cylinder. The crew are AIs with no hands, so you fire them yourself, in time with the beat. Snippy plays the timing first, and you copy her. Listen to the engine's hum as you go. Rough and wobbly means you're off the beat. Smooth and steady means you're getting it.",
     // v3.66.2: How to play, read one step at a time (Brian approved the wording).
     engineHowto: [
+        "Before anything else, calibrate. Every computer plays sound a little late, and some headphones more than others. Calibrate timing, row 1, measures yours and allows for it, so a press on the beat counts as on the beat. It takes about 15 seconds. Do it again if you change speakers or headphones.",
         "Count-in. You hear clicks, and Snippy counts one, two, three, four. That sets the speed. Just listen.",
         "Snippy's turn. She fires a pattern of cylinders and names each key, for example V, V, M, M. There are no clicks while she plays. Listen, and remember the keys and their order. A silent beat is a rest.",
         "Your turn starts when you're ready. When Snippy finishes, she says Your turn, and then she waits for you. There's no hurry and nothing to catch.",
@@ -1666,7 +1668,7 @@ KC.hub = {
         "The engine hum. It starts rough and wobbly. Every press on the beat smooths it out, and misses roughen it again. At 100 percent it becomes one clean tone.",
         "Between rounds. Enter starts the next round. Space plays the last pattern again. Escape goes back to the setup screen. The run is saved as unfinished and earns no Data Blocks.",
         "The Challenge row makes it harder. Speed up each round: every round is a little faster than the last. Engine Stall: once the engine is 25 percent tuned, a round with fewer than half the beats right stalls it. The tuning drops by 10 percent, and you play the same round again. You can have both, or leave it Off.",
-        "Tips. The first round is a warm-up and doesn't count. If every hit sounds late, run Calibrate timing, row 10."
+        "Tips. The first round is a warm-up and doesn't count. If your hits keep coming up late, run Calibrate timing, row 1, again."
     ],
     // v3.190.0: said and shown on the Challenge row, after the choice.
     engineChallengeHelp: {
@@ -1676,7 +1678,7 @@ KC.hub = {
     },
     engineTempos: ["auto", 50, 60, 70, 80, 90, 100, 110, 120, 130, 140],
     engineChoices: {
-        voice:     [["letters", "Letters and tones"], ["tones", "Tones only"]],
+        voice:     [["belle", "Belle"], ["amelia", "Amelia"], ["tones", "No letters, tones only"]],
         timing:    [["relaxed", "Relaxed"], ["standard", "Standard"], ["precise", "Precise"]],
         between:   [["wait", "Wait for Enter"], ["auto", "Automatic"]],
         challenge: [["off", "Off"], ["speed", "Speed up each round"], ["stall", "Engine Stall"], ["both", "Speed up and Engine Stall"]]
@@ -1684,7 +1686,11 @@ KC.hub = {
 
     engineSettings: function() {
         const s = KC.mission.engine._settings();
-        const d = { mode: "cr", level: 1, keys: "bottom", tempo: "auto", voice: "letters", timing: "relaxed", between: "wait", challenge: "off" };
+        // v3.194.0 (Brian): Belle calls the letters unless Settings asks for Amelia.
+        // "letters" was the old saved choice, which was always Amelia.
+        const pv = String(((KC.state.profile || {}).settings || {}).preferred_voice || "").toLowerCase();
+        if (s.voice === "letters") delete s.voice;
+        const d = { mode: "cr", level: 1, keys: "bottom", tempo: "auto", voice: pv === "amelia" ? "amelia" : "belle", timing: "relaxed", between: "wait", challenge: "off" };
         Object.keys(d).forEach(k => { if (s[k] === undefined) s[k] = d[k]; });
         return s;
     },
@@ -1692,11 +1698,34 @@ KC.hub = {
     enterEngineSetup: function(replay = false, afterCalibration = false) {
         KC.state.status = "ENGINE_SETUP";
         if (KC.input && KC.input.flush) KC.input.flush();
-        if (!replay) this.engineIndex = 0;
-        if (afterCalibration) this.engineIndex = this.engineRows.indexOf("start");
+        const done = this.engineCalibrated();
+        if (!replay) {
+            this.engineIndex = this.engineRows.indexOf(done ? "howto" : "calibrate");
+            this.engineNudged = false;
+        }
+        if (afterCalibration) this.engineIndex = this.engineRows.indexOf(done ? "start" : "calibrate");
         this.engineSkipIntro = (replay === true);
         this.renderEngineSetup(true);
         this.engineSkipIntro = false;
+    },
+
+    engineCalibrated: function() {
+        return typeof this.engineSettings().offset === "number";
+    },
+
+    // Said and shown after the row: what the choice does.
+    engineRowHelp: function(row) {
+        const s = this.engineSettings();
+        if (row === "challenge") return this.engineChallengeHelp[s.challenge] || "";
+        if (row === "calibrate" && !this.engineCalibrated()) return "Do this before anything else. It takes about 15 seconds.";
+        if (row === "level" && s.mode !== "words") {
+            const order = (GAME_DATA.engine_keysets[s.keys] || GAME_DATA.engine_keysets.bottom).order;
+            const L = GAME_DATA.engine_levels[(s.level | 0) - 1] || GAME_DATA.engine_levels[0];
+            if (L.keys >= order.length) return "This level uses every key in the key set.";
+            const names = order.slice(0, L.keys).map(k => KC.mission.engine._keyName(k));
+            return `This level uses ${names.length} keys: ${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}. Higher levels add more.`;
+        }
+        return "";
     },
 
     engineRowText: function(row, spoken) {
@@ -1719,7 +1748,7 @@ KC.hub = {
                 }
                 return `Tempo: ${s.tempo} beats a minute${pos(this.engineTempos, s.tempo)}`;
             }
-            case "voice": return `Call voice: ${choice(this.engineChoices.voice, s.voice)}`;
+            case "voice": return `Letter voice: ${choice(this.engineChoices.voice, s.voice)}`;
             case "timing": return `Timing: ${choice(this.engineChoices.timing, s.timing)}`;
             case "between": return `Between rounds: ${choice(this.engineChoices.between, s.between)}`;
             case "challenge": return `Challenge: ${choice(this.engineChoices.challenge, s.challenge)}`;
@@ -1744,7 +1773,7 @@ KC.hub = {
         KC.setupHelp.openGuide("ENGINE TUNING", this.engineHowto, () => this.renderEngineSetup(false));
     },
 
-    renderEngineSetup: function(isEntering = false) {
+    renderEngineSetup: function(isEntering = false, notice = "") {
         const rows = this.engineRows;
         const n = rows.length;
         this.engineIndex = ((this.engineIndex % n) + n) % n;
@@ -1754,19 +1783,18 @@ KC.hub = {
         rows.forEach((row, i) => {
             content += `${i === this.engineIndex ? "> " : "  "}${this.engineRowText(row)}\n`;
         });
-        const help = rows[this.engineIndex] === "challenge" ? this.engineChallengeHelp[this.engineSettings().challenge] || "" : "";
+        const help = this.engineRowHelp(rows[this.engineIndex]);
         if (help) content += `\n${help}\n`;
         content += "\n[Up/Down: row | Left/Right: change | Enter: start | Escape: return to the deck hub]";
         KC.els.displayText.textContent = content;
 
         const row = (rows[this.engineIndex] === "start")
             ? this.startRowSpeech("Engine Tuning", this.engineIndex + 1, n)
-            : `${this.engineRowText(rows[this.engineIndex], true)}, row ${this.engineIndex + 1} of ${n}.${help ? " " + help : ""}`;
-        let lead = "";
+            : `${this.engineRowText(rows[this.engineIndex], true)}, row ${this.engineIndex + 1} of ${n}.${help && !(rows[this.engineIndex] === "calibrate" && (isEntering || notice)) ? " " + help : ""}`;
+        let lead = notice ? notice + " " : "";
         if (isEntering) {
-            lead = "Engine Tuning setup. Up and Down choose a row, Left and Right change it, Enter starts. Press X to hear the mission instructions. ";
-            const s = this.engineSettings();
-            if (typeof s.offset !== "number") lead += `Timing is not calibrated yet. Calibrate timing, row ${rows.indexOf("calibrate") + 1} of ${n}, takes about ten seconds. `;
+            if (!this.engineCalibrated()) lead = "Engine Tuning setup. First, calibrate your timing. Every computer plays sound a little late, and the game has to allow for yours. Press Enter on row 1 to do it now. How to play is row 2. Up and Down choose a row, Left and Right change it. Press X to hear the mission instructions. ";
+            else lead = "Engine Tuning setup. Up and Down choose a row, Left and Right change it, Enter starts. New here? Choose How to play, row 2. Press X to hear the mission instructions. ";
         }
         const announceText = `${lead}${row}`;
         if (isEntering && !this.engineSkipIntro && !this.isEngineIntroDisabled()) {
@@ -1820,6 +1848,13 @@ KC.hub = {
         const row = this.engineRows[this.engineIndex];
         if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro();
         if (row === "howto") { this.openEngineHowto(); return; }
+        // v3.194.0 (Brian): the first Start without calibrating goes to that row; a second Start plays anyway.
+        if (row === "start" && !this.engineCalibrated() && !this.engineNudged) {
+            this.engineNudged = true;
+            this.engineIndex = this.engineRows.indexOf("calibrate");
+            this.renderEngineSetup(false, "Calibrate first, or good presses may count as late. Press Enter to do it now. To play without it, choose Start mission again.");
+            return;
+        }
         KC.state.status = "ACTIVE_TYPING";
         KC.mission.activeHandler = KC.handlers.engine;
         if (KC.input && KC.input.flush) KC.input.flush();
