@@ -246,7 +246,6 @@ KC.tips = {
 };
 
 // The recordings (audio/tips): clip id -> { who, text }.
-KC.tips.UNRECORDED = /^tip_(voucher|shop|numbers)/;            // the screen reader reads these until they are recorded
 KC.tips.clipTexts = function() {
     const out = {};
     Object.keys(GAME_DATA.tips).forEach(id => GAME_DATA.tips[id].lines.forEach((text, i) => {
@@ -256,5 +255,5 @@ KC.tips.clipTexts = function() {
 };
 (function() {
     const bank = GAME_DATA.audio_bank = GAME_DATA.audio_bank || {};
-    Object.keys(KC.tips.clipTexts()).filter(id => !KC.tips.UNRECORDED.test(id)).concat(GAME_DATA.lift_open.lines.map((t, d) => `tip_open_d${d}`)).forEach(id => { bank[id] = `audio/tips/${id}.mp3?v=1`; });
+    Object.keys(KC.tips.clipTexts()).concat(GAME_DATA.lift_open.lines.map((t, d) => `tip_open_d${d}`)).forEach(id => { bank[id] = `audio/tips/${id}.mp3?v=1`; });
 })();

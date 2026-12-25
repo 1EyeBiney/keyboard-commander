@@ -238,7 +238,6 @@ KC.call = {
 };
 
 // The recordings: every line above, the numbers and the sounds (audio/mg_call).
-KC.call.UNRECORDED = ["ck_call_numbers"];                 // the screen reader reads these until they are recorded
 KC.call.clipTexts = function() {
     const L = GAME_DATA.ck_call, out = {};
     const tens = ["", "ten", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
@@ -258,6 +257,6 @@ KC.call.clipTexts = function() {
 };
 (function() {
     const bank = GAME_DATA.audio_bank = GAME_DATA.audio_bank || {};
-    Object.keys(KC.call.clipTexts()).concat("sfx_call_ring", "sfx_call_hangup", "sfx_call_zoo").filter(id => !KC.call.UNRECORDED.includes(id))
+    Object.keys(KC.call.clipTexts()).concat("sfx_call_ring", "sfx_call_hangup", "sfx_call_zoo")
         .forEach(id => { bank[id] = `audio/mg_call/${id}.mp3?v=1`; });
 })();
