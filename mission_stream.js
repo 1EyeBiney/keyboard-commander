@@ -1,4 +1,4 @@
-/* mission_stream.js - v3.197.0 */
+/* mission_stream.js - v3.197.1 */
 
 KC.handlers.stream = {
     // State
@@ -282,6 +282,8 @@ KC.handlers.stream = {
                 audioKey = `num_${char}_snu`;
             } else if (/^[a-zA-Z]$/.test(char)) {
                 audioKey = `char_${char.toLowerCase()}_snu`;
+            } else if (/^F\d+$/.test(char)) {
+                audioKey = `fun_${char.slice(1)}_snu`;   // v3.197.1
             } else {
                 const symMapSnu = {
                     "!": "sym_exclamation_point", "@": "sym_at_symbol", "#": "sym_hash",
@@ -302,7 +304,7 @@ KC.handlers.stream = {
             audioKey = "char_" + char.toLowerCase();
         }
 
-        // v3.197.0: Belle has no clip for some keys, such as F1 to F12. Amelia says those.
+        // v3.197.0: Amelia says a key that Belle has no clip for.
         if (!(GAME_DATA.audio_bank || {})[audioKey]) audioKey = "char_" + char.toLowerCase();
 
         if (audioKey && GAME_DATA.audio_bank && GAME_DATA.audio_bank[audioKey]) {

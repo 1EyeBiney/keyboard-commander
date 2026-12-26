@@ -246,7 +246,9 @@ KC.handlers.reflex = {
                 custom.push(ttsCue + ".");
             } else {
                 // Fallback for symbols or modifiers (e.g. Navigation keys)
-                audio.push("char_" + keyLower);
+                // v3.197.1: F1 to F12 in Belle's voice when she is chosen.
+                const belleF = /^F\d+$/.test(rawKey) && (KC.state.missionParams || {}).voice === "Belle";
+                audio.push(belleF ? `fun_${rawKey.slice(1)}_snu` : "char_" + keyLower);
                 
                 // Basic formatting for TTS fallback
                 let ttsFallback = rawKey;
