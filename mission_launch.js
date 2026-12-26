@@ -1,4 +1,4 @@
-/* mission_launch.js - v3.192.0 */
+/* mission_launch.js - v3.197.2 */
 window.KC = window.KC || {};
 
 KC.mission_launch = {
@@ -98,6 +98,29 @@ KC.mission_launch = {
             return;
         }
         KC.core.announce(text);
+    },
+
+    // v3.197.2 (Brian): NVDA said the code just typed ("101,897") at the next
+    // Space. The code is over, so the typing field is swapped for a fresh one
+    // (KC.input.forgetTyped) and the result is that field's name, read once.
+    // It waits a moment after the last key: NVDA must have that key first, and
+    // in Shadow mode a player often types on after a wrong key.
+    codeOver: function(msg) {
+        clearTimeout(this.overTimer);
+        this.overMsg = msg;
+        this.overSaid = false;
+        this._armOver();
+    },
+
+    _armOver: function() {
+        clearTimeout(this.overTimer);
+        const id = this.dictationId, run = this.runNo;
+        this.overTimer = setTimeout(() => {
+            if (!this.isActive || KC.state.status !== "ACTIVE_TYPING" || this.runNo !== run || this.dictationId !== id) return;
+            if (this.state !== "DONE" && this.state !== "FAILED") return;
+            if (!KC.input.forgetTyped(this.overMsg, 1) && !this.overSaid) KC.core.announce(this.overMsg);
+            this.overSaid = true;
+        }, 100);
     },
 
     isSequence: function() { return this.mode === "sequence"; },
@@ -406,7 +429,11 @@ KC.mission_launch = {
         // STARTING/DICTATING (before tone) are gated by recall mode below; DONE/FAILED/
         // WAITING/STARTING are all correctly rejected here.
         const allow = (this.state === "TYPING" || this.state === "DICTATING");
-        if (!allow) return;
+        if (!allow) {
+            // v3.197.2: typed on after the code was over; forget that too.
+            if (!this.isSequence() && e.key.length === 1 && (this.state === "DONE" || this.state === "FAILED")) this._armOver();
+            return;
+        }
 
         if (e.key === "ArrowDown" && this.isSequence()) {
             if (this.repeatUsed) {
@@ -538,7 +565,7 @@ KC.mission_launch = {
                     // v3.39.4: ARIA Mutation Toggle
                     this.ariaToggle = !this.ariaToggle;
                     const successMsg = this.ariaToggle ? "Code accepted. Press Space for next code." : "Code verified. Press Space for next code.";
-                    KC.core.announce(successMsg);
+                    this.codeOver(successMsg);
                     
                     if(KC.audio && KC.audio.playSound) KC.audio.playSound('powerup');
                     this.score += (this.targetCode.length * 10);
@@ -568,7 +595,7 @@ KC.mission_launch = {
                 }
 
                 // v3.39.5: Verbose error reporting
-                KC.core.announce(`Code rejected. Expected ${this.speakChar(targetChar)}, but received ${this.speakChar(typedChar)}. Press Space for next code.`);
+                this.codeOver(`Code rejected. Expected ${this.speakChar(targetChar)}, but received ${this.speakChar(typedChar)}. Press Space for next code.`);
                 if(KC.audio && KC.audio.playSound) KC.audio.playSound('error');
             }
             this.updateDisplay();
@@ -602,6 +629,8 @@ KC.mission_launch = {
         this.isActive = false;
         clearInterval(this.timerInterval);
         this.timerInterval = null;
+        clearTimeout(this.overTimer);
+        if (KC.input && KC.input.forgetTyped) KC.input.forgetTyped("Mission report", 1);   // v3.197.2
         if (this.advanceTimer) { clearTimeout(this.advanceTimer); this.advanceTimer = null; }
         this.dictationId = (this.dictationId || 0) + 1;
         if (KC.mission) KC.mission.activeHandler = null;

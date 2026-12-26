@@ -30,7 +30,9 @@ KC.input = {
      * list is NVDA's own. It is only dropped when focus leaves the field, so
      * the field is swapped for a fresh twin, named `label`, which the screen
      * reader says ("Mission report, edit, blank") instead of the numbers.
-     * Does nothing when nothing was typed since the last such key. */
+     * Does nothing when nothing was typed since the last such key. Returns true
+     * when it swapped, so `label` is being read. `min`: how many characters
+     * must be waiting (1 when a single one would be a nuisance too). */
     typedRun: 0,
 
     countTyped: function(e) {
@@ -40,9 +42,9 @@ KC.input = {
         else if (/^(Enter|Escape|Arrow)/.test(e.key)) this.typedRun = 0;
     },
 
-    forgetTyped: function(label) {
+    forgetTyped: function(label, min = 2) {
         const old = KC.els.inputTrap;
-        if (this.typedRun < 2 || !old || document.activeElement !== old) return;
+        if (this.typedRun < min || !old || document.activeElement !== old) return false;
         this.typedRun = 0;
         const twin = old.cloneNode(false);
         twin.value = "";
@@ -57,6 +59,7 @@ KC.input = {
         twin.focus();
         this._swapping = false;
         setTimeout(() => old.remove(), 1500);    // after the screen reader has let go of it
+        return true;
     },
 
     // v3.131.0 (Brian): tabbed sub-menus no longer wrap. Returns the new tab,
