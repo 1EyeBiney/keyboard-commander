@@ -183,7 +183,7 @@ KC.gates = {
         if (d === 5) {
             if (KC.audio.playSound) KC.audio.playSound('error');
             KC.core.announce(`${this.bossName(d)}. ${KC.hub.bossLockText(d)}.`);
-        } else this.openUnlock(d, () => KC.hub.enterHub(), () => KC.hub[this.SETUPS[d]](true));
+        } else this.openUnlock(d, () => KC.hub.enterHub());
         return true;
     },
 
@@ -224,8 +224,9 @@ KC.gates = {
         ];
     },
 
-    // back: where Escape goes. paid: where the player lands after paying.
-    openUnlock: function(d, back, paid = back) {
+    // back: where Escape goes. paid: where the player lands after paying. v3.202.0
+    // (Brian): the boss's setup screen, with Amelia's intro, wherever they paid.
+    openUnlock: function(d, back, paid = () => KC.hub[this.SETUPS[d]]()) {
         KC.tips.sawPrice(d);                                  // v3.176.0: no more tips about paying
         const can = this.ready(d);
         const exit = can ? "Press Enter to pay, or Escape to go back." : "Press Escape to go back.";
@@ -238,6 +239,8 @@ KC.gates = {
         r.onEnter = () => this._pay(d, paid);
         KC.hub.renderLineReader();
     },
+
+    PAID_MS: 5000,                                            // time to hear "Paid"
 
     _pay: function(d, paid) {
         const r = KC.state.lineReader, name = this.bossName(d), price = this.price();
@@ -262,14 +265,23 @@ KC.gates = {
         p.boss_bribes[d] = true;
         KC.core.saveProgress();
         if (KC.audio.playSound) KC.audio.playSound('success');
-        KC.core.announceWithNext(`Paid. ${name} is open. You have ${p.wallet.data_blocks} Data Blocks left.`);
-        paid();
+        // Said before the setup screen, whose recorded intro would talk over it.
+        const text = `Paid. ${name} is open. You have ${p.wallet.data_blocks} Data Blocks left.`;
+        KC.hub.openLineReader(`${name.toUpperCase()} IS OPEN`, [text]);
+        const done = KC.state.lineReader;
+        done.footer = "Enter: Go to the setup screen | Esc: Back to the deck hub";
+        done.onEnter = () => { clearTimeout(timer); paid(); };
+        const timer = setTimeout(() => {
+            if (KC.state.status === "LINES" && KC.state.lineReader === done) paid();
+        }, this.PAID_MS);
+        KC.hub.renderLineReader();
     },
 
     // Enter on a locked boss, from its own setup screen.
     unlockFromSetup: function(d) {
         if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro();
-        this.openUnlock(d, () => KC.hub[this.SETUPS[d]](true));
+        const back = () => KC.hub[this.SETUPS[d]](true);       // its intro has already played
+        this.openUnlock(d, back, back);
     },
 
     /* --- Arcade --- */

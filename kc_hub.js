@@ -2099,8 +2099,11 @@ KC.hub = {
         const lines = this.deckStatusLines(deckID);
         this.openLineReader("DECK STATUS", lines, speech || `${lines[0]} ${lines[1] || ""} Up and Down read more, Escape returns to the deck hub.`);
         KC.state.lineReader.onEnter = () => {
-            if (KC.gates.forSale(deckID)) KC.gates.openUnlock(deckID, () => this.enterDeckStatus());
-            else KC.core.announce("Nothing to pay for here.");
+            // v3.202.0 (Brian): a talk line, or any line once the boss is open, goes to the boss's setup screen.
+            const r = KC.state.lineReader, onTalk = r.lines[r.index].indexOf("Talk to ") === 0;
+            if (KC.gates.forSale(deckID) && !onTalk) KC.gates.openUnlock(deckID, () => this.enterDeckStatus());
+            else if (onTalk || (this.bossOpen(deckID) && !this.bossBeaten(deckID))) this[deckID === 5 ? "enterFinalSetup" : KC.gates.SETUPS[deckID]]();
+            else KC.core.announce("Enter does nothing on this line. Escape returns to the deck hub.");
         };
     },
 
@@ -2129,7 +2132,7 @@ KC.hub = {
         if (KC.gates.forSale(deckID)) {
             if (KC.gates.short(deckID)) lines.push(KC.gates.bestPay(deckID));
             lines.push("Press Enter to see the price and pay.");
-        }
+        } else if (open && !beaten) lines.push(`Press Enter to go to the setup screen for ${boss}.`);
         if (deckID < 5) lines.push(KC.gates.deckOpen(deckID + 1) ? `The elevator to the ${this.deckSpokenName(deckID + 1)} is open.` : `Beat ${boss} to open the elevator to the ${this.deckSpokenName(deckID + 1)}.`);
         else lines.push(beaten || this.bossDev() ? "The Bridge stations are open, in the Arcade." : "Beat The Final Exam to open the Bridge stations, in the Arcade.");
         lines.push(`The store, ${KC.store.spoken(deckID)}: ${KC.store.count(deckID)} of ${GAME_DATA.stores[deckID].items.length} bought. You have ${KC.economy.vouchers()} store vouchers.`);
