@@ -1677,8 +1677,40 @@ KC.hub = {
         "The Challenge row makes it harder. Speed up each round: every round is a little faster than the last. Engine Stall: once the engine is 25 percent tuned, a round with fewer than half the beats right stalls it. The tuning drops by 10 percent, and you play the same round again. You can have both, or leave it Off.",
         "Tips. The first round is a warm-up and doesn't count. If your hits keep coming up late, run Calibrate timing, row 1, again."
     ],
+    // v3.199.0 (Brian): said and shown after the choice. The timing words match
+    // the "ok" windows in GAME_DATA.engine_timing: 250, 170 and 120 milliseconds.
+    engineHelp: {
+        mode: {
+            cr: "Snippy plays a pattern of keys, and you play it back from memory, in time with the knocks.",
+            warmup: "One key each round, pressed eight times in time with the knocks. Nothing to remember, so it is the easiest way to learn the beat.",
+            words: "Snippy gives you a word and spells it on the beat. You type it back, one letter on each knock."
+        },
+        keys: {
+            bottom: "Z, X, C, V, B, N, M, comma and period.",
+            homebottom: "A to L, and the bottom row with comma and period.",
+            number: "1 to 0, above the letters.",
+            numpad: "0 to 9 on the numpad. The number row above the letters does not count.",
+            letters: "All 26 letters, comma and period."
+        },
+        tempo: { auto: "The level sets the speed, and higher levels are faster." },
+        voice: {
+            belle: "Belle names each key as the pattern plays.",
+            amelia: "Amelia names each key as the pattern plays.",
+            tones: "Harder. In patterns and words you hear only each key's own tone. Space still tells you the keys."
+        },
+        timing: {
+            relaxed: "The easiest. A press counts up to a quarter of a second before or after its beat.",
+            standard: "Stricter. A press counts up to about a sixth of a second before or after its beat.",
+            precise: "The strictest. A press counts up to about an eighth of a second before or after its beat."
+        },
+        between: {
+            wait: "The next round waits until you press Enter. Until then, Space plays the last pattern again.",
+            auto: "The next round starts by itself."
+        }
+    },
     // v3.190.0: said and shown on the Challenge row, after the choice.
     engineChallengeHelp: {
+        off: "The speed stays the same, and the engine never stalls.",
         speed: "Every round is a little faster than the last.",
         stall: "Once the engine is 25 percent tuned, a round with fewer than half the beats right stalls it, and you play that round again.",
         both: "Every round is a little faster. Once the engine is 25 percent tuned, a round with fewer than half the beats right stalls it, and you play that round again."
@@ -1725,12 +1757,27 @@ KC.hub = {
         const s = this.engineSettings();
         if (row === "challenge") return this.engineChallengeHelp[s.challenge] || "";
         if (row === "calibrate" && !this.engineCalibrated()) return "Do this before anything else. It takes about 15 seconds.";
-        if (row === "level" && s.mode !== "words") {
+        if (row === "level") return this.engineLevelHelp(s);
+        if (row === "keys" && s.mode === "words") return "The words use letters from every row.";
+        if (row === "tempo" && s.tempo !== "auto") {
             const L = GAME_DATA.engine_levels[(s.level | 0) - 1] || GAME_DATA.engine_levels[0];
-            const [least, most] = s.mode === "warmup" ? [1, 1] : L.keys;
-            return `Each round picks ${least === most ? least : `${least} or ${most}`} key${most > 1 ? "s" : ""} from the whole key set, and ${most > 1 ? "they change" : "it changes"} every round.`;
+            return `This replaces the level's own speed, ${L.bpm}.`;
         }
+        const help = this.engineHelp[row];                    // v3.199.0 (Brian): every choice says what it does
+        if (help) return help[s[row]] || "";
         return "";
+    },
+
+    engineLevelHelp: function(s) {
+        const L = GAME_DATA.engine_levels[(s.level | 0) - 1] || GAME_DATA.engine_levels[0];
+        const speed = (s.tempo === "auto") ? `${L.bpm} beats a minute` : `${s.tempo} beats a minute, set on the Tempo row`;
+        if (s.mode === "warmup") return `In Warm Up, the level only sets the speed: ${speed}.`;
+        if (s.mode === "words") return `Words of ${L.n <= 2 ? "three" : (L.n === 3 ? "four" : "five")} letters. Speed: ${speed}.`;
+        const [least, most] = L.keys;
+        const extra = [];
+        if (L.rests) extra.push(`${L.rests} silent beat${L.rests > 1 ? "s" : ""}`);
+        if (L.pairs) extra.push(`${L.pairs} extra quick presses, half a beat after the last one`);
+        return `Patterns of ${L.beats} beats, with ${least === most ? least : `${least} or ${most}`} different keys${extra.length === 1 ? " and " + extra[0] : (extra.length ? ", " + extra.join(" and ") : "")}. The keys change every round. Speed: ${speed}.`;
     },
 
     engineRowText: function(row, spoken) {
