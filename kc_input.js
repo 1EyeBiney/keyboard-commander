@@ -73,6 +73,15 @@ KC.input = {
     // browse mode none does, so the profile screen's reminder says what to do.
     keysHeard: false,
 
+    // v3.197.0 (Brian): F1 to F12 belong to the game only during a run on the
+    // Function Keys set, countdown included. Everywhere else F5 still refreshes.
+    wantsFunctionKeys: function() {
+        const m = KC.mission, st = KC.state.status, h = KC.handlers;
+        if (!m || !KC.state.activeLesson || m.regionName() !== "Function Keys") return false;
+        if (st === "MISSION_START" || st === "BRIEFING") return m.countingDown;
+        return (st === "ACTIVE_TYPING" || st === "FAIL_STATE") && (m.activeHandler === h.stream || m.activeHandler === h.reflex);
+    },
+
     handleGlobalKeys: function(e) {
         this.keysHeard = true;
         // v3.70.0: any key restarts the mission setup idle prompt clock.
@@ -153,6 +162,13 @@ KC.input = {
         // --- BROWSER DEFAULTS WHITELIST ---
         // v3.108.0: a Shortcut Safari practice room may need F2 (rename) or Escape (cancel the rename).
         const roomWants = safari && KC.mission.safari && KC.mission.safari.wantsKey && KC.mission.safari.wantsKey(e);
+        // --- FUNCTION KEYS SET (v3.197.0) --- with Control, Alt, Shift or Windows
+        // held they stay the browser's, so Alt+F4 and Control+F5 still work.
+        if (/^F([1-9]|1[0-2])$/.test(e.key) && !e.ctrlKey && !e.altKey && !e.shiftKey && !e.metaKey && this.wantsFunctionKeys()) {
+            e.preventDefault();
+            if (KC.state.status === "ACTIVE_TYPING") KC.mission.handleInput(e);
+            return;
+        }
         // --- BROWSER HELP KEYS (v3.116.0) ---
         // F1 opens a browser help tab, F3 opens Find, F7 asks about caret
         // browsing. Each one pulled focus out of the game, so they are blocked.

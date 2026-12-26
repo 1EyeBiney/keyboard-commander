@@ -1,4 +1,4 @@
-/* mission_stream.js - v3.196.2 */
+/* mission_stream.js - v3.197.0 */
 
 KC.handlers.stream = {
     // State
@@ -301,6 +301,9 @@ KC.handlers.stream = {
         } else {
             audioKey = "char_" + char.toLowerCase();
         }
+
+        // v3.197.0: Belle has no clip for some keys, such as F1 to F12. Amelia says those.
+        if (!(GAME_DATA.audio_bank || {})[audioKey]) audioKey = "char_" + char.toLowerCase();
 
         if (audioKey && GAME_DATA.audio_bank && GAME_DATA.audio_bank[audioKey]) {
             KC.audio.playSFX(audioKey);
