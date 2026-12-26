@@ -1,4 +1,4 @@
-/* mission_stream.js - v3.199.1 */
+/* mission_stream.js - v3.200.0 */
 
 KC.handlers.stream = {
     // State
@@ -28,7 +28,25 @@ KC.handlers.stream = {
         this.phaseTimer = null;
         this.pausedAt = 0;
         this.breakTo = 0;
+        this.closing = false;
         this.buffer = [];
+    },
+
+    // v3.200.0 (Brian): the time is up. Nothing more drops; clearing what is left
+    // wins. Before, characters kept coming until the queue happened to be empty.
+    IDLE_MS: 5000,
+    closeStream: function() {
+        if (this.buffer.length === 0) { this.endMission(true); return; }
+        if (!this.closing) {
+            this.closing = true;
+            KC.core.announce(`Time. Nothing more is coming. Clear the last ${this.buffer.length}.`);
+            this.render();
+        } else this.speakTarget(this.buffer[0].char);         // no key for a while
+        this.waitForKey();
+    },
+    waitForKey: function() {
+        clearTimeout(this.dropTimer);
+        this.dropTimer = setTimeout(() => this.triggerDrop(), this.IDLE_MS);
     },
 
     // v3.199.1 (Brian): characters kept dropping while the game was paused, so a
@@ -194,6 +212,7 @@ KC.handlers.stream = {
 
     triggerDrop: function() {
         if (!this.isActive) return;
+        if (this.phase === 3 && Date.now() - this.startTime >= this.winTime) { this.closeStream(); return; }
 
         const charIndex = Math.floor(Math.random() * this.activeKeys.length);
         const char = this.activeKeys[charIndex];
@@ -283,6 +302,7 @@ KC.handlers.stream = {
             KC.audio.playSound('error');
         }
         
+        if (this.closing && this.isActive) this.waitForKey();
         this.render();
     },
 
@@ -386,7 +406,7 @@ KC.handlers.stream = {
         const displayBuffer = this.buffer.map(item => item.char).join(" ").toUpperCase();
         const elapsed = Math.floor((Date.now() - this.startTime) / 1000);
         const remaining = Math.floor((this.winTime - (Date.now() - this.startTime)) / 1000);
-        const safeRem = remaining > 0 ? remaining : (this.winTime/1000);
+        const safeRem = this.closing ? 0 : remaining > 0 ? remaining : (this.winTime/1000);
 
         let content = `>> DATA DUMP: PHASE ${this.phase} <<\n`;
         content += `TIME REMAINING: ${safeRem}s\n`;
