@@ -915,7 +915,7 @@ const GAME_DATA = {
       // v3.197.1: Belle says F1 to F12, joined from her own F and digit clips.
       "fun_1_snu": "audio/modifiers/fun_1_snu.mp3", "fun_2_snu": "audio/modifiers/fun_2_snu.mp3", "fun_3_snu": "audio/modifiers/fun_3_snu.mp3", "fun_4_snu": "audio/modifiers/fun_4_snu.mp3",
       "fun_5_snu": "audio/modifiers/fun_5_snu.mp3", "fun_6_snu": "audio/modifiers/fun_6_snu.mp3", "fun_7_snu": "audio/modifiers/fun_7_snu.mp3", "fun_8_snu": "audio/modifiers/fun_8_snu.mp3",
-      "fun_9_snu": "audio/modifiers/fun_9_snu.mp3", "fun_10_snu": "audio/modifiers/fun_10_snu.mp3", "fun_11_snu": "audio/modifiers/fun_11_snu.mp3", "fun_12_snu": "audio/modifiers/fun_12_snu.mp3",
+      "fun_9_snu": "audio/modifiers/fun_9_snu.mp3", "fun_10_snu": "audio/modifiers/fun_ten_snu.mp3", "fun_11_snu": "audio/modifiers/fun_eleven_snu.mp3", "fun_12_snu": "audio/modifiers/fun_twelve_snu.mp3",
       "mod_home_snu": "audio/modifiers/mod_home_snu.mp3",
       "mod_insert_snu": "audio/modifiers/mod_insert_snu.mp3",
       "mod_left_arrow_snu": "audio/modifiers/mod_left_arrow_snu.mp3",
