@@ -31,10 +31,10 @@ KC.mission = {
         { name: "Number Row",             left: "12345", right: "67890", both: ["1","2","3","4","5","6","7","8","9","0"],                                                                                                                                            isExpert: false },
         { name: "Shift Symbols",          left: "!@#$%", right: "^&*()", both: ["!","@","#","$","%","^","&","*","(",")"],                                                                                                                                            isExpert: false },
         { name: "Punctuation & Brackets", left: "~`-_=+[{", right: "]}\\|;:'\",.<>/?", both: "~`-_=+[{]}\\|;:'\",.<>/?" },
-        { name: "Numpad",                 left: "",      right: "",      both: ["0","1","2","3","4","5","6","7","8","9","/","*","-","+",".","Enter"],                                                                                                                isExpert: false },
+        { name: "Numpad",                 left: "",      right: "",      both: ["0","1","2","3","4","5","6","7","8","9","/","*","-","+",".","Enter"],                                                                                                                isExpert: false, forceBoth: true },
         // Control Quadrants (9-10)
-        { name: "Function Keys",          left: "",      right: "",      both: ["F1","F2","F3","F4","F5","F6","F7","F8","F9","F10","F11","F12"],                                                                                                                     isExpert: false },
-        { name: "Navigation & Editing",     left: "",      right: "",      both: ["Insert","Delete","Home","End","PageUp","PageDown","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"],                                                                                          isExpert: false }
+        { name: "Function Keys",          left: "",      right: "",      both: ["F1","F2","F3","F4","F5","F6","F7","F8","F9","F10","F11","F12"],                                                                                                                     isExpert: false, forceBoth: true },
+        { name: "Navigation & Editing",     left: "",      right: "",      both: ["Insert","Delete","Home","End","PageUp","PageDown","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"],                                                                                          isExpert: false, forceBoth: true }
     ],
 
     regionsLaunch: [
@@ -70,6 +70,7 @@ KC.mission = {
         if (rMode >= currentRegions.length) rMode = 0; 
         
         const region = currentRegions[rMode] || currentRegions[0];
+        if (region.forceBoth) return region.both;   // v3.196.2: these sets have no left or right half
         if (params.reflexMode === 0) return region.left;
         if (params.reflexMode === 1) return region.right;
         return region.both;
@@ -471,10 +472,6 @@ KC.mission = {
         
         KC.state.missionParams.regionMode = current;
         
-        if (currentRegions[current].forceBoth) {
-            KC.state.missionParams.reflexMode = 2; // Internally default to Both Hands
-        }
-
         this.renderMissionStart(KC.state.activeLesson, true);
         
         const regionName = currentRegions[current].name;
@@ -815,8 +812,9 @@ KC.mission = {
         
         KC.els.displayText.textContent = "!!! CRITICAL FAILURE !!!\nSYSTEM OVERLOAD DETECTED\nREACTOR BREACH";
         
+        const run = this.runSoFar();
         setTimeout(() => {
-            this.showReportCard(0, 0, 0, "F (SYSTEM DESTROYED)", "0m 0s", "CRITICAL FAILURE", ["No Data Blocks this time. Finish a run to earn them."]);
+            this.showReportCard(run.acc, run.rate, run.streak, "F (SYSTEM DESTROYED)", run.time, "CRITICAL FAILURE", ["No Data Blocks this time. Finish a run to earn them."]);
         }, 2000); 
     },
 
@@ -830,7 +828,20 @@ KC.mission = {
         const failureLog = [
             "No Data Blocks this time. Finish a run to earn them."
         ];
-        this.showReportCard(0, 0, 0, "F (SYSTEM OFFLINE)", "0m 0s", "MISSION CRITICAL FAILURE", failureLog);
+        const run = this.runSoFar();
+        this.showReportCard(run.acc, run.rate, run.streak, "F (SYSTEM OFFLINE)", run.time, "MISSION CRITICAL FAILURE", failureLog);
+    },
+
+    // v3.196.2 (Brian): a failed run's report shows what was typed, not zeros.
+    runSoFar: function() {
+        const st = KC.state.stats || {}, total = st.totalKeys || 0, err = st.errors || 0;
+        const secs = st.startTime ? (Date.now() - st.startTime) / 1000 : 0;
+        return {
+            acc: total > 0 ? Math.max(0, Math.round(((total - err) / total) * 100)) : 0,
+            rate: secs > 0 ? (total / secs).toFixed(2) : 0,
+            streak: KC.state.missionMaxStreak || 0,
+            time: `${Math.floor(secs / 60)}m ${Math.floor(secs % 60)}s`
+        };
     },
 
     // v3.120.0: the key set name for reports and the session log.
@@ -923,7 +934,7 @@ KC.mission = {
                 KC.state.profile.career.zone_stats[regionName] = { missions: 0, wpmSum: 0, accSum: 0 };
             }
             KC.state.profile.career.zone_stats[regionName].missions += 1;
-            KC.state.profile.career.zone_stats[regionName].wpmSum += transmissionRate;
+            KC.state.profile.career.zone_stats[regionName].wpmSum += Number(transmissionRate) || 0;
             KC.state.profile.career.zone_stats[regionName].accSum += acc;
             
             // 3. Force save
@@ -933,6 +944,7 @@ KC.mission = {
 
         KC.state.status = "REPORT";
         const totalKeys = KC.state.stats.totalKeys || 0;
+        const correctKeys = Math.max(0, totalKeys - (KC.state.stats.errors || 0));
         
         let lines = [
             `&gt;&gt; MISSION REPORT &lt;&lt;`,
@@ -943,6 +955,7 @@ KC.mission = {
             `TRANSMISSION RATE: ${transmissionRate} TRS`,
             `MAX STREAK: ${maxStreak}`,
             `TOTAL KEYS: ${totalKeys}`,
+            `CORRECT KEYS: ${correctKeys}`,
             `ERRORS: ${KC.state.stats.errors || 0}`
         ];
         
@@ -961,7 +974,7 @@ KC.mission = {
         KC.state.reportIndex = 0;
         this.renderReport();
         
-        let audioSum = `${note}. Rating ${grade.split(' ')[0]}. Time ${time}. Accuracy ${acc} percent. Transmission Rate ${transmissionRate}. Max Streak ${maxStreak}. `;
+        let audioSum = `${note}. Rating ${grade.split(' ')[0]}. Time ${time}. ${correctKeys} correct ${correctKeys === 1 ? "key" : "keys"}. Accuracy ${acc} percent. Transmission Rate ${transmissionRate}. Max Streak ${maxStreak}. `;
         if (rewardLog && rewardLog.length > 0) audioSum += `Rewards: ${rewardLog.join(', ')}. `;
         if (tip) audioSum += `${tip} `;
         // v3.62.0: every results screen names Enter, Escape and Down Arrow (Brian's standard).

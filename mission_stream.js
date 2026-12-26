@@ -1,4 +1,4 @@
-/* mission_stream.js - v3.177.0 */
+/* mission_stream.js - v3.196.2 */
 
 KC.handlers.stream = {
     // State
@@ -208,9 +208,11 @@ KC.handlers.stream = {
         if (this.buffer.length > 0) {
             const target = this.buffer[0];
             
-            if (inputChar === target.char) {
+            KC.state.stats.totalKeys++;   // v3.196.2: wrong keys too, as in every other mission
+
+            // v3.196.2: named keys such as "Enter" and "Home" have capitals in the key sets.
+            if (inputChar === target.char.toLowerCase()) {
                 // Correct
-                KC.state.stats.totalKeys++;
                 KC.state.currentStreak++;
                 if (KC.state.currentStreak > KC.state.missionMaxStreak) {
                     KC.state.missionMaxStreak = KC.state.currentStreak;
@@ -276,9 +278,9 @@ KC.handlers.stream = {
         let audioKey = "";
 
         if (isBelle) {
-            if (/[0-9]/.test(char)) {
+            if (/^[0-9]$/.test(char)) {
                 audioKey = `num_${char}_snu`;
-            } else if (/[a-zA-Z]/.test(char)) {
+            } else if (/^[a-zA-Z]$/.test(char)) {
                 audioKey = `char_${char.toLowerCase()}_snu`;
             } else {
                 const symMapSnu = {
@@ -286,7 +288,11 @@ KC.handlers.stream = {
                     "$": "sym_dollar_sign", "%": "sym_percent", "^": "sym_carat",
                     "&": "sym_ampersand", "*": "sym_asterisk", "(": "sym_open_parenthesis",
                     ")": "sym_closed_parenthesis", "-": "sym_dash", "=": "sym_equals",
-                    "/": "sym_forward_slash", "?": "sym_question_mark", "+": "sym_plus"
+                    "/": "sym_forward_slash", "?": "sym_question_mark", "+": "sym_plus",
+                    ".": "sym_period",
+                    "Enter": "mod_enter", "Insert": "mod_insert", "Delete": "mod_delete", "Home": "mod_home", "End": "mod_end",
+                    "PageUp": "mod_page_up", "PageDown": "mod_page_down", "ArrowUp": "mod_up_arrow", "ArrowDown": "mod_down_arrow",
+                    "ArrowLeft": "mod_left_arrow", "ArrowRight": "mod_right_arrow"
                 };
                 if (symMapSnu[char]) {
                     audioKey = `${symMapSnu[char]}_snu`;
