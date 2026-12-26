@@ -980,6 +980,8 @@ KC.input = {
             if (KC.audio && KC.audio.stopTestNodes) KC.audio.stopTestNodes();
             KC.state.status = "PAUSED";
             this._pauseAnnounced = false;
+            const h = KC.mission && KC.mission.activeHandler;
+            if (h && typeof h.pause === "function") h.pause();   // v3.199.1: stop its clock too
             KC.core.announce("Focus lost. Game paused.", true);
         }
     },

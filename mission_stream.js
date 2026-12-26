@@ -1,4 +1,4 @@
-/* mission_stream.js - v3.197.1 */
+/* mission_stream.js - v3.199.1 */
 
 KC.handlers.stream = {
     // State
@@ -26,7 +26,40 @@ KC.handlers.stream = {
         this.dropTimer = null;
         if (this.phaseTimer) clearTimeout(this.phaseTimer);
         this.phaseTimer = null;
+        this.pausedAt = 0;
+        this.breakTo = 0;
         this.buffer = [];
+    },
+
+    // v3.199.1 (Brian): characters kept dropping while the game was paused, so a
+    // run failed with no key accepted. From KC.input, when focus leaves the page.
+    pause: function() {
+        if (this.ending || this.pausedAt || !(this.isActive || this.breakTo)) return;
+        this.pausedAt = Date.now();
+        clearTimeout(this.dropTimer);
+        clearTimeout(this.phaseTimer);
+        this.dropTimer = this.phaseTimer = null;
+    },
+
+    // Enter carries on: the time away never happened, and the target is said again.
+    resume: function() {
+        if (!this.pausedAt) return;
+        const away = Date.now() - this.pausedAt, left = this.breakEnds - this.pausedAt;
+        this.pausedAt = 0;
+        this.startTime += away;
+        KC.state.stats.startTime += away;
+        if (this.breakTo) {
+            this.breakEnds += away;
+            this.phaseTimer = setTimeout(() => this.resumeStream(this.breakTo), Math.max(1000, left));
+            return;
+        }
+        this.dropTimer = setTimeout(() => {
+            if (this.buffer.length > 0) {
+                this.buffer[0].activeTime = Date.now();
+                this.speakTarget(this.buffer[0].char);
+            }
+            this.dropTimer = setTimeout(() => this.triggerDrop(), this.currentSpeed);
+        }, 1000);                                             // after "Resumed."
     },
 
     start: function(lesson) {
@@ -63,6 +96,8 @@ KC.handlers.stream = {
         // counting again here made players hear it twice.
         this.render();
         this.startPhaseBreak(1);
+        // v3.199.1: focus left during 3, 2, 1, so no key would arrive.
+        if (!document.hasFocus()) KC.input.handleFocusLoss();
     },
 
     startPhaseBreak: function(targetPhase) {
@@ -79,6 +114,8 @@ KC.handlers.stream = {
         
         KC.audio.playAudio("phase_" + targetPhase + "_snu", "Phase " + targetPhase);
         
+        this.breakTo = targetPhase;
+        this.breakEnds = Date.now() + 4000;
         this.phaseTimer = setTimeout(() => { 
             this.resumeStream(targetPhase); 
         }, 4000);
@@ -86,6 +123,7 @@ KC.handlers.stream = {
 
     resumeStream: function(targetPhase) {
         this.phase = targetPhase;
+        this.breakTo = 0;
         
         if (targetPhase === 1) {
             this.startTime = Date.now();
