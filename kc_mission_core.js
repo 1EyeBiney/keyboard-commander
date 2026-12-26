@@ -872,7 +872,8 @@ KC.mission = {
         return "F (FAILURE)";
     },
 
-    completeLesson: function() {
+    // result "partial" (v3.201.0): Data Dump overflowed late, with clean typing.
+    completeLesson: function(result = "finished") {
         if (KC.state.status === "FAIL_STATE") return; 
         KC.audio.stopActiveAudio();
         KC.audio.stopHazardLoop(0.5);
@@ -894,7 +895,7 @@ KC.mission = {
         const lesson = KC.state.activeLesson || {};
         const pay = KC.economy.pay({
             id: lesson.id, name: lesson.name, level: params.difficulty, keySet: this.regionName(),
-            keys: total, errors: err, durationMs: durationMs, result: "finished",
+            keys: total, errors: err, durationMs: durationMs, result: result,
             missed: KC.state.stats.missed
         });
         const rewardLog = [pay.line];
@@ -903,7 +904,7 @@ KC.mission = {
         const wpm = durationMin > 0 ? Math.round((total / 5) / durationMin) : 0;
         const timeStr = `${Math.floor(durationSec/60)}m ${Math.floor(durationSec%60)}s`;
 
-        const titleText = "MISSION COMPLETE";
+        const titleText = result === "partial" ? "PARTLY COMPLETE" : "MISSION COMPLETE";
         this.showReportCard(accuracyPct, transmissionRate, maxStreak, this.calculateGrade(accuracyPct, wpm), timeStr, titleText, rewardLog);
     },
 

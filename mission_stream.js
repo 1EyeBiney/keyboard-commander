@@ -1,4 +1,4 @@
-/* mission_stream.js - v3.200.0 */
+/* mission_stream.js - v3.201.0 */
 
 KC.handlers.stream = {
     // State
@@ -372,16 +372,25 @@ KC.handlers.stream = {
         }
     },
 
+    // v3.201.0 (Brian): an overflow after phase 1 with clean typing is not a failure.
+    partlyDone: function() {
+        const s = KC.state.stats;
+        return this.phase >= 2 && s.totalKeys > 0
+            && Math.round((s.totalKeys - s.errors) / s.totalKeys * 100) >= KC.economy.TABLE.cleanWin;
+    },
+
     triggerOverflow: function() {
+        const partly = this.partlyDone();
         this.stop(); 
         this.ending = true;
         
-        KC.core.announce("BUFFER OVERFLOW. SYSTEM CRASH.");
+        KC.core.announce(partly ? `Buffer overflow in phase ${this.phase}.` : "BUFFER OVERFLOW. SYSTEM CRASH.");
         const randSad = Math.floor(Math.random() * 6) + 1;
         KC.audio.playSFX(`8bit_sadness${randSad}`);
         
         setTimeout(() => {
-            KC.mission.triggerMissionFail();
+            if (partly) KC.mission.completeLesson("partial");
+            else KC.mission.triggerMissionFail();
         }, 1500);
     },
 

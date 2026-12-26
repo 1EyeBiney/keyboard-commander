@@ -108,7 +108,7 @@ KC.setupHelp = {
         stream: [
             "The stream. Characters drop into a queue, one at a time, on a steady beat. You hear a drop sound each time. Clear the queue faster than it fills.",
             "The front of the queue. You hear the character at the front. Type it, and the next one is said. A wrong key costs points, and the character is said again.",
-            "The load. The drop sound gets harsher as the queue grows. At 4 you hear Warning, at 5 Critical. At 6 the buffer overflows and the mission fails.",
+            "The load. The drop sound gets harsher as the queue grows. At 4 you hear Warning, at 5 Critical. At 6 the buffer overflows and the run ends. In phase 1 that is a failure. In phase 2 or 3, with 85 percent accuracy or better, the run is Partly complete: half pay, but not a win.",
             "Space tells you how many are in the queue and what the target is. It never counts as a mistake.",
             "Phases. There are three phases. Between them you hear Phase 2 or Phase 3, the queue is cleared, and you get a 4 second break.",
             "Scoring. Faster answers score more: under half a second is 100 points, under a second is 50, slower is 20. A wrong key takes away 50.",

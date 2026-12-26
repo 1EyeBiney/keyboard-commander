@@ -14,7 +14,7 @@
  * replays never help pay for the next boss.
  *
  * info: { id, name, level, keySet, keys, errors, accuracy, wpm, durationMs,
- *         result: "finished" | "cleared" | "passed" | "failed" | "left",
+ *         result: "finished" | "cleared" | "passed" | "partial" | "failed" | "left",
  *         firstClear, missed: { key: count }, noPay, typed, won, length }
  * won: false for a race that was lost (no speed pay). length: 0 Short, 1 Medium,
  * 2 Long, when the setup screen's Length row does not say it (Launch Codes).
@@ -45,6 +45,7 @@ KC.economy = {
         speedReflexMs: [2000, 1500, 1100],               // System Override: average time for each key
         length:   [0.5, 1, 1.5],                         // Short, Medium, Long
         personalBest: 5,
+        partial:  0.5,                                   // Data Dump: overflowed in phase 2 or 3, at cleanWin accuracy
         oldDeck:  0.25, oldDeckMin: 5,                   // keys and missions from a finished deck
         minAccuracy: 50,                                 // below this a run pays nothing
         cleanWin: 85                                     // a first win on a key set, Medium or longer
@@ -122,23 +123,25 @@ KC.economy = {
             return { blocks: 0, parts, best: false, why: "Get at least half of the keys right to earn them." };
         }
         let run = T[kind].finish;
-        parts.push(`${run} for finishing`);
+        parts.push(`${run} for ${info.result === "partial" ? "the run" : "finishing"}`);
         const ab = this.accuracyBonus(acc);
         if (ab) { run += ab; parts.push(`${ab} for ${acc} percent accuracy`); }
         const step = kind === "standard" ? this._speedStep(info, keys) : 0;
         if (step) { run += T.speed[step - 1]; parts.push(`${T.speed[step - 1]} for speed`); }
-        const best = this._personalBest(info, acc, wpm);
+        const partial = info.result === "partial";             // v3.201.0: half pay, no record and no first win
+        const best = !partial && this._personalBest(info, acc, wpm);
         const sized = kind === "standard" || info.id === "D00-MISSION-LAUNCH";
         const len = sized ? this._lengthMode(info) : 1;
         if (T.length[len] !== 1) { run *= T.length[len]; parts.push(len === 0 ? "half pay for a short run" : "half as much again for a long run"); }
         if (best) { run += T.personalBest; parts.push(`${T.personalBest} for a new personal best`); }
+        if (partial) { run *= T.partial; parts.push("half of that for a partly complete run"); }
         run = this._up(run);
         if (kind !== "boss" && KC.gates.runIsOld(info)) {
             run = Math.max(T.oldDeckMin, Math.round(run * T.oldDeck / T.ROUND) * T.ROUND);
             parts.push("a quarter of that, because it is from a finished deck");
         }
         let blocks = run;
-        const first = this._firstKeySetWin(info, acc) || info.firstClear;
+        const first = !partial && (this._firstKeySetWin(info, acc) || info.firstClear);
         if (first) { blocks += T[kind].firstWin; parts.push(`${T[kind].firstWin} for your first win`); }
         // v3.147.0: a mission's own extra, such as The Core's Quick number pace.
         if (info.bonus > 0) { blocks += info.bonus; parts.push(`${info.bonus} for ${info.bonusLabel}`); }
@@ -175,7 +178,7 @@ KC.economy = {
                 : (secs && keys > 0 ? (keys / 5) / (secs / 60) : null);
         if (typeof wpm === "number") wpm = Math.max(0, Math.floor(wpm));
 
-        const out = (finished && !info.noPay) ? this._payout(info, keys, acc, wpm) : { blocks: 0, parts: [], best: false };
+        const out = ((finished || result === "partial") && !info.noPay) ? this._payout(info, keys, acc, wpm) : { blocks: 0, parts: [], best: false };
         const boss = this._kind(info) === "boss";              // v3.196.0: bosses pay store vouchers
         const blocks = boss ? 0 : out.blocks, vouchers = boss ? out.blocks : 0, parts = out.parts, personalBest = out.best;
         let extra = "", numbers = "";
