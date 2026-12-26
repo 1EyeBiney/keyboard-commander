@@ -10,8 +10,8 @@
  *          static. Type the missing word and press Enter. Right: the repaired
  *          message plays clean. Wrong: knock, the screen reader says what was
  *          typed, the message plays again. 2 misses: Snippy plays the clean
- *          missing word. 3 misses: the word is told and spelled, typed to move on. Space replays. Quiet
- *          player: repeat after 10 s, then every 15 s. Esc: kc_abandon.js.
+ *          missing word. 3 misses: the word is told and spelled, typed to move on. Space checks a typed word like Enter, and replays
+ *          when nothing is typed (v3.203.0). Quiet player: repeat after 10 s, then every 15 s. Esc: kc_abandon.js.
  * Audio  : each message has two clips, made from ONE render:
  *            aa_<id>_gap  — the message with static over the missing word(s)
  *            aa_<id>_full — the clean message (the reward)
@@ -176,6 +176,14 @@ KC.handlers.acoustic = {
         // Space. Slash spells what you have typed so far (once the word has
         // been given on the 3rd miss, it spells that word). Plain Tab does
         // nothing here: spelling the missing word would give it away.
+        // v3.203.0 (Brian): Space after a typed word checks it, like Enter. It
+        // used to replay and keep the letters, so a tester who ended each word
+        // with Space never had one checked, and his tries ran together.
+        if (e.key === " " && m.buffer !== "") {
+            e.preventDefault();
+            m._submit();
+            return;
+        }
         if (e.key === " " || e.key === "ArrowUp" || (e.key === "Tab" && e.shiftKey)) {
             e.preventDefault();
             m._replayMessage();
@@ -226,6 +234,7 @@ KC.mission.acoustic = {
     buffer:        "",
     gapMisses:     0,          // misses on the current gap
     revealed:      false,      // the word was given on the 3rd miss
+    hintDue:       false,      // 2nd miss: the clean word has not been heard to its end yet
     lastHint:      null,       // last Snippy hint line (no repeats in a row)
     level:         1,
     firstTry:      0,          // gaps right on the first try
@@ -380,6 +389,7 @@ KC.mission.acoustic = {
         this.buffer    = "";
         this.gapMisses = 0;
         this.revealed  = false;
+        this.hintDue   = false;
         if (KC.input && KC.input.flush) KC.input.flush();
     },
 
@@ -401,6 +411,13 @@ KC.mission.acoustic = {
 
     _replayMessage: function() {
         if (this.state !== "LISTENING") return;              // S1
+        // v3.203.0: a replay key during the 2nd miss hint used to cancel it for
+        // good. Now it starts the hint again until the word has been heard.
+        if (this.hintDue) {
+            this._clearIdle();
+            this._playWordHint(null, this.current.answers[this.gapIndex][0], this._newToken());
+            return;
+        }
         this._playGapMessage(this.IDLE_FIRST_MS);
     },
 
@@ -511,6 +528,7 @@ KC.mission.acoustic = {
         else if (KC.audio && KC.audio.playSound) KC.audio.playSound('error');
 
         this.gapMisses   += 1;
+        this.hintDue      = (this.gapMisses === 2);
         this.totalMisses += 1;
         const word = this.current.answers[this.gapIndex][0];
         this.buffer = "";
@@ -544,7 +562,7 @@ KC.mission.acoustic = {
     // 2nd miss: Snippy's line, then the clean missing word. Missing clips fall
     // back to the screen reader so the hint still works before audio exists.
     _playWordHint: function(typed, word, tok) {
-        if (KC.core && KC.core.announce) this._say(`You typed ${typed}.`);
+        if (typed && KC.core && KC.core.announce) this._say(`You typed ${typed}.`);
         const lines = GAME_DATA.acoustic_hintVO || [];
         let pick = null;
         if (lines.length) {
@@ -559,12 +577,13 @@ KC.mission.acoustic = {
                 if (this.dictationId !== tok) return;        // S2
                 this._playClip(wordKey, `The missing word is ${word}.`, 2500, () => {
                     if (this.dictationId !== tok) return;    // S2
+                    this.hintDue = false;
                     this._armIdle(this.IDLE_FIRST_MS);
                 });
             };
             if (pick) this._playClip(pick, "Snippy recovered the missing word. Listen.", 2500, playWord);
             else playWord();
-        }, 1400 + typed.length * 80);
+        }, typed ? 1400 + typed.length * 80 : 0);
         this.timeouts.push(t);
     },
 
@@ -665,7 +684,7 @@ KC.mission.acoustic = {
         });
         const n = this.current.answers.length;
         const head = `MESSAGE ${this.msgIndex + 1} OF ${this.queue.length}` + (n > 1 ? ` — GAP ${this.gapIndex + 1} OF ${n}` : "");
-        const foot = (repaired === true) ? "Message repaired." : "[Type the word, Enter to check, Space or Up Arrow to replay, Slash to spell what you typed, Esc to leave]";
+        const foot = (repaired === true) ? "Message repaired." : "[Type the word, Enter or Space to check, Up Arrow to replay, Slash to spell what you typed, Esc to leave]";
         KC.els.displayText.textContent = `${head}\n\n${shown}\n\n${foot}`;
     },
 
@@ -705,6 +724,13 @@ KC.mission.acoustic = {
         this.idleTimer = setTimeout(() => {
             this.idleTimer = null;
             if (!this.isActive || this.state !== "LISTENING") return;  // S1
+            // v3.203.0: a word is typed but not checked. Say so, instead of
+            // replaying the message as if nothing had been typed.
+            if (this.buffer !== "") {
+                this._say(`You have typed ${this.buffer}. Press Enter or Space to check it, or Backspace to change it.`);
+                this._armIdle(this.IDLE_REPEAT_MS);
+                return;
+            }
             this._playGapMessage(this.IDLE_REPEAT_MS);
         }, ms);
         this.timeouts.push(this.idleTimer);

@@ -136,11 +136,11 @@ KC.setupHelp = {
             "Each play has 5 animals. Level 1 is three-letter words, Level 2 four letters, Level 3 five letters, Level 4 long words. Escape goes back to the setup screen, and the run is saved as unfinished."
         ],
         acoustic: [
-            "The goal. The virus has chewed holes in the crew's voice messages. Each message plays with one word lost under static. Type the missing word and press Enter, so Snippy can deliver it.",
-            "Listening. Space, Up Arrow or Shift Tab plays the message again at any time. Slash spells what you have typed so far. Backspace fixes typos.",
+            "The goal. The virus has chewed holes in the crew's voice messages. Each message plays with one word lost under static. Type the missing word and press Enter or Space, so Snippy can deliver it.",
+            "Listening. Up Arrow or Shift Tab plays the message again at any time. Space does too, when you have not typed anything. Slash spells what you have typed so far. Backspace fixes typos.",
             "Right. The repaired message plays clean, and the next message begins.",
             "Wrong. You hear a knock, your screen reader says what you typed, and the message plays again. After 2 misses, Snippy plays just the missing word. After 3, the word is told and spelled, and you type it to move on.",
-            "If you go quiet, the message plays again after 10 seconds, then every 15 seconds.",
+            "If you go quiet, the message plays again after 10 seconds, then every 15 seconds. If you have typed a word and not checked it, you are told that instead.",
             "Levels. Levels 1 and 2 use home row and top row keys, with short words and then longer ones. Level 3 uses any letters, in longer messages. Level 4 has two missing words, filled one at a time.",
             "Escape goes back to the setup screen. The run is saved as unfinished and earns no Data Blocks."
         ],
