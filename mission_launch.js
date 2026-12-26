@@ -1,4 +1,4 @@
-/* mission_launch.js - v3.197.2 */
+/* mission_launch.js - v3.198.0 */
 window.KC = window.KC || {};
 
 KC.mission_launch = {
@@ -123,6 +123,75 @@ KC.mission_launch = {
         }, 100);
     },
 
+    /* v3.198.0 (Brian): in Shadow and Recall every character of a code is taken,
+     * right or wrong, and the code is judged when it is full. No Backspace: a
+     * player who cannot hear the line would lose the place. Space ends a code
+     * that is a character short, and what is missing counts as wrong. */
+
+    // How many typed characters are right. One skipped or extra key moves the
+    // rest along by one, so they are matched up to two places off.
+    matches: function(typed, target) {
+        const row = [];
+        for (let i = 0; i <= typed.length; i++) row.push(new Array(target.length + 1).fill(0));
+        for (let i = 1; i <= typed.length; i++) {
+            for (let j = 1; j <= target.length; j++) {
+                row[i][j] = Math.max(row[i - 1][j], row[i][j - 1]);
+                if (Math.abs(i - j) <= 2 && typed[i - 1] === target[j - 1]) row[i][j] = Math.max(row[i][j], row[i - 1][j - 1] + 1);
+            }
+        }
+        return row[typed.length][target.length];
+    },
+
+    // Adds the typed characters to the run's totals, once. `asked`: how many
+    // count; for a code that is not over, only those typed so far.
+    tally: function(asked = this.entered.length) {
+        const right = this.matches(this.entered, this.targetCode);
+        this.totalKeys += asked;
+        this.errors += asked - right;
+        this.entered = "";
+        return right;
+    },
+
+    // The first mistake in words: "Expected 7, you typed 4."
+    mistakeText: function(typed, target) {
+        let i = 0;
+        while (i < typed.length && typed[i] === target[i]) i++;
+        const name = (c) => this.speakChar(c);
+        if (i >= typed.length) return `You missed ${name(target[i])}.`;
+        const wrong = this.matches(typed.slice(i + 1), target.slice(i + 1));
+        const skip = this.matches(typed.slice(i), target.slice(i + 1));
+        const extra = this.matches(typed.slice(i + 1), target.slice(i));
+        if (typed[i] === target[i + 1] && typed[i + 1] === target[i]
+            && 1 + this.matches(typed.slice(i + 2), target.slice(i + 2)) >= Math.max(skip, extra)) return `You swapped ${name(target[i])} and ${name(target[i + 1])}.`;
+        if (skip > wrong && skip >= extra) return `You missed ${name(target[i])}.`;
+        if (extra > wrong) return `You typed an extra ${name(typed[i])}.`;
+        return `Expected ${name(target[i])}, you typed ${name(typed[i])}.`;
+    },
+
+    judge: function() {
+        const typed = this.entered, target = this.targetCode;
+        this.shown = typed;
+        const right = this.tally(target.length);
+        this.score += right * 10;
+        this.dictationId = (this.dictationId || 0) + 1;      // stop a code that is still being read
+        this.diag('JUDGE', { typed: typed, right: right });
+        if (typed === target) {
+            this.state = "DONE";
+            this.codesCleared++;
+            this.ariaToggle = !this.ariaToggle;
+            if (KC.audio && KC.audio.playSound) KC.audio.playSound('powerup');
+            this.codeOver(this.ariaToggle ? "Code accepted. Press Space for next code." : "Code verified. Press Space for next code.");
+        } else {
+            this.state = "FAILED";
+            if (KC.audio && KC.audio.playSound) KC.audio.playSound('error');
+            const first = target.length - right > 1 ? "First mistake: " : "";
+            const text = this.mistakeText(typed, target);
+            this.codeOver(`Code rejected. ${right} of ${target.length} correct. ${first}${first ? text[0].toLowerCase() + text.slice(1) : text} Press Space for next code.`);
+        }
+        this.updateStatus();
+        this.updateDisplay();
+    },
+
     isSequence: function() { return this.mode === "sequence"; },
 
     // v3.61: Best Sequence chain per zone, kept in profile.mission_records.
@@ -161,6 +230,9 @@ KC.mission_launch = {
         this.repeatUsed = false;
         this.chainBroken = false;
         this.targetCode = "";
+        this.entered = "";       // v3.198.0: typed so far (Shadow and Recall)
+        this.shown = "";
+        this.readOut = false;
         if (this.advanceTimer) clearTimeout(this.advanceTimer);
         this.advanceTimer = null;
         this.currentIndex = 0;
@@ -297,6 +369,7 @@ KC.mission_launch = {
             }
         }
         this.currentIndex = 0;
+        this.entered = "";
         this.state = "DICTATING";
         this.diag('GENERATE', { note: 'New code built', target: this.targetCode });
         this.updateDisplay();
@@ -305,6 +378,7 @@ KC.mission_launch = {
 
     dictateCode: function() {
         if(!this.isActive) return;
+        this.readOut = false;     // v3.198.0: true once the last character is being said
         
         let str = this.targetCode;
         let chunks = [];
@@ -363,6 +437,7 @@ KC.mission_launch = {
             setTimeout(() => this.playAudioSequence(seq, index + 1, myId), item.val);
         } else {
             let audioPath = this.getCharAudio(item.val);
+            if (index === seq.length - 1) this.readOut = true;
             // v3.39.6-diag: Log every dictation emission. char = the character the engine
             // BELIEVES it is announcing. path = the audio file actually played. If these
             // disagree with what the user hears, the audio_bank is mismapped.
@@ -421,6 +496,8 @@ KC.mission_launch = {
             if (this.isSequence()) return; // v3.61: rounds advance on their own
             if(this.state === "DONE" || this.state === "FAILED") {
                 this.generateCode();
+            } else if (this.entered && this.readOut) {
+                this.judge();      // v3.198.0: the player skipped one and is done
             }
             return;
         }
@@ -466,6 +543,7 @@ KC.mission_launch = {
             // resetting currentIndex caused targetCode[N] to be compared against
             // the FIRST char the user heard. Reset position pointer + invalidate
             // any in-flight chain before kicking off the new dictation.
+            this.tally();
             this.currentIndex = 0;
             this.dictationId = (this.dictationId || 0) + 1;
             this.state = "DICTATING";
@@ -518,6 +596,16 @@ KC.mission_launch = {
                 return;
             }
 
+            if (!this.isSequence()) {
+                this.entered += e.key.toUpperCase();
+                if (this.entered.length >= this.targetCode.length) { this.judge(); return; }
+                // The same click for right and wrong. None while the code is read (v3.40.4).
+                if (this.state !== "DICTATING" && KC.audio && KC.audio.playSound) KC.audio.playSound('click');
+                this.updateDisplay();
+                return;
+            }
+
+            // Sequence from here on: one wrong key breaks the chain.
             this.totalKeys++;
             let typedChar = e.key.toUpperCase();
             let targetChar = this.targetCode[this.currentIndex].toUpperCase();
@@ -561,14 +649,6 @@ KC.mission_launch = {
                         }, 1800);
                         return;
                     }
-
-                    // v3.39.4: ARIA Mutation Toggle
-                    this.ariaToggle = !this.ariaToggle;
-                    const successMsg = this.ariaToggle ? "Code accepted. Press Space for next code." : "Code verified. Press Space for next code.";
-                    this.codeOver(successMsg);
-                    
-                    if(KC.audio && KC.audio.playSound) KC.audio.playSound('powerup');
-                    this.score += (this.targetCode.length * 10);
                 } else {
                     // v3.40.4: Suppress per-keystroke click while audio is still
                     // dictating, so type-along doesn't crowd the announcement channel.
@@ -593,10 +673,6 @@ KC.mission_launch = {
                     setTimeout(() => { if (this.isActive && this.runNo === run) this.endMission(); }, 3500);
                     return;
                 }
-
-                // v3.39.5: Verbose error reporting
-                this.codeOver(`Code rejected. Expected ${this.speakChar(targetChar)}, but received ${this.speakChar(typedChar)}. Press Space for next code.`);
-                if(KC.audio && KC.audio.playSound) KC.audio.playSound('error');
             }
             this.updateDisplay();
         }
@@ -607,14 +683,17 @@ KC.mission_launch = {
         if (this.isSequence()) displayHTML += `CHAIN LENGTH: ${this.targetCode.length} | BEST: ${this.getSequenceBest()}<br>`;
         displayHTML += `TARGET: [ENCRYPTED]<br>`;
         
-        let typedPart = this.targetCode.substring(0, this.currentIndex);
+        // Shadow and Recall show what was typed, mistakes too.
+        const over = this.state === "DONE" || this.state === "FAILED";
+        const typedPart = (this.isSequence() ? this.targetCode.substring(0, this.currentIndex) : over ? this.shown : this.entered)
+            .replace(/&/g, "&amp;").replace(/</g, "&lt;");
         
         if (this.state === "FAILED" && this.isSequence()) {
             displayHTML += `INPUT: ${typedPart}[X] - CHAIN BROKEN`;
         } else if (this.state === "DONE" && this.isSequence()) {
             displayHTML += `INPUT: ${typedPart} - LINK LOCKED<br><br>Next link coming.`;
         } else if (this.state === "FAILED") {
-            displayHTML += `INPUT: ${typedPart}[X] - REJECTED<br><br>Press SPACE for next code.`;
+            displayHTML += `INPUT: ${typedPart} - REJECTED<br><br>Press SPACE for next code.`;
         } else if (this.state === "DONE") {
             displayHTML += `INPUT: ${typedPart} - ACCEPTED<br><br>Press SPACE for next code.`;
         } else {
@@ -626,6 +705,7 @@ KC.mission_launch = {
 
     endMission: function() {
         if (!this.isActive) return; // v3.61: guard double end (broken chain timer + Escape)
+        if (!this.isSequence()) this.tally();    // v3.198.0: the code time ran out on
         this.isActive = false;
         clearInterval(this.timerInterval);
         this.timerInterval = null;

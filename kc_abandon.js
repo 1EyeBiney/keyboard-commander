@@ -146,8 +146,11 @@ KC.abandon.missions = {
         skip: (m) => m.state === "WAITING",                    // Space has not started it yet
         // A broken chain is how a Sequence run ends, so it keeps its result.
         over: (m) => (m.isActive && m.chainBroken) ? () => m.endMission() : null,
-        info: (m) => ({ id: m.id, name: "Launch Codes", level: m.isSequence() ? "sequence" : m.codeLength, keySet: m.zone,
-            keys: m.totalKeys, errors: m.errors, durationMs: KC.abandon._since(m.startedAt) }),
+        info: (m) => {
+            if (!m.isSequence()) m.tally();                   // v3.198.0: the code being typed; adds it once
+            return { id: m.id, name: "Launch Codes", level: m.isSequence() ? "sequence" : m.codeLength, keySet: m.zone,
+                keys: m.totalKeys, errors: m.errors, durationMs: KC.abandon._since(m.startedAt) };
+        },
         quit: (m) => {
             m.isActive = false;
             if (m.timerInterval) clearInterval(m.timerInterval);
