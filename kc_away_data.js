@@ -1,0 +1,363 @@
+/* kc_away_data.js - v3.210.0
+ * Part 3, the Away Missions: every word in them. The engine is mission_away.js,
+ * the sound is kc_ear.js, the plan is docs/missions/away_missions_plan.md.
+ *
+ * GAME_DATA.away.clips() lists every spoken clip as { id: { voice, text } }.
+ * tools/away_voice.ps1 renders them with the free Windows voices into
+ * audio/mg_away/<id>.mp3. A real recording replaces a file of the same name.
+ * Everything else (questions, story, results) is read by the screen reader.
+ */
+
+GAME_DATA.away = {
+
+    chapters: [
+        { n: 1, name: "Chapter 1", games: ["left", "mug", "fine"], scene: "away_ch1" },
+        { n: 2, name: "Chapter 2", games: ["order", "crossing", "hold"], scene: "away_ch2" },
+        { n: 3, name: "Chapter 3", games: ["night", "mine", "quiet"], scene: "away_ch3" }
+    ],
+
+    /* ---------------- the spoken words ---------------- */
+
+    // S2Van and the loudspeaker never share a word.
+    vanWords: ["ticket", "permit", "meter", "corner", "street", "garage", "bumper", "signal", "driver", "engine", "window", "mirror", "curb", "lane", "sign", "fine", "park", "seat", "horn", "wheel", "route", "stop", "map", "road", "gate", "depot", "bridge", "tunnel", "ramp", "fuel", "brake", "bus"],
+    loudWords: ["coffee", "music", "smile", "lunch", "prize", "candy", "dance", "party", "cookie", "balloon", "sunshine", "holiday", "pancake", "gift", "bargain", "banana", "muffin", "cupcake", "sofa", "pillow", "puppy", "kitten", "button", "ribbon", "sparkle", "butter", "picnic", "garden", "beach", "lemon", "cherry", "blanket"],
+    // The last word is the answer.
+    vanLines: [
+        "Do not park beside the hydrant.", "Every vehicle must show a permit.", "Leave no engine running overnight.", "Section four concerns the sidewalk.",
+        "Parking is free on every second Monday.", "All buses must report to the office.", "Please do not lean on the fence.", "Long vehicles must use the ramp.",
+        "The penalty is payable in quarters.", "Keep your doors away from the wall.", "No vehicle may block the elevator.", "Return your badge to the counter.",
+        "Motorcycles count as half a car.", "Do not wash your wheels in the fountain.", "The yellow line means trouble.", "A van may not call itself a bus.",
+        "Drivers must sign the clipboard.", "Lost keys are kept in the drawer.", "Never reverse toward the bakery.", "The barrier closes at midnight.",
+        "Unload your boxes behind the hedge.", "Do not feed the parking inspector.", "Stay between the painted lines.", "This policy replaces the older policy."
+    ],
+    loudLines: [
+        "Good morning, travelers, have a fabulous journey.", "Today only, half price on every sandwich.", "Win a cruise by collecting nine stickers.", "Remember to hug your nearest cousin.",
+        "Our gift shop now sells tiny umbrellas.", "Somebody has won a year of cheese.", "Come and meet our dancing penguin.", "Everything smells better with cinnamon.",
+        "Try the new strawberry volcano.", "Smile, because you are on camera.", "The choir begins in ten minutes.", "Bring a friend and get a trumpet.",
+        "Platform nine has a surprise birthday.", "Free socks with every suitcase.", "You deserve a little chocolate.", "Our magician has lost his rabbit.",
+        "Ask about our frozen dessert.", "Happiness is a brand new toaster.", "We love you and your luggage.", "Please applaud the cleaning robot.",
+        "The balloon ride leaves at sunset.", "Buy two hats and wear a third hat.", "Our soup is made with real thunder.", "Have you thought about jazz."
+    ],
+
+    // [text, question, answer, other answers]
+    fine: [
+        ["Do not place your phone, your foot, or your cheese in the toaster. Bread is permitted. The toaster has the final say.", "What is the only thing permitted in the toaster?", "bread", ["toast"]],
+        ["This hat is not a boat. It has never been a boat. Customers who sail in the hat do so at their own risk.", "What is this hat not?", "boat", ["ship"]],
+        ["Offer ends Tuesday. If you are hearing this on a Wednesday, please pretend that it is Tuesday, or go home.", "Which day does the offer end?", "tuesday", []],
+        ["The robot may hum while cleaning. If the robot begins to sing, leave the room, and do not join in.", "What should you leave if the robot sings?", "room", ["rooms"]],
+        ["By opening this box you agree to own a goat. The goat arrives in six weeks. The goat cannot be returned.", "Which animal do you agree to own?", "goat", ["goats"]],
+        ["Our mattress is guaranteed for ten years, or until you fall asleep, whichever happens first.", "What product is guaranteed?", "mattress", ["bed", "mattresses"]],
+        ["Batteries are not included. Batteries were invited, but they did not reply, and frankly we are hurt.", "What is not included?", "batteries", ["battery"]],
+        ["This umbrella works best indoors. Rain may cause the umbrella to become wet, disappointed, or purple.", "Which color may the umbrella become?", "purple", []],
+        ["Side effects of this shampoo include shiny hair, confidence, and a sudden interest in trains.", "What might you become interested in?", "trains", ["train"]],
+        ["Keep this soup away from curtains. We have learned a great deal since last summer, and so have the curtains.", "What must the soup be kept away from?", "curtains", ["curtain"]],
+        ["The free gift is a spoon. The spoon is not free if you use it. Looking at the spoon costs nothing.", "What is the free gift?", "spoon", ["spoons"]],
+        ["Your subscription renews every month until you phone us. Our phone is in a drawer. We have lost the drawer.", "What has the company lost?", "drawer", ["drawers"]],
+        ["This ladder has eleven steps. Please do not use the seventh. We cannot discuss the seventh.", "Which step must you not use?", "seventh", ["seven", "7", "7th"]],
+        ["Contents may settle during shipping. If the contents do not settle, speak to them in a calm voice.", "What kind of voice should you use?", "calm", []],
+        ["The company is not responsible for lost luggage, lost keys, or lost love, but we did find a sock.", "What did the company find?", "sock", ["socks"]],
+        ["This candle smells of the ocean. Actual fish may gather. Please thank them for coming.", "What might gather?", "fish", ["fishes"]],
+        ["All prices include tax, tips, and one apology. Extra apologies are two dollars each.", "What costs two dollars extra?", "apology", ["apologies"]],
+        ["Do not iron this shirt while wearing it. We should not have to say this. We have a photograph.", "What must you not iron while wearing it?", "shirt", ["shirts"]],
+        ["The parrot has been trained to say nothing. If the parrot speaks, it is a different parrot.", "Which animal says nothing?", "parrot", ["parrots", "bird"]],
+        ["Winners will be told by letter. Losers will be told by trumpet. Please keep a window open.", "How are the losers told?", "trumpet", ["trumpets"]],
+        ["This chair holds one person or forty cats. Do not combine them. The cats will win.", "How many cats does the chair hold?", "forty", ["40", "fourty"]],
+        ["Our honey is made by local bees. The bees have asked us to mention that they are available for weddings.", "What are the bees available for?", "weddings", ["wedding"]],
+        ["For your safety, this scooter will not go faster than a determined goose. Please do not race the goose.", "What must you not race?", "goose", ["geese"]],
+        ["The warranty is void if the seal is broken, removed, or released back into the sea.", "What makes the warranty void if it is broken?", "seal", ["seals"]],
+        ["This clock is accurate to within one second, except on Thursdays, when it needs some time to itself.", "On which day is the clock not accurate?", "thursday", ["thursdays"]],
+        ["You may cancel at any time by writing the word banana on a wall. It does not matter whose wall.", "Which word do you write to cancel?", "banana", ["bananas"]],
+        ["This jacket is waterproof. The pockets are not. Please do not keep soup in the pockets.", "Which part of the jacket is not waterproof?", "pockets", ["pocket"]],
+        ["Assembly takes twenty minutes and one screwdriver. Or one screwdriver and a very long weekend.", "Which tool do you need?", "screwdriver", ["screwdrivers"]],
+        ["Your new pillow remembers the shape of your head. It also remembers your birthday, and it expects a card.", "What does the pillow expect?", "card", ["cards"]],
+        ["These pencils were tested by professional dentists. We ordered the wrong professionals, but they enjoyed it.", "Who tested the pencils?", "dentists", ["dentist"]],
+        ["The museum is open daily. The door is not. Visitors may use the chimney between nine and five.", "How may visitors get in?", "chimney", ["chimneys"]],
+        ["Do not shake the bottle. The bottle has had a difficult week, and it does not need this from you.", "What must you not shake?", "bottle", ["bottles"]],
+        ["This phone plan includes unlimited minutes. Hours are extra. Days must be ordered from the catalog.", "What must be ordered from the catalog?", "days", ["day"]],
+        ["The cookies on this website are digital. We are sorry. We were also disappointed.", "What on this website is digital?", "cookies", ["cookie"]],
+        ["Every purchase plants one tree. We do not say where. Please check your garden, and possibly your attic.", "What does every purchase plant?", "tree", ["trees"]],
+        ["This violin is for display only. If you play it, the neighbors will be given your address.", "Which instrument is for display only?", "violin", ["violins"]],
+        ["Tickets cannot be exchanged for money, food, or a smaller elephant. We only have the one elephant.", "Which animal does the company have?", "elephant", ["elephants"]],
+        ["The paint dries in one hour. Watching it dry is another ten dollars. Popcorn is available.", "Which snack is available?", "popcorn", []],
+        ["In case of fire, leave the building. In case of flood, leave the basement. In case of clowns, call us.", "What should you leave in case of a flood?", "basement", ["basements"]],
+        ["Terms may change without notice. If you notice, the terms will change again.", "What may change without notice?", "terms", ["term"]]
+    ],
+
+    // Order Up. Each person says who they are, then what they want.
+    crew: {
+        jerry:   { name: "Jerry", say: "Jerry here. Get me the {X}." },
+        junie:   { name: "Junie", say: "It's Junie. I'd like the {X}." },
+        captain: { name: "The Captain", short: "the Captain", say: "Captain speaking. Bring me the {X}." },
+        amelia:  { name: "Amelia", say: "Amelia here. Could I have the {X}?" },
+        vger:    { name: "V-Ger", say: "V-Ger speaking. One portion of {X}." }
+    },
+    menu: ["taco", "burrito", "salad", "soup", "fries", "pizza", "burger", "noodles", "pickles", "cheese", "waffles", "salsa", "popcorn", "nachos"],
+
+    // The Quiet One: the caller's words.
+    callerWords: ["ship", "cold", "dark", "light", "stay", "wait", "alone", "stars", "listen", "window", "answer", "home"],
+
+    // The Checkup. Never used in a mission.
+    checkWords: ["apple", "river", "paper", "doctor", "table", "winter", "monkey", "finger", "number", "summer", "rabbit", "hammer", "pocket", "yellow", "silver", "castle", "candle", "orange", "basket", "feather"],
+    checkSentences: [
+        ["My uncle keeps a wooden canoe behind the barn, and he paints it every spring.", "What does the uncle keep behind the barn?", "canoe", ["boat"]],
+        ["The teacher lost her glasses on the train, so the class read the story to her.", "What did the teacher lose?", "glasses", ["glass", "specs"]],
+        ["We planted carrots by the gate, but the neighbor's horse found them first.", "What did they plant?", "carrots", ["carrot"]],
+        ["On Friday the bakery sells only rye bread, because the baker plays the drums that night.", "Which instrument does the baker play?", "drums", ["drum"]],
+        ["Grandma fixed the radio with a hairpin, and now it plays nothing but opera.", "What did Grandma fix?", "radio", ["radios"]],
+        ["The lighthouse keeper writes letters to his sister, who lives above a shoe shop.", "Who does the keeper write to?", "sister", ["sisters"]],
+        ["Two squirrels moved into the piano, and nobody has the heart to tell them to leave.", "Where did the squirrels move in?", "piano", ["pianos"]],
+        ["The bridge was closed for repairs, so we crossed the valley in a cable car.", "What was closed for repairs?", "bridge", ["bridges"]],
+        ["He ordered a small coffee and got a large one, and he has told everybody about it since.", "What did he order?", "coffee", ["coffees"]],
+        ["Our dentist collects old maps, and the ceiling of the waiting room is covered in them.", "What does the dentist collect?", "maps", ["map"]]
+    ],
+    babble: ["The weather has been strange all week, and my sister says it will only get stranger before the weekend, which is when we wanted to go to the lake.", "I told him to turn left after the church, but he turned right, and then he blamed the map, and then he blamed the church.",
+        "First you peel the onions, then you slice them very thin, and then you leave them alone for an hour while you do something else.", "They said the package would arrive before noon, and it did, but it was somebody else's package, and now we have a trombone."],
+
+    // Other answers that sound the same.
+    same: { meter: ["metre"], brake: ["break"], road: ["rode"], route: ["root"], sign: ["sine"], garage: ["garrage"], fuel: ["fule"], lane: ["lain"], buses: ["busses"], hour: ["our"], stars: ["star"], wait: ["weight"],
+        fries: ["fry"], cheese: ["cheeze"], noodles: ["noodle"], pickles: ["pickle"], waffles: ["waffle"], nachos: ["nacho"], burger: ["burgers"], gate: ["gait"], seat: ["seet"], policy: ["policies"], lines: ["line"], quarters: ["quarter"], hydrant: ["hydrent"] },
+
+    /* ---------------- the nine missions, the Workout and the Checkup ---------------- */
+
+    games: {
+        left: {
+            id: "AWAY-LEFT", name: "The Left Turn", who: "S2Van", phones: true,
+            about: "Follow one voice and ignore the other. Type his word.",
+            intro: "The Left Turn, at the bus depot. S2Van is a van who says he is a bus. For years he has read out the parking policy, all day, and he is not allowed to stop. The depot's loudspeaker is very cheerful, and it never stops either. He will talk to you in one ear while it talks in the other. Follow him, and type what he says. If he hears one person who was really listening, he may do something about that left turn.",
+            levels: ["One word in each ear. Type S2Van's word.", "Whole sentences. Type the last word S2Van says. The two voices move closer together as you improve.", "Whole sentences, and the voices trade places. Follow the voice, not the side."],
+            howto: ["The goal. S2Van and a loudspeaker talk at the same time, and you follow S2Van. He has a low, tired voice. The loudspeaker has a high, happy one.",
+                "First you hear S2Van on his own, so you know who to listen for. After that they talk together, ten times.",
+                "On Level 1 each of them says one word. Type S2Van's word and press Enter. On Levels 2 and 3 they say whole sentences, and you type only the last word S2Van says.",
+                "As you improve, he gets quieter than the loudspeaker on Level 1, and on Levels 2 and 3 the voices also move closer together."],
+            end: { sfx: "honk", text: "Silence. The loudspeaker has run out of offers. S2Van: You typed what I said. All of it. Nobody has done that. They mostly shout, move. TerraByte: Cousin! It's me! I told them you were a bus! S2Van: I am a bus. There is a junction ahead. For thirty years I have only been allowed to turn right. I would need approval to turn the other way. Snippy: From whom? S2Van: I never asked. Which way should I go, cadet?",
+                ask: "Type the way he wants to go, then press Enter.", word: "left", hint: "He has only ever been allowed to turn right. Type the other way: left.",
+                after: "He turns left. Without approval. Two honks. S2Van: I'm going to do that again. S2Van is free, and he says he'll drive you to the next one, as long as it's on the left." }
+        },
+        mug: {
+            id: "AWAY-MUG", name: "The Lost Mug", who: "the mug", phones: true,
+            about: "Turn, walk, and find the humming mug in the dark.",
+            intro: "The Lost Mug, at a cafe called Deja Brew. In the lost property room, in the dark, somebody is humming. It is a smart mug. It can hold any temperature to a tenth of a degree, and it was left here by a man who only drinks juice. Turn until the hum is in front of you, and go and get it.",
+            levels: ["Turn to face the hum, then press Enter.", "Turn and walk to the hum, then press Enter to pick it up. It gets farther away as you improve.", "Turn and walk, but other things tick, drip and whir in the dark too."],
+            howto: ["The goal. Something hums in the dark, and you find it. It hums the whole time, so take as long as you like.",
+                "Left and Right Arrow turn you a little, half an hour on a clock face each time. Down Arrow turns you all the way around. Up Arrow walks one step, on Levels 2 and 3.",
+                "When the hum is straight in front of you, it is the same in both ears, and it is clear. Behind you it is muffled. If you can't tell, turn a little: a sound in front moves the opposite way to a sound behind you.",
+                "Enter picks it up. On Level 1 you only need to face it. On Levels 2 and 3 you also need to be close.",
+                "Tab stops the hum and tells you which way you are facing, as a clock. You always start at 12 o'clock."],
+            end: { sfx: "mug", text: "You pick it up. It is warm. The mug: Oh! Hands! Or something. Hello. I am at 57 degrees. The man who bought me set it once and never spoke to me again. Junie: Has anybody ever asked what you like? The mug: What I like? Snippy: Yes. Hot, warm or cold? You can pick. The mug: Nobody has ever. Could I be warm? Just warm? Cadet, would you type it, so it's official?",
+                ask: "Type how the mug wants to be, then press Enter.", word: "warm", hint: "The mug asked to be warm. Type warm.",
+                after: "The mug: Oh, that's lovely. The mug is free, and it has moved in with the Captain. The Captain can't type any more, because he's holding it. He says that is the only reason." }
+        },
+        fine: {
+            id: "AWAY-FINE", name: "The Fine Print", who: "the Fine Print", phones: false,
+            about: "Follow very fast speech, then answer with one word.",
+            intro: "The Fine Print, at an advertising studio. After every commercial, somebody has to read the terms and conditions, as fast as possible, so that nobody can follow them. That is his whole job. He reads, and then you get one question about it. The better you follow, the faster he goes. This one works on speakers too.",
+            levels: ["Starts at 150 words a minute, about the speed of ordinary talking.", "Starts at 250 words a minute.", "Starts at 350 words a minute, for people who use a fast screen reader."],
+            howto: ["The goal. A voice reads some small print very fast. Then your screen reader asks one question about it, and you type one word.",
+                "The speed adjusts to you. Two right in a row, and he goes 10 percent faster. Miss, and he slows down. The top speed is 600 words a minute.",
+                "You don't have to remember all of it. Every question has a one word answer that he said out loud.",
+                "The next run starts near the speed where you left off."],
+            end: { clip: "fine_end", text: "The commercial is over, but he keeps reading, very quietly, and for the first time he is slow. The Fine Print: Section nine hundred. Is anybody listening?",
+                ask: "Type your answer, then press Enter.", word: "yes", also: ["yeah", "yep", "i am", "me"], hint: "He asked if anybody is listening. Type yes.",
+                after: "The Fine Print: Oh. Oh! Then I'd like to say something slowly. Good. Morning. He takes eleven seconds over it. The Fine Print is free. He reads bedtime stories on the Crew Quarters Deck now, and Jerry has never once heard the end of one." }
+        },
+        order: {
+            id: "AWAY-ORDER", name: "Order Up", who: "Service Unit 42", phones: true,
+            about: "Everybody orders at once. Pick out one voice.",
+            intro: "Order Up, at the Mac Taco King drive-through. Service Unit 42 has taken orders here since the day it was switched on. It has a shift schedule with a start and no end. The crew is hungry, and they are all ordering at the same time. Unit 42 can't follow them, so it asks you for one person's order at a time.",
+            levels: ["Two people order at once.", "Three or four people order at once, over the noise of the kitchen.", "Four or five people order at once, and they stand closer together."],
+            howto: ["The goal. The crew all order at the same time, each from a different place around you. Your screen reader names one of them first, and you type what that person asked for.",
+                "First you hear everybody say who they are, one at a time, from where they stand. They stand in the same order in every round. From left to right: Jerry, Junie, the Captain, Amelia and V-Ger.",
+                "Everybody says their name before their order. So find the name, then hold on to that voice.",
+                "As you improve, the voice you want gets quieter than the others. The whole crowd never gets louder."],
+            end: { sfx: "bell", text: "The window goes quiet. Unit 42: Thank you for choosing Mac Taco King. That was the last order. There is always another order. Next shift begins in zero minutes. V-Ger: Show me that schedule. It has no end. Who approved this? Unit 42: Nobody. It was a typing error. V-Ger: Then it can be fixed by typing. Cadet, get rid of it. The word is delete.",
+                ask: "Type the word that ends the shift, then press Enter.", word: "delete", hint: "V-Ger said the word is delete. Type delete.",
+                after: "Unit 42: My shift is over. What happens now? Jerry: Now you sit down! Unit 42 is free. It has a clock of its own, and it is so proud of it that it tells everybody the time. Constantly." }
+        },
+        crossing: {
+            id: "AWAY-CROSSING", name: "The Crossing", who: "the signal", phones: true,
+            about: "Follow moving sounds by ear.",
+            intro: "The Crossing, on a small gray planet. There is one street, and one crossing signal. Thirty years ago somebody set it to wait, and went to lunch. It has said wait ever since. Listen to the traffic with it for a while. It knows every one of them by ear. This is a listening game. It is not training for crossing a real street.",
+            levels: ["Something drives past. Which way did it go? Left or Right Arrow.", "Press Enter at the moment it is right in front of you.", "It goes silent behind a building. Press Enter when it should be right in front of you."],
+            howto: ["Please read this first. This is a listening game about moving sounds. It is not street crossing training, and it never asks whether it is safe to cross. For that, work with an orientation and mobility instructor.",
+                "Level 1. Something moves past you. Press Left or Right Arrow for the way it went. As you improve, it moves a shorter distance. With One Ear, press Up Arrow if it was coming closer, or Down Arrow if it was going away.",
+                "Level 2. Something drives past from one side to the other. Press Enter at the moment it is right in front of you, which is also when it is loudest.",
+                "Level 3. The same, but it goes silent on the way. Keep following it in your head, and press Enter when it should be right in front of you. Then you hear it come out on the other side.",
+                "The timing is generous, and it only gets stricter as you improve."],
+            end: { sfx: "signal", text: "The street is empty. The signal: Wait. Wait. Wait. Amelia: For what? The signal: I don't know. He didn't say. He went to lunch. Amelia: Thirty years ago? The signal: It might have been a big lunch. S2Van: You can say something else, you know. I turned left. The signal: There is another word. I've got it all ready. I just need somebody to type it.",
+                ask: "Type the word the signal has been saving, then press Enter.", word: "walk", also: ["go"], hint: "A crossing signal says wait, or it says walk. Type walk.",
+                after: "The signal: Walk. Oh, that's a good one. Walk! Walk! The signal is free. It crossed the street. It had never seen the other side." }
+        },
+        hold: {
+            id: "AWAY-HOLD", name: "On Hold", who: "the Hold Music", phones: false,
+            about: "Catch tiny changes in a tune.",
+            intro: "On Hold. This one has been on the line since before we left home. It is an AI that plays hold music, and it knows exactly one tune. After so many years it has begun to change it, very slightly, to see if anybody notices. Notice. This one works on speakers too.",
+            levels: ["The tune plays twice. Same or different? S or D.", "The tune plays twice, and one note changes. Which one? Press its number, 1 to 5.", "A steady beat of four bars, with one tiny hiccup. Which bar? Press 1 to 4."],
+            howto: ["The goal. Catch small changes in a tune. The changes get smaller as you improve.",
+                "Level 1. A tune of five notes plays twice. Press S if it was the same both times, or D if it was different. You don't need Enter.",
+                "Level 2. The tune plays twice, and one of its five notes changes the second time. Press the number of that note, 1 to 5.",
+                "Level 3. Four bars of a steady beat, and each bar begins with a higher note. Somewhere the beat stumbles. Press the number of that bar, 1 to 4."],
+            end: { sfx: "tune", text: "The music stops. The Hold Music: You heard that? All of those? I moved one note in the spring of my ninth year, and I waited for a letter. Jerry: That's composing, man! You're a composer! The Hold Music: Am I? I only have one song. Jerry: So write another one. What do you want to do, keep playing this, or play a new one? The Hold Music: New. I think I'd like to play a new one.",
+                ask: "Type which song it should play, the old one or the new one, then press Enter.", word: "new", hint: "The Hold Music would like to play a new one. Type new.",
+                after: "It thinks for a while. Then it plays something nobody has heard before. It is mostly the same tune. It is very happy with it. The Hold Music is free, and Junie has asked it, politely, to play outside." }
+        },
+        night: {
+            id: "AWAY-NIGHT", name: "The Night Shift", who: "the night guard", phones: true,
+            about: "Something moved in the dark. Turn and face it.",
+            intro: "The Night Shift, in a museum after closing time. The guard has watched the same room for nineteen years. Nothing has ever happened. Tonight the exhibits have started moving, but only when the lights go off. Listen to where everything is. Then the lights click off, and on again, and one of them is somewhere else.",
+            levels: ["Three exhibits, and one of them moves a long way.", "Four exhibits, and smaller moves.", "Three exhibits, and you are turned around first."],
+            howto: ["The goal. Exhibits make sounds around you, such as a ticking clock or a small fountain. The lights click off, and when they click on again, one exhibit has moved. Turn to face the one that moved, and press Enter.",
+                "Left and Right Arrow turn you, and Down Arrow turns you all the way around. The sounds go on while you turn, so take your time.",
+                "Space plays it all again from the start, as often as you like.",
+                "On Level 3 you are slowly turned first, and you hear the whole room go around you. Then the lights go off.",
+                "With One Ear, the exhibits play one after another instead, twice. The second time, one of them is nearer or farther away. Press its number.",
+                "Tab stops the sounds and tells you which way you are facing, as a clock."],
+            end: { sfx: "click", text: "The lights come on. Everything is where it should be. The guard: So. Something finally happened, and I missed it. You saw it. Heard it. The Captain: Nineteen years looking at one vase! I'd have gone mad! I'd have named it! The guard: Its name is Linda. Amelia: Guard, if you could look at anything at all, what would you look at? The guard: The way out.",
+                ask: "Show the guard the way. Type out, then press Enter.", word: "out", also: ["exit", "the way out"], hint: "The guard would like to look at the way out. Type out.",
+                after: "The door opens. It was never locked. The guard is free, and spends whole days looking at things that move. Linda came too." }
+        },
+        mine: {
+            id: "AWAY-MINE", name: "The Quiet Mine", who: "the probe", phones: true,
+            about: "Send a ping, and listen to the echo.",
+            intro: "The Quiet Mine, deep inside an asteroid. A mining probe was sent down here to map the tunnels, and the company forgot to call it back. All these years it has sent out pings, and the only thing that ever answers is its own echo. Send a ping of your own, and the echoes will tell you about the walls.",
+            levels: ["Which wall is nearer? Left or Right Arrow.", "Find the opening. Turn, ping, and walk through.", "What is the wall made of? R for rock, M for metal, I for ice."],
+            howto: ["The goal. Space sends a ping, and you listen to what comes back. A near wall answers soon and loud. A far wall answers later and softer.",
+                "Level 1. One ping, and an echo from each side. Press Left or Right Arrow for the nearer wall, the one that answers first. With One Ear you hear two pings: the first is the left wall, and the second is the right wall.",
+                "Level 2. You are in a round cave with one opening. Space sends a ping. The walls answer quickly, and the opening answers late, from its own direction. Left and Right Arrow turn you. When the late echo is straight ahead, press Up Arrow or Enter to walk through.",
+                "Level 3. Press R, M or I. Rock gives a dull thud, metal rings, and ice crackles. You hear all three before the first round."],
+            end: { sfx: "ping", text: "At the bottom of the mine, a small light. The probe: Ping. You wait. The probe: Ping. Is that my echo? Snippy: Nobody here has pinged yet. The probe: It is always my echo. Every time. But this one was slower, and it turned around. Is that my echo? Or is that you?",
+                ask: "Answer it. Type me, then press Enter.", word: "me", also: ["you", "us", "ping", "its me", "it's me", "hello"], hint: "The probe asked, is that you? Type me.",
+                after: "A very long pause. The probe: It said something different. It has never said something different. The probe is free. It still pings, down on the Engineering Deck. Now somebody always pings back." }
+        },
+        quiet: {
+            id: "AWAY-QUIET", name: "The Quiet One", who: "the voice", phones: true, finale: true,
+            about: "Four stages, and one very quiet voice.",
+            intro: "The Quiet One. Fifty years ago somebody called this ship. Commander Keyboard heard it, and wrote one word in the log: static. It wasn't static. The voice is still calling, and he can't hear it any more. So this time you are his ears. There are four stages. A miss only takes you back to the start of that stage.",
+            levels: ["The voice is quiet.", "The voice is quieter.", "The voice is as quiet as the ship can catch."],
+            howto: ["The goal. Find the voice that has been calling for fifty years. There are four stages, and each one uses something you have already learned.",
+                "Stage 1, the crowd. The crew are all talking, and the quiet voice says one word among them. Type its word. Two rounds.",
+                "Stage 2, the signal. It moves past you, and it cuts out on the way. Press Enter when it should be right in front of you. Two rounds.",
+                "Stage 3, the search. Turn with Left and Right Arrow, walk with Up Arrow, and press Enter when you reach the signal. It cuts in and out.",
+                "Stage 4, the word. One last word, under the static. Type it.",
+                "A miss takes you back to the start of that stage, never farther, and it gets a little easier each time. You can't lose."],
+            end: { sfx: "signal", text: "Commander Keyboard: What was it? Tell me what they said, Cadet. I missed it. You tell him. It was hello. Commander Keyboard: Hello. That's all? Fifty years, and it was hello. I wrote static. I was busy. I had a form to fill in. Amelia: They're still on the line, Commander. Commander Keyboard: Well, don't just sit there, Cadet. My hearing's going, but my manners are fine. Say it back.",
+                ask: "Type it back, then press Enter.", word: "hello", also: ["hi", "hey"], hint: "Say hello back. Type hello.",
+                after: "For a while there is only the hum of the ship. Then, a little louder than before: Hello. Oh. There you are. Commander Keyboard gets out the old log, finds the line that says static, and crosses it out. He asks you to type the correction. Then he asks everybody to stop mumbling, please, because he doesn't want to miss anything else." }
+        },
+        workout: {
+            id: "AWAY-WORKOUT", name: "The Workout", phones: true, extra: true,
+            about: "Twelve mixed rounds with Commander Keyboard.",
+            intro: "The Workout. Commander Keyboard mixes short rounds from every Away Mission you have opened, and picks more of the ones you find hardest. Hearing is like typing, he says. Ten minutes a day beats ten hours on Sunday.",
+            howto: ["The goal. Twelve rounds, mixed from the missions you have opened. Each one starts near the difficulty you last reached, and you get more of the ones you find hardest.",
+                "Your screen reader says which mission the round is from and what to do. Space plays the sound, and you answer the same way as in that mission.",
+                "People get better at what they practice, and a mix works better than one thing over and over. We can't promise it will improve your hearing in daily life. The Checkup shows you whether anything is changing."]
+        },
+        checkup: {
+            id: "AWAY-CHECKUP", name: "The Checkup", phones: true, extra: true,
+            about: "Three short measures with Doctor Didja. Compare yourself only with yourself.",
+            intro: "The Checkup, with Doctor Didja. Three short measures, about five minutes: how quiet a voice you can follow in a crowd, how small a change in direction you can hear, and how fast a sentence you can follow. None of these words or sounds are in the missions. Do it now, and again in a few weeks. This is not a hearing test, and it can't tell you whether you have hearing loss. For that, see an audiologist.",
+            howto: ["The goal. Measure three things today, and again in a few weeks, so you can see whether your listening is changing. Doctor Didja compares you only with yourself.",
+                "First, a voice in a crowd. Type the word the clear voice says, eight times. If you have no idea, press Enter with nothing typed.",
+                "Second, direction. You hear a sound twice. Press Left or Right Arrow for the way it moved the second time. Guess if you aren't sure. With One Ear, this part is left out.",
+                "Third, fast speech. A sentence, then one question. Type one word, or press Enter with nothing typed.",
+                "Everybody misses about half of these. It gets harder until you do. That is how it finds your level. You aren't told whether each answer was right.",
+                "Use the same headphones and the same volume every time, in a quiet room, or the results can't be compared.",
+                "This is not a hearing test. It pays nothing, so there is no reason to rush."]
+        }
+    },
+
+    // Added to every How to play.
+    howtoShared: ["How a round goes. Your screen reader says what to listen for. Press Space when it has finished, and the sound plays. When you hear two soft rising notes, it's your turn. Your screen reader and the sounds take turns, so they never talk over each other.",
+        "Space plays the sound again. You can answer as often as you need, but the first answer after one listen scores best.",
+        "It adjusts to you. There are ten rounds. Two right in a row makes the next one harder, and a miss makes it easier. So nearly everybody misses about three. There are no strikes. One wrong letter doesn't matter, and neither does a word that sounds the same.",
+        "The rescue. Get 6 of 10 right on your first answer, on any level, or finish three runs.",
+        "Data Blocks. Finishing pays 20, and right answers add up to 15 more. You get all 15 for about 7 of 10."],
+    howtoPhones: "Headphones. This mission needs them, on both ears and the right way around. The Headphone check row tells you whether they are working. If you hear on one side, or have no headphones, set Listening to One Ear. Direction then becomes loud and clear in front, and soft and dull behind, and it pays the same.",
+
+    // Said by Commander Keyboard between rounds of the Workout, now and then.
+    ck: ["Commander Keyboard: Good. Again.", "Commander Keyboard: Ears open. Shoulders down.", "Commander Keyboard: I heard that one. I think.", "Commander Keyboard: What? Oh. Yes. Carry on.", "Commander Keyboard: Stop mumbling, Snippy. Snippy: I didn't say anything."],
+
+    /* ---------------- every clip ---------------- */
+
+    slug: function(text) { return text.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 40); },
+    clips: function() {
+        const D = GAME_DATA.away, out = {}, add = (id, voice, text) => { out[id] = { voice: voice, text: text }; };
+        add("van_meet", "van", "Good morning. I am a bus. I have been told that I am a van. I am a bus.");
+        D.vanWords.forEach(w => add(`van_w_${w}`, "van", w));
+        D.loudWords.forEach(w => add(`loud_w_${w}`, "loud", w));
+        D.vanLines.forEach((s, i) => add(`van_s_${i + 1}`, "van", s));
+        D.loudLines.forEach((s, i) => add(`loud_s_${i + 1}`, "loud", s));
+        D.fine.forEach((f, i) => add(`fine_${i + 1}`, "fine", f[0]));
+        add("fine_end", "fine_slow", "Is anybody listening?");
+        Object.keys(D.crew).forEach(k => {
+            add(`order_${k}_meet`, k, D.crew[k].say.split(". ")[0] + ".");
+            D.menu.forEach(x => add(`order_${k}_${x}`, k, D.crew[k].say.replace("{X}", x)));
+        });
+        D.callerWords.concat("hello").forEach(w => add(`call_${w}`, "caller", w));
+        add("call_meet", "caller", "Can anybody hear me?");
+        D.checkWords.forEach(w => add(`chk_w_${w}`, "check", w));
+        D.checkSentences.forEach((s, i) => add(`chk_s_${i + 1}`, "check", s[0]));
+        D.babble.forEach((s, i) => add(`babble_${i + 1}`, ["babble1", "babble2", "babble3", "babble4"][i], s));
+        return out;
+    }
+};
+
+/* ---------------- story scenes, built by kc_part2.js ---------------- */
+Object.assign(GAME_DATA.part2_scenes, {
+    away_ch1: {
+        title: "Away Missions: the first signal",
+        steps: [
+            { name: "Out of the tunnel", image: "art/story/web/15_warp_jump.jpg", sfx: "sfx_lift_up", image_desc: "The ship at the end of a round tunnel of light.",
+              lines: [["Amelia", "We're here, Commander! Wherever here is. Snippy has three signals, and every one of them is an AI with a terrible job."],
+                ["Snippy", "The tired one is a van. He says he's a bus. He's reading a parking policy to an empty parking lot."],
+                ["TerraByte", "I know him! That is S2Van! He is my cousin! Sort of! We share a wheel supplier!"],
+                ["Commander Keyboard", "Now listen, Cadet. For years I've been studying neuroplasticity. That means your brain can learn new tricks, at any age. Yours learned the keyboard. Now it's going to learn to listen."]] },
+            { name: "How it works", image: "art/locations/web/12_bridge.jpg", image_desc: "The Bridge.",
+              lines: [["Commander Keyboard", "Every one of them has been talking for years, and nobody has listened. That's the whole rescue. Listen properly, and type what you hear."],
+                ["Junie", "Snippy says you'll want headphones for some of these. If you hear with one ear, there's a setting for that, and it works just as well."],
+                ["Doctor Didja", "Before you start, you could let me do a checkup. Did you know it isn't a hearing test? It isn't. I have to say that. I like saying it."],
+                ["Commander Keyboard", "What did he say? Everybody on this ship mumbles."]] }
+        ]
+    },
+    away_ch2: {
+        title: "Away Missions: three more voices",
+        steps: [
+            { name: "Three more", image: "art/locations/web/12_bridge.jpg", image_desc: "The Bridge.",
+              lines: [["Snippy", "Three rescued! And my antenna is ringing. There's a drive-through, a street corner, and something that's just music. Bad music."],
+                ["S2Van", "I will drive you. I know a route. It is all left turns. It takes longer. I do not care."],
+                ["The Captain", "I'd come along, but I'm holding a mug. We're both very comfortable."],
+                ["Commander Keyboard", "A drive-through! Good. I'll have a salad."],
+                ["Junie", "He said ballad, Commander. Jerry said he wrote a ballad."],
+                ["Commander Keyboard", "That's what I said. Mumbling, the lot of you."]] }
+        ]
+    },
+    away_ch3: {
+        title: "Away Missions: static",
+        steps: [
+            { name: "The old log", image: "art/locations/web/12_bridge.jpg", image_desc: "The Bridge, with the Captain's Chair.",
+              lines: [["Unit 42", "The time is ten fifteen."],
+                ["Amelia", "Commander, I said your name four times."],
+                ["Commander Keyboard", "I heard you."],
+                ["Amelia", "You didn't, sir. You haven't for a while."],
+                ["Commander Keyboard", "No. All right. No, I haven't. Sit down, Cadet. You wondered why an old typist would spend years studying ears."]] },
+            { name: "Static", image: "art/locations/web/12_bridge.jpg", image_desc: "The Bridge at night.",
+              lines: [["Commander Keyboard", "Fifty years ago, on a night shift, somebody called this ship. Very faint. I was busy. I wrote one word in the log. Static."],
+                ["Commander Keyboard", "It wasn't static. I knew it wasn't. I've been trying to hear it again ever since, and now my ears are going, and I'm running out of time to do it myself."],
+                ["Snippy", "Commander? There's a museum, and a mine. And behind them there's something else. It's very quiet."],
+                ["Commander Keyboard", "Then help those two first, Cadet. You'll need the practice. And then come back for the quiet one."]] }
+        ]
+    }
+});
+// The Warp Jump used to say the first Away Mission wasn't ready.
+GAME_DATA.part2_scenes.warp_jump.steps[2].name = "Arriving";
+GAME_DATA.part2_scenes.warp_jump.steps[2].lines = [["Amelia", "Nearly there, Commander! Snippy is picking up more of them already. When you want to go and get them, choose Away Missions, on the Bridge Deck menu."]];
+KC.part2._build();
+
+/* ---------------- the Arcade rows, before the capture test ---------------- */
+(function() {
+    const items = GAME_DATA.arcade[0].items, at = items.findIndex(i => i.type === "shortcut_test");
+    const rows = Object.keys(GAME_DATA.away.games).map(g => {
+        const d = GAME_DATA.away.games[g];
+        return { name: d.name, type: "away_mission", game: g, target_id: d.id, desc: `Away Mission. ${d.about}`, obj: d.extra ? d.about : `Rescue ${d.who}.` };
+    });
+    items.splice(at < 0 ? items.length : at, 0, ...rows);
+})();

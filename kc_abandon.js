@@ -201,6 +201,12 @@ KC.abandon.missions = {
         skip: (m) => m.keys === 0,                             // nothing typed yet
         info: (m) => m._info()
     },
+    // v3.210.0: the Away Missions. Leaving during a rescue's story keeps the finished run.
+    away: {
+        skip: (m) => m.answered === 0 || m.mode === "phones" || m.mode === "checkup",
+        over: (m) => (m.state === "ENDING" || m.state === "AFTER") ? () => m._finish("") : null,
+        info: (m) => m._info()
+    },
     typetest: {
         info: (m) => {
             const s = m.stats(), missed = {};

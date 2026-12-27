@@ -392,4 +392,4 @@ No open questions right now.
 
 ## Part 2 built (v3.206.0, 2026-12-26)
 
-The way into the Archive, the typed call, the rescue, the neuroplasticity line and the Warp Jump are in the game with screen reader lines. The song is two spoken lines until Brian decides on a recording. The Away Missions themselves are not built, and the Warp Jump says the first one isn't ready yet.
+The way into the Archive, the typed call, the rescue, the neuroplasticity line and the Warp Jump are in the game with screen reader lines. The song is two spoken lines until Brian decides on a recording. The Away Missions came in v3.210.0: see docs/missions/away_missions_plan.md.

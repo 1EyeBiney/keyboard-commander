@@ -229,7 +229,7 @@ KC.part2 = {
             row.desc = `The Earth Archive is corrupted, and Commander Keyboard is trapped inside. ${row.locked}`;
         } else if (this.freed()) row.desc = "Passed. The Earth Archive is restored, and Commander Keyboard is free. Every shortcut from every Bridge station, in one exam.";
         else if (this.callNeeded()) row.desc = `${exam.desc} Call Commander Keyboard first.`;
-        return out.concat(row);
+        return out.concat(row, KC.away.open() ? KC.away.row() : []);   // v3.210.0
     },
     // Enter on Shortcut Safari before every station is passed. True when handled.
     lockedRow: function(item) {
@@ -242,6 +242,10 @@ KC.part2 = {
     // The Deck status row, once The Final Exam is beaten: { state, desc }.
     goal: function() {
         const n = this.stationsDone(), all = this.total();
+        if (this.freed() && KC.away.open()) {                 // v3.210.0
+            const k = KC.away.count(), t = KC.away.ORDER.length;
+            return { state: `${k} of ${t} Away Missions rescued`, desc: k < t ? "Tired AIs are calling from all over space. Choose Away Missions on this menu, and listen." : "Everybody is free. The Workout and the Checkup are in Away Missions whenever you like." };
+        }
         if (this.freed()) return { state: "Shortcut Safari passed", desc: "The Earth Archive is restored, and Commander Keyboard is free." };
         if (n < all) return { state: `${n} of ${all} Bridge stations qualified`, desc: "Pass a qualifying round at every station to reach Commander Keyboard." };
         if (this.callNeeded()) return { state: "every Bridge station qualified", desc: "Call Commander Keyboard from the Shortcut Safari setup screen, then save him." };
@@ -256,6 +260,7 @@ KC.part2 = {
         out.push(this.freed() ? "Shortcut Safari: passed. Commander Keyboard is free."
             : this.examOpen() && !this.callNeeded() ? "Shortcut Safari is open."
             : "Shortcut Safari opens after every station and the call.");
+        if (KC.away.open()) out.push(`Away Missions rescued: ${KC.away.count()} of ${KC.away.ORDER.length}.`);
         return out;
     },
 

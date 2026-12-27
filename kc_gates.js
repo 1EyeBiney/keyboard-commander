@@ -293,6 +293,7 @@ KC.gates = {
     // Final Exam, and Shortcut Safari for every station.
     arcadeOpen: function(item) {
         const dev = KC.hub.bossDev(), boss = this.BOSS_ITEMS[item.type];
+        if (item.type === "away_mission") return KC.away.gameOpen(item.game);   // v3.210.0
         if (boss !== undefined) return this.reached(boss) && KC.hub.bossOpen(boss);
         if (item.type === "shortcut_test") return dev || /bot/i.test((KC.state.profile || {}).name || "");
         if (item.type === "safari_exam") return dev || (KC.hub.bossBeaten(5) && KC.hub.sfExamMissing().length === 0);

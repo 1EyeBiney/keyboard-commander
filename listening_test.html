@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Listening test - Keyboard Commander</title>
+<!-- For Brian and Barb (v3.210.0). Not linked from the game. It tries out the 3D
+     sound of the Away Missions with the same code the missions use. -->
+<style>
+body { background: #111; color: #eee; font: 1.15rem/1.5 Verdana, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; }
+button { font: inherit; background: #222; color: #fff; border: 2px solid #6c6; border-radius: .4rem; padding: .4rem .9rem; margin: .3rem 0; }
+button:focus { outline: 4px solid #fd4; }
+h2 { font-size: 1.2rem; margin-top: 1.6rem; }
+</style>
+</head>
+<body>
+<h1>Listening test</h1>
+<p>Put headphones on. Each button plays one sound. Under each button is what you should hear, so you can compare. The voices are free Windows voices, and only stand in for real recordings.</p>
+<p>Press Escape to stop a sound.</p>
+<main id="list"></main>
+<script src="kc_clock.js?v=3.210.0"></script>
+<script>window.KC = { audio: { ctx: null } };</script>
+<script src="kc_ear.js?v=3.210.0"></script>
+<script>
+const E = KC.ear;
+let timers = [];
+const later = (ms, fn) => timers.push(setTimeout(fn, ms));
+const stop = () => { timers.forEach(clearTimeout); timers = []; if (E.out) E.stopAll(); if (window.voice) voice.pause(); };
+const two = (sep, db) => { const g = Math.pow(10, db / 20), k = 1 / Math.sqrt(1 + g * g), t = E.now() + 0.1; E.play("van_s_11", { az: -sep, gain: g * k, at: t }); E.play("loud_s_4", { az: sep, gain: k, at: t }); };
+// The hum goes all the way around you, clockwise.
+const circle = muffle => { E.muffle = muffle; const s = E.play("hum", { loop: true, az: 0, d: 1.5 }); for (let i = 1; i <= 160; i++) later(i * 50, () => s.place(E._wrap(i * 360 / 160))); later(8300, stop); };
+const read = wpm => { const a = window.voice = new Audio(E.DIR + "fine_1.mp3"); a.preservesPitch = true; a.onloadedmetadata = () => { a.playbackRate = wpm / (22 / a.duration * 60); }; a.play(); };
+const TESTS = [
+    ["Left, then right", "Two sounds. The first is only on your left, and the second is only on your right.", ["warble"], () => { const t = E.now() + 0.1; E.play("warble", { az: -90, at: t }); E.play("warble", { az: 90, at: t + 1.4 }); }],
+    ["Around you, strong muffling", "A hum starts in front, goes to your right, behind you, to your left, and back to the front. Behind you it is clearly duller. This is Level 1.", ["hum"], () => circle(1)],
+    ["Around you, light muffling", "The same circle, a little less dull behind you. This is Level 2.", ["hum"], () => circle(0.7)],
+    ["Around you, no muffling", "The same circle with only the browser's own 3D sound. Front and back may sound nearly the same. This is what the game would be without our help.", ["hum"], () => circle(0)],
+    ["Two voices, far apart", "S2Van is on your left, and the loudspeaker is on your right. S2Van says: no vehicle may block the elevator.", ["van_s_11", "loud_s_4"], () => two(90, 0)],
+    ["Two voices, closer together", "The same two sentences, much closer to the middle.", ["van_s_11", "loud_s_4"], () => two(25, 0)],
+    ["Two voices, S2Van quieter", "Far apart again, but S2Van is a lot quieter than the loudspeaker.", ["van_s_11", "loud_s_4"], () => two(90, -10)],
+    ["A car drives past", "It goes from left to right, and it is right in front of you about two and a half seconds in.", ["car"], () => E.drive("car", { from: -15, to: 9, depth: 2.5, secs: 4, gain: 1.5 })],
+    ["A car goes silent and comes back", "The same car, but it cuts out for about two seconds in the middle, the way it does behind a building.", ["car"], () => E.drive("car", { from: -15, to: 9, depth: 2.5, secs: 4, gain: 1.5, gap: [1.2, 3.1] })],
+    ["An echo from each side", "A ping, then a quick echo from the left wall, and a later one from the right wall. So the left wall is nearer.", ["ping", "plain"], () => { const t = E.now() + 0.1; E.play("ping", { at: t, gain: 0.7 }); E.play("plain", { at: t + 0.16, az: -85, gain: 1 }); E.play("plain", { at: t + 0.6, az: 85, gain: 0.55 }); }],
+    ["Rock, metal and ice", "Three pings and three walls: rock, then metal, then ice.", ["ping", "rock", "metal", "ice"], () => ["rock", "metal", "ice"].forEach((m, i) => { const t = E.now() + 0.1 + i * 1.9; E.play("ping", { at: t, gain: 0.6 }); E.play(m, { at: t + 0.4 }); })],
+    ["Reading at 150 words a minute", "The Fine Print, at the speed of ordinary talking.", [], () => read(150)],
+    ["Reading at 350 words a minute", "The same words, faster. The voice should not get higher.", [], () => read(350)],
+    ["Reading at 600 words a minute", "The same words at the game's top speed.", [], () => read(600)]
+];
+const list = document.getElementById("list");
+TESTS.forEach(([name, text, need, go], i) => {
+    const h = document.createElement("h2"), b = document.createElement("button"), p = document.createElement("p");
+    h.textContent = `${i + 1}. ${name}`; b.textContent = `Play sound ${i + 1}, ${name}`; p.textContent = text;
+    b.onclick = () => { stop(); E.muffle = 1; E.loadAll(need).then(() => later(500, go)); };   // the screen reader finishes the button first
+    list.append(h, b, p);
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") stop(); });
+</script>
+</body>
+</html>

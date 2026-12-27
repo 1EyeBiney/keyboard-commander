@@ -48,6 +48,7 @@ KC.economy = {
         // the words together pay up to `most`. credit: the share for a word right
         // on the first try, the second, after Snippy's hint, after being told.
         words:    { finish: 10, most: 25, credit: [1, 0.6, 0.2, 0] },
+        away:     { finish: 20, most: 15 },              // v3.210.0: the Away Missions; 7 of 10 right earns the most
         talk:     { first: 20 },                         // a replay pays nothing
         boss:     { finish: 25, firstWin: 50 },          // in store vouchers; harder options add their own 10 each
         accuracy: [[100, 15], [95, 10], [90, 5]],        // bosses, in steps
@@ -68,6 +69,8 @@ KC.economy = {
     STANDARD: ["D00-MISSION-REFLEX", "D00-MISSION-RACE", "ARC-STREAM-01"],
     // v3.208.1 (Brian): no first win extra in TerraByte's two missions.
     NO_FIRST_WIN: ["D00-COMPOST", "D02-ALARMS"],
+    // v3.210.0: the Away Missions pay by share of the rounds (awayShare), and have no first win extra.
+    isAway: function(id) { return /^AWAY-/.test(id || ""); },
 
     BOSS_IDS: ["D00-INCINERATOR", "D02-CORE", "D03-VIRUS", "D04-ADVANCE", "D05-FINAL"],
 
@@ -115,6 +118,8 @@ KC.economy = {
     // For menus: "10 to 45 Data Blocks". A quarter for a mission from a lower deck.
     estimate: function(id) {
         const T = this.TABLE, acc = T.accuracy[0][1];
+        if (id === "AWAY-CHECKUP") return "none";
+        if (this.isAway(id)) return `${T.away.finish} to ${T.away.finish + T.away.most + T.personalBest} Data Blocks`;
         if (id === "DEV-SHORTCUT-TEST") return "none";
         if (this.STANDARD.includes(id)) return `${T.standard.finish / 2} to ${T.standard.finish + acc + T.speed[2] + T.personalBest} Data Blocks`;
         if (id === "D01-COMMS") return `${T.talk.first} Data Blocks for each first talk, and ${T.boss.finish} or more store vouchers for beating Lieutenant Deiter`;
@@ -135,18 +140,18 @@ KC.economy = {
             if (!info.firstClear) return { blocks: 0, parts, best: false, why: "A talk pays the first time only." };
             return { blocks: T.talk.first, parts: [`${T.talk.first} for your first talk`], best: false };
         }
-        const words = typeof info.wordShare === "number";
+        const away = typeof info.awayShare === "number", words = away || typeof info.wordShare === "number", W = away ? T.away : T.words;
         const failed = info.result === "failed";
         const right = typeof info.errors === "number" ? Math.max(0, keys - info.errors) : (acc > 0 ? keys : 0);
         if (kind !== "boss" && !words && !(keys > 0 && (right > 0 || acc > 0))) {
             return { blocks: 0, parts, best: false, why: "Get some keys right to earn them." };
         }
-        let run = words ? T.words.finish : T[kind].finish;
+        let run = words ? W.finish : T[kind].finish;
         // v3.205.0: under half right, finishing pays from half up to the full amount.
         if (kind !== "boss" && !words && !(acc >= T.minAccuracy)) run = Math.ceil(run * (1 + (acc || 0) / T.minAccuracy) / 2);
         parts.push(`${run} for ${info.result === "partial" || failed ? "the run" : "finishing"}`);
-        const wordPay = words ? Math.round(T.words.most * info.wordShare) : 0;
-        if (wordPay) { run += wordPay; parts.push(`${wordPay} for the words you found`); }
+        const wordPay = words ? Math.round(W.most * (away ? info.awayShare : info.wordShare)) : 0;
+        if (wordPay) { run += wordPay; parts.push(`${wordPay} for ${away ? "right answers" : "the words you found"}`); }
         const ab = words ? 0 : kind === "boss" ? this.accuracyBonus(acc) : this.accuracyPay(acc);
         if (ab) { run += ab; parts.push(`${ab} for ${acc} percent accuracy`); }
         const step = kind === "standard" && !failed && acc >= T.minAccuracy ? this._speedStep(info, keys) : 0;
@@ -168,7 +173,7 @@ KC.economy = {
             parts.push("a quarter of that, because it is from a finished deck");
         }
         let blocks = run;
-        const first = !partial && !failed && !this.NO_FIRST_WIN.includes(info.id) && (this._firstKeySetWin(info, acc) || info.firstClear);
+        const first = !partial && !failed && !away && !this.NO_FIRST_WIN.includes(info.id) && (this._firstKeySetWin(info, acc) || info.firstClear);
         if (first) { blocks += T[kind].firstWin; parts.push(`${T[kind].firstWin} for your first win`); }
         // v3.147.0: a mission's own extra, such as The Core's Quick number pace.
         if (info.bonus > 0) { blocks += info.bonus; parts.push(`${info.bonus} for ${info.bonusLabel}`); }

@@ -573,6 +573,8 @@ KC.hub = {
         if (item.type === "final_mission") { this.enterFinalSetup(); return true; }
         if (item.type === "engine_mission") { this.enterEngineSetup(); return true; }
         if (item.type === "terra_mission") { this.enterTerraSetup(item.game); return true; }   // v3.208.0
+        if (item.type === "away_menu") { this.enterAwayMenu(); return true; }                 // v3.210.0
+        if (item.type === "away_mission") { this.awFromMenu = false; this.enterAwaySetup(item.game); return true; }
         if (item.type === "typetest_mission") { this.enterTypetestSetup(); return true; }
         if (item.type === "shift_mission") { this.enterShiftSetup(); return true; }
         if (item.type === "intercept_mission") { this.enterInterceptSetup(); return true; }
@@ -762,6 +764,18 @@ KC.hub = {
         ["Engine Tuning", "art/missions/web/15_engine_tuning.jpg"],
         ["The Compost Run", "art/crew/08_terrabyte.jpg"],       // v3.208.0: his crew picture, until they have their own
         ["False Alarms", "art/crew/08_terrabyte.jpg"],
+        ["Away Missions", "art/story/web/15_warp_jump.jpg"],     // v3.210.0: until they have their own
+        ["The Left Turn", "art/story/web/15_warp_jump.jpg"],
+        ["The Lost Mug", "art/story/web/15_warp_jump.jpg"],
+        ["The Fine Print", "art/story/web/15_warp_jump.jpg"],
+        ["Order Up", "art/story/web/15_warp_jump.jpg"],
+        ["The Crossing", "art/story/web/15_warp_jump.jpg"],
+        ["On Hold", "art/story/web/15_warp_jump.jpg"],
+        ["The Night Shift", "art/story/web/15_warp_jump.jpg"],
+        ["The Quiet Mine", "art/story/web/15_warp_jump.jpg"],
+        ["The Quiet One", "art/story/web/15_warp_jump.jpg"],
+        ["The Workout", "art/story/web/15_warp_jump.jpg"],
+        ["The Checkup", "art/story/web/15_warp_jump.jpg"],
         ["Shift Change", "art/missions/web/16_shift_change.jpg"],
         ["Typing Certification", "art/missions/web/17_typing_certification.jpg"],
         ["Shortcut Safari", "art/story/web/08_shortcut_safari.jpg"],

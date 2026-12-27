@@ -56,6 +56,16 @@ KC.fanfare = {
         // v3.208.0: the crew talk fanfare, until TerraByte has his own.
         "D00-COMPOST":   { file: "fan_comms",     name: "The Compost Run" },
         "D02-ALARMS":    { file: "fan_comms",     name: "False Alarms" },
+        // v3.210.0: a rescue; the crew talk fanfare, until they have their own.
+        "AWAY-LEFT": { file: "fan_comms", name: "The Left Turn" },
+        "AWAY-MUG": { file: "fan_comms", name: "The Lost Mug" },
+        "AWAY-FINE": { file: "fan_comms", name: "The Fine Print" },
+        "AWAY-ORDER": { file: "fan_comms", name: "Order Up" },
+        "AWAY-CROSSING": { file: "fan_comms", name: "The Crossing" },
+        "AWAY-HOLD": { file: "fan_comms", name: "On Hold" },
+        "AWAY-NIGHT": { file: "fan_comms", name: "The Night Shift" },
+        "AWAY-MINE": { file: "fan_comms", name: "The Quiet Mine" },
+        "AWAY-QUIET": { file: "fan_comms", name: "The Quiet One" },
         "D00-TYPETEST":  { file: "fan_typetest",  name: "Typing Certification" }
     },
 

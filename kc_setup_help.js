@@ -74,6 +74,10 @@ KC.setupHelp = {
             const D = GAME_DATA.terra[KC.hub.tbGame];
             return { id: D.id, src: null, text: D.intro, howto: true };
         },
+        AWAY_SETUP: function() {                         // v3.210.0
+            const D = KC.hub.awayData();
+            return { id: D.id, src: null, text: D.intro, howto: true };
+        },
         ENGINE_SETUP:   function() {
             return {
                 id: KC.hub.engineIntroId,

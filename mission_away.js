@@ -1,0 +1,1313 @@
+/* mission_away.js - v3.210.0
+ * Part 3, the Away Missions: nine listening missions, the Workout and the Checkup.
+ * Words are in kc_away_data.js, sound with a direction in kc_ear.js, the plan in
+ * docs/missions/away_missions_plan.md.
+ *
+ * One engine runs them all. A round is an object made by M.make[game](S), with
+ * S = { level, step }. Every step is harder than the one before it:
+ *   ask      read by the screen reader before the sound
+ *   need     clips and made sounds to load
+ *   type     "word"  typed, then Enter        (answer, also)
+ *            "key"   one key                  (keys: { key: value }, answer)
+ *            "time"  Enter during the sound   (judge(contextTime))
+ *            "live"  turning and walking while it sounds (key(name), judge())
+ *            "meet"  only listening, not scored
+ *   play()   starts the sound, returns how many seconds it lasts (or a Promise
+ *            that resolves when it is over)
+ *   tries    answers allowed before it tells you (2, or 1 when there are two choices)
+ *   hint     said after the first miss;  tell  said after the last one
+ *
+ * The screen reader and the sounds take turns: nothing sounds while there is
+ * something to read. In a live round the sound is hushed for the reading.
+ *
+ * profile.away = { rescued: { game: true }, steps: { "game|level": n }, runs: { game: n },
+ *                  best: { "game|level": n }, seen: [fine print], checkups: [...] }
+ * profile.settings.away = { ear: "both" | "one", checked: bool, levels: { game: n } }
+ */
+
+/* =========================================================================
+ *  PROGRESS: which missions are open
+ * ========================================================================= */
+KC.away = {
+    ORDER: ["left", "mug", "fine", "order", "crossing", "hold", "night", "mine", "quiet"],
+
+    data: function() {
+        const p = KC.state.profile || {}, a = p.away = p.away || {};
+        ["rescued", "steps", "runs", "best"].forEach(k => { a[k] = a[k] || {}; });
+        a.seen = a.seen || []; a.checkups = a.checkups || [];
+        return a;
+    },
+    settings: function() {
+        const p = KC.state.profile || {};
+        p.settings = p.settings || {};
+        const s = p.settings.away = p.settings.away || {};
+        s.ear = s.ear === "one" ? "one" : "both"; s.levels = s.levels || {};
+        return s;
+    },
+    // After Commander Keyboard is free and the ship has jumped.
+    open: function() { return KC.hub.bossDev() || (KC.part2.freed() && KC.scenes.seen(KC.part2.WARP)); },
+    rescued: function(g) { return !!this.data().rescued[g]; },
+    count: function() { return this.ORDER.filter(g => this.rescued(g)).length; },
+    chapterOpen: function(n) {
+        return this.open() && (KC.hub.bossDev() || GAME_DATA.away.chapters.every(c => c.n >= n || c.games.every(g => this.rescued(g))));
+    },
+    gameOpen: function(g) {
+        const c = GAME_DATA.away.chapters.find(x => x.games.includes(g));
+        if (!c) return this.open() && (g !== "workout" || this.count() > 0 || KC.hub.bossDev());
+        if (!this.chapterOpen(c.n)) return false;
+        return g !== "quiet" || KC.hub.bossDev() || c.games.every(x => x === "quiet" || this.rescued(x));
+    },
+    // The row on the Bridge Deck menu.
+    row: function() {
+        const n = this.count();
+        return { label: `Away Missions, ${n} of ${this.ORDER.length} rescued`, type: "away_menu", image: "art/story/web/15_warp_jump.jpg",
+            desc: "Listening missions. Tired AIs all over space, and nobody has ever listened to them. Rescue them with your ears. Headphones needed for most of them." };
+    }
+};
+
+/* =========================================================================
+ *  INPUT HANDLER. Letters and Backspace are not prevented, so the screen
+ *  reader echoes them.
+ * ========================================================================= */
+KC.handlers.away = {
+    handleInput: function(e) {
+        if (e.repeat) return;                                // S4
+        const m = KC.mission.away, k = e.key;
+        if (k === "Escape") return;                          // ACTIVE_TYPING killswitch
+
+        if (m.state === "COMPLETE") {
+            e.preventDefault();
+            if (k === "Enter") m.replayFromResults();
+            else if (k === "ArrowDown") m._review(1);
+            else if (k === "ArrowUp") m._review(-1);
+            return;
+        }
+        if (typeof k !== "string" || e.ctrlKey || e.altKey || e.metaKey) return;
+        const letter = /^[a-z0-9]$/i.test(k), R = m.cur;
+
+        if (m.state === "ENDING" || (R && R.type === "word" && (m.state === "ANSWER" || m.state === "PLAYING"))) {
+            if (letter) { m._type(k.toLowerCase()); return; }
+            if (k === "Backspace") { m._backspace(); return; }
+        }
+        e.preventDefault();
+        m._key(k.length === 1 ? k.toLowerCase() : k, e);
+    },
+    pause: function() { KC.mission.away._pause(); },
+    resume: function() { KC.mission.away._resume(); },
+    endMission: function() { KC.mission.away.exitToHub(); }
+};
+
+/* =========================================================================
+ *  THE ENGINE
+ * ========================================================================= */
+KC.mission.away = {
+    isActive: false,
+    state: "IDLE",        // IDLE | READY | LOADING | PLAYING | ANSWER | LIVE | KNOWN | ENDING | AFTER | COMPLETE
+    mode: "mission",      // mission | finale | workout | checkup | phones
+    timers: [],
+
+    ROUNDS: 10,
+    WORKOUT_ROUNDS: 12,
+    TOP: 7,               // the hardest step, except in The Fine Print
+    READ_MS: 60,          // per letter: how long a live sound stays hushed, and the idle clock
+    IDLE_MS: 20000,
+
+    /* ---------------- a run ---------------- */
+
+    // cfg: { game, level, then } - then: called after a passed headphone check
+    init: function(cfg) {
+        this.stop();
+        this.game = cfg.game;
+        this.mode = cfg.game === "phones" ? "phones" : cfg.game === "workout" ? "workout" : cfg.game === "checkup" ? "checkup" : cfg.game === "quiet" ? "finale" : "mission";
+        this.data = this.mode === "phones" ? { id: "AWAY-PHONES", name: "Headphone check" } : GAME_DATA.away.games[cfg.game];
+        this.id = this.data.id;
+        this.level = cfg.level || 1;
+        this.then = cfg.then || null;
+        this.bags = {};
+        this.cur = null;
+        this.round = 0;
+        this.total = { mission: this.ROUNDS, workout: this.WORKOUT_ROUNDS, finale: 6, phones: 4, checkup: 0 }[this.mode];
+        this.first = 0;          // right on the first answer
+        this.points = 0;         // 1 for a first answer after one listen, less after that
+        this.answered = 0;
+        this.keys = 0;
+        this.streak = 0;
+        this.top = null;         // the hardest round that was right on the first answer
+        this.buffer = "";
+        this.resultLines = null;
+        this.rescuedNow = false;
+        this.stage = 0; this.inStage = 0; this.stageMisses = [0, 0, 0, 0];
+        this.tally = {};         // Workout: { game: [right, asked] }
+        this.startTime = Date.now();
+        this.isActive = true;
+        const E = KC.ear;
+        E.one = KC.away.settings().ear === "one" && this.mode !== "phones";
+        if (this.mode === "checkup") this._planCheckup();
+        if (this.mode === "phones") this.sides = this._shuffle(["left", "right", "right", "left"]);
+        if (this.mode === "mission") {
+            const a = KC.away.data(), k = `${this.game}|${this.level}`;
+            this.step = Math.max(0, Math.min(this._top(this.game), (a.steps[k] || 0) - 1));      // a little easier than last time
+        }
+    },
+    start: function() {
+        if (!this.isActive) return;
+        if (KC.bgm && KC.bgm.duck) KC.bgm.duck(true);         // no music during a run
+        if (KC.els.statusBar) KC.els.statusBar.textContent = `${this.data.name}${this.data.levels ? `, Level ${this.level}` : ""}`;
+        const meet = (this.mode === "mission" || this.mode === "finale") && this.meet[this.game] && this.meet[this.game].call(this);
+        if (meet) { this.cur = Object.assign({ type: "meet" }, meet); this._ready(""); }
+        else this._round("");
+    },
+    _top: function(game) { return game === "fine" ? 15 : this.TOP; },
+
+    // The next round. `before`: what is said about the last one.
+    _round: function(before) {
+        this._quiet();
+        const n = this.round + 1;
+        if (this.mode === "checkup") { if (!this.plan.length) { this._checkupDone(); return; } }
+        else if (this.mode === "finale" ? this.stage > 3 : this.round >= this.total) { this._ended(before); return; }
+
+        let R, head;
+        if (this.mode === "phones") { R = this._phoneRound(this.sides[this.round]); head = `Sound ${n} of 4.`; }
+        else if (this.mode === "checkup") { R = this._checkRound(); head = R.head; }
+        else if (this.mode === "finale") { R = this._stageRound(); head = R.head; }
+        else {
+            let game = this.game, level = this.level, step = this.step;
+            if (this.mode === "workout") {
+                [game, level, step] = this._pick();
+                head = `Round ${n} of ${this.total}, ${GAME_DATA.away.games[game].name}.`;
+            } else head = n === 1 ? `Round 1 of ${this.total}.` : `Round ${n}.`;
+            KC.ear.muffle = [1, 0.7, 0.35][level - 1];
+            R = this.make[game].call(this, { level, step });
+            Object.assign(R, { game, level, step });
+        }
+        R.tries = R.tries || 2;
+        this.cur = R;
+        this.round = n;
+        this.listens = 0;
+        this.misses = 0;
+        KC.ear.loadAll(R.need || []).catch(() => {});       // ready before Space is pressed
+        this._ready([before, head].filter(Boolean).join(" "));
+    },
+    _ready: function(before) {
+        this.state = "READY";
+        this._clear();
+        const R = this.cur;
+        this.prompt = `${R.ask} Press Space.`;
+        this._render();
+        this._speak([before, this.prompt].filter(Boolean).join(" "));
+        this._idle(() => this._speak(this.prompt));
+    },
+
+    // Space: load, then sound.
+    _play: function() {
+        const R = this.cur;
+        this._clearTimers();
+        this._quiet();
+        const known = this.state === "KNOWN";
+        this.state = "LOADING";
+        KC.ear.loadAll(R.need || []).then(() => {
+            if (!this.isActive || this.cur !== R || this.state !== "LOADING") return;
+            if (KC.state.status !== "ACTIVE_TYPING") { this.state = "READY"; return; }
+            this.known = known;
+            if (!known) this.listens += 1;
+            this.pressed = null;
+            this._hush();
+            if (R.type === "live" && !known) {
+                this.state = "LIVE"; this._render(); R.play(); this._liveIdle();
+                return;
+            }
+            this.state = "PLAYING";
+            this._render();
+            const t = known && R.show ? R.show() : R.play();
+            if (typeof t === "number") this._later(t * 1000 + 250, () => this._over(R));
+            else t.then(() => this._later(200, () => this._over(R)), () => this._failed());
+        }, () => { if (this.cur === R && this.isActive) this._failed(); });
+    },
+    _failed: function() {
+        this.state = "READY";
+        this.listens = Math.max(0, this.listens - 1);
+        this._speak("That sound didn't load. Check your internet connection, then press Space to try again.");
+    },
+    // The sound has finished.
+    _over: function(R) {
+        if (this.cur !== R || this.state !== "PLAYING") return;
+        KC.ear.stopAll();
+        if (this.known) { this.state = "KNOWN"; this._render(); this._chime(); this._idle(() => this._speak("Press Enter to go on, or Space to hear it again.")); return; }
+        if (R.type === "meet") { this._round(""); return; }
+        if (R.type === "time") { this._miss("You didn't press Enter that time."); return; }
+        this.state = "ANSWER";
+        this._render();
+        if (R.after) this._speak(R.prompt); else this._chime();     // The Fine Print's question comes after the sound
+        this._idle(() => this._speak(this.buffer ? `You have typed ${this.buffer}. Press Enter to send it, or Backspace to change it.` : `${R.prompt} Space plays it again.`));
+    },
+    _chime: function() { if (KC.audio && KC.audio.playYourTurn) KC.audio.playYourTurn(); },
+
+    _key: function(k, e) {
+        const R = this.cur, st = this.state;
+        if (st === "ENDING") { if (k === "Enter") this._endWord(); else if (k === " " || k === "ArrowUp" || k === "Tab") this._speak(this.prompt); else if (k === "/") this._spelled(); return; }
+        if (st === "AFTER") { if (k === "Enter") this._finish(); else if (k === " " || k === "ArrowUp" || k === "Tab") this._speak(this.prompt); return; }
+        if (!R || st === "LOADING" || st === "IDLE") return;
+        if (st === "READY") { if (k === " ") this._play(); else if (k === "Enter" || k === "ArrowUp" || k === "Tab") { this._clearTimers(); this._speak(this.prompt); } return; }
+        if (st === "KNOWN") { if (k === "Enter") this._goOn(); else if (k === " ") this._play(); else if (k === "Tab" || k === "ArrowUp") this._speak(this.prompt); return; }
+        if (st === "LIVE") { this._hush(); this._liveIdle(); this._liveKey(k); return; }
+
+        if (st === "PLAYING") {
+            if (this.known || R.type === "meet") return;
+            if (R.type === "time") {
+                if (k !== "Enter" || this.pressed !== null) return;
+                const E = KC.ear;
+                this.pressed = E.now() - E.lag() - Math.min(200, window.KCClock ? KCClock.since(e) : 0) / 1000;
+                if (KC.audio.playSound) KC.audio.playSound("click");
+                const at = this.pressed;                      // the sound goes on, so you hear where it really was
+                this._clearTimers();
+                this._later(Math.max(300, (R.end - E.now()) * 1000 + 250), () => { KC.ear.stopAll(); this._judge(R.judge(at)); });
+                return;
+            }
+        }
+        // PLAYING or ANSWER
+        if (k === " ") { if (st === "ANSWER") this._play(); return; }
+        if (R.type === "key" && R.keys[k] !== undefined) { this.keys += 1; this._quiet(); this._judge({ ok: R.keys[k] === R.answer, given: R.keys[k] }); return; }
+        if (R.type === "word" && k === "Enter") { if (st === "ANSWER" || this.buffer) this._submit(); return; }
+        if (R.type === "word" && k === "/") { this._spelled(); return; }
+        if (st === "ANSWER" && k !== "Backspace") { this._clearTimers(); this._speak(`${R.prompt} Space plays it again.`); }
+    },
+
+    /* ---------------- typed answers ---------------- */
+
+    _clear: function() { this.buffer = ""; if (KC.input && KC.input.flush) KC.input.flush(); },
+    _type: function(ch) {
+        if (this.buffer.length >= 20) return;
+        this.keys += 1;
+        this.buffer += ch;
+        if (KC.audio.playSound && this.state !== "PLAYING") KC.audio.playSound("click");
+        this._typedIdle();
+    },
+    _backspace: function() {
+        this.buffer = this.buffer.slice(0, -1);
+        this._typedIdle();
+    },
+    _typedIdle: function() {
+        this._render();
+        if (this.state === "PLAYING") return;                 // its timer ends the sound
+        this._clearTimers();
+        this._idle(() => this._speak(this.buffer ? `You have typed ${this.buffer}. Press Enter to send it, or Backspace to change it.` : this.state === "ENDING" ? this.prompt : `${this.cur.prompt} Space plays it again.`));
+    },
+    _spelled: function() { this._speak(this.buffer ? `You have typed ${this._spell(this.buffer)}.` : "Nothing typed yet."); },
+    _spell: function(w) { return w.toUpperCase().split("").join(" "); },
+    // Right, one letter out, or a word that sounds the same.
+    _match: function(typed, answer, also, not) {
+        const same = GAME_DATA.away.same[answer] || [];
+        if (typed === answer || (also || []).map(a => a.replace(/[^a-z0-9]/g, "")).includes(typed) || same.includes(typed)) return true;
+        return answer.length >= 4 && !(not || []).includes(typed) && KC.mission.comms._oneOff(typed, answer);
+    },
+    _submit: function() {
+        const R = this.cur, typed = this.buffer;
+        if (!typed && this.mode !== "checkup") { this._quiet(); this.state = "ANSWER"; this._speak(`${R.prompt} Then press Enter. Space plays it again.`); return; }
+        this._clear();
+        this._quiet();
+        const ok = !!typed && this._match(typed, R.answer, R.also, R.others);
+        this._judge({ ok, given: typed, say: ok ? "" : `You typed ${typed}. ${R.wrong ? R.wrong(typed) : ""}`.trim() });
+    },
+
+    /* ---------------- right and wrong ---------------- */
+
+    _judge: function(j) {
+        const R = this.cur;
+        this._clearTimers(R.type === "live");                 // a live sound goes on after a miss
+        if (R.report) { R.report(j); this._round(""); return; }   // the checks don't say
+        if (!j.ok && j.wait) { this._quiet(); KC.ear.play("rock", { gain: 0.8 }); this.state = "LOADING"; this._later(j.wait, () => { this.state = "LIVE"; this._judge({ ok: false, say: j.say }); }); return; }
+        if (!j.ok) { this._miss(j.say || R.said && R.said(j.given) || "Not that one."); return; }
+        this._quiet();
+        if (KC.audio.playSound) KC.audio.playSound("success");
+        const clean = this.misses === 0;
+        this.points += clean ? (this.listens <= 1 ? 1 : 0.9) : 0.4;
+        if (clean) this.first += 1;
+        this._score(clean);
+        if (this.mode === "finale") { this._stageWon(); return; }
+        const ck = this.mode === "workout" && this.round % 4 === 0 ? this._deal("ck", GAME_DATA.away.ck) : "";
+        this._round(["Right.", j.good, ck].filter(Boolean).join(" "));
+    },
+    _miss: function(text) {
+        const R = this.cur;
+        this._clearTimers(R.type === "live" && this.misses + 1 < R.tries);
+        this.misses += 1;
+        if (KC.audio && KC.audio.playSound) KC.audio.playSound("wait");
+        if (this.misses === 1) this._score(false);
+        this._clear();
+        if (this.misses < R.tries) {
+            const say = `${text} ${R.hint()}`.trim();
+            if (R.type === "live") { this.state = "LIVE"; this._liveSay(say); return; }
+            this.state = "ANSWER";
+            this._render();
+            this._speak(`${say} Press Space to hear it again.`);
+            this._idle(() => this._speak(`${R.prompt} Space plays it again.`));
+            return;
+        }
+        this._quiet();
+        this.state = "KNOWN";
+        this.prompt = `${text} ${R.tell()} Press Space to hear it again, now that you know, or Enter to go on.`;
+        this._render();
+        this._speak(this.prompt);
+        this._idle(() => this._speak("Press Enter to go on, or Space to hear it again."));
+    },
+    _goOn: function() {
+        if (this.mode === "finale") { this._stageLost(); return; }
+        this._round("");
+    },
+    // Once for each round: harder after two in a row, easier after a miss.
+    _score: function(clean) {
+        const R = this.cur;
+        if (R.scored) return;
+        R.scored = true;
+        this.answered += 1;
+        if (this.mode === "finale") return;
+        const a = KC.away.data(), k = `${R.game}|${R.level}`, top = this._top(R.game);
+        if (clean && (this.top === null || R.step > this.top)) this.top = R.step;
+        if (clean) a.best[k] = Math.max(a.best[k] === undefined ? -1 : a.best[k], R.step);
+        let next = R.step;
+        if (this.mode === "workout") {
+            const t = this.tally[R.game] = this.tally[R.game] || [0, 0];
+            t[1] += 1; if (clean) t[0] += 1;
+            next = R.step + (clean ? 1 : -1);
+        } else {
+            this.streak = clean ? this.streak + 1 : 0;
+            if (!clean) next -= 1;
+            else if (this.streak >= 2) { next += 1; this.streak = 0; }
+            this.step = Math.max(0, Math.min(top, next));
+        }
+        a.steps[k] = Math.max(0, Math.min(top, next));
+    },
+
+    /* ---------------- turning and walking ---------------- */
+
+    _liveKey: function(k) {
+        const R = this.cur;
+        if (R.wait && R.wait() && k !== " " && k !== "Tab") { if (KC.audio.playSound) KC.audio.playSound("wait"); return; }
+        if (k === "ArrowLeft") this._turn(-R.turn);
+        else if (k === "ArrowRight") this._turn(R.turn);
+        else if (k === "ArrowDown") this._turn(180);
+        else if (k === "Tab") this._liveSay(`You are facing ${this._clock(R.h)}. You started at 12.`);
+        else if (k === " ") { if (R.space) R.space(); else this._liveSay(R.ask); }
+        else if (k === "ArrowUp") { if (R.walk) R.walk(); else this._liveSay("You don't need to walk here. Turn to face it, then press Enter."); }
+        else if (k === "Enter" && R.judge) { this.keys += 1; this._judge(R.judge()); return; }
+        else if (R.keys && R.keys[k] !== undefined) return;
+        this._render();
+    },
+    // Turns in small pieces, so the sounds move around you and don't jump through you.
+    _turn: function(deg) {
+        const R = this.cur, n = Math.max(1, Math.round(Math.abs(deg) / 30));
+        this.keys += 1;
+        KC.ear.play("turn", { gain: 0.5, az: KC.ear.one ? 0 : deg === 180 ? 180 : deg > 0 ? 60 : -60 });
+        R.h = (R.h + deg + 360) % 360;
+        for (let i = 1; i <= n; i++) this._later((i - 1) * 45, () => { if (this.cur === R) R.move(KC.ear._wrap(R.h - deg * (1 - i / n))); }, true);
+    },
+    _clock: function(h) { const x = Math.round(h / 15) % 24, hr = Math.floor(x / 2) || 12; return x % 2 ? `half past ${hr}` : `${hr} o'clock`; },
+    _rel: function(az) {
+        az = KC.ear._wrap(az);
+        const a = Math.abs(az), side = az < 0 ? "left" : "right";
+        return a <= 20 ? "almost straight ahead" : a <= 70 ? `ahead of you, to the ${side}` : a <= 110 ? `to your ${side}` : a <= 160 ? `behind you, to the ${side}` : "right behind you";
+    },
+    // Hushes the room, reads, and brings the sound back. Any key brings it back sooner.
+    _liveSay: function(text) {
+        KC.ear.hush(true);
+        this._render();
+        this._speak(text);
+        if (this.hushTimer) clearTimeout(this.hushTimer);
+        this.hushTimer = this._later(900 + text.length * this.READ_MS, () => this._hush(), true);
+    },
+    _hush: function() { if (this.hushTimer) { clearTimeout(this.hushTimer); this.hushTimer = null; } KC.ear.hush(false); },
+    // Nobody there: stop the sound and wait.
+    _liveIdle: function() {
+        if (this.liveTimer) clearTimeout(this.liveTimer);
+        this.liveTimer = this._later(60000, () => {
+            if (this.state !== "LIVE") return;
+            this._quiet();
+            this.state = "READY";
+            this.listens = Math.max(0, this.listens - 1);
+            this.prompt = "The sound is paused. Press Space to carry on where you were.";
+            this._speak(this.prompt);
+        }, true);
+    },
+
+    /* ---------------- The Quiet One: four stages ---------------- */
+
+    STAGES: [["the crowd", 2], ["the signal", 2], ["the search", 1], ["the word", 1]],
+    _stageRound: function() {
+        const s = this.stage, [name, n] = this.STAGES[s];
+        const step = Math.max(0, [1, 3, 5][this.level - 1] - this.stageMisses[s]);
+        KC.ear.muffle = Math.min(1, [0.8, 0.5, 0.25][this.level - 1] + this.stageMisses[s] * 0.2);
+        const R = this.stages[s].call(this, step);
+        R.head = this.inStage === 0 ? `Stage ${s + 1} of 4, ${name}.` : `Stage ${s + 1}, round ${this.inStage + 1} of ${n}.`;
+        R.game = "quiet"; R.level = this.level; R.step = step;
+        if (R.type !== "live") R.tries = 1;
+        return R;
+    },
+    _stageWon: function() {
+        this.inStage += 1;
+        if (this.inStage < this.STAGES[this.stage][1]) { this._round("Right."); return; }
+        this.stage += 1; this.inStage = 0;
+        const line = ["", "Snippy: That's it! That's somebody! Quick, it's moving!", "Amelia: It's stopped. It's somewhere close. Go and find it.", "Commander Keyboard: Is it there? Is it saying something? Listen, Cadet. Please."][this.stage] || "";
+        this._round(`Right. ${this.stage < 4 ? `Stage ${this.stage} is done. ${line}` : ""}`.trim());
+    },
+    _stageLost: function() {
+        this.stageMisses[this.stage] += 1;
+        const again = this.inStage > 0;
+        this.inStage = 0;
+        this._round(again ? "Back to the start of this stage." : "Try this stage again.");
+    },
+
+    /* ---------------- the Workout ---------------- */
+
+    // A game the player has opened, more often one that is still hard for them.
+    _pick: function() {
+        const a = KC.away.data(), lv = KC.away.settings().levels;
+        const open = KC.away.ORDER.filter(g => g !== "quiet" && KC.away.gameOpen(g) && g !== this.lastPick)
+            .map(g => { const level = lv[g] || 1, step = a.steps[`${g}|${level}`] || 0; return { g, level, step, w: 1 + 2 * (1 - step / this._top(g)) }; });
+        let r = Math.random() * open.reduce((n, o) => n + o.w, 0), o = open[open.length - 1];
+        for (const x of open) { r -= x.w; if (r <= 0) { o = x; break; } }
+        this.lastPick = o.g;
+        return [o.g, o.level, o.step];
+    },
+
+    /* ---------------- the headphone check ---------------- */
+
+    _phoneRound: function(side) {
+        this.heard = this.heard && this.round ? this.heard : [];
+        return { type: "key", need: ["warble"], keys: { ArrowLeft: "left", ArrowRight: "right", ArrowDown: "none" }, answer: side,
+            prompt: "Press Left or Right Arrow for the side you heard it on, or Down Arrow if you can't tell.",
+            ask: this.round === 0 ? "Put your headphones on, with the left side on your left ear. You will hear four sounds. After each one, press Left or Right Arrow for the side you heard it on, or Down Arrow if you can't tell." : "",
+            play: () => { KC.ear.play("warble", { az: side === "left" ? -90 : 90 }); return 1; },
+            report: (j) => { this.heard.push(j.given === "none" ? 0 : j.ok ? 1 : -1); } };
+    },
+    _phonesDone: function() {
+        const good = this.heard.filter(x => x === 1).length, bad = this.heard.filter(x => x === -1).length, then = this.then, s = KC.away.settings();
+        s.checked = good === 4;
+        KC.core.saveProgress();
+        if (good === 4 && then) { KC.core.announceWithNext("Your headphones are working."); then(); return; }
+        const line = good === 4 ? "Your headphones are working, and they are the right way around."
+            : bad === 4 ? "Your headphones are on backward. Turn them around, then do the Headphone check again."
+            : "The two sides didn't come through clearly. If you are using speakers, put headphones on. If you are using headphones, Windows may be playing the same sound in both ears: look for Mono audio in Windows Settings, under Accessibility, Audio, and turn it off. If you hear on one side, set Listening to One Ear. It works just as well.";
+        this._leave();
+        KC.core.announceWithNext(line);
+        KC.hub.awRow = good === 4 ? "start" : bad === 4 ? "phones" : "listen";
+        KC.hub.enterAwaySetup(KC.hub.awGame, true);
+        if (KC.els.statusBar) KC.els.statusBar.textContent = line;
+    },
+
+    /* ---------------- the Checkup ---------------- */
+
+    _planCheckup: function() {
+        const one = KC.ear.one, times = (n, x) => Array(n).fill(x);
+        this.plan = times(8, "crowd").concat(one ? [] : times(10, "angle"), times(7, "speed"));
+        this.total = this.plan.length;
+        this.track = { crowd: { v: 2, log: [], big: true }, angle: { v: 40, log: [], run: 0, big: true }, speed: { v: 200, log: [] } };
+        this.saidPart = null;
+    },
+    _checkRound: function() {
+        const D = GAME_DATA.away, kind = this.plan.shift(), T = this.track[kind], fresh = this.saidPart !== kind;
+        this.saidPart = kind;
+        const parts = KC.ear.one ? 2 : 3;
+        let R;
+        if (kind === "crowd") {
+            const w = this._deal("checkWords", D.checkWords), snr = T.v;
+            R = { type: "word", answer: w, need: [`chk_w_${w}`, "babble"], prompt: "Type the word, or press Enter if you have no idea.",
+                ask: fresh ? `Part 1 of ${parts}, a voice in a crowd. People are chatting, and then one clear voice says a word. Type it.` : "",
+                head: fresh ? "Doctor Didja: Did you know that you can't fail this? You can't." : "Next.",
+                play: () => this._mix([{ id: `chk_w_${w}`, az: 0, db: snr, wait: 0.9 }], [{ id: "babble", az: 0, loop: true }], 1.1),
+                report: (j) => {
+                    T.log.push(snr);
+                    if (!j.ok) T.big = false;
+                    T.v = snr + (j.ok ? (T.big ? -4 : -2) : 2);
+                } };
+        } else if (kind === "angle") {
+            const deg = T.v, a = Math.random() * 30 - 15, side = Math.random() < 0.5 ? -1 : 1;
+            R = { type: "key", need: ["warble"], answer: side, keys: { ArrowLeft: -1, ArrowRight: 1 }, prompt: "Which way did it move? Press Left or Right Arrow.",
+                ask: fresh ? `Part 2 of ${parts}, direction. You hear a sound twice. Press Left or Right Arrow for the way it moved the second time. Guess if you aren't sure.` : "",
+                head: fresh ? "Doctor Didja: Lovely ears. Both of them." : "Next.",
+                play: () => { const t = KC.ear.now() + 0.1; KC.ear.play("warble", { az: a, at: t }); KC.ear.play("warble", { az: a + side * deg, at: t + 1.25 }); return 2.3; },
+                report: (j) => {
+                    T.log.push(deg);
+                    if (!j.ok) { T.v = Math.min(80, deg * 1.5); T.run = 0; T.big = false; }
+                    else if (++T.run >= (T.big ? 1 : 2)) { T.v = Math.max(1, deg * 0.62); T.run = 0; }
+                } };
+        } else {
+            const i = this._dealIndex("checkSentences", D.checkSentences.length), s = D.checkSentences[i], wpm = T.v;
+            R = Object.assign(this._speech(`chk_s_${i + 1}`, s, wpm), {
+                ask: fresh ? `Part ${parts} of ${parts}, fast speech. Listen to a sentence, then answer one question with one word.` : "",
+                head: fresh ? "Doctor Didja: Nearly done. This one gets quick." : "Next.",
+                report: (j) => { T.log.push(j.ok ? wpm : -wpm); T.v = Math.max(120, Math.min(700, j.ok ? wpm * 1.28 : wpm / 1.18)); } });
+        }
+        return R;
+    },
+    _checkupDone: function() {
+        const T = this.track, mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+        const now = { date: Date.now(), ear: KC.ear.one ? "one" : "both", crowd: Math.round(mean(T.crowd.log.slice(-4).concat(T.crowd.v)))};
+        if (T.angle.log.length) now.angle = Math.max(1, Math.round(Math.exp(mean(T.angle.log.slice(-4).concat(T.angle.v).map(Math.log)))));
+        const okay = T.speed.log.filter(x => x > 0);
+        now.speed = Math.round((okay.length ? Math.max(...okay) : 0) / 5) * 5;
+        const a = KC.away.data(), before = a.checkups.filter(c => c.ear === now.ear);
+        a.checkups.push(now);
+        if (a.checkups.length > 60) a.checkups.splice(1, 1);  // the first one stays, to compare with
+        const crowd = c => c < 0 ? `a voice ${-c} decibels quieter than the crowd` : c === 0 ? "a voice as loud as the crowd" : `a voice ${c} decibels louder than the crowd`;
+        const lines = [`Voice in a crowd: you followed ${crowd(now.crowd)}`];
+        if (now.angle !== undefined) lines.push(`Direction: you heard a sound move by about ${now.angle} ${now.angle === 1 ? "degree" : "degrees"}`);
+        const fast = n => n ? `${n} words a minute` : "no fast sentence";
+        lines.push(`Fast speech: ${now.speed ? `you followed ${fast(now.speed)}` : "it got away from you today"}`);
+        const f = before[0];
+        if (f) {
+            const day = new Date(f.date).toLocaleDateString("en-US", { month: "long", day: "numeric" });
+            lines.push(`Your first Checkup, on ${day}: ${crowd(f.crowd)}${f.angle !== undefined ? `, ${f.angle} degrees` : ""}, ${fast(f.speed)}`);
+            const l = before[before.length - 1];
+            if (before.length > 1) lines.push(`Last time: ${crowd(l.crowd)}${l.angle !== undefined ? `, ${l.angle} degrees` : ""}, ${fast(l.speed)}`);
+            lines.push("A small difference is normal from one day to the next. Look for a change that stays");
+        } else lines.push("This is your starting point. Come back in a few weeks, and you'll see both");
+        KC.economy.pay(Object.assign(this._info(), { result: "finished", noPay: true }));
+        this._results(["The Checkup: finished"].concat(lines, "Doctor Didja: Did you know that was not a hearing test? It wasn't. But I enjoyed it."),
+            `${lines.join(". ")}.`);
+    },
+
+    /* ---------------- the end of a run ---------------- */
+
+    // All rounds done. A rescue comes first, then the report.
+    _ended: function(before) {
+        if (this.mode === "phones") { this._phonesDone(); return; }
+        const a = KC.away.data();
+        if (this.mode !== "workout") {
+            a.runs[this.game] = (a.runs[this.game] || 0) + 1;
+            const due = this.mode === "finale" || this.first >= 6 || a.runs[this.game] >= 3;
+            if (due && !a.rescued[this.game]) {
+                a.rescued[this.game] = true;                  // theirs, even if they leave during the story
+                this.rescuedNow = true;
+                KC.core.saveProgress();
+                const E = this.data.end;
+                this.state = "ENDING";
+                this.cur = null;
+                this._clear();
+                this.prompt = E.ask;
+                this.story = E.text;
+                this._render();
+                const say = () => { this._speak([before, E.text, E.ask].filter(Boolean).join(" ")); this._idle(() => this._speak(E.ask), E.text.length); };
+                if (E.clip) KC.ear.load(E.clip).then(b => { if (this.state !== "ENDING") return; KC.ear.play(b); this._later(b.duration * 1000 + 300, say); }, say);
+                else if (this.ENDS[E.sfx]) { const b = KC.ear.synth(this.ENDS[E.sfx]); KC.ear.play(b, { gain: 0.6 }); this._later(Math.min(1.5, b.duration) * 1000 + 200, () => { KC.ear.stopAll(); say(); }); }
+                else say();
+                return;
+            }
+        }
+        this._finish(before);
+    },
+    ENDS: { honk: "truck", mug: "hum", bell: "bell", signal: "signal", tune: "musicbox", click: "switch", ping: "ping" },
+    _endWord: function() {
+        const E = this.data.end, typed = this.buffer;
+        if (!typed) { this._speak(E.ask); return; }
+        this._clear();
+        if (!this._match(typed, E.word, E.also)) { this._render(); this._speak(`You typed ${typed}. ${E.hint}`); this._idle(() => this._speak(E.hint)); return; }
+        this.state = "AFTER";
+        this.story = E.after;
+        this.prompt = `${E.after} Press Enter for your report.`;
+        this._clearTimers();
+        this._render();
+        const snd = KC.ear.synth(this.game === "left" ? "honk" : "chimes");
+        KC.ear.play(snd, { gain: 0.7 });
+        this._later(snd.duration * 1000 + 100, () => { this._speak(this.prompt); this._idle(() => this._speak("Press Enter for your report."), E.after.length); });
+    },
+
+    // How much of the 15 for right answers: all of it from 7 in 10.
+    _share: function() {
+        if (this.mode === "finale") return this.stageMisses.reduce((n, m) => n + Math.max(0.4, 1 - m * 0.2), 0) / 4;
+        return Math.min(1, this.points / (0.7 * this.total));
+    },
+    _accuracy: function() {
+        if (this.mode === "finale") return this.answered ? 100 * this.first / this.answered : null;
+        return this.answered ? 100 * this.first / this.answered : null;
+    },
+    _info: function() {
+        return { id: this.id, name: this.data.name, level: this.data.levels ? this.level : undefined, keys: 0, typed: this.keys, errors: 0,
+            accuracy: this.mode === "checkup" ? null : this._accuracy(), wpm: null, awayShare: this._share(), durationMs: Date.now() - this.startTime,
+            noPay: this.mode === "checkup" || this.mode === "phones" };
+    },
+    _finish: function(before) {
+        const A = KC.away, d = this.data;
+        const pay = KC.economy.pay(Object.assign(this._info(), { result: this.rescuedNow ? "cleared" : "finished", firstClear: this.rescuedNow }));
+        const title = `${d.name}${d.levels ? `, Level ${this.level}` : ""}`;
+        const lines = [`${title}: finished`];
+        let score;
+        if (this.mode === "finale") {
+            const m = this.stageMisses.reduce((x, y) => x + y, 0);
+            score = `All four stages done, with ${m === 0 ? "no misses" : m === 1 ? "one miss" : `${m} misses`}`;
+        } else score = `${this.first} of ${this.total} right on the first answer`;
+        lines.push(score);
+        let hard = "";
+        if (this.mode === "mission" && this.top !== null) { hard = `Hardest round you got right: ${this.measure[this.game].call(this, this.top, this.level)}`; lines.push(hard); }
+        if (this.mode === "workout") Object.keys(this.tally).forEach(g => lines.push(`${GAME_DATA.away.games[g].name}: ${this.tally[g][0]} of ${this.tally[g][1]}`));
+        let news = "";
+        if (this.rescuedNow) {
+            const n = A.count(), who = d.who.charAt(0).toUpperCase() + d.who.slice(1);
+            news = `${who} is free. ${n} of ${A.ORDER.length} rescued.`;
+            const c = GAME_DATA.away.chapters.find(x => x.games.includes(this.game));
+            if (c.n < 3 && c.games.every(g => A.rescued(g))) news += ` Chapter ${c.n + 1} is open.`;
+            else if (this.game !== "quiet" && c.n === 3 && A.rescued("night") && A.rescued("mine")) news += " The Quiet One is open.";
+            else if (n === 9) news += " That's everybody. The Workout and the Checkup are there whenever you like.";
+            lines.push(news.replace(/\.$/, ""));
+        } else if (this.mode === "mission" && !A.rescued(this.game)) {
+            const left = 3 - (A.data().runs[this.game] || 0);
+            news = `Get 6 right on the first answer to rescue ${d.who}, or finish ${left === 1 ? "one more run" : `${left} more runs`}.`;
+            lines.push(news.replace(/\.$/, ""));
+        }
+        lines.push(pay.line);
+        this._results(lines, [before, `${title}. ${score}.`, hard ? `${hard}.` : "", news, pay.line].filter(Boolean).join(" "));
+    },
+    _results: function(lines, spoken) {
+        this._clearTimers();
+        this._quiet();
+        this._clear();
+        if (KC.input && KC.input.forgetTyped) KC.input.forgetTyped("Mission report");
+        if (KC.bgm && KC.bgm.duck) KC.bgm.duck(false);
+        this.state = "COMPLETE";
+        KC.core.saveProgress();
+        this.resultLines = lines.concat(KC.RESULTS_EXIT_LINE);
+        this.resultIndex = 0;
+        this._renderResults();
+        this._say(`${spoken} Press Enter to go back to the ${this.data.name.replace(/^The /, "")} setup screen, Escape to return to the Hub, or Down Arrow to review the report.`);
+    },
+    _renderResults: function() {
+        KC.els.displayText.textContent = `${this.resultLines.map((l, i) => (i === this.resultIndex ? "> " : "  ") + l).join("\n")}\n\n[Up/Down: Review Report]`;
+    },
+    _review: function(dir) {
+        const n = this.resultLines.length;
+        this.resultIndex = Math.max(0, Math.min(n - 1, this.resultIndex + dir));
+        this._renderResults();
+        this._say(`${this.resultLines[this.resultIndex].replace(/\.$/, "")}, ${this.resultIndex + 1} of ${n}`);
+    },
+
+    /* ---------------- pausing and leaving ---------------- */
+
+    _pause: function() {
+        this._clearTimers();
+        this._quiet();
+    },
+    _resume: function() {
+        if (["LOADING", "PLAYING", "LIVE"].includes(this.state)) {
+            const known = this.state !== "LIVE" && this.known;
+            this.state = known ? "KNOWN" : "READY";
+            if (!known) { this.listens = Math.max(0, this.listens - 1); this.prompt = `${this.cur.ask || this.cur.prompt} Press Space.`; }
+        }
+        this._render();
+        this._later(1200, () => {
+            const R = this.cur;
+            this._speak(this.state === "ANSWER" ? `${R.prompt} Space plays it again.` : this.prompt || "");
+            this._idle(() => this._speak(this.state === "ANSWER" ? R.prompt : this.prompt));
+        });
+    },
+    stop: function() {
+        this._clearTimers();
+        this._quiet();
+        this.isActive = false;
+        this.state = "IDLE";
+        this.cur = null;
+        this.buffer = "";
+        if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
+    },
+    _quiet: function() {
+        if (this.voice) { this.voice.onended = this.voice.onerror = null; this.voice.pause(); this.voice = null; }
+        if (this.hushTimer) { clearTimeout(this.hushTimer); this.hushTimer = null; }
+        if (this.liveTimer) { clearTimeout(this.liveTimer); this.liveTimer = null; }
+        if (KC.ear.out) KC.ear.stopAll();
+    },
+    _leave: function() {
+        this.stop();
+        if (KC.bgm && KC.bgm.duck) KC.bgm.duck(false);
+        KC.mission.activeHandler = null;
+        if (KC.audio && KC.audio.stopIntro)       KC.audio.stopIntro();          // S6
+        if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
+        if (KC.input && KC.input.flush)           KC.input.flush();
+    },
+    exitToHub: function() { this._leave(); KC.hub.enterHub(); },
+    endMission: function() { this.exitToHub(); },
+    replayFromResults: function() { this._leave(); KC.hub.enterAwaySetup(KC.hub.awGame, true); },
+
+    /* ---------------- helpers ---------------- */
+
+    _shuffle: function(list) {
+        const a = list.slice();
+        for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+        return a;
+    },
+    // The full instructions: in the first two rounds, and always in the Workout.
+    _new: function() { return this.round < 2 || this.mode === "workout"; },
+    _any: function(list) { return list[Math.floor(Math.random() * list.length)]; },
+    // One from a shuffled bag; no repeats until the bag is empty.
+    _deal: function(name, list) {
+        if (!this.bags[name] || !this.bags[name].length) this.bags[name] = this._shuffle(list);
+        return this.bags[name].pop();
+    },
+    _dealIndex: function(name, n) { return this._deal(name, Array.from({ length: n }, (x, i) => i)); },
+
+    _later: function(ms, fn, live) {
+        const id = setTimeout(() => {
+            if (!this.isActive || this.state === "COMPLETE" || KC.state.status !== "ACTIVE_TYPING") return;    // S2
+            fn();
+        }, ms);
+        if (!live) this.timers.push(id);
+        else (this.liveTimers = this.liveTimers || []).push(id);
+        return id;
+    },
+    _clearTimers: function(keepLive) {
+        this.timers.forEach(clearTimeout); this.timers = [];
+        if (keepLive) return;
+        (this.liveTimers || []).forEach(clearTimeout); this.liveTimers = [];
+    },
+    // Says something after a long silence, and again after another.
+    _idle: function(fn, letters) {
+        const wait = this.IDLE_MS + (letters === undefined ? (this.prompt || "").length : letters) * this.READ_MS;
+        this._later(wait, () => { fn(); this._idle(fn, 100); });
+    },
+    _say: function(text) { KC.mission.comms._say(text); },
+    _speak: function(text) { if (text) this._say(text); },
+
+    _render: function() {
+        const R = this.cur, d = this.data, st = this.state;
+        const head = `${d.name.toUpperCase()}${d.levels ? ` — LEVEL ${this.level}` : ""}`;
+        const count = this.mode === "finale" ? `Stage ${Math.min(4, this.stage + 1)} of 4` : R && R.type === "meet" ? "Before the first round" : `Round ${this.round} of ${this.total}`;
+        let body, foot;
+        if (st === "ENDING") { body = `${this.story.replace(/ ([A-Z][\w'-]*(?: [A-Z]?[\w'-]+){0,2}: )/g, "\n$1")}\n\n${this.prompt}\n\n> ${this.buffer}_`; foot = "Type one word, Enter to send, Space to repeat"; }
+        else if (st === "AFTER") { body = this.story; foot = "Enter: your report | Space: repeat"; }
+        else if (!R) return;
+        else if (st === "READY") { body = this.prompt; foot = "Space: listen | Escape: leave"; }
+        else if (st === "KNOWN") { body = this.prompt; foot = "Enter: go on | Space: hear it again"; }
+        else if (st === "LIVE") { body = `${R.ask}\n\nYou are facing ${this._clock(R.h)}.`; foot = `Left/Right: turn | Down: turn around${R.walk ? " | Up: walk" : ""} | ${R.space ? "Space: listen | " : ""}${R.judge ? "Enter: that's it | " : ""}Tab: which way you face`; }
+        else if (R.type === "word") { body = `${st === "PLAYING" ? "Listen..." : R.prompt}\n\n> ${this.buffer}_`; foot = "Type one word, Enter to send, Space to hear it again, Slash to spell what you typed"; }
+        else { body = st === "PLAYING" || st === "LOADING" ? `Listen...${R.type === "time" ? "\n\nPress Enter when it is right in front of you." : ""}` : R.prompt; foot = "Space: hear it again | Escape: leave"; }
+        KC.els.displayText.textContent = `${head}\n${st === "ENDING" || st === "AFTER" ? "" : count}\n\n${body}\n\n[${foot}]`;
+    },
+
+    /* ---------------- playing several voices ---------------- */
+
+    /* voices and crowd: [{ id, az, db, wait, loop }]. db: how loud against one of
+     * the crowd. The total always stays the same: a hard round is a quieter voice,
+     * never a louder crowd. Returns the seconds it lasts. */
+    _mix: function(voices, crowd, tail) {
+        const E = KC.ear, t = E.now() + 0.08, all = voices.concat(crowd).map(v => Object.assign({ g: Math.pow(10, (v.db || 0) / 20) }, v));
+        const k = 1 / Math.sqrt(all.reduce((n, v) => n + v.g * v.g, 0));
+        let end = 0;
+        this.playing = all.map(v => {
+            const s = E.play(v.id, { az: v.az || 0, d: 1, gain: v.g * k * 1.1, at: t + (v.wait || 0), loop: v.loop, flat: true });
+            if (!v.loop) end = Math.max(end, s.end - t);
+            return s;
+        });
+        return end + (tail || 0.1);
+    },
+    // Fast speech, with a normal pitch: an audio element can do that and Web Audio can't.
+    _speech: function(id, item, wpm) {
+        const words = item[0].split(/\s+/).length;
+        return { type: "word", answer: item[2], also: item[3], prompt: item[1], ask: "", need: [], after: true,
+            hint: () => `It starts with ${item[2][0].toUpperCase()}. ${item[1]}`, tell: () => `The answer was ${item[2]}. ${item[1]}`,
+            play: () => new Promise((ok, no) => {
+                const a = this.voice = new Audio(`${KC.ear.DIR}${id}.mp3`);
+                a.preservesPitch = true;
+                a.onloadedmetadata = () => { a.playbackRate = Math.max(0.5, Math.min(4, wpm / (words / a.duration * 60))); };
+                a.onended = () => { this.voice = null; ok(); };
+                a.onerror = no;
+                a.play().catch(no);
+            }) };
+    }
+};
+
+/* =========================================================================
+ *  MEETING THE VOICE: before the first round. Knowing a voice makes it easier
+ *  to follow in a crowd.
+ * ========================================================================= */
+KC.mission.away.meet = {
+    left: () => ({ ask: "First, meet S2Van on his own.", need: ["van_meet"], play: function() { return KC.mission.away._mix([{ id: "van_meet", az: -60 }], []); } }),
+    order: () => ({ ask: "First, everybody says who they are, from left to right.", need: Object.keys(GAME_DATA.away.crew).map(k => `order_${k}_meet`),
+        play: function() {
+            const M = KC.mission.away;
+            let t = 0;
+            Object.keys(GAME_DATA.away.crew).forEach((k, i) => { M._mix([{ id: `order_${k}_meet`, az: M.SPOTS[i], wait: t }], []); t += KC.ear.buffers[`order_${k}_meet`].duration + 0.35; });
+            return t;
+        } }),
+    mine: function() {
+        if (this.level !== 3) return null;
+        return { ask: "First, hear all three walls: rock, then metal, then ice.", need: ["ping", "rock", "metal", "ice", "plain"],
+            play: () => { const t = KC.ear.now() + 0.1; ["rock", "metal", "ice"].forEach((m, i) => this._pingWall(m, 0, t + i * 1.9)); return 5.6; } };
+    },
+    quiet: () => ({ ask: "First, the voice on its own, as loud as we can make it. This is who you are listening for.", need: ["call_meet"], play: function() { return KC.mission.away._mix([{ id: "call_meet", az: 0 }], []); } })
+};
+
+/* =========================================================================
+ *  THE ROUNDS
+ * ========================================================================= */
+Object.assign(KC.mission.away, {
+    SPOTS: [-75, -38, 0, 38, 75],     // Jerry, Junie, the Captain, Amelia, V-Ger
+
+    LEFT: { snr: [4, 1, -2, -5, -8, -11, -14, -17], sep: [90, 60, 45, 32, 24, 17, 12, 8], snr3: [3, 1, -1, -3, -4, -5, -6, -7], one: [3, 0, -3, -5, -7, -9, -11, -13] },
+    ORDERS: { n: [1, 2, 3], snr: [[3, 0, -3, -6, -8, -10, -12, -14], [6, 3, 0, -2, -4, -6, -8, -10], [6, 4, 2, 0, -2, -3, -5, -6]], squeeze: [1, 0.85, 0.7, 0.58, 0.48, 0.4, 0.33, 0.27] },
+    CROSS: { arc: [70, 50, 35, 25, 18, 13, 9, 6], near: [4, 3, 2.4, 2, 1.7, 1.5, 1.35, 1.25], tol: [0.5, 0.42, 0.36, 0.31, 0.27, 0.23, 0.2, 0.17], gap: [0.5, 0.7, 0.9, 1.1, 1.3, 1.5, 1.8, 2.1] },
+    HOLD: { semi: [4, 3, 2, 1.5, 1, 0.7, 0.5, 0.35], late: [0.2, 0.16, 0.13, 0.1, 0.08, 0.06, 0.05, 0.04] },
+    NIGHT: { 1: [120, 100, 85, 70, 60, 52, 46, 40], 2: [90, 75, 62, 52, 45, 40, 35, 30], 3: [110, 95, 82, 70, 60, 52, 46, 40], near: [4, 3, 2.5, 2.1, 1.8, 1.6, 1.45, 1.3] },
+    MINE: { diff: [0.45, 0.35, 0.26, 0.19, 0.14, 0.1, 0.075, 0.055], open: [1.0, 0.8, 0.65, 0.52, 0.43, 0.36, 0.31, 0.27], blur: [0, 0.2, 0.35, 0.47, 0.57, 0.66, 0.73, 0.79] },
+
+    _last: function(sentence) { return sentence.toLowerCase().replace(/[^a-z ]/g, "").split(" ").pop(); },
+    _db: function(n) { return n < 0 ? `${-n} decibels quieter than` : n === 0 ? "as loud as" : `${n} decibels louder than`; }
+});
+
+KC.mission.away.make = {
+
+    left: function(S) {
+        const D = GAME_DATA.away, T = this.LEFT, one = KC.ear.one, L = S.level;
+        let id, loud, answer, other, snr, sep;
+        if (L === 1) {
+            answer = this._deal("van", D.vanWords); other = this._deal("loud", D.loudWords);
+            id = `van_w_${answer}`; loud = `loud_w_${other}`; snr = T.snr[S.step]; sep = 80;
+        } else {
+            const i = this._dealIndex("vanLines", D.vanLines.length), j = this._dealIndex("loudLines", D.loudLines.length);
+            answer = this._last(D.vanLines[i]); other = this._last(D.loudLines[j]);
+            id = `van_s_${i + 1}`; loud = `loud_s_${j + 1}`; snr = one ? T.one[S.step] : L === 2 ? 0 : T.snr3[S.step]; sep = T.sep[S.step];
+        }
+        const side = L === 1 ? -1 : this._any([-1, 1]), what = L === 1 ? "word" : "last word";
+        const where = one ? "" : L === 3 ? `S2Van starts on your ${side < 0 ? "left" : "right"}, and they trade places.` : `S2Van is on your ${side < 0 ? "left" : "right"}.`;
+        return { type: "word", answer, others: [other], need: [id, loud],
+            ask: this._new() ? `${where} Type ${L === 1 ? "his word" : "the last word he says"}.`.trim() : where || `Type his ${what}.`,
+            prompt: `Type S2Van's ${what}.`,
+            wrong: (w) => this._match(w, other) ? "That was the loudspeaker." : "",
+            hint: () => `It starts with ${answer[0].toUpperCase()}, and has ${answer.length} letters.`,
+            tell: () => `S2Van said ${answer}, spelled ${this._spell(answer)}.`,
+            play: () => {
+                const t = this._mix([{ id, az: side * sep, db: snr }], [{ id: loud, az: -side * sep }]);
+                if (L === 3 && !one) {
+                    const [a, b] = this.playing, half = KC.ear.buffers[id].duration * 400;      // both slide across
+                    for (let i = 1; i <= 10; i++) this._later(half + i * 60, () => { const x = side * sep * (1 - i / 5); a.place(x); b.place(-x); }, true);
+                }
+                return t;
+            } };
+    },
+
+    order: function(S) {
+        const D = GAME_DATA.away, T = this.ORDERS, L = S.level, who = Object.keys(D.crew);
+        const target = this._deal("who", who), n = T.n[L - 1] + (L > 1 && S.step >= 3 ? 1 : 0);
+        const people = [target].concat(this._shuffle(who.filter(k => k !== target)).slice(0, n));
+        const foods = this._shuffle(D.menu).slice(0, people.length), answer = foods[0];
+        const ids = people.map((k, i) => `order_${k}_${foods[i]}`), squeeze = L === 3 ? T.squeeze[S.step] : 1;
+        const az = k => this.SPOTS[who.indexOf(k)] * squeeze, name = D.crew[target].name;
+        const v = people.map((k, i) => ({ id: ids[i], az: az(k), db: i ? 0 : T.snr[L - 1][S.step], wait: Math.random() * 0.2 }));
+        return { type: "word", answer, others: foods.slice(1), need: ids.concat(L > 1 ? "kitchen" : []),
+            ask: `${name}'s order.`, prompt: `What did ${D.crew[target].short || name} ask for? Type one word.`,
+            wrong: (w) => { const i = foods.findIndex(f => this._match(w, f)); return i > 0 ? `That was ${D.crew[people[i]].short || D.crew[people[i]].name}.` : ""; },
+            hint: () => `It starts with ${answer[0].toUpperCase()}, and has ${answer.length} letters.`,
+            tell: () => `${name} asked for the ${answer}.`,
+            play: () => this._mix(v.slice(0, 1), v.slice(1).concat(L > 1 ? [{ id: "kitchen", db: -9, loop: true }] : [])) };
+    },
+
+    fine: function(S) {
+        const D = GAME_DATA.away, a = KC.away.data();
+        let left = D.fine.map((f, i) => i).filter(i => !a.seen.includes(i));
+        if (!left.length) { a.seen = a.seen.slice(-10); left = D.fine.map((f, i) => i).filter(i => !a.seen.includes(i)); }
+        const i = this._any(left), wpm = this._wpm(S.step, S.level);
+        a.seen.push(i);
+        const R = this._speech(`fine_${i + 1}`, D.fine[i], wpm);
+        R.ask = this._new() ? `${wpm} words a minute. Listen, and then you get a question.` : `${wpm} words a minute.`;
+        return R;
+    },
+    crossing: function(S) {
+        const T = this.CROSS, E = KC.ear, L = S.level, id = this._deal("cars", ["car", "truck", "tram", "bike"]);
+        const what = { car: "A car", truck: "A truck", tram: "A streetcar", bike: "A bicycle" }[id];
+        if (L === 1 && E.one) {
+            const k = T.near[S.step], far = 4 * k, coming = Math.random() < 0.5, d = 4;
+            // A straight line past the listener, cut off before it passes.
+            const a = Math.sqrt(Math.max(0, far * far - 9)), b = Math.sqrt(d * d - 9);
+            return { type: "key", tries: 1, keys: { ArrowUp: "coming", ArrowDown: "going" }, answer: coming ? "coming" : "going", need: [id],
+                ask: `${what}.`, prompt: "Was it coming closer? Press Up Arrow. Going away? Press Down Arrow.",
+                said: () => "Not that way.", tell: () => coming ? "It was coming closer. It got louder." : "It was going away. It got softer.",
+                play: () => { E.drive(id, coming ? { from: a, to: b, depth: 3, secs: 2 } : { from: b, to: a, depth: 3, secs: 2 }); return 2.1; } };
+        }
+        if (L === 1) {
+            const dir = this._any([-1, 1]), x = 4 * Math.tan(T.arc[S.step] * Math.PI / 180);
+            return { type: "key", tries: 1, keys: { ArrowLeft: -1, ArrowRight: 1 }, answer: dir, need: [id],
+                ask: `${what}.`, prompt: "Which way did it go? Press Left or Right Arrow.",
+                said: () => "Not that way.", tell: () => `It went to the ${dir < 0 ? "left" : "right"}.`,
+                play: () => { E.drive(id, { from: -dir * x, to: dir * x, depth: 4, secs: 2 }); return 2.1; } };
+        }
+        return this._pass(id, S.step, L === 3 ? T.gap[S.step] : 0, `${what}.`);
+    },
+    hold: function(S) {
+        const T = this.HOLD, E = KC.ear, L = S.level;
+        if (L === 3) {
+            const bar = 1 + Math.floor(Math.random() * 4), beat = this._any([1, 2, 3]), secs = T.late[S.step], root = this._any([57, 60, 62]);
+            const notes = Array.from({ length: 16 }, (x, i) => root + (i % 4 === 0 ? 12 : [0, 4, 7, 4][i % 4]));
+            return { type: "key", tries: 2, keys: { 1: 1, 2: 2, 3: 3, 4: 4 }, answer: bar, ask: "Four bars.", prompt: "Which bar stumbled? Press 1, 2, 3 or 4.",
+                said: (g) => `Bar ${g} was steady.`, hint: () => bar <= 2 ? "It was in the first half." : "It was in the second half.", tell: () => `It was bar ${bar}.`,
+                play: () => { const b = E.tune(notes, 0.34, { note: (bar - 1) * 4 + beat, secs }); E.play(b, { az: 0 }); return b.duration + 0.1; } };
+        }
+        const root = this._any([60, 62, 64, 65]), scale = [0, 2, 4, 5, 7, 9, 12];
+        const notes = [];
+        while (notes.length < 5) { const n = root + this._any(scale); if (n !== notes[notes.length - 1]) notes.push(n); }
+        const note = Math.floor(Math.random() * 5), diff = L === 2 || Math.random() < 0.5, other = notes.slice();
+        if (diff) other[note] += T.semi[S.step] * this._any([-1, 1]);
+        const play = () => { const a = E.tune(notes, 0.42), b = E.tune(other, 0.42), t = E.now() + 0.1; E.play(a, { at: t }); E.play(b, { at: t + a.duration + 0.55 }); return a.duration + b.duration + 0.7; };
+        if (L === 1) return { type: "key", tries: 1, keys: { s: "same", d: "different" }, answer: diff ? "different" : "same", play,
+            ask: this._new() ? "The tune plays twice." : "Same or different?", prompt: "Was it the same both times? Press S for same, or D for different.",
+            said: () => "", tell: () => diff ? `They were different. Note ${note + 1} changed.` : "They were the same." };
+        return { type: "key", tries: 2, keys: { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5 }, answer: note + 1, play, ask: this._new() ? "The tune plays twice, and one note changes." : "Which note?",
+            prompt: "Which note changed? Press its number, 1 to 5.", said: (g) => `Note ${g} stayed the same.`,
+            hint: () => other[note] > notes[note] ? "The one that changed went up." : "The one that changed went down.", tell: () => `It was note ${note + 1}.` };
+    },
+
+    mug: function(S) {
+        const L = S.level;
+        return this._search({ id: "hum", name: "the mug", step: S.step, walk: L > 1, dist: L === 1 ? 2 : 3 + S.step,
+            noise: L === 3 ? this._shuffle(["tick", "drip", "fan", "buzz"]).slice(0, S.step >= 4 ? 3 : 2) : [], loud: 0.4 + S.step * 0.08,
+            tol: L === 1 ? [30, 30, 23, 23, 16, 16, 16, 16][S.step] : 0, ask: this._new() ? (L === 1 ? "Turn to face the hum, then press Enter." : "Turn and walk to the hum, then press Enter.") : "The mug is humming." });
+    },
+
+    night: function(S) {
+        const E = KC.ear, L = S.level, T = this.NIGHT;
+        const names = { tick: "the clock", gurgle: "the fountain", musicbox: "the music box", buzz: "the neon sign", fan: "the fan" };
+        const ids = this._shuffle(Object.keys(names)).slice(0, L === 2 ? 4 : 3);
+        if (E.one) {
+            const who = Math.floor(Math.random() * ids.length), k = T.near[S.step], near = Math.random() < 0.5, keys = {};
+            ids.forEach((x, i) => { keys[i + 1] = i + 1; });
+            const one = (t, moved) => { ids.forEach((id, i) => { const s = E.play(id, { loop: true, at: t + i * 1.6, d: moved && i === who ? (near ? Math.max(0.4, 3.6 / k - 0.6) : 3.6 * k - 0.6) : 3 }); s.src.stop(t + i * 1.6 + 1.3); }); return ids.length * 1.6; };
+            return { type: "key", tries: 2, keys, answer: who + 1, need: ids.concat("switch"),
+                ask: this._new() ? "The exhibits play one after another. After the lights go off and on, one of them is nearer or farther away." : `${ids.length} exhibits.`,
+                prompt: `Which exhibit moved? Press its number, 1 to ${ids.length}.`, said: (g) => `Number ${g}, ${names[ids[g - 1]]}, did not move.`,
+                hint: () => near ? "The one that moved came closer." : "The one that moved went farther away.", tell: () => `It was number ${who + 1}, ${names[ids[who]]}. It ${near ? "came closer" : "went farther away"}.`,
+                play: () => { const t = E.now() + 0.1, a = one(t, false); E.play("switch", { at: t + a, gain: 0.6 }); E.play("switch", { at: t + a + 0.9, gain: 0.6 }); return a + 1.4 + one(t + a + 1.4, true); } };
+        }
+        // Around you, well apart; the mover ends up well apart from the others too.
+        const move = T[L][S.step], apart = L === 2 ? 60 : 80, far = (a, b) => Math.abs(E._wrap(a - b));
+        let at, who, to;
+        for (let n = 0; n < 4000; n++) {
+            at = [];
+            for (let g = 0; at.length < ids.length && g < 60; g++) { const a = Math.floor(Math.random() * 24) * 15; if (at.every(b => far(a, b) >= apart)) at.push(a); }
+            who = Math.floor(Math.random() * ids.length);
+            if (at.length < ids.length) continue;
+            to = at[who] + move * this._any([-1, 1]);
+            if (at.every((b, i) => i === who || far(to, b) >= 45)) break;
+        }
+        const turned = L === 3 ? this._any([-90, 90, 60, -60]) : 0;
+        const R = { type: "live", turn: 15, h: 0, need: ids.concat("switch"), wait: () => !R.lit, goal: () => to,
+            ask: this._new() ? (L === 3 ? "Listen to where everything is. You are turned, the lights go off and on, and one exhibit has moved. Face it and press Enter." : "Listen to where everything is. The lights go off and on, and one exhibit has moved. Face it and press Enter.") : `${ids.length} exhibits.`,
+            hint: () => `It was ${names[ids[who]]} that moved. Turn to face it.`,
+            tell: () => `It was ${names[ids[who]]}, now ${this._rel(to - R.h)}.`,
+            move: (h) => { if (R.src) R.src.forEach((s, i) => s.place(R.now[i] - h, 1.6)); },
+            play: () => { if (R.lit) { R._on(true); return; } R.space(); },
+            _on: (after) => {
+                E.stopAll();
+                R.now = at.map((a, i) => after && i === who ? to : a);
+                R.src = ids.map((id, i) => E.play(id, { loop: true, az: E._wrap(R.now[i] - R.h), d: 1.6, gain: 0.62 }));
+            },
+            // The whole thing from the start.
+            space: () => {
+                this._clearTimers();
+                this._liveIdle();
+                R.h = 0; R.lit = false;
+                R._on(false);
+                let t = 4500;
+                if (turned) { for (let i = 1; i <= 30; i++) this._later(t + i * 60, () => { R.h = (turned * i / 30 + 360) % 360; R.move(R.h); }, true); t += 3000; }
+                this._later(t, () => { E.stopAll(); E.play("switch", { gain: 0.6 }); R.src = null; }, true);
+                this._later(t + 1000, () => { E.play("switch", { gain: 0.6 }); }, true);
+                this._later(t + 1150, () => { R.h = (turned + 360) % 360; R._on(true); R.lit = true; this._render(); }, true);
+            },
+            judge: () => {
+                const near = ids.map((id, i) => [Math.abs(E._wrap((R.now ? R.now[i] : at[i]) - R.h)), i]).sort((a, b) => a[0] - b[0])[0];
+                if (near[1] === who && near[0] <= 23) return { ok: true, good: `It was ${names[ids[who]]}.` };
+                return { ok: false, say: near[0] <= 30 && near[1] !== who ? `That is ${names[ids[near[1]]]}. It hasn't moved.` : "Nothing is straight ahead of you there." };
+            },
+            show: () => { R.h = (to + 360) % 360; R._on(true); return 3.5; } };
+        return R;
+    },
+
+    mine: function(S) {
+        const E = KC.ear, L = S.level, T = this.MINE;
+        if (L === 1) {
+            const near = 0.16, far = near + T.diff[S.step], left = Math.random() < 0.5, dl = left ? near : far, dr = left ? far : near;
+            const echo = (t, d, az) => E.play("plain", { at: t + d, az, gain: 1.1 * Math.pow(near / d, 0.6) });
+            return { type: "key", tries: 1, need: ["ping", "plain"], keys: { ArrowLeft: "left", ArrowRight: "right" }, answer: left ? "left" : "right",
+                ask: this._new() ? (E.one ? "Two pings. The first is the left wall, and the second is the right wall. Which wall is nearer?" : "One ping, and an echo from each side. Which wall is nearer?") : "Which wall?",
+                prompt: "Which wall is nearer? Press Left or Right Arrow.", said: () => "Not that one.", tell: () => `The ${left ? "left" : "right"} wall is nearer. Its echo came sooner.`,
+                play: () => {
+                    const t = E.now() + 0.1;
+                    E.play("ping", { at: t, gain: 0.7 });
+                    if (!E.one) { echo(t, dl, -85); echo(t, dr, 85); return 1.4; }
+                    echo(t, dl, 0); E.play("ping", { at: t + 1.5, gain: 0.7 }); echo(t + 1.5, dr, 0);
+                    return 2.9;
+                } };
+        }
+        if (L === 3) {
+            const mat = this._deal("wall", ["rock", "metal", "ice"]);
+            return { type: "key", tries: 2, need: ["ping", "rock", "metal", "ice", "plain"], keys: { r: "rock", m: "metal", i: "ice" }, answer: mat,
+                ask: "Rock, metal or ice?", prompt: "What is the wall made of? Press R for rock, M for metal, or I for ice.", said: (g) => `Not ${g}.`,
+                hint: () => ({ rock: "It is the dull one.", metal: "It keeps ringing.", ice: "It is thin and bright." })[mat], tell: () => `It was ${mat}.`,
+                play: () => { this._pingWall(mat, T.blur[S.step], E.now() + 0.1); return 1.7; } };
+        }
+        // A cave with one opening.
+        const open = (1 + Math.floor(Math.random() * 11)) * 30, late = T.open[S.step];
+        const R = { type: "live", turn: 30, h: 0, goal: () => open, need: ["ping", "plain", "rock"],
+            ask: this._new() ? "Find the opening. Space sends a ping. The late echo comes from the opening. Turn until it is straight ahead, then press Up Arrow to walk through." : "Find the opening.",
+            hint: () => `The opening is ${this._rel(open - R.h)}.`, tell: () => `The opening was ${this._rel(open - R.h)}.`,
+            move: () => {}, play: () => R.space(),
+            space: () => {
+                E.stopAll();
+                const t = E.now() + 0.05;
+                E.play("ping", { at: t, gain: 0.6 });
+                (E.one ? [0] : [-90, -45, 0, 45, 90, 180]).forEach(a => {
+                    if (Math.abs(E._wrap(open - R.h - a)) < 23) return;
+                    E.play("plain", { at: t + 0.13 + Math.random() * 0.012, az: a, gain: E.one ? 0.8 : 0.32 });
+                });
+                const az = E._wrap(open - R.h);
+                if (!E.one || Math.abs(az) <= 90) E.play("plain", { at: t + 0.13 + late, az, gain: 0.75 });
+            },
+            walk: () => { this.keys += 1; this._judge(R.judge()); },
+            judge: () => {
+                if (Math.abs(E._wrap(open - R.h)) < 16) return { ok: true, good: "You walk through." };
+                return { ok: false, wait: 550, say: "Bump. That's a wall." };
+            },
+            show: () => { R.h = open; R.space(); return 1.8; } };
+        return R;
+    }
+};
+
+/* The four stages of The Quiet One; the step is how hard. */
+KC.mission.away.stages = [
+    function(step) {
+        const D = GAME_DATA.away, w = this._deal("caller", D.callerWords), who = this._shuffle(Object.keys(D.crew)).slice(0, 3), foods = this._shuffle(D.menu);
+        const crowd = who.map((k, i) => ({ id: `order_${k}_${foods[i]}`, az: [-75, 75, -30][i] })), db = [2, 0, -2, -4, -6, -8, -10, -12][step];
+        return { type: "word", answer: w, others: foods.slice(0, 3), need: [`call_${w}`].concat(crowd.map(c => c.id)), ask: "One quiet word, among the crew.", prompt: "What did the quiet voice say? Type one word.",
+            wrong: () => "", tell: () => `The voice said ${w}.`, play: () => this._mix([{ id: `call_${w}`, az: 20, db, wait: 0.55 }], crowd) };
+    },
+    function(step) { return this._pass("signal", step, this.CROSS.gap[Math.max(0, step - 1)], "The signal is moving, and it cuts out on the way. Press Enter when it should be right in front of you."); },
+    function(step) {
+        return this._search({ id: "signal", name: "the signal", step, walk: true, dist: 4 + step, noise: [], loud: 0, cut: true, ask: "The signal is close. Turn and walk to it, then press Enter. It cuts in and out." });
+    },
+    function(step) {
+        const db = [0, -3, -5, -7, -9, -11, -12, -13][step];
+        return { type: "word", answer: "hello", also: ["hallo", "helo", "hullo"], need: ["call_hello", "static"], ask: "One last word, under the static.", prompt: "What did the voice say? Type one word.",
+            wrong: () => "", tell: () => "Snippy: I've cleaned it up a little. Try once more.",
+            play: () => this._mix([{ id: "call_hello", az: 0, db, wait: 1.2 }], [{ id: "static", loop: true }], 0.8) };
+    }
+];
+
+Object.assign(KC.mission.away, {
+    _wpm: function(step, level) { return Math.min(600, Math.round([150, 250, 350][level - 1] * Math.pow(1.1, step) / 5) * 5); },
+
+    // A ping at a wall of rock, metal or ice, blurred toward the same plain echo.
+    _pingWall: function(mat, blur, t) {
+        const E = KC.ear;
+        E.play("ping", { at: t, gain: 0.6 });
+        E.play(mat, { at: t + 0.4, gain: 1.1 * (1 - blur) });
+        if (blur) E.play("plain", { at: t + 0.4, gain: 0.9 * blur });
+    },
+
+    // Something drives past; press Enter as it passes. gap: seconds of silence before that.
+    _pass: function(id, step, gap, ask) {
+        const E = KC.ear, dir = this._any([-1, 1]), speed = 5 + Math.random() * 3, before = Math.max(1.9, gap + 1.3) + Math.random() * 0.9, after = 1.5;
+        const tol = this.CROSS.tol[step] + gap * 0.18, ms = x => Math.round(Math.abs(x) * 100) / 10;
+        const R = { type: "time", tries: 1, need: [id], ask: this._new() && this.mode !== "finale" ? `${ask} Press Enter ${gap ? "when it should be" : "as it passes"} right in front of you.` : ask,
+            prompt: "Press Enter as it passes right in front of you.",
+            tell: () => "It is right in front of you when it sounds the same in both ears, and is loudest.",
+            judge: (at) => { const x = at - R.t0; return { ok: Math.abs(x) <= tol, good: `${ms(x)} tenths of a second ${x < 0 ? "early" : "late"}.`, say: `You were ${ms(x)} tenths of a second too ${x < 0 ? "early" : "late"}.` }; },
+            play: () => {
+                const s = E.drive(id, { from: -dir * speed * before, to: dir * speed * after, depth: 2.5, secs: before + after, gain: 1.5, gap: gap ? [before - gap, before + 0.6] : null });
+                R.t0 = s.start + before; R.end = s.end;
+                return before + after + 0.1;
+            } };
+        return R;
+    },
+
+    // Turn and walk to a sound. o: { id, name, step, walk, dist, noise, loud, tol, cut, ask }
+    _search: function(o) {
+        const E = KC.ear, rad = Math.PI / 180, b = (2 + Math.floor(Math.random() * 21)) * 15;
+        const pos = [Math.sin(b * rad) * o.dist, Math.cos(b * rad) * o.dist];
+        const others = o.noise.map((id, i) => { const a = b + 70 + i * 90 + Math.random() * 40, d = 2.5 + Math.random() * 3; return { id, p: [Math.sin(a * rad) * d, Math.cos(a * rad) * d] }; });
+        const R = { type: "live", turn: 15, h: 0, me: [0, 0], need: [o.id, "step", "turn", "lock"].concat(o.noise), ask: o.ask };
+        const rel = (p, h) => { const x = p[0] - R.me[0], y = p[1] - R.me[1]; return [E._wrap(Math.atan2(x, y) / rad - h), Math.hypot(x, y)]; };
+        R.move = (h) => {
+            if (!R.src) return;
+            const [az, d] = rel(pos, h);
+            R.src.place(az, d);
+            R.rest.forEach((s, i) => { const [a, e] = rel(others[i].p, h); s.place(a, e); });
+        };
+        R.play = () => {
+            E.stopAll();
+            const [az, d] = rel(pos, R.h);
+            R.src = E.play(o.id, { loop: true, az, d, gain: 1 });
+            R.rest = others.map(x => { const [a, e] = rel(x.p, R.h); return E.play(x.id, { loop: true, az: a, d: e, gain: o.loud }); });
+            if (o.cut) { let on = true; const flip = () => { on = !on; R.src.setGain(on ? 1 : 0, 0.04); this._later(on ? 1500 : 900, flip, true); }; this._later(1500, flip, true); }
+            // One Ear: ticks that speed up as you turn toward it.
+            if (E.one) { const tick = () => { const a = Math.abs(rel(pos, R.h)[0]); E.play("lock", { gain: 0.35, flat: true, d: 1 }); this._later(a < 16 ? 110 : 160 + a * 4, tick, true); }; this._later(300, tick, true); }
+        };
+        const err = () => rel(pos, R.h);
+        if (o.walk) R.walk = () => {
+            this.keys += 1;
+            const [az, d] = err();
+            R.me = [R.me[0] + Math.sin(R.h * rad), R.me[1] + Math.cos(R.h * rad)];
+            E.play("step", { gain: 0.7 });
+            if (Math.hypot(R.me[0], R.me[1]) > o.dist + 6) { R.me = [R.me[0] - Math.sin(R.h * rad), R.me[1] - Math.cos(R.h * rad)]; this._liveSay("That's the wall. Turn around."); return; }
+            R.move(R.h);
+        };
+        R.judge = () => {
+            const [az, d] = err();
+            if (o.walk ? d <= 1.3 : Math.abs(az) <= o.tol) return { ok: true };
+            return { ok: false, say: o.walk ? "You reach out, and there is nothing there." : "Not quite." };
+        };
+        const steps = d => `${Math.max(1, Math.round(d))} ${Math.round(d) <= 1 ? "step" : "steps"} away`;
+        R.hint = () => { const [az, d] = err(); return `${o.name.charAt(0).toUpperCase() + o.name.slice(1)} is ${this._rel(az)}${o.walk ? `, about ${steps(d)}` : ""}.`; };
+        R.tell = R.hint;
+        R.show = () => { R.h = (Math.round(err()[0] + R.h) + 360) % 360; R.play(); return 3; };
+        return R;
+    },
+
+    // The hardest round that was right, in plain words.
+    measure: {
+        left: function(s, L) { return L === 1 || KC.ear.one ? `S2Van ${this._db(L === 1 ? this.LEFT.snr[s] : this.LEFT.one[s])} the loudspeaker` : `the two voices ${this.LEFT.sep[s] * 2} degrees apart`; },
+        mug: function(s, L) { return L === 1 ? `step ${s + 1} of 8` : `the mug ${3 + s} steps away`; },
+        fine: function(s, L) { return `${this._wpm(s, L)} words a minute`; },
+        order: function(s, L) { return `one voice ${this._db(this.ORDERS.snr[L - 1][s])} each of the others`; },
+        crossing: function(s, L) { return L === 1 ? `step ${s + 1} of 8` : L === 2 ? `within ${Math.round(this.CROSS.tol[s] * 100) / 10} tenths of a second` : `${this.CROSS.gap[s]} seconds of silence`; },
+        hold: function(s, L) { return L === 3 ? `a stumble of ${Math.round(this.HOLD.late[s] * 1000)} thousandths of a second` : `a change of ${this.HOLD.semi[s]} ${this.HOLD.semi[s] === 1 ? "semitone" : "semitones"}`; },
+        night: function(s, L) { return KC.ear.one ? `step ${s + 1} of 8` : `a move of ${this.NIGHT[L][s]} degrees`; },
+        mine: function(s) { return `step ${s + 1} of 8`; }
+    }
+});
+
+/* =========================================================================
+ *  THE AWAY MISSIONS MENU (status AWAY_MENU), from the Bridge Deck
+ * ========================================================================= */
+Object.assign(KC.hub, {
+    awIndex: 0,
+    awFromMenu: false,
+
+    awayRows: function() {
+        const D = GAME_DATA.away, A = KC.away, rows = [];
+        D.chapters.forEach(c => {
+            if (!A.chapterOpen(c.n)) {
+                rows.push({ label: `${c.name}: locked`, desc: `Rescue everybody in Chapter ${c.n - 1} to open it.` });
+                return;
+            }
+            c.games.forEach(g => {
+                const d = D.games[g], open = A.gameOpen(g);
+                rows.push({ game: open ? g : null, label: `${d.name}${A.rescued(g) ? ", rescued" : open ? "" : ", locked"}`,
+                    desc: `${c.name}. ${open ? `${d.about}${d.phones ? " Headphones." : " Speakers are fine."}` : "Rescue the night guard and the probe first."}` });
+            });
+        });
+        const w = A.gameOpen("workout");
+        rows.push({ game: w ? "workout" : null, label: `The Workout${w ? "" : ", locked"}`, desc: w ? D.games.workout.about : "It opens after your first rescue." });
+        const n = A.data().checkups.length;
+        rows.push({ game: "checkup", label: "The Checkup", desc: `${D.games.checkup.about} ${n ? `Done ${n} ${n === 1 ? "time" : "times"}.` : "Best done before your first mission."}` });
+        rows.push({ back: true, label: "Back to the Bridge Deck", desc: "" });
+        return rows;
+    },
+    // Each chapter opens with its scene, once.
+    enterAwayMenu: function(keep) {
+        const c = GAME_DATA.away.chapters.find(x => KC.away.chapterOpen(x.n) && !KC.scenes.seen(x.scene));
+        if (c) { KC.scenes.play(c.scene, { onDone: () => KC.hub.enterAwayMenu(keep) }); return; }
+        KC.state.status = "AWAY_MENU";
+        if (KC.input && KC.input.flush) KC.input.flush();
+        if (!keep) this.awIndex = 0;
+        this.renderAwayMenu(true);
+    },
+    renderAwayMenu: function(entering) {
+        const rows = this.awayRows(), n = rows.length;
+        this.awIndex = ((this.awIndex % n) + n) % n;
+        const r = rows[this.awIndex];
+        if (entering) KC.core.updateStatusBar();
+        KC.els.displayText.textContent = `AWAY MISSIONS — ${KC.away.count()} OF 9 RESCUED\n\n${rows.map((x, i) => `${i === this.awIndex ? "> " : "  "}${x.label}`).join("\n")}\n\n${r.desc}\n\n[Up/Down: choose | Enter: open | Escape: back to the deck hub]`;
+        KC.mission.away._say(`${entering ? `Away Missions. ${KC.away.count()} of 9 rescued. ` : ""}${r.label}, ${this.awIndex + 1} of ${n}. ${r.desc}`.trim());
+    },
+    moveAwayMenu: function(dir) { this.awIndex += dir; this.renderAwayMenu(); },
+    selectAwayMenu: function() {
+        const r = this.awayRows()[this.awIndex];
+        if (r.back) { this.enterHub(); return; }
+        if (!r.game) { if (KC.audio.playSound) KC.audio.playSound("error"); KC.mission.away._say(`${r.label}. ${r.desc}`); return; }
+        this.awFromMenu = true;
+        this.enterAwaySetup(r.game);
+    },
+
+    /* =====================================================================
+     *  SETUP SCREEN, shared by all of them (status AWAY_SETUP)
+     * ===================================================================== */
+    awGame: "left",
+    awRow: "howto",
+
+    awayData: function() { return GAME_DATA.away.games[this.awGame]; },
+    awayLevel: function() { return Math.max(1, Math.min(3, KC.away.settings().levels[this.awGame] | 0 || 1)); },
+    awaySetupRows: function() {
+        const d = this.awayData(), one = KC.away.settings().ear === "one";
+        return ["howto"].concat(d.levels ? "level" : [], d.phones ? "listen" : [], d.phones && !one ? "phones" : [], "start");
+    },
+    enterAwaySetup: function(game, replay = false) {
+        this.awGame = game;
+        KC.state.status = "AWAY_SETUP";
+        if (KC.input && KC.input.flush) KC.input.flush();
+        if (!replay) this.awRow = "howto";
+        this.renderAwaySetup(true, replay);
+    },
+    leaveAwaySetup: function() {
+        if (this.awFromMenu) { this.enterAwayMenu(true); return; }
+        this.enterHub();
+    },
+    awayStartName: function() { const d = this.awayData(); return d.levels ? `${d.name}, Level ${this.awayLevel()}` : d.name; },
+    awayRowText: function(row, spoken) {
+        const s = KC.away.settings();
+        if (row === "howto") return KC.setupHelp.HOWTO_ROW;
+        if (row === "level") return `Level: ${this.awayLevel()}${spoken ? `, ${this.awayLevel()} of 3` : ""}`;
+        if (row === "listen") return `Listening: ${s.ear === "one" ? "One Ear" : "Headphones"}${spoken ? `, ${s.ear === "one" ? 2 : 1} of 2` : ""}`;
+        if (row === "phones") return `Headphone check: ${s.checked ? "passed" : "not done yet"}`;
+        return this.startRowLabel(this.awayStartName());
+    },
+    awayRowHelp: function(row) {
+        const d = this.awayData();
+        if (row === "level") return d.levels[this.awayLevel() - 1];
+        if (row === "listen") return KC.away.settings().ear === "one" ? "For one ear, one earphone, or speakers. What is in front of you is loud and clear, and what is behind you is soft and dull. It pays the same."
+            : "Sounds have a direction, so you need headphones on both ears.";
+        if (row === "phones") return "Four short sounds, to see that left and right are working. Enter starts it.";
+        return "";
+    },
+    renderAwaySetup: function(isEntering = false, skipIntro = false) {
+        const d = this.awayData(), rows = this.awaySetupRows(), n = rows.length;
+        if (!rows.includes(this.awRow)) this.awRow = "howto";
+        if (isEntering) KC.core.updateStatusBar();
+        const row = this.awRow, i = rows.indexOf(row), help = this.awayRowHelp(row);
+        KC.els.displayText.textContent = `${d.name.toUpperCase()} — AWAY MISSIONS\n\n${d.about}\n\n${rows.map(r => `${r === row ? "> " : "  "}${this.awayRowText(r)}`).join("\n")}\n\n${help || (d.levels ? d.levels[this.awayLevel() - 1] : "")}\n\n[Up/Down: row | Left/Right: change | Enter: select | Escape: back]`;
+        const line = row === "start" ? this.startRowSpeech(this.awayStartName(), i + 1, n) : `${this.awayRowText(row, true)}, row ${i + 1} of ${n}. ${help}`.trim();
+        if (KC.audio && KC.audio.clearIntroCallback) KC.audio.clearIntroCallback();
+        const intro = isEntering && !skipIntro && !KC.setupHelp.isDisabled(d.id) ? `${d.intro} ` : "";
+        const lead = isEntering ? `${d.name} setup. ${skipIntro ? "" : "Up and Down choose a row, Left and Right change it, Enter starts. Press X to hear the mission instructions. New here? Choose How to play, the first row. "}` : "";
+        KC.mission.away._say(`${intro}${lead}${line}`);
+    },
+    moveAwaySetup: function(dir) {
+        const rows = this.awaySetupRows(), n = rows.length;
+        this.awRow = rows[((rows.indexOf(this.awRow) + dir) % n + n) % n];
+        this.renderAwaySetup();
+    },
+    changeAwaySetup: function(dir) {
+        const s = KC.away.settings();
+        if (this.awRow === "level") s.levels[this.awGame] = Math.max(1, Math.min(3, this.awayLevel() + dir));
+        if (this.awRow === "listen") s.ear = dir > 0 ? "one" : "both";
+        KC.core.saveProgress();
+        this.renderAwaySetup();
+    },
+    awayGuide: function() {
+        const D = GAME_DATA.away, d = this.awayData();
+        const shared = d.extra ? [] : d.finale ? D.howtoShared.slice(0, 2).concat("Data Blocks. Finishing pays 20, and up to 15 more the fewer times you miss.") : D.howtoShared;
+        return d.howto.concat(shared, d.phones ? [D.howtoPhones] : [], this.awGame === "workout" ? ["Data Blocks. Finishing pays 20, and right answers add up to 15 more."] : [],
+            ["Escape goes back to the setup screen. The run is saved as unfinished and earns no Data Blocks. That's the last step. Press Escape to return to the mission setup screen."]);
+    },
+    selectAwaySetup: function() {
+        const d = this.awayData(), s = KC.away.settings();
+        if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro();
+        KC.setupHelp.textHoldUntil = 0;
+        if (this.awRow === "howto") { KC.setupHelp.openGuide(d.name.toUpperCase(), this.awayGuide(), () => this.renderAwaySetup()); return; }
+        if (this.awRow === "level" || this.awRow === "listen") { this.renderAwaySetup(); return; }
+        const go = (game, then) => {
+            KC.state.status = "ACTIVE_TYPING";
+            KC.mission.activeHandler = KC.handlers.away;
+            if (KC.input && KC.input.flush) KC.input.flush();
+            KC.mission.away.init({ game, level: this.awayLevel(), then });
+            KC.mission.away.start();
+        };
+        const run = () => go(this.awGame);
+        if (this.awRow === "phones") go("phones");
+        else if (d.phones && s.ear === "both" && !s.checked) go("phones", run);      // the first time
+        else run();
+    }
+});
