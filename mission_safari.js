@@ -511,7 +511,7 @@ KC.mission.safari = {
         } else if (this.level.id === "calls") {
             this.state = "CALLS";
             this.deck = this._buildDeck();
-            if (!this.deck.length) { this._say("No shortcuts for that stop and screen reader. Change the Stop row."); this.exitSoon(); return; }
+            if (!this.deck.length) { this._say("No shortcuts for that stop and screen reader. Change the Topic row."); this.exitSoon(); return; }
             const open = this.cfg.core
                 ? (first ? "Snippy: Screen reader quiz. I name a command, you choose its keys from three, with Up and Down, then Enter. Never press them here. Slash repeats, Backslash gives the answer, Equals the score." : "Snippy: Quiz. Ready. Snippy is always ready.")
                 : first
@@ -618,8 +618,8 @@ KC.mission.safari = {
             else if (e.key === "ArrowUp") this._reviewResults(-1);
             return;
         }
-        if (this.state === "CALLS") { e.preventDefault(); if (!e.repeat) this._callKey(e); return; }
-        if (this.state === "GUIDE") { e.preventDefault(); if (!e.repeat) this._guideKey(e); return; }
+        if (this.state === "CALLS") { e.preventDefault(); if (!e.repeat) { this.keys++; this._callKey(e); } return; }   // v3.206.0: keys counted, or the run paid nothing
+        if (this.state === "GUIDE") { e.preventDefault(); if (!e.repeat) { this.keys++; this._guideKey(e); } return; }
         if (this.state === "ROOM") { this._roomKey(e); return; }
         if (this.state === "ORDERS") { this._orderKey(e); return; }
         e.preventDefault();
@@ -791,6 +791,7 @@ KC.mission.safari = {
         this.times.push((performance.now() - c.askedAt) / 1000);
         this._tone(660, 0, 0.08, this.VOL_RIGHT); this._tone(880, 0.08, 0.1, this.VOL_RIGHT);
         if (this.exam && this.right % 6 === 0) this._animal(true);   // the corrupted Archive stirs
+        else if (!this.exam && this.right % 6 === 0 && KC.part2.trapped()) this._mend();   // v3.206.0: one more animal mended
         this.cur = null;
         this._say(text);
         this._later(() => this._nextCall(), 700 + Math.min(1500, 45 * text.length));
@@ -933,7 +934,7 @@ KC.mission.safari = {
 
     _guideStart: function(first, amelia) {
         const pick = this._guidePick();
-        if (!pick) { this._say("No shortcuts for that stop and screen reader. Change the Stop row."); this.exitSoon(); return; }
+        if (!pick) { this._say("No shortcuts for that stop and screen reader. Change the Topic row."); this.exitSoon(); return; }
         this.g = pick;
         this.gItems = this.guideBatches(pick.stop)[pick.b];
         this.gPhase = "teach";
@@ -1407,13 +1408,30 @@ KC.mission.safari = {
     WINGS: ["the Mammal Wing", "the Bird Aviary", "the Farmyard", "the Night Gallery"],
 
     // An Earth Archive animal, quietly; glitch makes it slow and low, as if still corrupted.
-    _animal: function(glitch) {
+    _animal: function(glitch, which) {
         try {
-            const a = new Audio(`audio/mg_archive/${this.ANIMALS[Math.floor(Math.random() * this.ANIMALS.length)]}.mp3`);
+            const a = new Audio(`audio/mg_archive/${which || this.ANIMALS[Math.floor(Math.random() * this.ANIMALS.length)]}.mp3`);
             a.volume = glitch ? 0.18 : 0.3;
             if (glitch) { a.playbackRate = 0.6; a.preservesPitch = false; }
             a.play().catch(() => {});
         } catch (err) { /* no audio */ }
+    },
+
+    // v3.206.0 (Brian): the Armada mixed the animals up. The wrong sound first, slow and
+    // low, then the animal's own. Returns { name, wrong } for the words about it.
+    MEND_GAP_MS: 1500,
+    _mend: function() {
+        const list = this.ANIMALS, i = Math.floor(Math.random() * list.length);
+        const j = (i + 1 + Math.floor(Math.random() * (list.length - 1))) % list.length;
+        const name = f => f.split("sfx_animal_")[1];
+        this._animal(true, list[j]);
+        this._later(() => this._animal(false, list[i]), this.MEND_GAP_MS);
+        return { name: name(list[i]), wrong: name(list[j]) };
+    },
+    // While he is trapped, a cleared level or a finished batch mends one animal.
+    _mendLine: function() {
+        const m = this._mend();
+        return `In the Earth Archive, the ${m.name} sounded like ${/^[aeiou]/.test(m.wrong) ? "an" : "a"} ${m.wrong}. You put its own sound back.`;
     },
 
     _examStart: function(first) {
@@ -1434,8 +1452,8 @@ KC.mission.safari = {
         if (was === 0) { ex.pts += this.firstTry; ex.total += this.calls; this._examCallsLog(); }
         ex.phase++;
         const wingName = this.WINGS[was % this.WINGS.length] || "";
-        const wing = was >= 0 ? `${wingName.charAt(0).toUpperCase()}${wingName.slice(1)} is restored. ` : "";
-        if (was >= 0) this._animal(false);
+        const mended = was >= 0 && ex.phase < 4 ? this._mend() : null;
+        const wing = mended ? `${wingName.charAt(0).toUpperCase()}${wingName.slice(1)} is restored. The ${mended.name} has stopped sounding like ${/^[aeiou]/.test(mended.wrong) ? "an" : "a"} ${mended.wrong}. ` : "";
         const say = (t, fn) => { this._say(t); this._later(fn, this._estMs(t)); };
         if (ex.phase === 0) {
             this.state = "CALLS";
@@ -1534,7 +1552,7 @@ KC.mission.safari = {
             const weak = clear ? [] : this._examWeakest();
             if (weak.length) lines.push(`Weakest stations: ${weak.map(w => `${this.station(w.id).name}, ${w.r} of ${w.t}`).join("; ")}. Go back to their Call signs, and their practice rooms.`);
             verdict = clear
-                ? "The Earth Archive is restored. Commander Keyboard: Free! Thank you, Cadet. While I was in there, I kept working on something. Years of it. Neuroplasticity: training your ears to do more. The Away Missions are open."
+                ? "The Earth Archive is restored, every animal has its own sound back, and Commander Keyboard is free."
                 : (why === "complete" ? `Junie: Not yet. The Archive is still corrupted, and Commander Keyboard is still inside. ${weak.length ? `Practise at ${weak.map(w => this.station(w.id).name).join(" and ")}` : "Practise at the stations"}, then try again.` : "Junie: The Archive will wait. Commander Keyboard says he is fine. He is not fine.");
         } else if (this.level.room) {
             const total = this.rTasks.length;
@@ -1579,7 +1597,7 @@ KC.mission.safari = {
             lines.push(`${whyText} ${this.done} of ${total} orders done by you, ${this.byJunie} by Junie.`);
             lines.push(`Keys pressed: ${this.keys}. Junie's par: ${this.par}.${this.keys <= this.par ? " Under par. Show-off." : ""}`);
             lines.push(`Time: ${mins} minutes.`);
-            verdict = clear ? (lv === "watch" ? "Junie: The sign says do sit. So, sit. Carefully." : "Junie: The Captain's orders are fixed. He will take the credit.")
+            verdict = clear ? (lv === "watch" ? "Junie: A whole watch, and every order done by you. I have nothing to correct. It feels strange." : "Junie: The Captain's orders are fixed. He will take the credit.")
                 : (this.practice ? "Junie: Good practice. Try Steady when you are ready." : "Junie: Clear the level by doing every order yourself, on Steady or Sharp.");
         }
         const missed = rec.missed;
@@ -1594,14 +1612,21 @@ KC.mission.safari = {
         const firstClear = clear && !rec.cleared[this._clearKey(lv)];
         // v3.120.0: one payout rule (KC.economy). Ending a round yourself pays nothing.
         const pay = KC.economy.pay({
-            id: this.id, name: this.exam ? "Shortcut Safari exam" : `Bridge station ${this.cfg.stop || ""}`.trim(), level: lv,
-            keySet: this.cfg.platform, keys: this.keys, accuracy: acc,
+            id: this.id, name: this.exam ? "Shortcut Safari exam" : `Bridge station: ${this._title()}`, level: lv,
+            keySet: this.cfg.platform, keys: this.keys, accuracy: acc, wpm: null,
+            // v3.206.0: anything right pays; a run with nothing right does not.
+            errors: this.right || this.done || (this.exam && this.exam.pts) ? Math.min(this.misses, Math.max(0, this.keys - 1)) : this.keys,
             durationMs: this.startedAt ? performance.now() - this.startedAt : undefined,
             result: why === "complete" ? (clear ? (this.exam ? "passed" : "cleared") : "finished") : "left",
             firstClear: firstClear
         });
         const blocks = pay.blocks;
         lines.push(pay.line);
+        // v3.206.0 (Brian): one more piece of the Archive mended; after he is free, just the animal.
+        if (clear || batchBonus) {
+            if (this.exam || !KC.part2.trapped()) this._later(() => this._animal(false), 400);
+            else lines.push(this._mendLine());
+        }
         lines.push(KC.RESULTS_EXIT_LINE);
         this._record({ date: new Date().toISOString(), level: lv, stop: this.cfg.stop, pace: this.pace.id,
             right: this.exam ? this.exam.pts : lv === "calls" || lv === "guide" ? this.right : this.done,
@@ -1610,17 +1635,22 @@ KC.mission.safari = {
             gStop: lv === "guide" ? this.g.stop : undefined, gBatch: lv === "guide" ? this.g.b + 1 : undefined, gDone: lv === "guide" ? why === "complete" : undefined, qualify: lv === "calls" ? !!this.qualify : undefined }, clear, missed, guide, deal);
         this.resultLines = this.cfg.core ? lines.map(l => l.replace(/Junie:/g, "Snippy:")) : lines;
         this.resultIndex = 0;
-        // An Earth Archive animal for a cleared level or a finished batch: one more piece of the Archive mended.
-        if (clear || batchBonus) this._later(() => this._animal(false), 400);
         const summary = `${lines[0]} ${verdict} Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`;
         this._renderResults();
-        this._later(() => {
+        const report = () => {
             if (this.dictationId !== tok) return;
+            if (this.exam && clear) KC.hub.showVictory("shortcut_safari");   // v3.206.0
             if (KC.input && KC.input.forgetTyped) KC.input.forgetTyped("Mission report");   // v3.148.0
             this.state = "COMPLETE";
             this._renderResults();
             this._say(summary);
-        }, 600);
+        };
+        this._later(() => {
+            if (this.dictationId !== tok) return;
+            if (!(this.exam && clear)) { report(); return; }
+            // v3.206.0 (Brian): the first pass plays Commander Keyboard's rescue, then the report.
+            KC.part2.rescue(() => { KC.state.status = "ACTIVE_TYPING"; report(); });
+        }, this.exam && clear ? 2500 : 600);
     },
 
     _renderResults: function() {
@@ -1666,7 +1696,8 @@ KC.mission.safari = {
         if (clear) cleared[this._clearKey(this.level.id)] = true;
         const deals = Object.assign({}, rec.deal);
         if (deal) deals[this._dealKey()] = deal;
-        p.mission_records[this.id] = { history: rec.history.concat([entry]).slice(-this.RECENT_MAX), cleared: cleared, missed: missed, guide: guide || rec.guide, rounds: rec.rounds + 1, deal: deals };
+        // v3.206.0: merged, so the call with Commander Keyboard (talked) stays in the record.
+        p.mission_records[this.id] = Object.assign({}, p.mission_records[this.id], { history: rec.history.concat([entry]).slice(-this.RECENT_MAX), cleared: cleared, missed: missed, guide: guide || rec.guide, rounds: rec.rounds + 1, deal: deals });
         if (KC.core && KC.core.saveProgress) KC.core.saveProgress();
     },
 
@@ -1766,7 +1797,7 @@ Object.assign(KC.hub, {
     sfExamMissing: function() {
         const p = KC.state && KC.state.profile, recs = (p && p.mission_records) || {};
         const cs = ((p && p.name) || "").toString();
-        if (KC.hub.noGates()) return [];                 // v3.146.1: the test1 profile
+        if (KC.hub.bossDev()) return [];                 // the test profiles
         if (cs.toUpperCase() === "BRIAN" || cs.toLowerCase().includes("bot")) return [];
         return GAME_DATA.safari.stations.filter(st => {
             const c = (recs[KC.mission.safari.recordId({ station: st.id, exam: false })] || {}).cleared || {};
@@ -1775,7 +1806,7 @@ Object.assign(KC.hub, {
     },
 
     sfRowList: function() {
-        if (this.sfExam()) return ["howto", "platform", "reader", "pace", "history", "start"];
+        if (this.sfExam()) return ["howto", "talk", "platform", "reader", "pace", "history", "start"]   // v3.206.0: the call;
         if (this.sfCore()) return ["howto", "level", "reader", "pace", "round", "history", "start"];
         const rows = ["howto", "level"];
         if (this.sfStation().platforms) rows.push("platform");
@@ -1797,7 +1828,7 @@ Object.assign(KC.hub, {
         "Level 2, Quiz. Snippy asks about commands from every batch. Choose the keys from three with Up, Down and Enter. The Round row, row 5, chooses a qualifying round or a practice round. A qualifying round asks half of your screen reader's commands, never the same one twice, and the ones you missed come first next time, so two rounds cover them all. Pass it with 80 percent on Steady or Sharp, where Backslash for the answer counts as a miss, and Snippy's Core counts toward unlocking Shortcut Safari. A practice round is 10 questions and doesn't count.",
         "Keys during a round. Slash repeats the question. Backslash gives the answer, or the keys in the Field Guide. Equals gives the score. Escape goes back to the setup screen, and the round is saved as unfinished.",
         "Pace, row 4. The Field Guide has no clock. On the Quiz, Practice has no clock, Steady gives 16 seconds a question and Sharp 8, with a soft tick in the last 3 seconds.",
-        "Your results. Answers right, accuracy and the commands you missed most. Finishing pays 20 Data Blocks, plus more for 90 percent accuracy or better, for a new personal best and for your first clear. Each round is saved in History, row 6."
+        "Your results. Answers right, accuracy and the commands you missed most. Finishing pays 10 to 35 Data Blocks: the more you get right, the more you earn. A new personal best pays 5 extra, and your first clear pays 50. Each round is saved in History, row 6."
     ],
 
     HOWTO_ROOMS: {
@@ -1820,6 +1851,7 @@ Object.assign(KC.hub, {
         if (this.sfCore()) return this.sfHowtoCore;
         if (this.sfExam()) return [
             "The story. The Earth Archive is corrupted and Commander Keyboard is trapped inside it. Shortcut Safari is the way to save it: every shortcut from every Bridge station, in one exam. Practise at the stations first.",
+            "Talk to Commander Keyboard first, on row 2. It is a short typed call from inside the Archive. The exam opens after it, and you only need to do it once.",
             "Part 1, calls. 30 calls from every station, for your platform and screen reader: press the shortcut, or choose the keys from three for the Hands off ones. Each call counts once, right first time.",
             "Part 2, one of the Captain's orders, in a real edit box, as at the Text Editing station.",
             "Part 3, a short job in each practice room: two jobs in each.",
@@ -1827,7 +1859,7 @@ Object.assign(KC.hub, {
             "Unlocking. Shortcut Safari opens once you have passed a qualifying Call signs round at every station, the Quiz at Snippy's Core included: 80 percent on Steady or Sharp. Either platform counts for Office and Comms. You don't have to finish the Field Guides or the practice rooms first.",
             "Passing. 85 percent of everything, right first time and without help. A hint with Backslash costs that point, and an order Junie does for you when time runs out doesn't count. Escape goes back to the setup screen. The exam is saved as unfinished and counts as a try.",
             "Rows. Platform, Microsoft or Google, chooses the Office and Comms parts. Screen reader chooses the Hands off questions and quick keys. Pace sets the clock for calls and orders; the practice rooms have no clock.",
-            "Your results. Your score, the calls and the time. Finishing pays 20 Data Blocks, plus more for 90 percent accuracy or better, for a new personal best and for your first clear. Each run is saved in History."
+            "Your results. Your score, the calls and the time. Finishing pays 10 to 35 Data Blocks: the more you get right, the more you earn. A new personal best pays 5 extra, and your first clear pays 50. Each run is saved in History."
         ];
         const st = this.sfStation(), lv = this.sfLevels();
         const out = [
@@ -1842,7 +1874,7 @@ Object.assign(KC.hub, {
         lv.filter(L => this.HOWTO_ROOMS[L.id]).forEach(L => out.push(`Level ${L.n}, ${L.name}. ${this.HOWTO_ROOMS[L.id]}`));
         out.push("Keys during a round. Slash repeats the call or the order. Backslash gives a hint, or the keys in the Field Guide. Equals gives the score. Escape goes back to the setup screen, and the round is saved as unfinished. Pressing Control on its own stops your screen reader talking, so hear the whole call first.");
         out.push("Pace. The Field Guide and the practice rooms have no clock. On Practice nothing does. Steady gives 8 seconds a call and 30 seconds an order; Sharp gives 4 and 15. A soft tick sounds in the last 3 seconds.");
-        out.push("Your results. Calls right, accuracy, Hands off answers, keys against par and the shortcuts you missed most, which come up more often next time. Finishing pays 20 Data Blocks, plus more for 90 percent accuracy or better, for a new personal best and for your first clear. Each round is saved in History. The stations are practice for Shortcut Safari, the exam.");
+        out.push("Your results. Calls right, accuracy, Hands off answers, keys against par and the shortcuts you missed most, which come up more often next time. Finishing pays 10 to 35 Data Blocks: the more you get right, the more you earn. A new personal best pays 5 extra, and your first clear pays 50. Each round is saved in History. The stations are practice for Shortcut Safari, the exam.");
         return out;
     },
 
@@ -1903,6 +1935,7 @@ Object.assign(KC.hub, {
         const s = this.sfSettings(), d = GAME_DATA.safari;
         const pos = (txt) => spoken ? `, ${txt}` : "";
         switch (row) {
+            case "talk": return `Talk to Commander Keyboard, in the corrupted Archive: ${KC.part2.called() ? "talked" : "not talked yet"}`;
             case "howto": return KC.setupHelp ? KC.setupHelp.HOWTO_ROW : "How to play";
             case "level": {
                 const lv = this.sfLevels(), L = lv.find(x => x.id === s.level) || lv[0];
@@ -1924,7 +1957,8 @@ Object.assign(KC.hub, {
             case "history": { const n = KC.mission.safari._getRecord().history.length; return n ? `History: ${n} ${n === 1 ? "round" : "rounds"} saved, press Enter to review` : "History: no rounds saved yet"; }
             case "start": {
                 const miss = this.sfExam() ? this.sfExamMissing() : [];
-                return miss.length ? `Start mission: locked. Pass a qualifying Call signs round at every station first. Still to pass: ${miss.join(", ")}` : this.startRowLabel(this.sfTitle()); }
+                return miss.length ? `Start mission: locked. Pass a qualifying Call signs round at every station first. Still to pass: ${miss.join(", ")}`
+                    : this.sfExam() && KC.part2.callNeeded() ? "Start mission: locked. Talk to Commander Keyboard first, on row 2" : this.startRowLabel(this.sfTitle()); }
         }
         return "";
     },
@@ -1944,7 +1978,7 @@ Object.assign(KC.hub, {
         rows.forEach((row, i) => { content += `${i === this.sfIndex ? "> " : "  "}${this.sfRowText(row, false)}\n`; });
         content += "\n[Up/Down: row | Left/Right: change | Enter: start | Escape: return to the deck hub]";
         KC.els.displayText.textContent = content;
-        const row = rows[this.sfIndex] === "start" && !(this.sfExam() && this.sfExamMissing().length)
+        const row = rows[this.sfIndex] === "start" && !(this.sfExam() && (this.sfExamMissing().length || KC.part2.callNeeded()))
             ? this.startRowSpeech(this.sfTitle(), this.sfIndex + 1, n)
             : `${this.sfRowText(rows[this.sfIndex], true)}, row ${this.sfIndex + 1} of ${n}.`;
         const lead = isEntering ? `${this.sfTitle()} setup. Up and Down choose a row, Left and Right change it, Enter starts. Press X to hear the mission instructions. ` : "";
@@ -2011,6 +2045,20 @@ Object.assign(KC.hub, {
         if (row === "howto") { KC.setupHelp.openGuide(this.sfTitle().toUpperCase(), this.sfHowtoFor(), () => this.renderSafariSetup(false)); return; }
         if (row === "history") { this.openSafariHistory(); return; }
         if (this.sfExam() && this.sfExamMissing().length) { KC.mission.safari._say(`Locked. ${this.sfExamMissing().length} stations still need a qualifying Call signs round: ${this.sfExamMissing().join(", ")}.`); return; }
+        // v3.206.0 (Brian): a short, glitchy typed call with him opens the exam (kc_part2.js).
+        if (row === "talk") {
+            KC.state.status = "ACTIVE_TYPING";
+            KC.mission.activeHandler = KC.handlers.comms;
+            if (KC.input && KC.input.flush) KC.input.flush();
+            KC.mission.comms.init({ conversation: "trapped" });
+            KC.mission.comms.start();
+            return;
+        }
+        if (this.sfExam() && KC.part2.callNeeded()) {
+            if (KC.audio && KC.audio.playSound) KC.audio.playSound('error');
+            KC.mission.safari._say("Locked. Talk to Commander Keyboard first, on row 2.");
+            return;
+        }
         KC.state.status = "ACTIVE_TYPING";
         KC.mission.activeHandler = KC.handlers.safari;
         if (KC.input && KC.input.flush) KC.input.flush();

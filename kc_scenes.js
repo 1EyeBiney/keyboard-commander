@@ -23,6 +23,8 @@
  *     yet is read by the screen reader. A typed step starts its typing when
  *     the lines end.
  *   after_lines: dialogue played when the typing is done, before moving on.
+ *   read: true = no recordings: the screen reader reads the briefing whole.
+ *   sfx: one sound effect played quietly as the step starts.
  *   sounds: sound effect keys played before the step's lines.
  *   guide: "belle" (Belle's finger help), guide_keys: the keys she explains
  *     in full; other keys she only names. Capitals always get the Shift help.
@@ -74,7 +76,7 @@ KC.scenes = {
 
     // Scenes the Archive's replay list offers: the opening and the tutorial always, the rest once seen.
     // v3.135.0 (Brian): in the order the player meets them, with short labels.
-    REPLAY_ORDER: ["opening", "tutorial", "hub_0", "ride_1", "hub_1", "ride_2", "hub_2", "ride_3", "hub_3", "ride_4", "hub_4", "ride_5", "hub_5", "final_chair", "final_ending", "store_song"],
+    REPLAY_ORDER: ["opening", "tutorial", "hub_0", "ride_1", "hub_1", "ride_2", "hub_2", "ride_3", "hub_3", "ride_4", "hub_4", "ride_5", "hub_5", "final_chair", "final_ending", "archive_way_in", "ck_rescue", "warp_jump", "store_song"],
     REPLAY_LABELS: {
         tutorial: "Tutorial: Welcome aboard",
         hub_0: "Amelia's Garbage Deck briefing",
@@ -89,7 +91,8 @@ KC.scenes = {
         const order = this.REPLAY_ORDER;
         const rank = id => { const i = order.indexOf(id); return i < 0 ? order.length : i; };
         return Object.keys(all).filter(id => id === "tutorial" || id === "opening" || (this.seen(id) && !all[id].hidden)
-            || (id === "store_song" && KC.store.allSets()))
+            || (id === "store_song" && KC.store.allSets())
+            || (all[id].part2 && KC.hub.bossDev()))         // v3.206.0: the test profiles can always play part 2
             .sort((a, b) => rank(a) - rank(b))
             .map(id => ({ id: id, title: this.REPLAY_LABELS[id] || all[id].title || id }));
     },
@@ -119,6 +122,8 @@ KC.scenes = {
         const token = this._token = (this._token || 0) + 1;
         this._showContinue(null);
         if (step.film) { this._playFilm(step, token); return; }
+        if (step.sfx) KC.audio.playSFX(step.sfx, 0.5);         // v3.206.0
+        if (step.read) { this._readStep(step, prompt); return; }
         if (step.lines) {
             this.playLines(step.lines, () => {
                 if (token !== this._token || KC.state.status !== "TUTORIAL") return;
@@ -178,6 +183,13 @@ KC.scenes = {
         else roll();
     },
 
+    // v3.206.0: a step with no recordings yet. The screen reader gets all of it in one
+    // piece, so nothing cuts it off, and Enter moves on at any time.
+    _readStep: function(step, prompt) {
+        KC.core.announce(`${step.briefing.replace(/\n+/g, " ")} ${prompt}`);
+        this._showContinue(prompt);
+    },
+
     // Spoken dialogue: recorded clips, or the screen reader for lines not recorded yet.
     playLines: function(lines, done, sounds) {
         const items = (sounds || []).map(k => ({ clip: k })).concat(lines.map(l => {
@@ -201,6 +213,7 @@ KC.scenes = {
     replayStep: function() {
         const step = this.current();
         const prompt = KC.state.currentPrompt || "Press Enter.";
+        if (step.read) { this._readStep(step, prompt); return; }
         KC.core.announce("Replaying...");
         const token = this._token;
         if (step.lines) {

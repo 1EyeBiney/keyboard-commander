@@ -1,0 +1,22 @@
+{
+ "shots": [
+  {
+   "name": "13_ck_trapped",
+   "title": "Commander Keyboard trapped in the corrupted Archive",
+   "refs": ["art/sheets/web/08_commander_keyboard.jpg", "art/story/web/07_corrupted_archive.jpg"],
+   "prompt": "Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image; keyboard keys are blank. Funny, never frightening. Use the old man from the first attached picture: the same face, wild white hair, round glasses, worn teal uniform and battered old keyboard. Show him once only. Use the place from the second attached picture: a cosy round wooden library in space with glowing green pixel blocks breaking up the shelves. He stands in the middle of the library, puzzled and a little embarrassed, hugging his keyboard, with green pixel blocks drifting around him. Hologram animals crowd round him, each one mixed up by the glitch: a cow with a duck's bill, an owl with a goat's horns, and a goat happily chewing a hat. The animals are friendly and see-through blue-green, with a few pixels missing."
+  },
+  {
+   "name": "14_ck_freed",
+   "title": "Commander Keyboard freed",
+   "refs": ["art/sheets/web/08_commander_keyboard.jpg", "art/locations/web/18_earth_archive.jpg"],
+   "prompt": "Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, warm light. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image; keyboard keys are blank. Joyful, for a family. Use the old man from the first attached picture: the same face, wild white hair, round glasses, worn teal uniform and battered old keyboard. Show him once only. Use the place from the second attached picture: a round library in space with bookshelves, glowing crystals and a big window with a planet. The library is whole and tidy again. He strides forward out of a bright round doorway of golden light, one fist raised in triumph, his keyboard tucked under the other arm, looking proud and a little smug. The last few green pixel blocks fade away behind him. Happy see-through blue hologram animals cheer him on: a cow, a duck, an owl and a goat, all quite normal now."
+  },
+  {
+   "name": "15_warp_jump",
+   "title": "The Warp Jump",
+   "refs": ["art/locations/web/01_ship_exterior.jpg"],
+   "prompt": "Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters or numbers anywhere in the image. Exciting and hopeful, never frightening. No people. Use exactly the starship from the attached picture, with the same shape, colors and engines, seen from behind and a little to one side. It leaps forward into a brilliant round tunnel of light: the stars around it stretch into long streaks of blue, violet and gold, its engines glow bright white and blue, and a small blue planet is left behind near the edge of the picture."
+  }
+ ]
+}

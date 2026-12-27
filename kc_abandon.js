@@ -236,8 +236,8 @@ KC.abandon.missions = {
             if (m.exam && m.exam.total > 0) acc = KC.abandon._pct(m.exam.pts, m.exam.total);
             else if (m.state === "CALLS" || m.state === "GUIDE") acc = KC.abandon._pct(m.firstTry, calls);
             else if (m.state === "ORDERS") acc = KC.abandon._pct(m.done, orders);
-            return { id: m.id, name: m.exam ? "Shortcut Safari exam" : `Bridge station ${m.cfg.stop || ""}`.trim(), level: m.level.id,
-                keySet: m.cfg.platform, keys: m.keys, typed: m.keys + m.right + m.misses, accuracy: acc,
+            return { id: m.id, name: m.exam ? "Shortcut Safari exam" : `Bridge station: ${m._title()}`, level: m.level.id,
+                keySet: m.cfg.platform, keys: m.keys, accuracy: acc,
                 durationMs: KC.abandon._sincePerf(m.startedAt) };
         }
     },

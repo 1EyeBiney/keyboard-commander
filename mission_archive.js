@@ -412,6 +412,7 @@ KC.mission.archive = {
         if (this.state !== "TIP") return;                    // S1
         this._newToken();                                    // S2
         if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
+        if (this.afterTip) { this._renderWord(); this.afterTip(); return; }
         this._beginWord(0);
     },
 
@@ -425,6 +426,7 @@ KC.mission.archive = {
         this.timeouts          = [];
         this._clearIdle();
         this.isActive          = false;
+        this.afterTip          = null;
         this.currentWord       = null;
         this.wordIndex         = 0;
         this.letterIndex       = 0;
@@ -475,7 +477,27 @@ KC.mission.archive = {
         this.currentWord       = this.vocab[idx];
         this.consecutiveMisses = 0;
         this._renderWord();                       // v3.47.2: visual-only repaint
+        if (idx === 2 && this._ckExtra()) return;
         this._promptCurrentWord();
+    },
+
+    // v3.206.0 (Brian): after The Final Exam, Commander Keyboard turns up once in a run:
+    // trapped and glitched, or, once he is free, spoiling the next animal.
+    // Read by the screen reader until it is recorded; Belle waits for it.
+    _ckExtra: function() {
+        const line = KC.part2 ? KC.part2.archiveLine(this.currentWord.word) : "";
+        if (!line) return false;
+        this.state = "TIP";                       // Enter moves on, as in Belle's tip
+        const tok = this._newToken();
+        this.afterTip = () => { this.afterTip = null; this._promptCurrentWord(); };
+        KC.core.announce(line);
+        if (KC.els && KC.els.displayText) KC.els.displayText.textContent = `${line}\n\n[Press Enter to skip]`;
+        this.timeouts.push(setTimeout(() => {
+            if (this.dictationId !== tok) return;            // S2 gate
+            this._renderWord();
+            this.afterTip();
+        }, 1500 + line.length * 65));
+        return true;
     },
 
     // Plays:  cue (animal intro) -> prompt -> arm LISTENING.

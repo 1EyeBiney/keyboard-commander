@@ -348,6 +348,7 @@ KC.hub = {
 
         // v3.126.0 (Brian): Amelia's one-time hub briefing, first time on the deck.
         if (this.playHubBriefing(this.currentDeckID())) return;
+        if (arriving && KC.part2.arrive(this.currentDeckID())) return;    // v3.206.0: the story after The Final Exam
         if (arriving && KC.tips.liftOpen(this.currentDeckID())) return;   // v3.178.0: always, before any tip
         if (this.playSettingsHint()) return;
         if (arriving && KC.tips.arrive(this.currentDeckID())) return;   // v3.176.0: kc_tips.js
@@ -465,7 +466,7 @@ KC.hub = {
         // v3.131.0 (Brian): the top row of every hub says which deck you are on.
         const here = GAME_DATA.hubs[deckID].here;
         const whereRow = here ? [{ label: `You are on ${here.deck}, deck ${deckID}`, type: "deck_info", desc: `${here.deck.charAt(0).toUpperCase() + here.deck.slice(1)} is ${here.position}. ${here.about} Use Up and Down to choose a row.` }] : [];
-        const baseMenu = whereRow.concat(GAME_DATA.hubs[deckID].menu, this.hubCommonRows);
+        const baseMenu = whereRow.concat(GAME_DATA.hubs[deckID].menu, KC.part2.rows(deckID), this.hubCommonRows)   // v3.206.0: the Bridge stations;
         const callsign = KC.state.profile && KC.state.profile.name ? KC.state.profile.name : "";
         const devUnlocked = callsign === "BRIAN" || callsign.toLowerCase().includes("bot");
         return baseMenu.filter(item => item.type !== "stay_out" || devUnlocked).map(item => {
@@ -489,7 +490,8 @@ KC.hub = {
         const G = KC.gates, boss = G.bossName(d), more = "Press Enter for the full list.";
         const up = d < 5 ? `the elevator to the ${this.deckSpokenName(d + 1)}` : "";
         const row = (state, desc) => ({ label: `Deck status: ${state}`, desc: `${desc} ${more}` });
-        if (this.bossBeaten(d)) return row(`${boss} beaten`, d < 5 ? `${up.charAt(0).toUpperCase() + up.slice(1)} is open.` : "The Bridge stations are open, in the Arcade.");
+        if (d === 5 && this.bossBeaten(5)) { const g = KC.part2.goal(); return row(g.state, g.desc); }   // v3.206.0
+        if (this.bossBeaten(d)) return row(`${boss} beaten`, `${up.charAt(0).toUpperCase() + up.slice(1)} is open.`);
         if (d === 5) {
             return this.bossOpen(5) ? row(`${boss} is open`, "Beat it to become the Keyboard Commander.")
                 : row("Typing Certification not passed yet", `Pass it at 25 words per minute and 85 percent accuracy, on Level 2 or 3, to open ${boss}.`);
@@ -560,6 +562,7 @@ KC.hub = {
     openMissionItem: function(item) {
         if (!item) return false;
         if (KC.gates.lockedBoss(item)) return true;           // v3.172.0: only the price, until it is paid
+        if (KC.part2.lockedRow(item)) return true;            // v3.206.0
         if (item.type === "archive_mission") { this.enterArchiveSetup(); return true; }
         if (item.type === "acoustic_mission") { this.enterAcousticSetup(); return true; }
         if (item.type === "comms_mission") { this.enterCommsSetup(); return true; }
@@ -784,7 +787,8 @@ KC.hub = {
         core: "art/victories/web/11_win_core.jpg",
         virus: "art/victories/web/12_win_virus.jpg",
         advance_guard: "art/victories/web/13_win_advance_guard.jpg",
-        final_exam: "art/victories/web/14_win_final_exam.jpg"
+        final_exam: "art/victories/web/14_win_final_exam.jpg",
+        shortcut_safari: "art/story/web/14_ck_freed.jpg"      // v3.206.0
     },
     showVictory: function(key) {
         const src = this.VICTORY_IMAGES[key];
@@ -2103,6 +2107,7 @@ KC.hub = {
             // v3.202.0 (Brian): a talk line, or any line once the boss is open, goes to the boss's setup screen.
             const r = KC.state.lineReader, onTalk = r.lines[r.index].indexOf("Talk to ") === 0;
             if (KC.gates.forSale(deckID) && !onTalk) KC.gates.openUnlock(deckID, () => this.enterDeckStatus());
+            else if (onTalk && deckID === 5) this.enterSafariSetup(false, "exam");   // v3.206.0
             else if (onTalk || (this.bossOpen(deckID) && !this.bossBeaten(deckID))) this[deckID === 5 ? "enterFinalSetup" : KC.gates.SETUPS[deckID]]();
             else KC.core.announce("Enter does nothing on this line. Escape returns to the deck hub.");
         };
@@ -2135,7 +2140,7 @@ KC.hub = {
             lines.push("Press Enter to see the price and pay.");
         } else if (open && !beaten) lines.push(`Press Enter to go to the setup screen for ${boss}.`);
         if (deckID < 5) lines.push(KC.gates.deckOpen(deckID + 1) ? `The elevator to the ${this.deckSpokenName(deckID + 1)} is open.` : `Beat ${boss} to open the elevator to the ${this.deckSpokenName(deckID + 1)}.`);
-        else lines.push(beaten || this.bossDev() ? "The Bridge stations are open, in the Arcade." : "Beat The Final Exam to open the Bridge stations, in the Arcade.");
+        else lines.push(...KC.part2.statusLines());            // v3.206.0
         lines.push(`The store, ${KC.store.spoken(deckID)}: ${KC.store.count(deckID)} of ${GAME_DATA.stores[deckID].items.length} bought. You have ${KC.economy.vouchers()} store vouchers.`);
         return lines;
     },

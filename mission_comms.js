@@ -757,6 +757,7 @@ KC.mission.comms = {
             const style = { deiter: "deiter", snippy: "incinerator", vger: "sequence", didja: "shift", orders: "spacebattle" }[this.conv.id] || "comms";
             KC.bgm.switchToStyle(style);
         }
+        if (this.conv.zoo && KC.call) { KC.call._zoo(true); if (KC.call.zoo) KC.call.zoo.volume = 0.15; }   // v3.206.0: inside the Archive
         // v3.150.0: which Shift is held, for the shouted word.
         if (this.wantsCaps() && KC.mission.shift) KC.mission.shift._listenShift.call(this, true);
         // Return visit (Brian, 2026-12-07): a crew member already talked to
@@ -820,6 +821,7 @@ KC.mission.comms = {
         this.state = "EXITING";
         this.dictationId = null;
         this.rulesSkip = null;
+        if (this.conv && this.conv.zoo && KC.call) KC.call._zoo(false);
         this._stopClock();
         if (Array.isArray(this.timeouts)) this.timeouts.forEach(clearTimeout);
         this.timeouts = [];
@@ -855,6 +857,7 @@ KC.mission.comms = {
         if (this.conv && this.conv.setup === "core" && KC.hub && KC.hub.enterCoreSetup) { KC.hub.enterCoreSetup(true); return; }
         if (this.conv && this.conv.setup === "virus" && KC.hub && KC.hub.enterVirusSetup) { KC.hub.enterVirusSetup(true); return; }
         if (this.conv && this.conv.setup === "advance" && KC.hub && KC.hub.enterAdvanceSetup) { KC.hub.enterAdvanceSetup(true); return; }
+        if (this.conv && this.conv.setup === "safari" && KC.hub && KC.hub.enterSafariSetup) { KC.hub.enterSafariSetup(true, "exam"); return; }
         if (KC.hub && KC.hub.enterCommsSetup)     KC.hub.enterCommsSetup(true);
     },
 
@@ -1454,7 +1457,7 @@ KC.mission.comms = {
 
     // v3.149.1 (Brian): Enter never replays the talk, so say where it goes.
     _exitText: function() {
-        const places = { incinerator: "The Incinerator setup screen", core: "The Core setup screen", virus: "The Virus setup screen", advance: "The Advance Guard setup screen" };
+        const places = { incinerator: "The Incinerator setup screen", core: "The Core setup screen", virus: "The Virus setup screen", advance: "The Advance Guard setup screen", safari: "the Shortcut Safari setup screen" };
         const place = places[this.conv.setup] || "the Crew Comms setup screen";
         return `Press Enter to go back to ${place}, Escape to return to the Hub, or Down Arrow to review the report.`;
     },
