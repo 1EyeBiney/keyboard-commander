@@ -168,7 +168,7 @@ KC.setupHelp = {
             "If you get stuck. Miss once and you hear the question again. Miss twice and you get the first letter and the length. Miss three times and the word is spelled for you. There are no strikes and no timer.",
             "Levels. Level 1 has 3 plants, with one thing to remember about each. Level 2 has 4 plants, with two things each. Level 3 has 5 plants, and then Doctor Barb changes one of them. The answers are new every time you play.",
             "The last question is about the ship. You get one try. A right answer makes up for one miss, and a wrong one costs nothing.",
-            "Data Blocks. Finishing always pays. Answers that are right on the first try add up to 15 more. The first time you finish with at least half of them right pays 50 extra, once.",
+            "Data Blocks. Finishing always pays. Answers that are right on the first try add up to 15 more.",
             "Escape goes back to the setup screen. The run is saved as unfinished and earns no Data Blocks."
         ],
         alarms: [
@@ -179,7 +179,7 @@ KC.setupHelp = {
             "Strikes. A wrong answer is a strike, and three strikes end the run. One wrong letter in a word is forgiven once for each question. A wrong number is always a strike. There is no timer.",
             "Levels. Level 1 has 3 alarms, and only the numbers are wrong. Level 2 has 4 alarms, and the number, the cause or both can be wrong. Level 3 has 5 alarms with bigger numbers, and sometimes TerraByte is right. The answers are new every time you play.",
             "The last question is about the ship. You get one try. A right answer makes up for one miss, and a wrong one costs nothing. It never gives you a strike.",
-            "Data Blocks. Finishing pays, and answers that are right on the first try add up to 15 more. The first time you finish each level pays 50 extra. A run that ends on three strikes pays only a little.",
+            "Data Blocks. Finishing pays, and answers that are right on the first try add up to 15 more. A run that ends on three strikes pays only a little.",
             "Escape goes back to the setup screen. The run is saved as unfinished and earns no Data Blocks."
         ],
         incinerator: [

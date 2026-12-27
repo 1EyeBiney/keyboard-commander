@@ -66,6 +66,9 @@ KC.economy = {
     get FIRST_CLEAR() { return this.TABLE.special.firstWin; },
 
     STANDARD: ["D00-MISSION-REFLEX", "D00-MISSION-RACE", "ARC-STREAM-01"],
+    // v3.208.1 (Brian): no first win extra in TerraByte's two missions.
+    NO_FIRST_WIN: ["D00-COMPOST", "D02-ALARMS"],
+
     BOSS_IDS: ["D00-INCINERATOR", "D02-CORE", "D03-VIRUS", "D04-ADVANCE", "D05-FINAL"],
 
     _kind: function(info) {
@@ -116,7 +119,7 @@ KC.economy = {
         if (this.STANDARD.includes(id)) return `${T.standard.finish / 2} to ${T.standard.finish + acc + T.speed[2] + T.personalBest} Data Blocks`;
         if (id === "D01-COMMS") return `${T.talk.first} Data Blocks for each first talk, and ${T.boss.finish} or more store vouchers for beating Lieutenant Deiter`;
         if (this.BOSS_IDS.includes(id)) return `${T.boss.finish} or more store vouchers, and ${T.boss.firstWin} extra for the first win`;
-        const extra = id === "D00-COMPOST" ? `, and ${T.special.firstWin} extra for the first win` : `, and ${T.special.firstWin} extra for each first win`;
+        const extra = this.NO_FIRST_WIN.includes(id) ? "" : `, and ${T.special.firstWin} extra for each first win`;
         if (id !== "D00-MISSION-LAUNCH" && KC.gates.runIsOld({ id })) return `5 to 10 Data Blocks${extra}`;
         if (id === "D01-MISSION-ACOUSTIC") return `${T.words.finish} to ${T.words.finish + T.words.most + T.personalBest} Data Blocks${extra}`;
         return `${T.special.finish / 2} to ${T.special.finish + acc + T.personalBest} Data Blocks${extra}`;
@@ -165,7 +168,7 @@ KC.economy = {
             parts.push("a quarter of that, because it is from a finished deck");
         }
         let blocks = run;
-        const first = !partial && !failed && (this._firstKeySetWin(info, acc) || info.firstClear);
+        const first = !partial && !failed && !this.NO_FIRST_WIN.includes(info.id) && (this._firstKeySetWin(info, acc) || info.firstClear);
         if (first) { blocks += T[kind].firstWin; parts.push(`${T[kind].firstWin} for your first win`); }
         // v3.147.0: a mission's own extra, such as The Core's Quick number pace.
         if (info.bonus > 0) { blocks += info.bonus; parts.push(`${info.bonus} for ${info.bonusLabel}`); }

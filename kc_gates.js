@@ -196,13 +196,11 @@ KC.gates = {
         if (d === 0) {
             const names = { "D00-MISSION-REFLEX": "System Override", "D00-MISSION-RACE": "Keyboard Commander", "ARC-STREAM-01": "Data Dump" };
             const left = this.STANDARD_IDS.filter(id => !Object.keys(won).some(k => k.indexOf(id + "|") === 0)).map(id => names[id]);
-            const compost = ((p.mission_records || {})["D00-COMPOST"] || {}).won === true ? "" : `Your first win in The Compost Run pays ${T.special.firstWin} extra.`;   // v3.208.0
-            if (left.length) return `Best pay on this deck: your first clean win pays ${T.standard.firstWin} extra in ${KC.call.list(left)}. A clean win is Medium length or longer, with ${T.cleanWin} percent accuracy or better.${compost ? " " + compost : ""}`;
-            if (compost) return `Best pay on this deck: long runs, with clean typing. ${compost}`;
+            if (left.length) return `Best pay on this deck: your first clean win pays ${T.standard.firstWin} extra in ${KC.call.list(left)}. A clean win is Medium length or longer, with ${T.cleanWin} percent accuracy or better.`;
             return "Best pay on this deck: long runs, with clean typing.";
         }
-        const names = { 1: ["Acoustic Analysis"], 2: ["Launch Codes", "Engine Tuning", "False Alarms"], 3: ["Shift Change"], 4: ["Interception"] }[d] || [];
-        return `Best pay on this deck: ${KC.call.list(names)}. Each run pays ${T.special.finish / 2} to ${T.special.finish + acc}, and the first win on each ${d === 2 ? "key set or level" : "level"} pays ${T.special.firstWin} extra.`;
+        const names = { 1: ["Acoustic Analysis"], 2: ["Launch Codes", "Engine Tuning"], 3: ["Shift Change"], 4: ["Interception"] }[d] || [];
+        return `Best pay on this deck: ${KC.call.list(names)}. Each run pays ${T.special.finish / 2} to ${T.special.finish + acc}, and the first win on each ${d === 2 ? "key set or level" : "level"} pays ${T.special.firstWin} extra.${d === 2 ? ` False Alarms pays ${T.special.finish / 2} to ${T.special.finish + acc} too, with no first win extra.` : ""}`;
     },
 
     unlockLines: function(d) {

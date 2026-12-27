@@ -2088,7 +2088,7 @@ KC.hub = {
             `The everyday training, System Override, Keyboard Commander and Data Dump: ${T.standard.finish} for finishing, and up to ${T.accuracyTop} more for accuracy. Every percent over 90 counts most.`,
             "Speed pays 5, 10 or 15 more. In Keyboard Commander, win the race at Veteran, Elite or Commander. In Data Dump, last to the end at Hard, Elite or Commander. In System Override, be quick on every key.",
             "Length matters there too. Short pays half, Medium pays in full, and Long pays one and a half times.",
-            `Special missions: ${T.special.finish} for finishing, up to ${T.accuracyTop} more for accuracy, and ${T.special.firstWin} more for your first win on each level.`,
+            `Special missions: ${T.special.finish} for finishing, up to ${T.accuracyTop} more for accuracy, and ${T.special.firstWin} more for your first win on each level. The Compost Run and False Alarms have no first win extra.`,
             `Acoustic Analysis pays ${T.words.finish} for finishing, however many tries you needed, and up to ${T.words.most} more for the words. Fewer tries on a word pay more.`,
             `Your first talk with each crew member pays ${T.talk.first}. A boss pays store vouchers instead: ${T.boss.finish} or more each time you beat it, and ${T.boss.firstWin} extra the first time.`,
             `A new personal best pays ${T.personalBest} more.`,

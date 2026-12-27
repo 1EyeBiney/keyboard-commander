@@ -155,10 +155,8 @@ Both use the pay table that is already live for special missions, so there is no
 | Finishing | 20 |
 | Share of answers right on the first try | up to 15 |
 | Personal best | 5 |
-| First win: The Compost Run | 50, once |
-| First win: False Alarms | 50 for each level, like the other special missions |
+| First win | Nothing extra in either mission (Brian, after his first test, 26 December 2026) |
 
-- **Why only once on the Garbage Deck:** that deck already gives 50 for the first clean win in each of its three standard missions, because it had no special mission. Three more would nearly halve the work before The Incinerator.
 - **A finished run never pays 0.** With every answer missed, it still pays half of the finishing amount, 10.
 - **A run that ends on three strikes** pays half, by the failed run rule. A run you leave pays nothing.
 - **Farming:** the run is new each time, so it takes real listening each time. Once the deck's boss is beaten, it pays a quarter.
