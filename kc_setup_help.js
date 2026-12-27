@@ -70,9 +70,9 @@ KC.setupHelp = {
         INTERCEPT_SETUP: function() {                    // v3.95.0
             return { id: KC.hub.icIntroId, src: KC.hub.icSettings().voice === "reader" ? null : KC.hub.icIntroSrc, text: KC.hub.icSettings().voice === "reader" ? KC.hub.icIntroText() : null, paused: KC.hub.icPage !== null, howto: true };
         },
-        TERRA_SETUP: function() {                        // v3.208.0: TerraByte's two missions, nothing recorded yet
+        TERRA_SETUP: function() {                        // v3.208.0: TerraByte's two missions
             const D = GAME_DATA.terra[KC.hub.tbGame];
-            return { id: D.id, src: null, text: D.intro, howto: true };
+            return { id: D.id, src: D.introSrc, text: D.intro, howto: true };
         },
         AWAY_SETUP: function() {                         // v3.210.0
             const D = KC.hub.awayData();

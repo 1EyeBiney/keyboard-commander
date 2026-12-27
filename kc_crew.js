@@ -116,9 +116,7 @@ KC.crew = {
               "She has a round, freckled face, dark wavy hair with silver at the temples, and black cat-eye glasses. She is usually wearing her gardening gloves, or looking for them."
           ],
           quote: "\"That's not fertilizer? That's ammonia? Well, that explains the smell.\"" },
-        // unrecorded: Hope's old clip says he is not on this keyboard (v3.208.0), so the
-        // screen reader reads that part until it is recorded again.
-        { id: "terrabyte", name: "TerraByte", met: 0, image: "art/crew/08_terrabyte.jpg", unrecorded: [1],
+        { id: "terrabyte", name: "TerraByte", met: 0, image: "art/crew/08_terrabyte.jpg",
           line: "TerraByte, plant guardian. Small robot, loud warnings, magnificent hair.",
           bio: [
               "Find him in The Compost Run on the Garbage Deck, and in False Alarms on the Engineering Deck. In The Chatbot Chronicles, you can hear him screeching to a halt in the garden. He is Doctor Barb's little robot, and he spends his days saving her plants from her. The name is Terra, as in Earth.",

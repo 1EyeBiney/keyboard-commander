@@ -1,4 +1,4 @@
-/* mission_terra.js - v3.209.0
+/* mission_terra.js - v3.211.0
  *
  * TerraByte's two memory missions (Brian, 2026-12-26;
  * docs/missions/terrabyte_memory_missions_plan.md):
@@ -11,16 +11,17 @@
  *     a clue, and every strike gives a hint.
  * Both deal new answers on every run and end with one trivia question.
  *
- * NOTHING HERE IS RECORDED YET: the screen reader reads it all, by Brian's choice,
- * until he has tested the wording. So each step is ONE announcement (the reaction,
- * the story and the question together) and the player moves things along. No line
- * waits on a guess about how fast the screen reader talks.
+ * v3.211.0: recorded (TerraByte, V-Ger, Amelia). Every spoken sentence is an item,
+ * { who, id, text }: the clip audio/mg_terra/<id>.mp3 and the same words. The clips
+ * play first; then the screen reader adds what changes too much to record: the
+ * question number, what you typed, the hints and the results. If a clip cannot
+ * play, the screen reader reads everything. Script: node voice/tools/terra_gen.js.
  *
  * A run is a list of beats:
- *   { kind: "teach", lines, ask, answer }     typed to make it stick; never scored
- *   { kind: "hear",  lines }                  Enter goes on, Space repeats
- *   { kind: "quiz",  ask, answer, number }    scored on the first try
- *   { kind: "trivia", ask, answer }           one try; can only help
+ *   { kind: "teach", say, ask, answer }       typed to make it stick; never scored
+ *   { kind: "hear",  say, tail }              Enter goes on, Space repeats
+ *   { kind: "quiz",  say, ask, answer, number }  scored on the first try
+ *   { kind: "trivia", say, ask, answer }      one try; can only help
  *
  * profile.mission_records[id] = { plays, won, cleared: {1: true}, last: [keys], trivia }
  * profile.settings.terra = { compost: 1, alarms: 1 }  (the chosen levels)
@@ -31,6 +32,7 @@ GAME_DATA.terra = {
     compost: {
         id: "D00-COMPOST", name: "The Compost Run", deck: "Garbage Deck", music: "bluegrass",
         about: "Remember what each Pearl wants, then type it.",
+        introSrc: "audio/intros/compost.mp3",
         intro: "The Compost Run, on the Garbage Deck. The virus wiped the labels in Doctor Barb's garden. Every plant wants something different, and every plant is called Pearl. Her robot, TerraByte, knows who wants what, but he has pliers instead of hands. So he tells you, and you remember it. Then he asks for it back, in a different order, and you type it. It's all on the home row. There's no timer, and nobody gets thrown out.",
         levels: [
             { n: 1, plants: 3, facts: 1, quiz: 3, help: "3 plants, one thing to remember about each. 4 questions. Tab reads the possible answers." },
@@ -69,6 +71,7 @@ GAME_DATA.terra = {
     alarms: {
         id: "D02-ALARMS", name: "False Alarms", deck: "Engineering Deck", music: "sequence",
         about: "Remember what was true, not what was loudest.",
+        introSrc: "audio/intros/alarms.mp3",
         intro: "False Alarms, on the Engineering Deck. TerraByte is on alarm duty, and to him everything is a catastrophe. Commander V-Ger calmly tells you what really happened. You keep the ship's log, so remember what she says, not what he shouts. Then she asks you for the numbers and the causes, in a different order. Three wrong answers, and TerraByte overheats.",
         levels: [
             { n: 1, alarms: 3, quiz: 3, help: "3 alarms. Remember the numbers. 4 questions." },
@@ -76,28 +79,24 @@ GAME_DATA.terra = {
             { n: 3, alarms: 4, quiz: 6, words: 2, help: "4 alarms. Remember the numbers, and what really caused two of them. 7 questions." }
         ],
         strikes: 3,
+        // unrecorded: not in the game until its lines are recorded (Brian's cheaper plan, 2026-12-27).
         // loud: what he shouts. real: what it was, with V-Ger's clue. No cause belongs to two alarms.
         alarms: [
             { id: "pump", shout: "leaks in the pump room", count: "How many leaks were there in the pump room?", cause: "What was leaking in the pump room?", loud: ["acid", "lava"], real: { soup: "You eat it with a spoon.", tea: "You drink it from a cup.", paint: "You put it on a wall with a brush." }, tail: "We are all going to be damp!" },
             { id: "vent", shout: "strange noises in the air vent", count: "How many noises were there in the air vent?", cause: "What was making the noises in the air vent?", loud: ["ghosts", "aliens"], real: { mice: "They are small, with long tails.", fans: "They blow air around.", pipes: "Water runs through them." }, tail: "They know my name!" },
             { id: "galley", shout: "clouds of smoke in the galley", count: "How many clouds of smoke were there in the galley?", cause: "What made the smoke in the galley?", loud: ["bombs", "dragons"], real: { toast: "It started out as bread.", bacon: "It sizzles at breakfast.", candles: "They belong on a birthday cake." }, tail: "Save the spoons! No, save me!" },
             { id: "ceiling", shout: "footprints on the engine room ceiling", count: "How many footprints were there on the ceiling?", cause: "What made the footprints on the ceiling?", loud: ["spiders", "pirates"], real: { boots: "You wear them in the rain.", mops: "You clean the floor with them.", ducks: "They quack." }, tail: "Nobody look up! I looked up!" },
-            { id: "lights", shout: "flashing lights in the control room", count: "How many lights were flashing in the control room?", cause: "What was flashing in the control room?", loud: ["lasers", "missiles"], real: { buttons: "You press them.", lamps: "You read in bed by them.", toys: "Children play with them." }, tail: "I have hidden under a table!" },
-            { id: "laundry", shout: "holes in the laundry", count: "How many holes were there in the laundry?", cause: "What made the holes in the laundry?", loud: ["sharks", "meteors"], real: { moths: "They have wings, and they eat sweaters.", nails: "You hit them with a hammer.", pins: "They are small and sharp, for sewing." }, tail: "My good towel! I do not wear it, but still!" },
+            { id: "lights", unrecorded: true, shout: "flashing lights in the control room", count: "How many lights were flashing in the control room?", cause: "What was flashing in the control room?", loud: ["lasers", "missiles"], real: { buttons: "You press them.", lamps: "You read in bed by them.", toys: "Children play with them." }, tail: "I have hidden under a table!" },
+            { id: "laundry", unrecorded: true, shout: "holes in the laundry", count: "How many holes were there in the laundry?", cause: "What made the holes in the laundry?", loud: ["sharks", "meteors"], real: { moths: "They have wings, and they eat sweaters.", nails: "You hit them with a hammer.", pins: "They are small and sharp, for sewing." }, tail: "My good towel! I do not wear it, but still!" },
             { id: "storage", shout: "shadows in the storage room", count: "How many shadows were there in the storage room?", cause: "What made the shadows in the storage room?", loud: ["monsters", "ninjas"], real: { coats: "You wear them when it is cold.", boxes: "You pack things in them.", chairs: "You sit on them." }, tail: "One of them waved!" },
-            { id: "puddles", shout: "puddles under the main engine", count: "How many puddles were there under the main engine?", cause: "What was in the puddles under the main engine?", loud: ["poison", "fuel"], real: { juice: "It is squeezed from fruit.", milk: "It comes from a cow.", water: "Fish live in it." }, tail: "I cannot swim! I am mostly bolts!" },
+            { id: "puddles", unrecorded: true, shout: "puddles under the main engine", count: "How many puddles were there under the main engine?", cause: "What was in the puddles under the main engine?", loud: ["poison", "fuel"], real: { juice: "It is squeezed from fruit.", milk: "It comes from a cow.", water: "Fish live in it." }, tail: "I cannot swim! I am mostly bolts!" },
             { id: "carpet", shout: "lumps under the lounge carpet", count: "How many lumps were there under the carpet?", cause: "What was under the carpet?", loud: ["snakes", "crabs"], real: { marbles: "They are small glass balls.", cables: "You plug them in.", peas: "They are small, round and green." }, tail: "I drove over one! It made a noise! I made a noise!" },
-            { id: "boiler", shout: "loud bangs in the boiler room", count: "How many bangs were there in the boiler room?", cause: "What made the bangs in the boiler room?", loud: ["cannons", "thunder"], real: { drums: "A band has them, at the back.", doors: "They open and close.", balloons: "They are full of air, and they pop." }, tail: "This is how it starts!" },
+            { id: "boiler", unrecorded: true, shout: "loud bangs in the boiler room", count: "How many bangs were there in the boiler room?", cause: "What made the bangs in the boiler room?", loud: ["cannons", "thunder"], real: { drums: "A band has them, at the back.", doors: "They open and close.", balloons: "They are full of air, and they pop." }, tail: "This is how it starts!" },
             { id: "eyes", shout: "shining eyes behind the fuel tank", count: "How many eyes were there behind the fuel tank?", cause: "What was shining behind the fuel tank?", loud: ["wolves", "vampires"], real: { spoons: "You stir your coffee with them.", coins: "You spend them.", dials: "They have needles, and they show the pressure." }, tail: "They did not blink! I blinked for them!" },
             { id: "shaft", shout: "terrible smells in the elevator shaft", count: "How many smells were there in the elevator shaft?", cause: "What was smelling in the elevator shaft?", loud: ["zombies", "swamps"], real: { socks: "You wear them inside your shoes.", cheese: "It goes on pizza.", onions: "They make you cry." }, tail: "I do not have a nose! That is how bad it is!" }
         ],
-        openFirst: "Brakes. A long screech. A clang. TerraByte: You again! Good! Everything is terrible! V-Ger: It is not. Please keep the log, Cadet. Write down what I say, not what he says.",
+        openFirst: "TerraByte: You again! Good! Everything is terrible! V-Ger: It is not. Please keep the log, Cadet. Write down what I say, not what he says.",
         open: ["TerraByte: Emergency! Several emergencies! They have made friends! V-Ger: Breathe in, Cadet. Listen to me, not to him.", "TerraByte: My warning light has a warning light! V-Ger: The log, please, Cadet. Facts only.", "TerraByte: I have not slept! I do not sleep! But still! V-Ger: Let us begin. Calmly."],
-        // What V-Ger says about an alarm. {N} the number, {C} the cause.
-        numberOnly: ["There were {N}.", "{N}. Only {N}.", "I counted {N}."],
-        heIsRight: ["He is right. {N}.", "Yes, {N}. He can count today."],
-        both: ["{N}. And it is {C}.", "There were {N}, and it is only {C}."],
-        causeOnly: ["{N} is right. But it is {C}.", "Yes, {N}. But it is only {C}."],
         // Her hint after a strike on a number.
         numberHints: { 2: "As many as the Shift keys on your keyboard.", 3: "As many as the strikes you are allowed.", 4: "As many as the legs on a chair.", 5: "As many as the fingers on one hand.",
             6: "As many as the decks on this ship.", 7: "As many as the days in a week.", 8: "As many as the legs on a spider.", 9: "One fewer than ten.",
@@ -130,21 +129,36 @@ GAME_DATA.terra = {
  * either mission, and stays in the Archive's Story scenes. Doctor Barb's one line
  * is her podcast recording (Brian: never a new one). */
 GAME_DATA.audio_bank.crew_barb_q = "audio/crew/crew_barb_q.mp3";
+GAME_DATA.audio_bank.terra_brakes = "audio/mg_terra/terra_brakes.mp3";
+["1", "2", "3", "4", "5", "6", "7", "8"].forEach(n => { GAME_DATA.audio_bank[`meet_${n}`] = `audio/mg_terra/meet_${n}.mp3`; });
 GAME_DATA.scenes.meet_terrabyte = {
     title: "Meeting TerraByte",
     steps: [
-        { name: "TerraByte", image: "art/crew/08_terrabyte.jpg", image_desc: "A boxy, knee-high robot on chunky wheels, with a chrome pompadour.", read: true,
+        { name: "TerraByte", image: "art/crew/08_terrabyte.jpg", image_desc: "A boxy, knee-high robot on chunky wheels, with a chrome pompadour.",
           briefing: "Small wheels, coming very fast. A long screech of brakes. A clang.\n\nTerraByte: WARNING! WARNING! There is a cadet on this deck!\n\nAmelia: Cadet, this is TerraByte. He's about knee high, he's on wheels, and he's always like this.\n\nTerraByte: Stuck the landing.\n\nSnippy: Four point two.\n\nTerraByte: Offensive.",
+          lines: [
+              { clips: ["terra_brakes"], text: "", who: "sfx" },
+              { clips: ["meet_1"], text: "TerraByte: WARNING! WARNING! There is a cadet on this deck!", who: "TerraByte" },
+              { clips: ["meet_2"], text: "Amelia: Cadet, this is TerraByte. He's about knee high, he's on wheels, and he's always like this.", who: "Amelia" },
+              { clips: ["meet_3"], text: "TerraByte: Stuck the landing.", who: "TerraByte" },
+              { clips: ["meet_4"], text: "Snippy: Four point two.", who: "Snippy" },
+              { clips: ["meet_5"], text: "TerraByte: Offensive.", who: "TerraByte" }
+          ],
           briefing_prompt: "Press Enter to continue.", sequence: "" },
-        { name: "Doctor Barb's robot", image: "art/crew/08_terrabyte.jpg", image_desc: "TerraByte, winking.", read: true,
+        { name: "Doctor Barb's robot", image: "art/crew/08_terrabyte.jpg", image_desc: "TerraByte, winking.",
           briefing: "Amelia: He belongs to Doctor Barb, our botanist. His job is keeping her plants alive.\n\nTerraByte: She helps them. That is the problem. Listen.",
+          lines: [
+              { clips: ["meet_6"], text: "Amelia: He belongs to Doctor Barb, our botanist. His job is keeping her plants alive.", who: "Amelia" },
+              { clips: ["meet_7"], text: "TerraByte: She helps them. That is the problem. Listen.", who: "TerraByte" }
+          ],
           briefing_prompt: "Press Enter to hear Doctor Barb.", sequence: "" },
         { name: "Doctor Barb", image: "art/crew/09_doctor_barb.jpg", image_desc: "Doctor Barb in her black cat-eye glasses.",
           briefing: "Doctor Barb: That's not fertilizer? That's ammonia? Well, that explains the smell.",
           lines: [{ clips: ["crew_barb_q"], text: "Doctor Barb: That's not fertilizer? That's ammonia? Well, that explains the smell.", who: "Doctor Barb" }],
           briefing_prompt: "Press Enter to continue.", sequence: "" },
-        { name: "No hands", image: "art/crew/08_terrabyte.jpg", image_desc: "TerraByte holding up a pair of pliers.", read: true,
+        { name: "No hands", image: "art/crew/08_terrabyte.jpg", image_desc: "TerraByte holding up a pair of pliers.",
           briefing: "TerraByte: You see? You see what I live with? I need things remembered, cadet, and I need them typed. And I only have pliers.",
+          lines: [{ clips: ["meet_8"], text: "TerraByte: You see? You see what I live with? I need things remembered, cadet, and I need them typed. And I only have pliers.", who: "TerraByte" }],
           briefing_prompt: "Press Enter to help him.", sequence: "" }
     ]
 };
@@ -178,8 +192,8 @@ KC.handlers.terra = {
         if (/^[a-z0-9]$/i.test(e.key) && m.beat && m.beat.kind !== "hear") { m._type(e.key.toLowerCase(), e.code || ""); return; }
         e.preventDefault();
     },
-    // Back from a pause: the question again, after "Resumed."
-    resume: function() { const m = KC.mission.terra; if (m.state === "LISTENING") { m._clearTimers(); m._later(1200, () => m._repeat()); } },
+    // Back from a pause: a voice that was cut off carries on; otherwise the question again, after "Resumed."
+    resume: function() { const m = KC.mission.terra; if (m.state === "LISTENING" && !m.talking) { m._clearTimers(); m._later(1200, () => m._repeat()); } },
     endMission: function() { KC.mission.terra.exitToHub(); }
 };
 
@@ -212,6 +226,21 @@ KC.mission.terra = {
         this.said[name] = n;
         return list[n];
     },
+    // Spoken items: TerraByte's and V-Ger's. `from` picks one of a list, never the
+    // same twice in a row; its clip is numbered by its place in the list.
+    WORDS: { 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine", 10: "ten", 11: "eleven", 12: "twelve",
+        20: "twenty", 30: "thirty", 40: "forty", 50: "fifty", 60: "sixty", 70: "seventy", 80: "eighty", 90: "ninety", 100: "one hundred", 110: "one hundred and ten", 120: "one hundred and twenty" },
+    _tb: function(id, text) { return { who: "TerraByte", id: id, text: text }; },
+    _vg: function(id, text) { return { who: "V-Ger", id: "vg_" + id, text: text }; },
+    _from: function(make, id, list) { const t = this._next(id, list); return make(`${id}_${list.indexOf(t) + 1}`, t); },
+    // "TerraByte: ... V-Ger: ..." as numbered items, the way the script splits it.
+    _talk: function(id, text) {
+        return text.split(/(?=TerraByte: |V-Ger: )/).map((p, i) => {
+            const line = p.replace(/^[^:]+: /, "").trim();
+            return p[0] === "V" ? this._vg(`${id}_${i + 1}`, line) : this._tb(`fa_${id}_${i + 1}`, line);
+        });
+    },
+
     // n of a pool; anything from the last run is a quarter as likely.
     _deal: function(pool, n, last) {
         const left = pool.slice(), out = [];
@@ -235,52 +264,54 @@ KC.mission.terra = {
         if (fresh(out[0])) { const i = out.findIndex(q => !fresh(q)); if (i > 0) [out[0], out[i]] = [out[i], out[0]]; }
         return out;
     },
-    _trivia: function(rec) {
+    _trivia: function(rec, prefix) {
         const t = this._any(this.data.trivia.filter(x => x.id !== rec.trivia));
         this.triviaId = t.id;
-        return { kind: "trivia", ask: t.ask, answer: t.answer, number: t.number === true };
+        return { kind: "trivia", ask: [this._tb(`${prefix}_trivia_${t.id}`, t.ask)], answer: t.answer, number: t.number === true };
     },
 
     _buildCompost: function(L, rec) {
-        const D = this.data, plants = this._deal(D.plants, L.plants, rec.last);
+        const D = this.data, tb = (id, text) => this._tb("tb_" + id, text), plants = this._deal(D.plants, L.plants, rec.last);
         const wants = this._shuffle(D.wants), extras = this._shuffle(D.extras), beats = [], groups = [];
         this.dealt = plants;
-        const askExtra = (p, x) => x.feel ? `How does the ${p} Pearl feel today?` : x.word === "glass" ? `What does the ${p} Pearl live under?` : `What does the ${p} Pearl ${x.ask}?`;
+        const one = (p) => tb(`one_${p}`, `The ${p} one.`), typeIt = tb("type_it", "Type it, then press Enter.");
+        const askWant = (p) => [one(p), tb("ask_want", "What does she want?")];
+        const askExtra = (p, x) => [one(p), x.feel ? tb("ask_feel", "How does she feel today?") : tb(`ask_${x.word}`, `What does she ${x.ask}?`)];
         plants.forEach((p, i) => {
             const want = wants[i], x = extras[i];
-            const hello = `TerraByte: This is ${i ? "also " : ""}Pearl. The ${p} one. She wants ${want}. ${this._next("aside", D.asides)}`;
-            beats.push({ kind: "teach", lines: hello, answer: want, ask: `Type ${want}, then press Enter.` });
-            const group = [{ kind: "quiz", answer: want, ask: `TerraByte: The ${p} Pearl! What does she want?`, note: `The ${p} Pearl wants ${want}` }];
+            beats.push({ kind: "teach", answer: want, ask: [typeIt],
+                say: [i ? tb("also", "This is also Pearl.") : tb("this", "This is Pearl."), one(p), tb(`want_${want}`, `She wants ${want}.`), this._from(tb, "aside", D.asides)] });
+            const group = [{ kind: "quiz", answer: want, ask: askWant(p), note: `The ${p} Pearl wants ${want}` }];
             if (L.facts > 1) {
-                beats.push({ kind: "teach", lines: `TerraByte: Still the ${p} one. ${x.tell}`, answer: x.word, ask: `Type ${x.word}, then press Enter.` });
-                group.push({ kind: "quiz", answer: x.word, ask: `TerraByte: ${askExtra(p, x)}`, note: `The ${p} Pearl: ${x.word}` });
+                beats.push({ kind: "teach", say: [one(p), tb(`tell_${x.word}`, x.tell)], answer: x.word, ask: [typeIt] });
+                group.push({ kind: "quiz", answer: x.word, ask: askExtra(p, x), note: `The ${p} Pearl: ${x.word}` });
             }
             groups.push(group);
         });
         if (L.change) {
             // Not the last plant: its facts are still fresh.
             const i = Math.floor(Math.random() * (plants.length - 1)), p = plants[i], food = Math.random() < 0.5;
-            const q = groups[i][food ? 0 : 1], old = q.answer;
-            const x = extras[plants.length], fresh = food ? wants[plants.length] : x.word;
-            const was = food ? `The ${p} Pearl wanted ${old}. Now she wants ${fresh}.` : `The ${p} Pearl ${extras[i].was}. ${x.now}`;
-            beats.push({ kind: "teach", lines: `TerraByte: Stop the cart! Doctor Barb has been here. She helped. ${was} Forget the old one.`, answer: fresh, ask: `Type ${fresh}, then press Enter.` });
+            const q = groups[i][food ? 0 : 1], x = extras[plants.length], fresh = food ? wants[plants.length] : x.word;
+            beats.push({ kind: "teach", answer: fresh, ask: [typeIt], say: [tb("change", "Stop the cart! Doctor Barb has been here. She helped."), one(p),
+                food ? tb(`now_${fresh}`, `Now she wants ${fresh}.`) : tb(`now_${fresh}`, x.now), tb("forget", "Forget the old one.")] });
+            q.old = q.answer;
             q.answer = fresh;
             q.must = true;
-            q.old = old;
             if (food) q.note = `The ${p} Pearl wants ${fresh}`;
-            else { q.ask = `TerraByte: ${askExtra(p, x)}`; q.note = `The ${p} Pearl: ${fresh}`; }
+            else { q.ask = askExtra(p, x); q.note = `The ${p} Pearl: ${fresh}`; }
         }
         const quiz = this._questions(groups, L.quiz);
-        quiz[0].lines = `TerraByte: ${this._any(D.turn)}`;
-        const t = this._trivia(rec);
-        t.lines = "TerraByte: Last one, for the paperwork. It is about the ship. A wrong answer costs nothing.";
-        beats[0].lines = `TerraByte: ${this._any(D.open)} ${beats[0].lines.replace(/^TerraByte: /, "")}`;
+        quiz[0].say = [this._from(tb, "turn", D.turn)];
+        const t = this._trivia(rec, "tb");
+        t.say = [tb("last", "Last one, for the paperwork. It is about the ship. A wrong answer costs nothing.")];
+        beats[0].say.unshift(this._from(tb, "open", D.open));
         this.words = this._shuffle(D.wants);                 // Level 1's possible answers, for Tab
         return beats.concat(quiz, [t]);
     },
 
     _buildAlarms: function(L, rec) {
-        const D = this.data, alarms = this._deal(D.alarms, L.alarms, rec.last), beats = [], groups = [];
+        const D = this.data, vg = (id, text) => this._vg(id, text), fa = (id, text) => this._tb("fa_" + id, text);
+        const alarms = this._deal(D.alarms.filter(a => !a.unrecorded), L.alarms, rec.last), beats = [], groups = [];
         this.dealt = alarms.map(a => a.id);
         // Which part V-Ger corrects. Level 2 and 3 can have him right about a number;
         // Level 3 has two alarms with a cause, and he is always wrong about those.
@@ -292,23 +323,31 @@ KC.mission.terra = {
             const type = types[i], n = pool[i], word = type === "both" || type === "cause";
             const exaggerated = type === "both" || type === "number";
             const loudN = exaggerated ? n * 10 : n, loudC = this._any(a.loud), c = this._any(Object.keys(a.real));
-            const fix = this._next(type, { number: D.numberOnly, right: D.heIsRight, both: D.both, cause: D.causeOnly }[type]);
-            beats.push({ kind: "hear", lines: `TerraByte: ALERT! ${loudN} ${a.shout}! ${word ? `It is ${loudC}! ` : ""}${a.tail} V-Ger: ${fix.replace(/\{N\}/g, n).replace("{C}", c)}`,
-                ask: i === alarms.length - 1 ? "Press Enter for the log, or Space to hear it again." : "Press Enter for the next alarm, or Space to hear it again." });
+            const many = this.WORDS[loudN], were = vg(`were_${n}`, `There were ${this.WORDS[n]}.`);
+            const say = [fa(`shout_${a.id}`, `ALERT! ${a.shout[0].toUpperCase() + a.shout.slice(1)}!`), fa(`of_${loudN}`, `${many[0].toUpperCase() + many.slice(1)} of them!`)];
+            if (word) say.push(fa(`is_${loudC}`, `It is ${loudC}!`));
+            say.push(fa(`tail_${a.id}`, a.tail));
+            if (type === "right") say.push(vg("he_right", "He is right."), were, vg("can_count", "He can count today."));
+            else say.push(were);
+            if (word) say.push(vg(`is_${c}`, `It is only ${c}.`));
+            beats.push({ kind: "hear", say: say,
+                tail: i === alarms.length - 1 ? "Press Enter for the log, or Space to hear it again." : "Press Enter for the next alarm, or Space to hear it again." });
             // The question's own clue: was he right, and roughly what the number was.
-            const size = Math.random() < 0.5 ? `It was an ${n % 2 ? "odd" : "even"} number.` : n > 6 ? "It was more than 6." : "It was 6 or fewer.";
-            const about = L.n === 1 ? "" : exaggerated ? "TerraByte exaggerated this one. " : "TerraByte was right about this number. ";
-            const group = [{ kind: "quiz", number: true, answer: String(n), loud: exaggerated ? String(loudN) : null, plain: a.count, hint: D.numberHints[n],
-                ask: `V-Ger: ${about}${size} ${a.count}`, note: `${a.count} ${n}` }];
-            if (word) group.push({ kind: "quiz", answer: c, loud: loudC, plain: a.cause, hint: `It starts with ${c[0].toUpperCase()}, and has ${c.length} letters.`,
-                ask: `V-Ger: It was not ${loudC}. ${a.real[c]} ${a.cause}`, note: `${a.cause} ${c}` });
+            const size = Math.random() < 0.5 ? (n % 2 ? vg("odd", "It was an odd number.") : vg("even", "It was an even number."))
+                : n > 6 ? vg("more6", "It was more than six.") : vg("under6", "It was six or fewer.");
+            const about = L.n === 1 ? [] : [exaggerated ? vg("exaggerated", "TerraByte exaggerated this one.") : vg("number_right", "TerraByte was right about this number.")];
+            const group = [{ kind: "quiz", number: true, answer: String(n), loud: exaggerated ? String(loudN) : null, hint: D.numberHints[n],
+                ask: about.concat(size, vg(`count_${a.id}`, a.count)), note: `${a.count} ${n}` }];
+            if (word) group.push({ kind: "quiz", answer: c, loud: loudC, hint: `It starts with ${c[0].toUpperCase()}, and has ${c.length} letters.`,
+                ask: [vg(`clue_${c}`, a.real[c]), vg(`cause_${a.id}`, a.cause)], note: `${a.cause} ${c}` });
             groups.push(group);
         });
         const quiz = this._questions(groups, L.quiz);
-        quiz[0].lines = D.turn;
-        const t = this._trivia(rec);
-        t.lines = "TerraByte: One question from me! It is about the ship. It cannot get you a strike.";
-        beats[0].lines = `${rec.plays ? this._any(D.open) : D.openFirst} ${beats[0].lines}`;
+        quiz[0].say = this._talk("turn", D.turn);
+        const t = this._trivia(rec, "fa");
+        t.say = [fa("trivia_lead", "One question from me! It is about the ship. It cannot get you a strike.")];
+        const o = Math.floor(Math.random() * D.open.length);
+        beats[0].say = (rec.plays ? this._talk(`open${o + 1}`, D.open[o]) : this._talk("open_first", D.openFirst)).concat(beats[0].say);
         return beats.concat(quiz, [t]);
     },
 
@@ -343,28 +382,30 @@ KC.mission.terra = {
         if (!this.isActive) return;
         if (KC.bgm && KC.bgm.switchToStyle) KC.bgm.switchToStyle(this.data.music);
         if (KC.els.statusBar) KC.els.statusBar.textContent = `${this.data.name}, Level ${this.level.n}`;
-        this._go("");
+        this._go();
     },
 
-    // The next beat. `before`: what is said about the last answer.
-    _go: function(before) {
+    // The next beat. `before`: the reaction to the last answer (items); `note`: what
+    // the screen reader adds to it.
+    _go: function(before, note) {
         this.index += 1;
         this.beat = this.beats[this.index];
-        if (!this.beat) { this._finish(before, false); return; }
+        if (!this.beat) { this._finish(before || [], note || "", false); return; }
         this._clearLine();
         this.misses = 0;
         this.slipped = false;
         this.nudged = false;
         this.state = "LISTENING";
         this._render();
-        const b = this.beat, text = [before, b.lines, this._numbering(), b.ask].filter(Boolean).join(" ");
-        this._speak(this._names(text));
+        const b = this.beat;
+        this._load();
+        this._speak((before || []).concat(b.say || [], b.ask || []), [note, this._numbering(), b.tail].filter(Boolean).join(" "));
     },
 
-    // The speaker's name is read only when the speaker changes.
-    _names: function(text) {
+    // The words of some items. The speaker's name comes only when the speaker changes.
+    _text: function(items) {
         let who = "";
-        return text.replace(/(TerraByte|V-Ger): /g, (m, n) => { const same = n === who; who = n; return same ? "" : m; });
+        return items.map(x => { const t = x.who === who ? x.text : `${x.who}: ${x.text}`; who = x.who; return t; }).join(" ");
     },
 
     // "Question 2 of 4." Trivia is the last one.
@@ -385,11 +426,12 @@ KC.mission.terra = {
         this.codes.push(code);
         if (KC.audio && KC.audio.playSound) KC.audio.playSound('click');
         this._render();
+        this._hush();                       // the player knows it: no voice under the typing
         this._clearTimers();
         // A whole answer and no Enter: say so, once for each question. Only for
         // answers the player has been given, so it never confirms a guess.
         if (this.beat.kind === "teach" && this.buffer === this.beat.answer && !this.nudged) {
-            this._later(this.NUDGE_MS, () => { this.nudged = true; this._speak(`Press Enter to send ${this.buffer}.`); });
+            this._later(this.NUDGE_MS, () => { this.nudged = true; this._speak([], `Press Enter to send ${this.buffer}.`); });
         } else this._idle(0);
     },
 
@@ -401,6 +443,7 @@ KC.mission.terra = {
             if (KC.audio && KC.audio.playSound) KC.audio.playSound('wait');
         }
         this._render();
+        this._hush();
         this._clearTimers();
         this._idle(0);
     },
@@ -408,37 +451,38 @@ KC.mission.terra = {
     _repeat: function() {
         const b = this.beat;
         // While he is introducing things, all of it again; then only the question.
-        this._speak(b.kind === "quiz" || b.kind === "trivia" ? b.ask : `${b.lines} ${b.ask}`);
+        const once = b.kind === "quiz" || b.kind === "trivia";
+        this._speak((once ? [] : b.say).concat(b.ask || []), b.tail || b.help || "");
     },
 
     _choices: function() {
         const b = this.beat;
         if (this.game === "compost" && this.level.n === 1 && b.kind === "quiz") {
-            this._speak(`It is one of these: ${this.words.join(", ")}.`);
+            this._speak([], `It is one of these: ${this.words.join(", ")}.`);
             return;
         }
-        if (b.kind === "quiz" || b.kind === "trivia") { this._speak(`${this.game === "compost" ? "Tab lists the answers on Level 1 only. " : ""}${b.ask}`); return; }
+        if (this.game === "compost" && b.kind === "quiz") { this._speak(b.ask, "Tab lists the answers on Level 1 only."); return; }
         this._repeat();
     },
 
     _slash: function() {
         if (this.beat.kind === "hear") { this._repeat(); return; }
-        if (this.buffer) this._speak(`You have typed ${this._spell(this.buffer)}.`);
-        else if (this.beat.kind === "teach") this._speak(`${this.beat.answer}, spelled ${this._spell(this.beat.answer)}.`);
-        else this._speak("Nothing typed yet.");
+        if (this.buffer) this._speak([], `You have typed ${this._spell(this.buffer)}.`);
+        else if (this.beat.kind === "teach") this._speak([], `${this.beat.answer}, spelled ${this._spell(this.beat.answer)}.`);
+        else this._speak([], "Nothing typed yet.");
     },
 
     _submit: function() {
         const b = this.beat, typed = this.buffer;
-        if (b.kind === "hear") { this._sound('click'); this._go(""); return; }
-        if (!typed) { this._speak("Type your answer first, then press Enter. Space repeats the question."); return; }
+        if (b.kind === "hear") { this._sound('click'); this._go(); return; }
+        if (!typed) { this._speak([], "Type your answer first, then press Enter. Space repeats the question."); return; }
         if (typed === b.answer) { this._right(); return; }
         // Words where a number is wanted, or the other way round, are no mistake.
         const digits = /^\d+$/.test(typed);
         if (this.game === "alarms" && digits !== (b.number === true)) {
             this._clearLine();
             this._render();
-            this._speak(`You typed ${typed}. ${b.number ? "This answer is a number. Use the number keys." : "This answer is a word."} ${b.ask}`);
+            this._speak([], `You typed ${typed}. ${b.number ? "This answer is a number. Use the number keys." : "This answer is a word."} Space repeats the question.`);
             return;
         }
         this._wrong(typed);
@@ -447,14 +491,17 @@ KC.mission.terra = {
     _right: function() {
         const b = this.beat;
         this._sound('success');
-        if (b.kind === "teach") { this._go(this._next("nod", ["Good.", "Got it.", "Noted.", "Yes."])); return; }
-        if (b.kind === "trivia") { this.triviaRight = true; this._go("Right!"); return; }
+        if (b.kind === "teach") { this._go([this._from((id, t) => this._tb("tb_" + id, t), "nod", ["Good.", "Got it.", "Noted.", "Yes."])]); return; }
+        if (b.kind === "trivia") { this.triviaRight = true; this._go([this._tb("tb_tr_right", "Right!")]); return; }
         this.asked += 1;
         if (this.misses === 0) this.firstTry += 1;
         else this.missedNotes.push(b.note);
         if (b.number) this.numberKeys += this.codes.filter(c => /^Digit\d$/.test(c)).length;
-        this._go(`${this.game === "alarms" ? "V-Ger: " : "TerraByte: "}${this._next("right", this.data.right)}`);
+        this._go([this._from(this._maker(), "right", this.data.right)]);
     },
+
+    // Whose mission it is: V-Ger reacts in False Alarms, TerraByte in The Compost Run.
+    _maker: function() { return this.game === "alarms" ? (id, t) => this._vg(id, t) : (id, t) => this._tb("tb_" + id, t); },
 
     _wrong: function(typed) {
         const b = this.beat;
@@ -464,13 +511,13 @@ KC.mission.terra = {
 
         if (b.kind === "trivia") {
             this.triviaRight = false;
-            this._go(`${you} The answer was ${b.answer}. That costs nothing.`);
+            this._go([this._tb("tb_tr_wrong", "No. But that costs nothing.")], `${you} The answer was ${b.answer}.`);
             return;
         }
         if (b.kind === "teach") {
             this.errors += typed.length;
             this._render();
-            this._speak(`${you} The word is ${b.answer}, spelled ${this._spell(b.answer)}. Type it, then press Enter.`);
+            this._speak([], `${you} The word is ${b.answer}, spelled ${this._spell(b.answer)}. Type it, then press Enter.`);
             return;
         }
         if (this.game === "alarms") { this._strike(typed, you); return; }
@@ -478,10 +525,12 @@ KC.mission.terra = {
         this.errors += typed.length;
         this.misses += 1;
         this._render();
-        const w = b.answer, old = b.old === typed ? "That was before Doctor Barb helped." : this._next("wrong", this.data.wrong);
-        if (this.misses === 1) this._speak(`${you} TerraByte: ${old} ${b.ask.replace("TerraByte: ", "")}`);
-        else if (this.misses === 2) this._speak(`${you} It starts with ${w[0].toUpperCase()}, and has ${w.length} letters. ${b.ask}`);
-        else this._speak(`${you} The word is ${w}, spelled ${this._spell(w)}. Type it, then press Enter.`);
+        const w = b.answer;
+        const react = b.old === typed ? this._tb("tb_before", "That was before Doctor Barb helped.") : this._from(this._maker(), "wrong", this.data.wrong);
+        // Space repeats the help too.
+        b.help = this.misses === 1 ? "" : this.misses === 2 ? `It starts with ${w[0].toUpperCase()}, and has ${w.length} letters.`
+            : `The word is ${w}, spelled ${this._spell(w)}. Type it, then press Enter.`;
+        this._speak([react].concat(b.ask), `${you} ${b.help}`.trim());
     },
 
     _strike: function(typed, you) {
@@ -490,26 +539,27 @@ KC.mission.terra = {
         if (!b.number && !this.slipped && typed !== b.loud && KC.mission.comms._oneOff(typed, b.answer)) {
             this.slipped = true;
             this._render();
-            this._speak(`${you} V-Ger: ${D.slip} ${b.ask.replace("V-Ger: ", "")}`);
+            this._speak([this._vg("slip", D.slip)].concat(b.ask), you);
             return;
         }
         this.errors += typed.length;
         this.misses += 1;
         this.strikes += 1;
         if (KC.audio && KC.audio.playSFX) KC.audio.playSFX("eng_fluff_growl", 0.5);
-        const count = `Strike ${this.strikes} of ${D.strikes}.`;
+        const strike = this._vg(`strike_${this.strikes}`, `Strike ${["one", "two", "three"][this.strikes - 1]}.`);
         if (this.strikes >= D.strikes) {
             this.asked += 1;
             this.missedNotes.push(b.note);
-            this._finish(`${you} ${count} ${D.overheat}`, true);
+            this._finish([strike].concat(this._talk("overheat", D.overheat)), you, true);
             return;
         }
         // The hint stays with the question, so Space says it again. A second strike on
         // the same question gives the answer: the third would end the run.
-        b.ask = this.misses === 1 ? `V-Ger: Here is a hint. ${b.hint} ${b.plain}`
-            : `V-Ger: The answer is ${b.answer}${b.number ? "" : `, spelled ${this._spell(b.answer)}`}. Type it, then press Enter.`;
+        b.help = this.misses === 1 ? `Here is a hint. ${b.hint}`
+            : `The answer is ${b.answer}${b.number ? "" : `, spelled ${this._spell(b.answer)}`}. Type it, then press Enter.`;
+        b.ask = this.misses === 1 ? b.ask.slice(-1) : [];        // the question itself, without its clues
         this._render();
-        this._speak(`${you} ${count} V-Ger: ${typed === b.loud ? D.wrongLoud : this._next("wrong", D.wrong)} ${b.ask.replace("V-Ger: ", "")}`);
+        this._speak([strike, typed === b.loud ? this._vg("wrongloud", D.wrongLoud) : this._from(this._maker(), "wrong", D.wrong)].concat(b.ask), `${you} ${b.help}`);
     },
 
     /* ---------------- results ---------------- */
@@ -521,7 +571,9 @@ KC.mission.terra = {
         return 100 * Math.min(this.asked, this.firstTry + (this.triviaRight === true ? 1 : 0)) / this.asked;
     },
 
-    _finish: function(before, failed) {
+    // before: the last reaction (items); note: what the screen reader adds to it.
+    _finish: function(before, note, failed) {
+        this._hush();
         this._clearTimers();
         this._clearLine();
         if (KC.input && KC.input.forgetTyped) KC.input.forgetTyped("Mission report");
@@ -542,11 +594,11 @@ KC.mission.terra = {
         const pay = KC.economy.pay(Object.assign(this._info(), { result: failed ? "failed" : won ? "cleared" : "finished", firstClear: firstClear }));
 
         const score = `${this.firstTry} of ${this.quizTotal} right on the first try`;
-        let close;
-        if (failed) close = "";
-        else if (alarms) close = `TerraByte: Could be worse. You could be ${this._any(D.worse)}.`;
-        else close = `TerraByte: ${this._any(won ? D.end : D.endLow)}`;
-        const clue = firstEver ? D.clue.map(l => `${l[0]}: ${l[1]}`) : [];
+        let close = [];
+        if (failed) close = [];
+        else if (alarms) { const w = this._any(D.worse); close = [this._tb(`fa_worse_${D.worse.indexOf(w) + 1}`, `Could be worse. You could be ${w}.`)]; }
+        else close = [won ? this._from(this._maker(), "end", D.end) : this._from(this._maker(), "endlow", D.endLow)];
+        const clue = !firstEver ? [] : alarms ? [this._tb("fa_clue", D.clue[0][1]), this._vg("clue", D.clue[1][1])] : [this._tb("tb_clue", D.clue[0][1])];
 
         this.resultLines = [
             `${D.name}, Level ${L.n}: ${failed ? "TerraByte overheated" : "finished"}`,
@@ -556,10 +608,10 @@ KC.mission.terra = {
         if (this.triviaRight !== null) this.resultLines.push(this.triviaRight ? (this.firstTry < this.asked ? "Trivia: right, and it made up for one miss" : "Trivia: right") : "Trivia: not this time, and it cost nothing");
         this.missedNotes.forEach(n => this.resultLines.push(`To remember: ${n}`));
         this.resultLines.push(pay.line);
-        this.resultLines = this.resultLines.concat(close ? [close] : [], clue, [KC.RESULTS_EXIT_LINE]);
+        this.resultLines = this.resultLines.concat(close.concat(clue).map(x => `${x.who}: ${x.text}`), [KC.RESULTS_EXIT_LINE]);
         this.resultIndex = 0;
         this._renderResults();
-        this._say([before, close, clue.join(" "), `${D.name}, Level ${L.n}. ${score}.`, pay.line,
+        this._speak(before.concat(close, clue), [note, `${D.name}, Level ${L.n}. ${score}.`, pay.line,
             `Press Enter to go back to the ${D.name.replace(/^The /, "")} setup screen, Escape to return to the Hub, or Down Arrow to review the report.`].filter(Boolean).join(" "));
     },
 
@@ -580,6 +632,7 @@ KC.mission.terra = {
     },
     _review: function(dir) {
         const n = this.resultLines.length;
+        this._hush();
         this.resultIndex = Math.max(0, Math.min(n - 1, this.resultIndex + dir));
         this._renderResults();
         this._say(`${this.resultLines[this.resultIndex].replace(/\.$/, "")}, ${this.resultIndex + 1} of ${n}`);
@@ -588,6 +641,7 @@ KC.mission.terra = {
     /* ---------------- leaving ---------------- */
 
     stop: function() {
+        this._hush();
         this._clearTimers();
         this.isActive = false;
         this.state = "IDLE";
@@ -621,15 +675,70 @@ KC.mission.terra = {
     },
     _clearTimers: function() { this.timers.forEach(clearTimeout); this.timers = []; },
 
-    // Says it, and starts the quiet-player clock from about when it ends.
-    _speak: function(text) {
+    GAP_MS: 120,              // between two sentences of one speaker
+    TURN_MS: 350,             // when the speaker changes
+    talking: false,           // clips are playing, or waiting between two of them
+    _tok: 0,
+
+    _src: function(item) { return `audio/mg_terra/${item.id}.mp3`; },
+    // This step's clips and the next one's, fetched early so the sentences join up.
+    _loaded: {},
+    _load: function() {
+        [this.beat, this.beats[this.index + 1]].filter(Boolean).forEach(b => (b.say || []).concat(b.ask || []).forEach(x => {
+            const src = this._src(x);
+            if (this._loaded[src]) return;
+            this._loaded[src] = true;
+            fetch(src).then(r => r.blob()).catch(() => { this._loaded[src] = false; });      // into the browser's cache
+        }));
+    },
+    _hush: function() {
+        this._tok += 1;
+        if (!this.talking) return;
+        this.talking = false;
+        if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
+    },
+
+    // The items' clips, then the screen reader's part; then the quiet-player clock.
+    // A clip that cannot play hands everything that is left to the screen reader.
+    _speak: function(items, tail) {
+        this._hush();
         this._clearTimers();
-        this._say(text);
-        this._idle(1200 + text.length * this.READ_MS);
+        const tok = this._tok;
+        const end = (text) => {
+            this.talking = false;
+            if (text) this._say(text);
+            this._idle(1200 + text.length * this.READ_MS);
+        };
+        const play = (i) => {
+            if (tok !== this._tok || !this.isActive) return;
+            if (KC.state.status === "PAUSED") { setTimeout(() => play(i), 200); return; }
+            if (i >= items.length) { end(tail || ""); return; }
+            const a = new Audio(this._src(items[i]));
+            KC.audio.stopActiveAudio();
+            KC.audio.activeAudio = a;                        // so a pause and Escape treat it like any voice line
+            let over = false;
+            a.onended = () => {
+                if (over || tok !== this._tok) return;
+                over = true;
+                if (KC.audio.activeAudio === a) KC.audio.activeAudio = null;
+                const next = items[i + 1];
+                setTimeout(() => play(i + 1), !next ? this.GAP_MS : next.who === items[i].who ? this.GAP_MS : this.TURN_MS);
+            };
+            const fail = () => {
+                if (over || tok !== this._tok || KC.state.status === "PAUSED") return;
+                over = true;
+                KC.audio.activeAudio = null;
+                end([this._text(items.slice(i)), tail].filter(Boolean).join(" "));
+            };
+            a.onerror = fail;
+            a.play().catch(fail);
+        };
+        this.talking = items.length > 0;
+        play(0);
     },
     _idle: function(reading) {
         this._later(reading + this.IDLE_MS, () => {
-            if (this.buffer) this._speak(`You have typed ${this.buffer}. Press Enter to send it, or Backspace to change it.`);
+            if (this.buffer) this._speak([], `You have typed ${this.buffer}. Press Enter to send it, or Backspace to change it.`);
             else this._repeat();
         });
     },
@@ -638,7 +747,7 @@ KC.mission.terra = {
     _render: function() {
         const b = this.beat, D = this.data;
         const head = `${D.name.toUpperCase()} — LEVEL ${this.level.n}`;
-        const body = [b.lines, this._numbering(), b.kind === "teach" || b.kind === "hear" ? "" : b.ask].filter(Boolean).join(" ")
+        const body = [this._numbering(), this._text((b.say || []).concat(b.kind === "teach" ? [] : b.ask || [])), b.help].filter(Boolean).join(" ")
             .replace(/ (TerraByte|V-Ger): /g, "\n\n$1: ");
         const strikes = this.game === "alarms" ? `   STRIKES ${this.strikes}/${D.strikes}` : "";
         const box = b.kind === "hear" ? `[Enter: go on | Space: hear it again]${strikes}`
@@ -694,8 +803,11 @@ Object.assign(KC.hub, {
             : `${this.terraRowText(row, true)}, row ${this.tbIndex + 1} of ${n}.${row === "level" ? ` ${help}` : ""}`;
         const lead = isEntering ? `${D.name} setup. Up and Down choose a row, Left and Right change it, Enter starts. Press X to hear the mission instructions. ` : "";
         if (KC.audio && KC.audio.clearIntroCallback) KC.audio.clearIntroCallback();
-        const intro = isEntering && !skipIntro && !KC.setupHelp.isDisabled(D.id) ? `${D.intro} ` : "";
-        KC.mission.terra._say(`${intro}${lead}${line}`);
+        if (isEntering && !skipIntro && !KC.setupHelp.isDisabled(D.id) && KC.audio && KC.audio.playIntro) {
+            KC.audio.playIntro(D.introSrc, (prefix) => KC.mission.terra._say(`${prefix ? prefix + " " : ""}${lead}${line}`));     // v3.211.0: Amelia
+            return;
+        }
+        KC.mission.terra._say(`${lead}${line}`);
     },
 
     moveTerraSetup: function(dir) { this.tbIndex += dir; this.renderTerraSetup(); },
