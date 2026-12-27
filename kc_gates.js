@@ -198,7 +198,7 @@ KC.gates = {
             return "Best pay on this deck: long runs, with clean typing.";
         }
         const names = { 1: ["Acoustic Analysis"], 2: ["Launch Codes", "Engine Tuning"], 3: ["Shift Change"], 4: ["Interception"] }[d] || [];
-        return `Best pay on this deck: ${KC.call.list(names)}. Each run pays ${T.special.finish} to ${T.special.finish + acc}, and the first win on each ${d === 2 ? "key set or level" : "level"} pays ${T.special.firstWin} extra.`;
+        return `Best pay on this deck: ${KC.call.list(names)}. Each run pays ${d === 1 ? `${T.words.finish} to ${T.words.finish + T.words.most}` : `${T.special.finish} to ${T.special.finish + acc}`}, and the first win on each ${d === 2 ? "key set or level" : "level"} pays ${T.special.firstWin} extra.`;
     },
 
     unlockLines: function(d) {

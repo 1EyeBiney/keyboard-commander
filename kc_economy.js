@@ -1,4 +1,4 @@
-/* kc_economy.js - v3.196.0
+/* kc_economy.js - v3.204.0
  * Data Blocks, store vouchers, one payout rule, and the shared session log
  * (Brian, 2026-12-16; docs/story/progression_and_currency_plan.md).
  *
@@ -16,6 +16,8 @@
  * info: { id, name, level, keySet, keys, errors, accuracy, wpm, durationMs,
  *         result: "finished" | "cleared" | "passed" | "partial" | "failed" | "left",
  *         firstClear, missed: { key: count }, noPay, typed, won, length }
+ * wordShare: 0 to 1, Acoustic Analysis only: how well the words were found. It
+ * replaces the accuracy bonus and the half-right minimum (TABLE.words).
  * won: false for a race that was lost (no speed pay). length: 0 Short, 1 Medium,
  * 2 Long, when the setup screen's Length row does not say it (Launch Codes).
  * "left" is a run the player escaped from (kc_abandon.js). accuracy or wpm
@@ -38,6 +40,10 @@ KC.economy = {
         ROUND: 5,
         standard: { finish: 10, firstWin: 50 },          // firstWin: Garbage Deck keys only
         special:  { finish: 20, firstWin: 50 },
+        // Acoustic Analysis (Brian, 2026-12-26): finishing always pays, and all
+        // the words together pay up to `most`. credit: the share for a word right
+        // on the first try, the second, after Snippy's hint, after being told.
+        words:    { finish: 10, most: 25, credit: [1, 0.6, 0.2, 0] },
         talk:     { first: 20 },                         // a replay pays nothing
         boss:     { finish: 25, firstWin: 50 },          // in store vouchers; harder options add their own 10 each
         accuracy: [[100, 15], [95, 10], [90, 5]],
@@ -106,6 +112,7 @@ KC.economy = {
         if (this.BOSS_IDS.includes(id)) return `${T.boss.finish} or more store vouchers, and ${T.boss.firstWin} extra for the first win`;
         const extra = `, and ${T.special.firstWin} extra for each first win`;
         if (id !== "D00-MISSION-LAUNCH" && KC.gates.runIsOld({ id })) return `5 to 10 Data Blocks${extra}`;
+        if (id === "D01-MISSION-ACOUSTIC") return `${T.words.finish} to ${T.words.finish + T.words.most + T.personalBest} Data Blocks${extra}`;
         return `${T.special.finish} to ${T.special.finish + acc + T.personalBest} Data Blocks${extra}`;
     },
 
@@ -119,12 +126,15 @@ KC.economy = {
             if (!info.firstClear) return { blocks: 0, parts, best: false, why: "A talk pays the first time only." };
             return { blocks: T.talk.first, parts: [`${T.talk.first} for your first talk`], best: false };
         }
-        if (kind !== "boss" && (!(Math.max(keys, info.typed || 0) > 0) || !(acc >= T.minAccuracy))) {
+        const words = typeof info.wordShare === "number";
+        if (kind !== "boss" && !words && (!(Math.max(keys, info.typed || 0) > 0) || !(acc >= T.minAccuracy))) {
             return { blocks: 0, parts, best: false, why: "Get at least half of the keys right to earn them." };
         }
-        let run = T[kind].finish;
+        let run = words ? T.words.finish : T[kind].finish;
         parts.push(`${run} for ${info.result === "partial" ? "the run" : "finishing"}`);
-        const ab = this.accuracyBonus(acc);
+        const wordPay = words ? Math.round(T.words.most * info.wordShare) : 0;
+        if (wordPay) { run += wordPay; parts.push(`${wordPay} for the words you found`); }
+        const ab = words ? 0 : this.accuracyBonus(acc);
         if (ab) { run += ab; parts.push(`${ab} for ${acc} percent accuracy`); }
         const step = kind === "standard" ? this._speedStep(info, keys) : 0;
         if (step) { run += T.speed[step - 1]; parts.push(`${T.speed[step - 1]} for speed`); }
@@ -135,7 +145,7 @@ KC.economy = {
         if (T.length[len] !== 1) { run *= T.length[len]; parts.push(len === 0 ? "half pay for a short run" : "half as much again for a long run"); }
         if (best) { run += T.personalBest; parts.push(`${T.personalBest} for a new personal best`); }
         if (partial) { run *= T.partial; parts.push("half of that for a partly complete run"); }
-        run = this._up(run);
+        if (!words) run = this._up(run);                       // a word mission pays the exact amount, so every word counts
         if (kind !== "boss" && KC.gates.runIsOld(info)) {
             run = Math.max(T.oldDeckMin, Math.round(run * T.oldDeck / T.ROUND) * T.ROUND);
             parts.push("a quarter of that, because it is from a finished deck");

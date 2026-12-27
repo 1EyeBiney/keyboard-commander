@@ -172,10 +172,6 @@ KC.handlers.acoustic = {
             return;
         }
 
-        // v3.86.0 (Brian): Shift Tab or Up Arrow replay the message, like
-        // Space. Slash spells what you have typed so far (once the word has
-        // been given on the 3rd miss, it spells that word). Plain Tab does
-        // nothing here: spelling the missing word would give it away.
         // v3.203.0 (Brian): Space after a typed word checks it, like Enter. It
         // used to replay and keep the letters, so a tester who ended each word
         // with Space never had one checked, and his tries ran together.
@@ -184,6 +180,10 @@ KC.handlers.acoustic = {
             m._submit();
             return;
         }
+        // v3.86.0 (Brian): Shift Tab or Up Arrow replay the message, like
+        // Space. Slash spells what you have typed so far (once the word has
+        // been given on the 3rd miss, it spells that word). Plain Tab does
+        // nothing here: spelling the missing word would give it away.
         if (e.key === " " || e.key === "ArrowUp" || (e.key === "Tab" && e.shiftKey)) {
             e.preventDefault();
             m._replayMessage();
@@ -238,6 +238,7 @@ KC.mission.acoustic = {
     lastHint:      null,       // last Snippy hint line (no repeats in a row)
     level:         1,
     firstTry:      0,          // gaps right on the first try
+    solved:        [0, 0, 0, 0],   // words right on the first try, the second, after Snippy's hint, after being told
     totalGaps:     0,
     totalMisses:   0,
 
@@ -272,6 +273,7 @@ KC.mission.acoustic = {
         this.gapMisses   = 0;
         this.revealed    = false;
         this.firstTry    = 0;
+        this.solved      = [0, 0, 0, 0];
         this.totalGaps   = 0;
         this.totalMisses = 0;
         this.keys        = 0;                // v3.155.0: for the session log
@@ -481,6 +483,7 @@ KC.mission.acoustic = {
         if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
         if (KC.audio && KC.audio.playSound) KC.audio.playSound('success');
         this.totalGaps += 1;
+        this.solved[Math.min(this.gapMisses, 3)] += 1;
         if (this.gapMisses === 0 && !this.revealed) this.firstTry += 1;
 
         // More gaps in this message (Level 4): move to the next one.
@@ -609,14 +612,16 @@ KC.mission.acoustic = {
             `Level ${this.level}`,
             `Messages restored: ${msgs}`,
             `First try: ${first} of ${gaps}`,
+            ...["Second try", "After Snippy's hint", "After being told the word"]
+                .map((t, i) => [t, this.solved[i + 1]]).filter(x => x[1] > 0).map(x => `${x[0]}: ${x[1]} of ${gaps}`),
             `Misses: ${this.totalMisses}`,
-            `Earned ${blocks} Data Blocks`
+            this.payLine || `Earned ${blocks} Data Blocks`
         ];
         this.resultLines.push(KC.RESULTS_EXIT_LINE);   // v3.94.0: the last review line is the exit instruction
         this.resultIndex = 0;
         this._renderResults();
         if (KC.core && KC.core.announce) {
-            this._say(`All messages delivered. You restored ${msgTxt}, with ${firstTxt}. You earned ${blocks} Data Blocks. Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`);
+            this._say(`All messages delivered. You restored ${msgTxt}, with ${firstTxt}. ${this.payLine} Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`);
         }
     },
 
@@ -636,13 +641,18 @@ KC.mission.acoustic = {
     },
 
     // v3.120.0: one payout rule (KC.economy). Accuracy is words right first try.
+    // v3.204.0 (Brian): finishing always pays. Every word adds a share, by how
+    // many tries it took (KC.economy.TABLE.words).
     _payReward: function() {
         const acc = this.totalGaps ? (100 * this.firstTry / this.totalGaps) : 0;
+        const credit = KC.economy.TABLE.words.credit;
+        const share = this.totalGaps ? this.solved.reduce((n, c, i) => n + c * credit[i], 0) / this.totalGaps : 0;
         const pay = KC.economy.pay({
+            wordShare: share,
             id: this.id, name: "Acoustic Analysis", level: this.level,
             accuracy: acc, keys: 0, typed: this.keys, durationMs: Date.now() - this.startTime, result: "finished",
             // v3.169.0: a level is won the first time half its words are right first try.
-            firstClear: !((((KC.state.profile.mission_records || {})[this.id] || {}).best_first_try || {})[`level_${this.level}`] >= KC.economy.TABLE.minAccuracy)
+            firstClear: acc >= KC.economy.TABLE.minAccuracy && !((((KC.state.profile.mission_records || {})[this.id] || {}).best_first_try || {})[`level_${this.level}`] >= KC.economy.TABLE.minAccuracy)
         });
         this.payLine = pay.line;
         return pay.blocks;

@@ -144,6 +144,8 @@ Every payment is rounded up to a multiple of 5, so totals stay easy to say and r
 | New personal best | 5 |
 | First win on each level (for Launch Codes, on each key set) | 50 |
 
+**Acoustic Analysis (changed 2026-12-26, v3.204.0)** has its own rule in place of the first two rows. Finishing always pays 10. The words share 25 more: a full share for the first try, 60 percent for the second, 20 percent after Snippy's hint, nothing after being told. The amount is not rounded to 5. It used to pay nothing under half right on the first try.
+
 **Talks and bosses**
 
 | Part | Data Blocks |

@@ -142,6 +142,7 @@ KC.setupHelp = {
             "Wrong. You hear a knock, your screen reader says what you typed, and the message plays again. After 2 misses, Snippy plays just the missing word. After 3, the word is told and spelled, and you type it to move on.",
             "If you go quiet, the message plays again after 10 seconds, then every 15 seconds. If you have typed a word and not checked it, you are told that instead.",
             "Levels. Levels 1 and 2 use home row and top row keys, with short words and then longer ones. Level 3 uses any letters, in longer messages. Level 4 has two missing words, filled one at a time.",
+            "Data Blocks. Finishing always pays 10. The words add up to 25 more. A word on the first try pays the most, the second try pays a little less, and a word after Snippy's hint still pays something. Getting half of the words on the first try wins the level, and the first win pays 50 extra.",
             "Escape goes back to the setup screen. The run is saved as unfinished and earns no Data Blocks."
         ],
         comms: [
