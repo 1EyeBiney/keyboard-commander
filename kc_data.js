@@ -1843,9 +1843,12 @@ const GAME_DATA = {
       }
   ],
   
+  // v3.212.0 (Brian): three tabs, one for each part of the game. "empty" is what
+  // the tab says until the player has opened something in it.
   arcade: [
     {
-        name: "Combat Training",
+        name: "Part 1, Keyboarding",
+        empty: "Nothing here yet. Special missions and bosses appear here once you open them.",
         // deck: the row appears once that deck is reached (KC.gates.arcade). Bridge
         // stations, the Safari exam and the capture test have their own rules there.
         items: [
@@ -1878,6 +1881,12 @@ const GAME_DATA = {
             { name: "The Armada's Advance Guard", type: "advance_mission", target_id: "D04-ADVANCE", deck: 4, desc: "The Chrome Armada's first ships are selling smart upgrades that switch the crew off. Talk to Snippy, then fight in three stages: type each symbol as it is called, finish Commander Keyboard's words with a symbol, and load the laminated cannon with short orders. Win the Bridge Pass.", obj: "Type the symbols and orders as they are called. Right keys bring the upgrades down; at 100 percent only that stage restarts." },
             // v3.158.0: Bridge Deck boss.
             { name: "The Final Exam", type: "final_mission", target_id: "D05-FINAL", deck: 5, desc: "The whole Chrome Armada is here, and its final suggestion is to switch off the crew. Take the Captain's Chair and fight in six stages: System Override, a race against the autopilot, Data Dump, reboot codes, Interception, and nine sentences to answer the Armada. Win the title Keyboard Commander.", obj: "Type the keys, names, codes and lines as they are called. Right keys bring the shutdown down; at 100 percent you go back only to the stage or sentence you were on." },
+        ]
+    },
+    {
+        name: "Part 2, Shortcuts",
+        empty: "Nothing here yet. Beat The Final Exam to open the Bridge stations.",
+        items: [
             // v3.101.0: Bridge Deck shortcut mission, in the arcade for testing.
             { name: "Bridge station: Text Editing and Navigation", type: "safari_station", station: "edit", target_id: "D05-ST-EDIT", desc: "Lieutenant Junie's station. Moving, selecting and editing text, the keys that work the same in an edit box, Notepad and Word.", obj: "Field Guide, Call signs, Captain's Orders and Full watch." },
             { name: "Bridge station: Office", type: "safari_station", station: "office", target_id: "D05-ST-OFFICE", desc: "Word, Excel and a little PowerPoint, or Google Docs, Sheets and Slides. Choose Microsoft or Google on the Platform row.", obj: "Field Guide, Call signs and the Cargo manifest room." },
@@ -1888,6 +1897,11 @@ const GAME_DATA = {
             { name: "Shortcut Safari: the exam", type: "safari_exam", target_id: "D05-SAFARI-EXAM", desc: "The Earth Archive is corrupted and Commander Keyboard is trapped inside. Every shortcut from every Bridge station, in one exam. Pass with 85 percent to save him.", obj: "Part 1 calls from every station, Part 2 a Captain's order, Part 3 a job in each practice room, Part 4 the sign on the Captain's Chair." },
             { name: "Shortcut Capture Test", type: "shortcut_test", target_id: "DEV-SHORTCUT-TEST", desc: "A test for planning Shortcut Safari, the Bridge Deck mission. It asks for one shortcut at a time and records whether the game received it.", obj: "Press each shortcut asked for. Slash skips one that did nothing. Equals repeats. Escape reads the report." }
         ]
+    },
+    {
+        name: "Part 3, Neuroplasticity Away Missions",
+        empty: "Nothing here yet. These open later in the story, after Part 2.",
+        items: []                                             // filled by kc_away_data.js
     }
   ],
   lore: []

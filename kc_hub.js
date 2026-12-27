@@ -439,7 +439,7 @@ KC.hub = {
         { label: "Deck status", type: "deck_status", desc: "What is done and what is left before this deck's boss, and what it costs to open it." },
         { label: "Call Commander Keyboard", type: "call_ck", desc: "A crackly call to Commander Keyboard. He grumbles, and tells you what you still need on this deck." },
         { label: "Elevator", type: "elevator", desc: "Ride to another deck. Beating a deck's boss opens the next deck up." },
-        { label: "Arcade", type: "arcade", desc: "Every special mission and boss you have opened so far, in one place. It fills up as you climb the ship." },
+        { label: "Arcade", type: "arcade", desc: "Every special mission and boss you have opened so far, in three tabs, one for each part of the game. It fills up as you climb the ship." },
         { label: "Archive", type: "archive", desc: "Meet the crew in the Crew files, replay story scenes and briefings, and review your recent missions and keyboard zones." },
         { label: "Store", type: "store", desc: "" },          // v3.182.0: named and counted by KC.store.row
         { label: "Data Cache", type: "cache", desc: "Your Data Blocks and store vouchers, your collection, the prizes you won from bosses, and your titles." },
@@ -881,19 +881,24 @@ KC.hub = {
     enterArcade: function() {
         KC.state.status = "ARCADE";
         if(KC.input && KC.input.flush) KC.input.flush();
+        KC.state.arcade.tab = 0;                              // v3.212.0: always Part 1 first, like the Archive
         KC.state.arcade.index = 0;
-        this.renderArcade(true);
+        this.renderArcade(true, true);
     },
 
-    renderArcade: function(isCategoryChange = false) {
+    renderArcade: function(isCategoryChange = false, isEntering = false) {
         const depts = KC.gates.arcade();
         if (KC.state.arcade.tab >= depts.length) KC.state.arcade.tab = 0;
         if (KC.state.arcade.tab < 0) KC.state.arcade.tab = depts.length - 1;
         
         const currentDept = depts[KC.state.arcade.tab];
-        if (!currentDept.items.length) {                      // v3.171.0: a new player has opened nothing yet
-            const text = "The Arcade is empty for now. Special missions and bosses appear here once you open them. Press Escape to go back to the deck hub.";
-            KC.els.displayText.textContent = `ARCADE\n\n${text}`;
+        // v3.212.0 (Brian): three tabs, one for each part of the game.
+        const title = `ARCADE: ${currentDept.name.toUpperCase()} [TAB ${KC.state.arcade.tab+1} OF ${depts.length}]\n\n`;
+        const lead = isCategoryChange ? `${isEntering ? "Arcade. " : ""}${currentDept.name}, tab ${KC.state.arcade.tab+1} of ${depts.length}. ${isEntering ? "Left and Right change tabs, Up and Down choose a mission. " : ""}` : "";
+        if (!currentDept.items.length) {                      // v3.171.0: nothing opened in this tab yet
+            KC.state.arcade.index = 0;
+            const text = `${lead}${currentDept.empty}`;
+            KC.els.displayText.textContent = `${title}${currentDept.empty}\n\n[Left/Right: tabs | Esc: back to the deck hub]`;
             this.showHubImage(null, { label: "Arcade" });
             KC.core.announce(text);
             return;
@@ -901,7 +906,7 @@ KC.hub = {
         if (KC.state.arcade.index >= currentDept.items.length) KC.state.arcade.index = 0;
         if (KC.state.arcade.index < 0) KC.state.arcade.index = currentDept.items.length - 1;
         
-        let content = `ARCADE: ${currentDept.name.toUpperCase()} [${KC.state.arcade.tab+1}/${depts.length}]\n\n`;
+        let content = title;
         let activeItem = null;
 
         currentDept.items.forEach((item, i) => {
@@ -910,12 +915,12 @@ KC.hub = {
             if (i === KC.state.arcade.index) activeItem = item;
         });
         
-        content += `\n[INFO]: ${activeItem.desc}\nOBJ: ${activeItem.obj}`;
+        content += `\n[INFO]: ${activeItem.desc}\nOBJ: ${activeItem.obj}\n\n[Left/Right: tabs | Up/Down: choose | Enter: open | Esc: back to the deck hub]`;
         KC.els.displayText.textContent = content;
         this.showHubImage(null, activeItem);   // v3.142.0
 
-        let audioPrompt = "";
-        if (isCategoryChange) audioPrompt += `Category: ${currentDept.name}. ${currentDept.items.length < 3 ? "More missions arrive here as you climb the ship. " : ""}`;
+        let audioPrompt = lead;
+        if (isCategoryChange && currentDept.items.length < 3) audioPrompt += "More missions arrive here as you climb the ship. ";
         audioPrompt += `${activeItem.name}. Reward ${KC.economy.estimate(activeItem.target_id)}. ${KC.state.arcade.index + 1} of ${currentDept.items.length}.`;
         KC.core.announce(audioPrompt);
     },

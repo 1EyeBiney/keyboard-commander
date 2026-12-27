@@ -581,7 +581,9 @@ KC.input = {
                 const step = this.tabStep(KC.state.arcade.tab, depts.length, e.key === "ArrowRight" ? 1 : -1);
                 if (step === "exit") { this.flush(); KC.hub.enterHub(); return; }
                 if (step === "edge") { KC.audio.playSound('error'); KC.core.announce("Last tab. Left Arrow goes back."); return; }
-                KC.audio.playSound('click'); KC.state.arcade.tab = step; KC.state.arcade.index=0; KC.hub.renderArcade(true);
+                KC.state.arcade.tab = step; KC.state.arcade.index = 0;
+                KC.audio.playTabSound(step, e.key === "ArrowRight" ? 1 : -1);   // v3.212.0
+                KC.hub.renderArcade(true);
             }
             else if (e.key === "ArrowDown") { KC.audio.playSound('click'); KC.state.arcade.index++; KC.hub.renderArcade(false); }
             else if (e.key === "ArrowUp") { KC.audio.playSound('click'); KC.state.arcade.index--; KC.hub.renderArcade(false); }

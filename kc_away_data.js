@@ -352,12 +352,11 @@ GAME_DATA.part2_scenes.warp_jump.steps[2].name = "Arriving";
 GAME_DATA.part2_scenes.warp_jump.steps[2].lines = [["Amelia", "Nearly there, Commander! Snippy is picking up more of them already. When you want to go and get them, choose Away Missions, on the Bridge Deck menu."]];
 KC.part2._build();
 
-/* ---------------- the Arcade rows, before the capture test ---------------- */
+/* ---------------- the Arcade rows, in the Part 3 tab (v3.212.0) ---------------- */
 (function() {
-    const items = GAME_DATA.arcade[0].items, at = items.findIndex(i => i.type === "shortcut_test");
     const rows = Object.keys(GAME_DATA.away.games).map(g => {
         const d = GAME_DATA.away.games[g];
         return { name: d.name, type: "away_mission", game: g, target_id: d.id, desc: `Away Mission. ${d.about}`, obj: d.extra ? d.about : `Rescue ${d.who}.` };
     });
-    items.splice(at < 0 ? items.length : at, 0, ...rows);
+    GAME_DATA.arcade[2].items.push(...rows);
 })();
