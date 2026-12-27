@@ -196,6 +196,11 @@ KC.abandon.missions = {
                 accuracy: KC.abandon._pct(T.perfect + T.good + T.ok, T.notes), durationMs: KC.abandon._since(m.startTime) };
         }
     },
+    // v3.208.0: The Compost Run and False Alarms.
+    terra: {
+        skip: (m) => m.keys === 0,                             // nothing typed yet
+        info: (m) => m._info()
+    },
     typetest: {
         info: (m) => {
             const s = m.stats(), missed = {};

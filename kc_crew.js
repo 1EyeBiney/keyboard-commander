@@ -116,10 +116,12 @@ KC.crew = {
               "She has a round, freckled face, dark wavy hair with silver at the temples, and black cat-eye glasses. She is usually wearing her gardening gloves, or looking for them."
           ],
           quote: "\"That's not fertilizer? That's ammonia? Well, that explains the smell.\"" },
-        { id: "terrabyte", name: "TerraByte", met: 0, image: "art/crew/08_terrabyte.jpg",
+        // unrecorded: Hope's old clip says he is not on this keyboard (v3.208.0), so the
+        // screen reader reads that part until it is recorded again.
+        { id: "terrabyte", name: "TerraByte", met: 0, image: "art/crew/08_terrabyte.jpg", unrecorded: [1],
           line: "TerraByte, plant guardian. Small robot, loud warnings, magnificent hair.",
           bio: [
-              "You won't meet him on this keyboard, but you can hear him in The Chatbot Chronicles, screeching to a halt in the garden. He is Doctor Barb's little robot, and he spends his days saving her plants from her. The name is Terra, as in Earth.",
+              "Find him in The Compost Run on the Garbage Deck, and in False Alarms on the Engineering Deck. In The Chatbot Chronicles, you can hear him screeching to a halt in the garden. He is Doctor Barb's little robot, and he spends his days saving her plants from her. The name is Terra, as in Earth.",
               "He started out measuring pollen in a retirement dome on Venus, and escaped by way of Doctor Barb's phone. Jerry built him a body.",
               "He is a boxy, knee-high robot on chunky wheels, with a winking screen for a face, two antennae and a swept-up chrome pompadour."
           ],
@@ -180,6 +182,14 @@ KC.crew = {
     play: function(queue, after, fallback) {
         this.stop();
         if (!queue.length) { this._heardAll(); if (after) KC.core.announce(after); return; }
+        if (queue[0].say) {                                    // v3.208.0: a part with no recording yet
+            if (this.reading) this.reading.at = queue[0].part;
+            const text = queue[0].say, rest = queue.slice(1);
+            KC.core.announce(text);
+            this._gap = setTimeout(() => this.play(rest, after, fallback), 1200 + text.length * 60);
+            this._watch = setInterval(() => { if (KC.state.status !== "ARCHIVE") this.stop(); }, 200);
+            return;
+        }
         const a = new Audio(queue[0].src);
         this.audio = a;
         if (this.reading && queue[0].part != null) this.reading.at = queue[0].part;
@@ -224,7 +234,8 @@ KC.crew = {
         // The list has just said the first line, so the whole bio starts after it.
         const from = r.part < 0 ? 1 : r.part, to = r.part < 0 ? r.parts.length - 1 : r.part;
         const queue = [];
-        for (let i = from; i <= to; i++) this.clips(r.c, i).forEach((src, n) => queue.push({ src: src, part: i, gap: i === r.parts.length - 1 && n === 0 ? this.GAP : 0 }));
+        for (let i = from; i <= to; i++) if ((r.c.unrecorded || []).indexOf(i) >= 0) queue.push({ say: r.parts[i], part: i, gap: 0 });
+        else this.clips(r.c, i).forEach((src, n) => queue.push({ src: src, part: i, gap: i === r.parts.length - 1 && n === 0 ? this.GAP : 0 }));
         const text = r.parts.slice(from, to + 1).join(" ");
         this.play(queue, entering ? keys : "", entering ? `${text} ${keys}` : text);
     },

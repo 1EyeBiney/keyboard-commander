@@ -53,6 +53,9 @@ KC.fanfare = {
         "D02-ENGINE":    { file: "fan_engine",    name: "Engine Tuning" },
         "D03-SHIFT":     { file: "fan_shift",     name: "Shift Change" },
         "D04-INTERCEPT": { file: "fan_intercept", name: "Interception" },
+        // v3.208.0: the crew talk fanfare, until TerraByte has his own.
+        "D00-COMPOST":   { file: "fan_comms",     name: "The Compost Run" },
+        "D02-ALARMS":    { file: "fan_comms",     name: "False Alarms" },
         "D00-TYPETEST":  { file: "fan_typetest",  name: "Typing Certification" }
     },
 

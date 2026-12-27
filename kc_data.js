@@ -107,6 +107,7 @@ const GAME_DATA = {
         { label: "Keyboard Commander", type: "mission", target_id: "D00-MISSION-RACE", params: { regionMode: 0 }, desc: "Race against your rival, Commander Keyboard, by typing words as fast as you can to win. Starts on the home row and the vowels." },
         { label: "Data Dump", type: "mission", target_id: "ARC-STREAM-01", params: { regionMode: 0 }, desc: "Survival mode: Type a continuous stream of characters before the system overflows. Starts on the home row." },
         { label: "The Earth Archive", type: "archive_mission", desc: "For brand new typists still learning where the keys are. Snippy plays sounds from old Earth; you spell the word. Zero time pressure. It pays no Data Blocks." },
+        { label: "The Compost Run", type: "terra_mission", game: "compost", desc: "TerraByte's memory mission. Every plant in Doctor Barb's garden is called Pearl. Remember what each one wants, then type it. Home row only, and no timer." },
         { label: "The Incinerator, deck boss", type: "incinerator_mission", desc: "The garbage chute jammed and the incinerator is overheating. Talk to Snippy, then vent the heat to win the Access Card for the Service Elevator." },
         { label: "Echo Chamber", type: "echoc", desc: "Safe zone: Practice your keyboard layout and explore menus without being scored." }
       ]
@@ -133,6 +134,7 @@ const GAME_DATA = {
         { label: "Data Dump", type: "mission", target_id: "ARC-STREAM-01", params: { regionMode: 4 }, desc: "Survival mode: Type a continuous stream of characters before the system overflows. Starts on the number row." },
         { label: "Launch Codes", type: "mission", target_id: "D00-MISSION-LAUNCH", desc: "Decrypt and type audio-dictated launch codes to defend against the Glitch Swarm." },
         { label: "Engine Tuning", type: "engine_mission", desc: "The virus knocked the engine's timing out. Hear Snippy's firing pattern, then play it back on the beat until the engine hums in tune." },
+        { label: "False Alarms", type: "terra_mission", game: "alarms", desc: "TerraByte's memory mission. He shouts about every little thing, and V-Ger tells you what really happened. Remember the numbers and the causes, and keep the ship's log." },
         { label: "The Core, deck boss", type: "core_mission", desc: "The virus changed the Core's lock codes and a Glitch Swarm is jamming them. Talk to V-Ger, then steady the Core to win Core Stability for the lift to Medbay." }
       ]
     },
@@ -1855,6 +1857,9 @@ const GAME_DATA = {
             { name: "Acoustic Analysis", type: "acoustic_mission", target_id: "D01-MISSION-ACOUSTIC", deck: 1, desc: "The virus has chewed holes in the crew's voice messages. Type the word lost under the static so Snippy can deliver it.", obj: "Listen to each message, type the missing word, and press Enter." },
             // v3.63.0: Crew Quarters Deck talking task and Deiter boss, in the arcade for testing.
             { name: "Crew Comms", type: "comms_mission", target_id: "D01-COMMS", deck: 1, desc: "The crew have no hands, so you type their side of the talk. Learn what Lieutenant Deiter respects from Junie and Jerry, then win the Security Badge.", obj: "Listen, type the word for your reply, and press Enter. Space repeats the question." },
+            // v3.208.0: TerraByte's two memory missions.
+            { name: "The Compost Run", type: "terra_mission", game: "compost", target_id: "D00-COMPOST", deck: 0, desc: "TerraByte's memory mission. Every plant in Doctor Barb's garden is called Pearl. Remember what each one wants, then type it. Home row only, and no timer.", obj: "Remember each plant, type the answer, and press Enter." },
+            { name: "False Alarms", type: "terra_mission", game: "alarms", target_id: "D02-ALARMS", deck: 2, desc: "TerraByte's memory mission. He shouts about every little thing, and V-Ger tells you what really happened. Remember the numbers and the causes, and keep the ship's log.", obj: "Log what was true. Three wrong answers end the run." },
             // v3.65.0: Garbage Deck boss and its Snippy talk, in the arcade for testing.
             { name: "The Incinerator", type: "incinerator_mission", target_id: "D00-INCINERATOR", deck: 0, desc: "The garbage chute jammed and the incinerator is overheating. Talk to Snippy, then vent the heat through three stages of home row typing to win the Access Card for the Service Elevator.", obj: "Type the home row keys Snippy calls. Right keys vent heat; a meltdown restarts only that stage." },
             // v3.146.0: Engineering Deck boss and its V-Ger talk.

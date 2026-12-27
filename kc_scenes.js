@@ -76,7 +76,7 @@ KC.scenes = {
 
     // Scenes the Archive's replay list offers: the opening and the tutorial always, the rest once seen.
     // v3.135.0 (Brian): in the order the player meets them, with short labels.
-    REPLAY_ORDER: ["opening", "tutorial", "hub_0", "ride_1", "hub_1", "ride_2", "hub_2", "ride_3", "hub_3", "ride_4", "hub_4", "ride_5", "hub_5", "final_chair", "final_ending", "archive_way_in", "ck_rescue", "warp_jump", "store_song"],
+    REPLAY_ORDER: ["opening", "tutorial", "hub_0", "meet_terrabyte", "ride_1", "hub_1", "ride_2", "hub_2", "ride_3", "hub_3", "ride_4", "hub_4", "ride_5", "hub_5", "final_chair", "final_ending", "archive_way_in", "ck_rescue", "warp_jump", "store_song"],
     REPLAY_LABELS: {
         tutorial: "Tutorial: Welcome aboard",
         hub_0: "Amelia's Garbage Deck briefing",

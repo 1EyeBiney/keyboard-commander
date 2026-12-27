@@ -768,6 +768,25 @@ KC.input = {
             return;
         }
 
+        // --- TERRA_SETUP (v3.208.0) --- TerraByte's two missions (mission_terra.js).
+        if (KC.state.status === "TERRA_SETUP") {
+            if (e.repeat) return;                                // S4
+            e.preventDefault();
+            if (e.key === "ArrowDown")       { KC.audio.playSound('click'); KC.hub.moveTerraSetup(1); }
+            else if (e.key === "ArrowUp")    { KC.audio.playSound('click'); KC.hub.moveTerraSetup(-1); }
+            else if (e.key === "ArrowRight") { KC.audio.playSound('click'); KC.hub.changeTerraSetup(1); }
+            else if (e.key === "ArrowLeft")  { KC.audio.playSound('click'); KC.hub.changeTerraSetup(-1); }
+            else if (e.key === "Enter")      { this.flush(); KC.hub.selectTerraSetup(); }
+            else if (e.key === "x" || e.key === "X") { if (KC.setupHelp) KC.setupHelp.pressX(); }
+            else if (e.key === "Escape") {
+                if (KC.audio && KC.audio.stopIntro)        KC.audio.stopIntro();         // S6 step 1
+                if (KC.audio && KC.audio.stopActiveAudio)  KC.audio.stopActiveAudio();   // S6 step 2
+                this.flush();                                                            // S6 step 3
+                KC.hub.enterHub();                                                       // S6 step 4
+            }
+            return;
+        }
+
         // --- TYPETEST_SETUP (v3.73.0) --- Up/Down rows, Left/Right values,
         // Enter starts (or opens How to play / History).
         if (KC.state.status === "TYPETEST_SETUP") {

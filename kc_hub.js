@@ -572,6 +572,7 @@ KC.hub = {
         if (item.type === "advance_mission") { this.enterAdvanceSetup(); return true; }
         if (item.type === "final_mission") { this.enterFinalSetup(); return true; }
         if (item.type === "engine_mission") { this.enterEngineSetup(); return true; }
+        if (item.type === "terra_mission") { this.enterTerraSetup(item.game); return true; }   // v3.208.0
         if (item.type === "typetest_mission") { this.enterTypetestSetup(); return true; }
         if (item.type === "shift_mission") { this.enterShiftSetup(); return true; }
         if (item.type === "intercept_mission") { this.enterInterceptSetup(); return true; }
@@ -759,6 +760,8 @@ KC.hub = {
         ["Keyboard Commander", "art/missions/web/13_keyboard_commander_race.jpg"],
         ["Crew Comms", "art/missions/web/14_crew_comms.jpg"],
         ["Engine Tuning", "art/missions/web/15_engine_tuning.jpg"],
+        ["The Compost Run", "art/crew/08_terrabyte.jpg"],       // v3.208.0: his crew picture, until they have their own
+        ["False Alarms", "art/crew/08_terrabyte.jpg"],
         ["Shift Change", "art/missions/web/16_shift_change.jpg"],
         ["Typing Certification", "art/missions/web/17_typing_certification.jpg"],
         ["Shortcut Safari", "art/story/web/08_shortcut_safari.jpg"],

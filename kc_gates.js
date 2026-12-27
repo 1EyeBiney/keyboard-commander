@@ -31,7 +31,7 @@ KC.gates = {
         launch:   [[], [], [0, 1, 2], [3], [4, 5, 6], []]
     },
     // The deck of each mission that has no key sets.
-    MISSION_DECK: { "D01-MISSION-ACOUSTIC": 1, "D02-ENGINE": 2, "D03-SHIFT": 3, "D04-INTERCEPT": 4 },
+    MISSION_DECK: { "D00-COMPOST": 0, "D01-MISSION-ACOUSTIC": 1, "D02-ENGINE": 2, "D02-ALARMS": 2, "D03-SHIFT": 3, "D04-INTERCEPT": 4 },
 
     _kind: function(id) {
         return id === "D00-MISSION-RACE" ? "race" : id === "D00-MISSION-LAUNCH" ? "launch"
@@ -160,8 +160,10 @@ KC.gates = {
         const pad = this.padDigits, before = this.numbersLeft(this.NUMBER_DECK);
         this.numberKeys();
         this.padDigits = 0;
-        if (this.NUMBER_SETS[info.id] !== info.keySet || result === "left" || !(keys > 0)) return "";
-        const n = Math.max(0, this._numbersIn(info, result, keys, acc) - pad);
+        // v3.208.0: False Alarms counts its own right number row keys, without the numpad.
+        const own = typeof info.numberKeys === "number";
+        if ((!own && this.NUMBER_SETS[info.id] !== info.keySet) || result === "left" || !(keys > 0) || info.numberKeys === 0) return "";
+        const n = own ? (acc >= KC.economy.TABLE.cleanWin ? info.numberKeys : 0) : Math.max(0, this._numbersIn(info, result, keys, acc) - pad);
         KC.state.profile.number_keys += n;
         if (!before || !this.reached(this.NUMBER_DECK)) return "";
         if (!n) return acc >= KC.economy.TABLE.cleanWin ? "Numpad keys do not count for The Core. Use the number row."
@@ -194,10 +196,12 @@ KC.gates = {
         if (d === 0) {
             const names = { "D00-MISSION-REFLEX": "System Override", "D00-MISSION-RACE": "Keyboard Commander", "ARC-STREAM-01": "Data Dump" };
             const left = this.STANDARD_IDS.filter(id => !Object.keys(won).some(k => k.indexOf(id + "|") === 0)).map(id => names[id]);
-            if (left.length) return `Best pay on this deck: your first clean win pays ${T.standard.firstWin} extra in ${KC.call.list(left)}. A clean win is Medium length or longer, with ${T.cleanWin} percent accuracy or better.`;
+            const compost = ((p.mission_records || {})["D00-COMPOST"] || {}).won === true ? "" : `Your first win in The Compost Run pays ${T.special.firstWin} extra.`;   // v3.208.0
+            if (left.length) return `Best pay on this deck: your first clean win pays ${T.standard.firstWin} extra in ${KC.call.list(left)}. A clean win is Medium length or longer, with ${T.cleanWin} percent accuracy or better.${compost ? " " + compost : ""}`;
+            if (compost) return `Best pay on this deck: long runs, with clean typing. ${compost}`;
             return "Best pay on this deck: long runs, with clean typing.";
         }
-        const names = { 1: ["Acoustic Analysis"], 2: ["Launch Codes", "Engine Tuning"], 3: ["Shift Change"], 4: ["Interception"] }[d] || [];
+        const names = { 1: ["Acoustic Analysis"], 2: ["Launch Codes", "Engine Tuning", "False Alarms"], 3: ["Shift Change"], 4: ["Interception"] }[d] || [];
         return `Best pay on this deck: ${KC.call.list(names)}. Each run pays ${T.special.finish / 2} to ${T.special.finish + acc}, and the first win on each ${d === 2 ? "key set or level" : "level"} pays ${T.special.firstWin} extra.`;
     },
 

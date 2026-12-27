@@ -116,7 +116,7 @@ KC.economy = {
         if (this.STANDARD.includes(id)) return `${T.standard.finish / 2} to ${T.standard.finish + acc + T.speed[2] + T.personalBest} Data Blocks`;
         if (id === "D01-COMMS") return `${T.talk.first} Data Blocks for each first talk, and ${T.boss.finish} or more store vouchers for beating Lieutenant Deiter`;
         if (this.BOSS_IDS.includes(id)) return `${T.boss.finish} or more store vouchers, and ${T.boss.firstWin} extra for the first win`;
-        const extra = `, and ${T.special.firstWin} extra for each first win`;
+        const extra = id === "D00-COMPOST" ? `, and ${T.special.firstWin} extra for the first win` : `, and ${T.special.firstWin} extra for each first win`;
         if (id !== "D00-MISSION-LAUNCH" && KC.gates.runIsOld({ id })) return `5 to 10 Data Blocks${extra}`;
         if (id === "D01-MISSION-ACOUSTIC") return `${T.words.finish} to ${T.words.finish + T.words.most + T.personalBest} Data Blocks${extra}`;
         return `${T.special.finish / 2} to ${T.special.finish + acc + T.personalBest} Data Blocks${extra}`;

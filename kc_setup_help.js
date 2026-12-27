@@ -70,6 +70,10 @@ KC.setupHelp = {
         INTERCEPT_SETUP: function() {                    // v3.95.0
             return { id: KC.hub.icIntroId, src: KC.hub.icSettings().voice === "reader" ? null : KC.hub.icIntroSrc, text: KC.hub.icSettings().voice === "reader" ? KC.hub.icIntroText() : null, paused: KC.hub.icPage !== null, howto: true };
         },
+        TERRA_SETUP: function() {                        // v3.208.0: TerraByte's two missions, nothing recorded yet
+            const D = GAME_DATA.terra[KC.hub.tbGame];
+            return { id: D.id, src: null, text: D.intro, howto: true };
+        },
         ENGINE_SETUP:   function() {
             return {
                 id: KC.hub.engineIntroId,
@@ -154,6 +158,29 @@ KC.setupHelp = {
             "Deiter's Deductions. It unlocks after you talk to Junie and Jerry. No timer and no hints. Three wrong answers and you are out. A one-letter slip gets Precision! and no strike. Beat him for the Security Badge.",
             "Harder options, for extra store vouchers. Two rows after the crew, each worth 10 extra when you beat Deiter. Strikes One: the first wrong answer ends it, but a one-letter slip is still forgiven once on each question. Answer timer On: you have 10 seconds once he stops talking, with a tick for each of the last three. Running out counts as a wrong answer. Left and Right change them.",
             "Escape goes back to the setup screen. The talk is saved as unfinished and earns nothing. Leaving Deiter counts as a try."
+        ],
+        // v3.208.0: TerraByte's two memory missions.
+        compost: [
+            "The goal. The virus wiped the labels in Doctor Barb's garden, and every plant is called Pearl. TerraByte tells you what each one wants. You remember it, and type it when he asks.",
+            "First, the plants. TerraByte introduces them one at a time, such as the sleepy one, who wants salsa. Type the word he gives you and press Enter. This part is not scored. It is only there to help you remember. Space, Up Arrow or Shift Tab repeats what he said, as often as you like.",
+            "Then, the questions. He asks about the plants in a different order. Type one word and press Enter. Now Space repeats only the question.",
+            "Keys. Every answer is on the home row. Backspace fixes typos, and Slash spells what you have typed so far. On Level 1, Tab reads the possible answers.",
+            "If you get stuck. Miss once and you hear the question again. Miss twice and you get the first letter and the length. Miss three times and the word is spelled for you. There are no strikes and no timer.",
+            "Levels. Level 1 has 3 plants, with one thing to remember about each. Level 2 has 4 plants, with two things each. Level 3 has 5 plants, and then Doctor Barb changes one of them. The answers are new every time you play.",
+            "The last question is about the ship. You get one try. A right answer makes up for one miss, and a wrong one costs nothing.",
+            "Data Blocks. Finishing always pays. Answers that are right on the first try add up to 15 more. The first time you finish with at least half of them right pays 50 extra, once.",
+            "Escape goes back to the setup screen. The run is saved as unfinished and earns no Data Blocks."
+        ],
+        alarms: [
+            "The goal. TerraByte shouts an alarm, and Commander V-Ger tells you what really happened. You keep the ship's log, so remember what V-Ger says.",
+            "First, the alarms. Each one has a place, a number and a cause. For example, he shouts about 90 leaks in the pump room. V-Ger says there were 9, and it was soup. Space, Up Arrow or Shift Tab repeats the whole alarm, as often as you like. Enter goes on to the next one.",
+            "Then, the log. V-Ger asks for the numbers and the causes, in a different order. Type one number or one word, then press Enter. Now Space repeats only the question.",
+            "Keys. The number row and the numpad both work. Right answers typed on the number row count toward the 150 number keys that The Core asks for, if you get at least 85 percent. Backspace fixes typos, and Slash spells what you have typed so far.",
+            "Strikes. A wrong answer is a strike, and three strikes end the run. One wrong letter in a word is forgiven once for each question. A wrong number is always a strike. There is no timer.",
+            "Levels. Level 1 has 3 alarms, and only the numbers are wrong. Level 2 has 4 alarms, and the number, the cause or both can be wrong. Level 3 has 5 alarms with bigger numbers, and sometimes TerraByte is right. The answers are new every time you play.",
+            "The last question is about the ship. You get one try. A right answer makes up for one miss, and a wrong one costs nothing. It never gives you a strike.",
+            "Data Blocks. Finishing pays, and answers that are right on the first try add up to 15 more. The first time you finish each level pays 50 extra. A run that ends on three strikes pays only a little.",
+            "Escape goes back to the setup screen. The run is saved as unfinished and earns no Data Blocks."
         ],
         incinerator: [
             "The goal. The garbage chute jammed and the incinerator is overheating. Talk to Snippy first. Then fight the Incinerator to win the Access Card to the Service Elevator.",

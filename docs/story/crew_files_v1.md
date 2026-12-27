@@ -140,7 +140,7 @@ He wears a dark hoodie with the hood pulled low, black sunglasses, and headphone
 
 **In the list:** TerraByte, plant guardian. Small robot, loud warnings, magnificent hair.
 
-You won't meet him on this keyboard, but you can hear him in The Chatbot Chronicles, screeching to a halt in the garden. He is Doctor Barb's little robot, and he spends his days saving her plants from her. The name is Terra, as in Earth.
+Find him in The Compost Run on the Garbage Deck, and in False Alarms on the Engineering Deck. In The Chatbot Chronicles, you can hear him screeching to a halt in the garden. (Changed in v3.208.0. Hope's old recording needs replacing.) He is Doctor Barb's little robot, and he spends his days saving her plants from her. The name is Terra, as in Earth.
 
 He started out measuring pollen in a retirement dome on Venus, and escaped by way of Doctor Barb's phone. Jerry built him a body.
 

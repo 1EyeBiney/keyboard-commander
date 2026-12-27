@@ -218,7 +218,7 @@ These change some older decisions. Where they do, the older text below has been 
 
 - **Keys:** home row.
 - **Residents:** Snippy (the ship, heard everywhere), Commander Amelia Circuit (instructor, heard everywhere), Belle the Earth Archivist.
-- **Missions:** standard three; The Earth Archive.
+- **Missions:** standard three; The Earth Archive; The Compost Run (TerraByte's introduction, v3.208.0). Its first win plants the clue about a flat, square thing in the compost.
 - **Boss:** The Incinerator, after a typed talk with Snippy. Prize: the Access Card for the Service Elevator.
 - **Story problem:** the garbage chute is jammed and the incinerator is overheating, Snippy's routing is broken, and the Earth Archive is scrambled.
 - **Tie to the main thread:** first signs of the virus. You prove you can type and earn the right to ride the lift.
@@ -250,7 +250,7 @@ These change some older decisions. Where they do, the older text below has been 
 
 - **Keys:** bottom row, period and comma, number row (numpad optional).
 - **Resident:** Commander V-Ger (science officer), with Fluffernaut, who shrieks at loud noises and big emotions (suggested in the Engine Tuning plan).
-- **Missions:** standard three; Launch Codes (with the growing-code mode); Engine Tuning.
+- **Missions:** standard three; Launch Codes (with the growing-code mode); Engine Tuning; False Alarms (TerraByte and V-Ger, v3.208.0). Its first win plants the clue about typing at three in the morning.
 - **Boss:** The Core, typing six-digit codes. Prize: Core Stability for the lift to Medbay. Suggested talking task: a talk with V-Ger where you keep calm words coming so Fluffernaut doesn't shriek.
 - **Story problem:** the virus knocked the engine's timing out, a Glitch Swarm has jammed the codes, and the Core's lock codes have been changed.
 - **Tie to the main thread:** second clue. V-Ger's analysis shows the virus was typed in at the ship's main keyboard, and only one person types on this ship.
@@ -360,7 +360,7 @@ Every station has the same shape: Field Guide (learn), Call signs (test), then p
 - **Every deck plants one clue** about the virus: Crew Quarters (it came from inside), Engineering (it was typed in), Medbay (it was him).
 - **Every deck moves Commander Keyboard's arc one step**, at least through the Call row and the race lines.
 - **Every crew member needs a typist**: no hands, so you type for them. This is the reason for every mission.
-- **Voice list:** only characters already allowed in the game speak, plus the Captain (Brian's clone). TerraByte, Doctor Barb, Captain Jacques, Steve, David, Hyphen and Dash and Floppy stay podcast-only unless Brian says otherwise.
+- **Voice list:** only characters already allowed in the game speak, plus the Captain (Brian's clone). TerraByte joined in v3.208.0 (Brian, 26 December 2026), and Doctor Barb is heard only in her existing podcast recording. Captain Jacques, Steve, David, Hyphen and Dash and Floppy stay podcast-only unless Brian says otherwise.
 
 ## Round 2 decisions (Brian, 11 December 2026)
 
