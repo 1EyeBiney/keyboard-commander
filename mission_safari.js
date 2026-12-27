@@ -122,7 +122,7 @@ GAME_DATA.safari = {
         ["log", "Ctrl+KeyC", "copy"], ["log", "Ctrl+KeyX", "cut"], ["log", "Ctrl+KeyV", "paste"],
         ["log", "Ctrl+KeyA", "select all"], ["log", "Ctrl+KeyZ", "undo"], ["log", "Ctrl+KeyY", "redo"],
         ["log", "Ctrl+KeyS", "save"], ["word", "Ctrl+KeyB", "bold"], ["word", "Ctrl+KeyI", "italic"],
-        ["word", "Ctrl+KeyL", "align left"], ["word", "Ctrl+KeyE", "centre the text"], ["word", "Ctrl+KeyJ", "justify"],
+        ["word", "Ctrl+KeyL", "align left"], ["word", "Ctrl+KeyE", "center the text"], ["word", "Ctrl+KeyJ", "justify"],
         ["word", "Ctrl+KeyR", "align right"], ["word", "Ctrl+Alt+Digit1", "heading level 1"],
         ["word", "Ctrl+Alt+Digit2", "heading level 2"], ["word", "Ctrl+Alt+Digit3", "heading level 3"],
         ["word", "Ctrl+Shift+KeyE", "track changes on or off"], ["log", "Ctrl+KeyF", "find text"],
@@ -196,7 +196,7 @@ GAME_DATA.safari = {
         ["systems", "Backspace", "go back to the last folder"],
         ["gdocs", "Ctrl+KeyB", "Docs: bold"], ["gdocs", "Ctrl+KeyI", "Docs: italic"],
         ["gdocs", "Ctrl+Alt+Digit1", "Docs: heading level 1"], ["gdocs", "Ctrl+Alt+Digit2", "Docs: heading level 2"],
-        ["gdocs", "Ctrl+Shift+KeyL", "Docs: align left"], ["gdocs", "Ctrl+Shift+KeyE", "Docs: centre the text"],
+        ["gdocs", "Ctrl+Shift+KeyL", "Docs: align left"], ["gdocs", "Ctrl+Shift+KeyE", "Docs: center the text"],
         ["gdocs", "Ctrl+Shift+KeyR", "Docs: align right"], ["gdocs", "Ctrl+Enter", "Docs: start a new page"],
         ["gdocs", "Ctrl+Shift+KeyC", "Docs: count the words"], ["gdocs", "Ctrl+KeyH", "Docs: find and replace"],
         ["gdocs", "Ctrl+Shift+KeyV", "Docs: paste without formatting"],
@@ -487,6 +487,7 @@ KC.mission.safari = {
         this.done = 0; this.byJunie = 0; this.keys = 0; this.par = 0; this.tasksTotal = 0;
         this.resultLines = null; this.resultIndex = 0;
         this.cur = null;
+        this.task = null; this.room = null; this.rs = null; this.queue = []; this.logDeadline = 0; this._exSnap = null;   // v3.207.0: nothing left over from a round that was left halfway
         this.allDone = false;                // v3.155.0: the last task is done, the results come next
         this.startedAt = performance.now();
         this.state = "IDLE";
@@ -1548,7 +1549,7 @@ KC.mission.safari = {
             clear = why === "complete" && acc >= this.EXAM_PASS;
             lines.push(`${why === "complete" ? "Shortcut Safari complete." : "You ended the exam."} ${ex.pts} of ${ex.total} right, first time and without help: ${acc} percent. The pass mark is ${this.EXAM_PASS}.`);
             lines.push(`Calls: ${this.firstTry} of ${this.calls} right first time.${this.hoTotal ? ` Hands off questions: ${this.hoRight} of ${this.hoTotal}.` : ""} Hints: ${this.hints || 0}.`);
-            lines.push(`Time: ${mins} minutes.`);
+            lines.push(`Time: ${mins} ${Number(mins) === 1 ? "minute" : "minutes"}.`);
             const weak = clear ? [] : this._examWeakest();
             if (weak.length) lines.push(`Weakest stations: ${weak.map(w => `${this.station(w.id).name}, ${w.r} of ${w.t}`).join("; ")}. Go back to their Call signs, and their practice rooms.`);
             verdict = clear
@@ -1559,7 +1560,7 @@ KC.mission.safari = {
             acc = Math.floor(this.done / total * 100);
             clear = why === "complete" && this.hints === 0;
             lines.push(`${why === "complete" ? `${this.room.name} complete.` : "You ended the round."} ${this.done} of ${total} jobs done.`);
-            lines.push(`Hints: ${this.hints}. Keys pressed: ${this.keys}. Time: ${mins} minutes.`);
+            lines.push(`Hints: ${this.hints}. Keys pressed: ${this.keys}. Time: ${mins} ${Number(mins) === 1 ? "minute" : "minutes"}.`);
             verdict = clear ? "Junie: No hints. The Captain will think he did it himself." : (why === "complete" ? "Junie: Done. Clear the room with no hints for the bonus." : "Junie: The desk will wait. The Captain's inbox will not shrink by itself.");
         } else if (lv === "guide") {
             const g = this.g, done = why === "complete";
@@ -1596,7 +1597,7 @@ KC.mission.safari = {
             const whyText = { complete: lv === "watch" ? "Watch complete." : "Orders complete.", ended: "You ended the round.", time: "Time is up for the watch." }[why] || "Round over.";
             lines.push(`${whyText} ${this.done} of ${total} orders done by you, ${this.byJunie} by Junie.`);
             lines.push(`Keys pressed: ${this.keys}. Junie's par: ${this.par}.${this.keys <= this.par ? " Under par. Show-off." : ""}`);
-            lines.push(`Time: ${mins} minutes.`);
+            lines.push(`Time: ${mins} ${Number(mins) === 1 ? "minute" : "minutes"}.`);
             verdict = clear ? (lv === "watch" ? "Junie: A whole watch, and every order done by you. I have nothing to correct. It feels strange." : "Junie: The Captain's orders are fixed. He will take the credit.")
                 : (this.practice ? "Junie: Good practice. Try Steady when you are ready." : "Junie: Clear the level by doing every order yourself, on Steady or Sharp.");
         }
@@ -1806,7 +1807,7 @@ Object.assign(KC.hub, {
     },
 
     sfRowList: function() {
-        if (this.sfExam()) return ["howto", "talk", "platform", "reader", "pace", "history", "start"]   // v3.206.0: the call;
+        if (this.sfExam()) return ["howto", "talk", "platform", "reader", "pace", "history", "start"];   // v3.206.0: the call
         if (this.sfCore()) return ["howto", "level", "reader", "pace", "round", "history", "start"];
         const rows = ["howto", "level"];
         if (this.sfStation().platforms) rows.push("platform");
@@ -1838,10 +1839,10 @@ Object.assign(KC.hub, {
         room_cargo: "A practice room: a pretend Excel sheet, 8 columns and 12 rows, with the ship's cargo in the top corner. Each cell is read as its name and what is in it, such as C3, 64. Arrows move one cell, Control and an arrow jump to the edge of the data, Control Home goes to A1 and Control End to the last cell with data. Control G goes to a cell by name. Type a number and press Enter to put it in a cell. Shift Spacebar selects a row, Control Spacebar a column. Control Shift 4 formats as dollars, Control Shift 5 as a percentage, Control Semicolon types today's date, Alt Equals adds up the numbers above, then Enter puts in the total. Delete clears a cell and Control Z undoes. While you type in a cell, Slash, Backslash and Equals type as usual.",
         room_files: "A practice room: the Captain's Documents folder in a pretend File Explorer, read aloud. Up and Down move and select, Home and End go to the first and last file, and a letter jumps to the next name that starts with it. Enter opens a folder or file, Backspace goes back. Spacebar selects the file you are on, Control and an arrow move without selecting, Control Spacebar adds or removes one file, Shift and an arrow select a run, Control A selects everything. Control C copies, Control X cuts, Control V pastes, Delete sends to the Recycle Bin and Control Z undoes. F2 renames, in a real edit field with the name selected: type the new name, Enter saves, Escape cancels. On some laptops F2 needs the Fn key.",
         room_browser: "A practice room: the ship's web browser. Up and Down read the page line by line. Control L goes to the address bar, a real edit field with the address selected: type an address or a search, then Enter. F6 does the same. Control E goes straight to a search. Control F opens the find bar: type a word, Enter finds it, Enter again finds the next one, Escape closes the bar. Control D bookmarks the page, Control Shift B shows or hides the bookmarks bar, Control H opens the history and Control J the downloads, with Up, Down and Enter. In a real browser history and downloads open in a tab and Control W closes it; the game can't hear Control W, so here Escape closes them. F5 reloads the page.",
-        room_word: "A practice room: the Captain's parade speech in Word, five lines in a real edit field, so your screen reader reads it as you move and select. Control Alt 1, 2 and 3 make a heading, Control E centres, Control L, R and J align left, right and justified. Select words, then Control B for bold or Control I for italic. Control Shift L makes a bulleted list of the lines you select. Control Enter starts a new page, Control Shift E turns track changes on or off, Control S saves, Control Z undoes. Moving to a line says its style, such as heading 1.",
+        room_word: "A practice room: the Captain's parade speech in Word, five lines in a real edit field, so your screen reader reads it as you move and select. Control Alt 1, 2 and 3 make a heading, Control E centers, Control L, R and J align left, right and justified. Select words, then Control B for bold or Control I for italic. Control Shift L makes a bulleted list of the lines you select. Control Enter starts a new page, Control Shift E turns track changes on or off, Control S saves, Control Z undoes. Moving to a line says its style, such as heading 1.",
         room_gmail: "A practice room: the Captain's Gmail. It uses Gmail's own one-key shortcuts; in real Gmail, turn on Keyboard shortcuts in the settings first. J and K, or Down and Up, move through the messages. Enter or O opens one, U goes back to the list. R replies, A replies to everyone, F forwards, C writes a new message. X selects a message, Shift 3, the number sign, deletes, and Z undoes. G then I goes to the Inbox, G then T to Sent, G then D to Drafts. In a message, Tab and Shift Tab move between the fields, Control Shift C adds a CC field, Control Shift B a BCC field, and Control Enter sends.",
         room_gdoc: "A practice room: the parade speech in Google Docs, in a real edit field. In real Docs, turn on screen reader support first with Control Alt Z. Control Alt 1 and 2 make headings. Alignment keys have Shift: Control Shift L, E, R and J. Select words, then Control B or Control I. Control Shift C counts the words, Control Enter starts a new page.",
-        room_gsheet: "A practice room: the cargo manifest in Google Sheets. Arrows move, Control and an arrow jump to the edge of the data, Control Home and Control End. Type a number and Enter. Shift Spacebar selects a row, Control Spacebar a column. Control Shift 4 formats as currency, Control Shift 5 as a percentage, Control Semicolon types today's date. Sheets has no Go to key.",
+        room_gsheet: "A practice room: the cargo manifest in Google Sheets. Arrows move, Control and an arrow jump to the edge of the data, Control Home and Control End. Type a number and Enter. Shift Spacebar selects a row, Control Spacebar a column. Control Shift 4 formats as currency, Control Shift 5 as a percentage, Control Semicolon types today's date.",
         room_ppt: "A practice room, the basics of PowerPoint: the Captain's parade briefing, four slides. In the slide list, Up and Down move through the slides, Control M adds a new slide after the one you are on, and Delete deletes one. F6 moves between the slide list and the slide itself. On the slide, Tab moves through the boxes, such as the title; type to fill one, and Escape finishes. F5 starts the slide show from the first slide, Shift F5 from the slide you are on. In the show, Spacebar goes forward, Backspace goes back, Escape ends it. On some laptops F5 and F6 need the Fn key.",
         room_zoom: "A practice room: the Captain's parade meeting on Zoom. The Zoom keys all start with Alt. Alt A mutes and unmutes, Alt V turns video on or off, Alt Y raises or lowers your hand, Alt S shares the screen. Alt H opens the chat, a real edit field: type, Enter sends, Escape closes it. Alt U opens the participants list: Up and Down move through it. In a real meeting these keys work while the Zoom window has focus.",
         room_nav: "A practice room: the Galley's web page in browse mode, read line by line, as your screen reader shows a real page. Down and Up Arrow read the next and previous line. The quick keys jump, and with Shift they jump backwards: H headings, 1 to 6 headings at that level, B buttons, E edit boxes, X checkboxes, C combo boxes, F form fields, T tables, G graphics, and for the screen reader you chose, D or R landmarks, R or A radio buttons, K links and P paragraphs. Tab moves through links and controls. On the edit box, Enter starts typing and Enter again finishes; on a real page your screen reader switches to focus mode there. Spacebar ticks a checkbox or chooses a radio button, Enter presses a button."
@@ -1981,7 +1982,7 @@ Object.assign(KC.hub, {
         const row = rows[this.sfIndex] === "start" && !(this.sfExam() && (this.sfExamMissing().length || KC.part2.callNeeded()))
             ? this.startRowSpeech(this.sfTitle(), this.sfIndex + 1, n)
             : `${this.sfRowText(rows[this.sfIndex], true)}, row ${this.sfIndex + 1} of ${n}.`;
-        const lead = isEntering ? `${this.sfTitle()} setup. Up and Down choose a row, Left and Right change it, Enter starts. Press X to hear the mission instructions. ` : "";
+        const lead = isEntering ? `${this.sfTitle()} setup. Up and Down choose a row, Left and Right change it. Start mission is the last row. Press X to hear the mission instructions. ` : "";
         if (KC.audio && KC.audio.clearIntroCallback) KC.audio.clearIntroCallback();
         if (isEntering && !this.sfSkipIntro && !this.isSafariIntroDisabled()) { KC.mission.safari._say(`${this.sfIntroText()} ${lead}${row}`); return; }
         KC.mission.safari._say(`${lead}${row}`);

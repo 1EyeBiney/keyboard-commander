@@ -358,3 +358,11 @@ Windows names. On a Mac, Command is accepted wherever Control is asked for, and 
 - Nine jobs from Junie in each. No clock. 1 Data Block per job, 20 for the first clear, which needs no hints.
 - Comms desk: Control N would open a browser window, so a new message is Control Shift M (Outlook's other key); Control N is still accepted if it arrives. The To, Subject and Message boxes are real edit fields.
 - Navigation page: quick keys follow the Screen reader row. The edit box uses Enter to start and finish typing, because Escape ends the round.
+
+## Built in v3.206.0 and v3.207.0 (part 2 of the story)
+
+- The stations and the exam are on the Bridge Deck once The Final Exam is won, and stay in the Arcade. Code: kc_part2.js.
+- The exam needs a qualifying round at all six stations, then the typed call to Commander Keyboard (row 2 of the exam setup). The test1 and BRIAN profiles skip both.
+- Scenes: the way into the Archive (first Bridge arrival after winning), the rescue (first exam pass, before the results), the Warp Jump (next Bridge arrival). Screen reader lines only. Nothing is recorded.
+- Animals: a right answer now and then plays a wrong animal, slow and low, then the right one.
+- Shortcuts checked against the Primer. Left for Brian: JAWS Insert N for the next sentence, and N in Gmail.

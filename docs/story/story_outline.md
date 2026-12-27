@@ -389,3 +389,7 @@ Round 3 decisions are near the top of this file.
 2. **The Shortcut Safari boss unlocks** when Call signs is cleared at every station.
 
 No open questions right now.
+
+## Part 2 built (v3.206.0, 2026-12-26)
+
+The way into the Archive, the typed call, the rescue, the neuroplasticity line and the Warp Jump are in the game with screen reader lines. The song is two spoken lines until Brian decides on a recording. The Away Missions themselves are not built, and the Warp Jump says the first one isn't ready yet.

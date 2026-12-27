@@ -69,6 +69,8 @@ GAME_DATA.safari.rooms = {
             const inbox = this.mail.map(x => Object.assign({ read: false }, x));
             // Shuffle, so Up and Down are needed differently each time.
             for (let i = inbox.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = inbox[i]; inbox[i] = inbox[j]; inbox[j] = t; }
+            // v3.207.0: the first job is to find this one, so it never starts on top.
+            if (inbox[0].id === "barb") inbox.push(inbox.shift());
             return { view: "mail", inbox: inbox, sel: 0, sent: [], deleted: [], cal: this.calendar.slice(), calSel: -1, draft: null };
         },
 
@@ -1093,8 +1095,8 @@ GAME_DATA.safari.rooms.word = {
     tasks: [
         { say: "The first line, Parade speech, should be a heading level 1.", hint: "On the first line, Control Alt 1.",
           check: (st, m) => m.room.attr(st, "parade speech").style === "h1", ok: "Heading 1. The Captain will want it bigger." },
-        { say: "Centre it.", hint: "Control E.",
-          check: (st, m) => m.room.attr(st, "parade speech").align === "center", ok: "Centred." },
+        { say: "Center it.", hint: "Control E.",
+          check: (st, m) => m.room.attr(st, "parade speech").align === "center", ok: "Centered." },
         { say: "Make the next line, By the Captain, a heading level 2.", hint: "Down Arrow to By the Captain, then Control Alt 2.",
           check: (st, m) => m.room.attr(st, "by the captain").style === "h2", ok: "Heading 2." },
         { say: "Make the word brave bold. Select just that word first, on the line I have been brave.", hint: "Go to the line I have been brave. Control Right Arrow three times, to brave, then Control Shift Right Arrow selects it. Then Control B.",
@@ -1311,6 +1313,8 @@ GAME_DATA.safari.rooms.gmail = {
     make: function() {
         const inbox = GAME_DATA.safari.rooms.comms.mail.map(x => Object.assign({ read: false, picked: false }, x));
         for (let i = inbox.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = inbox[i]; inbox[i] = inbox[j]; inbox[j] = t; }
+        // v3.207.0: the first job is to find this one, so it never starts on top.
+        if (inbox[0].id === "snippy") inbox.push(inbox.shift());
         return { view: "list", folder: "inbox", lists: { inbox: inbox, sent: this.SENT.map(x => Object.assign({ read: true }, x)), drafts: this.DRAFTS.map(x => Object.assign({ read: true }, x)) },
             sel: 0, open: null, sent: [], deleted: [], draft: null, g: 0, last: null };
     },
@@ -1446,7 +1450,7 @@ GAME_DATA.safari.rooms.gmail = {
  *  Google Docs and Google Sheets rooms (v3.112.0), for the Office station
  *  (Google). They share the Word and Excel rooms' workings with Google's
  *  keys: in Docs, Control Shift L, E, R and J align, Control Shift C
- *  counts the words; Sheets has no Go to key and no one-key AutoSum.
+ *  counts the words; the room has no Go to key and no one-key AutoSum.
  * ------------------------------------------------------------------------- */
 GAME_DATA.safari.levels.push(
     { id: "room_gdoc", n: 12, name: "Docs desk", detail: "a Google Docs practice room", room: "gdoc" },
@@ -1486,18 +1490,18 @@ GAME_DATA.safari.levels.push(
               check: st => st.selRow === 3, ok: "Row 4. Every confetti cannon." },
             C.tasks[5],
             Object.assign({}, C.tasks[6], { say: "Format it as currency.", ok: "Currency. The Captain still will not pay." }),
-            { say: "Go to cell F1 and put today's date in it.", hint: "Control Home, then Right Arrow five times to F1. Then Control Semicolon. Sheets has no Go to key.",
+            { say: "Go to cell F1 and put today's date in it.", hint: "Control Home, then Right Arrow five times to F1. Then Control Semicolon.",
               check: st => st.cells[0][5].date === true, ok: "Dated. The Sheets desk is clear." }
         ],
         key: function(e, st, m, inField) {
             const ctrl = e.ctrlKey || e.metaKey;
-            if (!st.edit && ctrl && !e.altKey && !e.shiftKey && e.code === "KeyG") { e.preventDefault(); m._soft(); m._say("Google Sheets has no Go to key. Use the arrows, Control and an arrow, or Control Home."); return; }
+            if (!st.edit && ctrl && !e.altKey && !e.shiftKey && e.code === "KeyG") { e.preventDefault(); m._soft(); m._say("Google Use the arrows, Control and an arrow, or Control Home."); return; }
             if (!st.edit && e.altKey && !ctrl && e.code === "Equal") { e.preventDefault(); m._soft(); m._say("In Google Sheets AutoSum is Alt Shift Equals, or type equals SUM. Not needed here."); return; }
             return C.key.call(this, e, st, m, inField);
         }
     });
     R.gdoc.examIntro = "The parade speech, in Google Docs.";
-    R.gdoc.exam = [ Object.assign({}, R.gdoc.tasks[1], { say: "Centre the first line, Parade speech." }), R.gdoc.tasks[6] ];
+    R.gdoc.exam = [ Object.assign({}, R.gdoc.tasks[1], { say: "Center the first line, Parade speech." }), R.gdoc.tasks[6] ];
     R.gsheet.examIntro = "The cargo manifest, in Google Sheets.";
     R.gsheet.exam = [ Object.assign({}, C.tasks[0], { ok: "A1." }), R.gsheet.tasks[5] ];
 })();
