@@ -51,7 +51,7 @@
 
 ## Gates and Pay (Brian, 2026-12-19, v3.169.0)
 * **Rule:** Every amount, and the boss price, is in `KC.economy.TABLE`. A mission never pays Data Blocks itself; it calls `KC.economy.pay(info)` once.
-* **Rule:** What is open on which deck is decided in `KC.gates` (kc_gates.js). A new key set or special mission gets its deck there, and its Arcade row gets `deck` in kc_data.js, in the tab for its part of the game (v3.212.0): Part 1 keyboarding, Part 2 shortcuts, Part 3 Away Missions.
+* **Rule:** What is open on which deck is decided in `KC.gates` (kc_gates.js). A new key set or special mission gets its deck there, and its Arcade row gets `deck` in kc_data.js, in the tab for its part of the game (v3.212.0): Part 1 keyboarding, Part 2 shortcuts, Part 3 Away Missions. Rows stay in the order players meet them, and `KC.gates.arcadeWhere` adds the deck to the name (v3.213.0).
 * **Rule:** The profiles test1 and BRIAN must skip any new gate (`KC.hub.bossDev`).
 * **Rule:** Enter on a locked boss opens only its price (`KC.gates.lockedBoss`, v3.172.0). No setup screen, talk or wording may lead a player past that before paying.
 

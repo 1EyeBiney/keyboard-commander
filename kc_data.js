@@ -1852,40 +1852,30 @@ const GAME_DATA = {
         // deck: the row appears once that deck is reached (KC.gates.arcade). Bridge
         // stations, the Safari exam and the capture test have their own rules there.
         items: [
+            // v3.213.0 (Brian): in the order players meet them, deck by deck, as on the deck menus.
             { name: "System Override", type: "mission", target_id: "D00-MISSION-REFLEX", deck: 5, params: { regionMode: 8 }, desc: "Help Snippy repair ship systems by typing single keys as they are called out. Every key set is here.", obj: "Type each key as it is called." },
             { name: "Keyboard Commander", type: "mission", target_id: "D00-MISSION-RACE", deck: 5, params: { regionMode: 6 }, desc: "Race Commander Keyboard by typing words as fast as you can. Every key set is here.", obj: "Win more words than he does." },
             { name: "Data Dump", type: "mission", target_id: "ARC-STREAM-01", deck: 5, params: { regionMode: 8 }, desc: "Survival mode: Type a continuous stream of characters before the system overflows. Every key set is here.", obj: "Last all three phases." },
-            { name: "Launch Codes", target_id: "D00-MISSION-LAUNCH", deck: 2, desc: "Decrypt and type audio-dictated launch codes to defend against the Glitch Swarm.", obj: "Type each intercepted launch code before time expires." },
-            // v3.60.0: Crew Quarters Deck mission, in the arcade for testing.
-            { name: "Acoustic Analysis", type: "acoustic_mission", target_id: "D01-MISSION-ACOUSTIC", deck: 1, desc: "The virus has chewed holes in the crew's voice messages. Type the word lost under the static so Snippy can deliver it.", obj: "Listen to each message, type the missing word, and press Enter." },
-            // v3.63.0: Crew Quarters Deck talking task and Deiter boss, in the arcade for testing.
-            { name: "Crew Comms", type: "comms_mission", target_id: "D01-COMMS", deck: 1, desc: "The crew have no hands, so you type their side of the talk. Learn what Lieutenant Deiter respects from Junie and Jerry, then win the Security Badge.", obj: "Listen, type the word for your reply, and press Enter. Space repeats the question." },
-            // v3.208.0: TerraByte's two memory missions.
             { name: "The Compost Run", type: "terra_mission", game: "compost", target_id: "D00-COMPOST", deck: 0, desc: "TerraByte's memory mission. Every plant in Doctor Barb's garden is called Pearl. Remember what each one wants, then type it. Home row only, and no timer.", obj: "Remember each plant, type the answer, and press Enter." },
-            { name: "False Alarms", type: "terra_mission", game: "alarms", target_id: "D02-ALARMS", deck: 2, desc: "TerraByte's memory mission. He shouts about every little thing, and V-Ger tells you what really happened. Remember the numbers and the causes, and keep the ship's log.", obj: "Log what was true. Three wrong answers end the run." },
-            // v3.65.0: Garbage Deck boss and its Snippy talk, in the arcade for testing.
             { name: "The Incinerator", type: "incinerator_mission", target_id: "D00-INCINERATOR", deck: 0, desc: "The garbage chute jammed and the incinerator is overheating. Talk to Snippy, then vent the heat through three stages of home row typing to win the Access Card for the Service Elevator.", obj: "Type the home row keys Snippy calls. Right keys vent heat; a meltdown restarts only that stage." },
-            // v3.146.0: Engineering Deck boss and its V-Ger talk.
-            { name: "The Core", type: "core_mission", target_id: "D02-CORE", deck: 2, desc: "The virus changed the Core's lock codes and a Glitch Swarm is jamming them. Talk to V-Ger, then steady the Core through three stages: bottom row relays, a swarm of numbers, and six digit lock codes. Win Core Stability for the lift to Medbay.", obj: "Type the keys and codes as they are called. Right keys steady the Core; a breach restarts only that stage." },
-            // v3.66.0: Engineering Deck rhythm mission, in the arcade for testing.
+            { name: "Acoustic Analysis", type: "acoustic_mission", target_id: "D01-MISSION-ACOUSTIC", deck: 1, desc: "The virus has chewed holes in the crew's voice messages. Type the word lost under the static so Snippy can deliver it.", obj: "Listen to each message, type the missing word, and press Enter." },
+            { name: "Crew Comms", type: "comms_mission", target_id: "D01-COMMS", deck: 1, desc: "The crew have no hands, so you type their side of the talk. Learn what Lieutenant Deiter respects from Junie and Jerry, then win the Security Badge.", obj: "Listen, type the word for your reply, and press Enter. Space repeats the question." },
+            { name: "Launch Codes", target_id: "D00-MISSION-LAUNCH", deck: 2, desc: "Decrypt and type audio-dictated launch codes to defend against the Glitch Swarm.", obj: "Type each intercepted launch code before time expires." },
             { name: "Engine Tuning", type: "engine_mission", target_id: "D02-ENGINE", deck: 2, desc: "The virus knocked the engine's timing out. Each key fires one cylinder. Hear Snippy's firing pattern, then play it back on the beat until the engine hums in tune.", obj: "Press each key on its beat. The smoother the hum, the better your timing." },
-            // v3.73.0: typing speed and accuracy test (SRF entry baseline), in the arcade for testing.
-            { name: "Typing Certification", type: "typetest_mission", target_id: "D00-TYPETEST", deck: 5, desc: "The crew are AIs with no hands, so Commander Keyboard is the ship's typist, and he wants proof before he gives up the job. He reads a line; you type it.", obj: "Type each line exactly and press Enter. Only typing time counts. Target: 25 words per minute at 85 percent accuracy." },
-            // v3.80.0: Medbay Deck Shift key mission, in the arcade for testing.
+            { name: "False Alarms", type: "terra_mission", game: "alarms", target_id: "D02-ALARMS", deck: 2, desc: "TerraByte's memory mission. He shouts about every little thing, and V-Ger tells you what really happened. Remember the numbers and the causes, and keep the ship's log.", obj: "Log what was true. Three wrong answers end the run." },
+            { name: "The Core", type: "core_mission", target_id: "D02-CORE", deck: 2, desc: "The virus changed the Core's lock codes and a Glitch Swarm is jamming them. Talk to V-Ger, then steady the Core through three stages: bottom row relays, a swarm of numbers, and six digit lock codes. Win Core Stability for the lift to Medbay.", obj: "Type the keys and codes as they are called. Right keys steady the Core; a breach restarts only that stage." },
             { name: "Shift Change", type: "shift_mission", target_id: "D03-SHIFT", deck: 3, desc: "Doctor Didja Reboot has no hands, so you type his patient charts, with a capital on every name. Use the Shift key on the other hand, or his Reboot Paddles zap your keyboard.", obj: "Type each patient's chart exactly before the waiting room fills. Left hand letters take Right Shift, right hand letters take Left Shift." },
-            // v3.149.0: Medbay Deck boss and its Doctor Didja talk.
             { name: "The Virus", type: "virus_mission", target_id: "D03-VIRUS", deck: 3, desc: "The virus is cornered in Medbay quarantine. It eats small letters, but capitals are too big to swallow. Talk to Doctor Didja, then cure the ship in three stages: pop bubbles with capitals, hold back an outbreak of mixed letters, and give the patients their names back. Win the Antivirus Patch for the lift to Tactical.", obj: "Type the capitals and small letters as Belle calls them. Right keys bring the infection down; an outbreak restarts only that stage." },
-            // v3.95.0: Tactical Deck symbols mission, in the arcade for testing.
             { name: "Interception", type: "intercept_mission", target_id: "D04-INTERCEPT", deck: 4, desc: "Chrome Armada drones want to upgrade the ship and switch the crew off. Snippy fires alphabet soup from her noodle cannons: type each drone's symbol to splat its screen.", obj: "Splat every drone before five of them dock. Level 1 punctuation, Level 2 Shift symbols, Level 3 short words with a symbol." },
-            // v3.151.0: Tactical Deck boss and its Snippy talk.
             { name: "The Armada's Advance Guard", type: "advance_mission", target_id: "D04-ADVANCE", deck: 4, desc: "The Chrome Armada's first ships are selling smart upgrades that switch the crew off. Talk to Snippy, then fight in three stages: type each symbol as it is called, finish Commander Keyboard's words with a symbol, and load the laminated cannon with short orders. Win the Bridge Pass.", obj: "Type the symbols and orders as they are called. Right keys bring the upgrades down; at 100 percent only that stage restarts." },
-            // v3.158.0: Bridge Deck boss.
+            { name: "Typing Certification", type: "typetest_mission", target_id: "D00-TYPETEST", deck: 5, desc: "The crew are AIs with no hands, so Commander Keyboard is the ship's typist, and he wants proof before he gives up the job. He reads a line; you type it.", obj: "Type each line exactly and press Enter. Only typing time counts. Target: 25 words per minute at 85 percent accuracy." },
             { name: "The Final Exam", type: "final_mission", target_id: "D05-FINAL", deck: 5, desc: "The whole Chrome Armada is here, and its final suggestion is to switch off the crew. Take the Captain's Chair and fight in six stages: System Override, a race against the autopilot, Data Dump, reboot codes, Interception, and nine sentences to answer the Armada. Win the title Keyboard Commander.", obj: "Type the keys, names, codes and lines as they are called. Right keys bring the shutdown down; at 100 percent you go back only to the stage or sentence you were on." },
         ]
     },
     {
         name: "Part 2, Shortcuts",
         empty: "Nothing here yet. Beat The Final Exam to open the Bridge stations.",
+        where: "Everything here is on the Bridge Deck.",
         items: [
             // v3.101.0: Bridge Deck shortcut mission, in the arcade for testing.
             { name: "Bridge station: Text Editing and Navigation", type: "safari_station", station: "edit", target_id: "D05-ST-EDIT", desc: "Lieutenant Junie's station. Moving, selecting and editing text, the keys that work the same in an edit box, Notepad and Word.", obj: "Field Guide, Call signs, Captain's Orders and Full watch." },
@@ -1901,6 +1891,7 @@ const GAME_DATA = {
     {
         name: "Part 3, Neuroplasticity Away Missions",
         empty: "Nothing here yet. These open later in the story, after Part 2.",
+        where: "Everything here is on the Bridge Deck, under Away Missions.",
         items: []                                             // filled by kc_away_data.js
     }
   ],

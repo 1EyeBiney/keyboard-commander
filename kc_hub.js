@@ -906,22 +906,24 @@ KC.hub = {
         if (KC.state.arcade.index >= currentDept.items.length) KC.state.arcade.index = 0;
         if (KC.state.arcade.index < 0) KC.state.arcade.index = currentDept.items.length - 1;
         
-        let content = title;
+        let content = title + (currentDept.where ? `${currentDept.where}\n\n` : "");
         let activeItem = null;
 
         currentDept.items.forEach((item, i) => {
             const marker = (i === KC.state.arcade.index) ? "> " : "  ";
-            content += `${marker}${item.name} (Reward: ${KC.economy.estimate(item.target_id)})\n`;
+            content += `${marker}${item.name}${KC.gates.arcadeWhere(item)} (Reward: ${KC.economy.estimate(item.target_id)})\n`;
             if (i === KC.state.arcade.index) activeItem = item;
         });
         
         content += `\n[INFO]: ${activeItem.desc}\nOBJ: ${activeItem.obj}\n\n[Left/Right: tabs | Up/Down: choose | Enter: open | Esc: back to the deck hub]`;
         KC.els.displayText.textContent = content;
+        if (isCategoryChange) KC.els.displayText.parentElement.scrollTop = 0;   // v3.213.0: a new tab shows its name first
         this.showHubImage(null, activeItem);   // v3.142.0
 
         let audioPrompt = lead;
         if (isCategoryChange && currentDept.items.length < 3) audioPrompt += "More missions arrive here as you climb the ship. ";
-        audioPrompt += `${activeItem.name}. Reward ${KC.economy.estimate(activeItem.target_id)}. ${KC.state.arcade.index + 1} of ${currentDept.items.length}.`;
+        if (isCategoryChange && currentDept.where) audioPrompt += `${currentDept.where} `;   // v3.213.0
+        audioPrompt += `${activeItem.name}${KC.gates.arcadeWhere(activeItem)}. Reward ${KC.economy.estimate(activeItem.target_id)}. ${KC.state.arcade.index + 1} of ${currentDept.items.length}.`;
         KC.core.announce(audioPrompt);
     },
 

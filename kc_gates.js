@@ -300,6 +300,14 @@ KC.gates = {
         if (item.station) return dev || KC.hub.bossBeaten(5);
         return this.reached(item.deck || 0);
     },
+    // v3.213.0 (Brian): where a row's mission is on the ship, said after its name.
+    // Parts 2 and 3 are all on the Bridge Deck, so their tabs say it once ("where").
+    arcadeWhere: function(item) {
+        if (item.deck === undefined) return "";
+        if (this._kind(item.target_id) && item.target_id !== "D00-MISSION-LAUNCH") return ", every deck below the Bridge";
+        const boss = this.BOSS_ITEMS[item.type] !== undefined || item.type === "comms_mission" ? " boss" : "";   // Lieutenant Deiter is in Crew Comms
+        return `, ${GAME_DATA.hubs[item.deck].here.deck.replace(/^the /, "")}${boss}`;
+    },
     arcade: function() {
         return GAME_DATA.arcade.map(dept => Object.assign({}, dept, { items: dept.items.filter(i => this.arcadeOpen(i)) }));
     }
