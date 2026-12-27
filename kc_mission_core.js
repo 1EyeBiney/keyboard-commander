@@ -808,13 +808,13 @@ KC.mission = {
         KC.audio.playSFX(`sfx_explode_${randEx}`);
         
         KC.state.status = "FAIL_STATE";
-        this.payFailure();   // v3.120.0: logs the run; no Glitch penalty any more
+        const payLine = this.payFailure();   // v3.120.0: logs the run; no Glitch penalty any more
         
         KC.els.displayText.textContent = "!!! CRITICAL FAILURE !!!\nSYSTEM OVERLOAD DETECTED\nREACTOR BREACH";
         
         const run = this.runSoFar();
         setTimeout(() => {
-            this.showReportCard(run.acc, run.rate, run.streak, "F (SYSTEM DESTROYED)", run.time, "CRITICAL FAILURE", ["No Data Blocks this time. Finish a run to earn them."]);
+            this.showReportCard(run.acc, run.rate, run.streak, "F (SYSTEM DESTROYED)", run.time, "CRITICAL FAILURE", [payLine]);
         }, 2000); 
     },
 
@@ -823,10 +823,10 @@ KC.mission = {
         KC.audio.stopActiveAudio();
         KC.audio.stopHazardLoop(0.5);
         
-        this.payFailure();   // v3.120.0: logs the run; no Glitch penalty any more
+        const payLine = this.payFailure();   // v3.120.0: logs the run; no Glitch penalty any more
         
         const failureLog = [
-            "No Data Blocks this time. Finish a run to earn them."
+            payLine
         ];
         const run = this.runSoFar();
         this.showReportCard(run.acc, run.rate, run.streak, "F (SYSTEM OFFLINE)", run.time, "MISSION CRITICAL FAILURE", failureLog);
@@ -852,15 +852,15 @@ KC.mission = {
         return r ? r.name : "General";
     },
 
-    // v3.120.0: a failed shared mission pays nothing and is logged.
+    // v3.120.0: a failed shared mission is logged. v3.205.0: it pays a little (KC.economy).
     payFailure: function() {
         const lesson = KC.state.activeLesson || {};
         const st = KC.state.stats || {};
-        KC.economy.pay({
+        return KC.economy.pay({
             id: lesson.id, name: lesson.name, level: (KC.state.missionParams || {}).difficulty,
             keySet: this.regionName(), keys: st.totalKeys, errors: st.errors,
             durationMs: st.startTime ? Date.now() - st.startTime : undefined, result: "failed", missed: st.missed
-        });
+        }).line;
     },
 
     calculateGrade: function(acc, wpm) {

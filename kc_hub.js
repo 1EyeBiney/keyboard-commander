@@ -2078,15 +2078,15 @@ KC.hub = {
             `What Data Blocks are for: every deck has a boss guarding the elevator. Each boss costs ${T.BOSS_PRICE} Data Blocks, once, and then it stays open.`,
             `Store vouchers: ${KC.economy.vouchers()}. You win them by beating a boss, and again each time you beat it. They only work in the stores, where one voucher is worth one Data Block.`,
             "The Final Exam on the Bridge is not for sale. Pass Commander Keyboard's typing test.",
-            `The everyday training, System Override, Keyboard Commander and Data Dump: ${T.standard.finish} for finishing, and 5, 10 or 15 more for accuracy of 90, 95 or 100 percent.`,
+            `The everyday training, System Override, Keyboard Commander and Data Dump: ${T.standard.finish} for finishing, and up to ${T.accuracyTop} more for accuracy. Every percent over 90 counts most.`,
             "Speed pays 5, 10 or 15 more. In Keyboard Commander, win the race at Veteran, Elite or Commander. In Data Dump, last to the end at Hard, Elite or Commander. In System Override, be quick on every key.",
             "Length matters there too. Short pays half, Medium pays in full, and Long pays one and a half times.",
-            `Special missions: ${T.special.finish} for finishing, 5, 10 or 15 more for accuracy, and ${T.special.firstWin} more for your first win on each level.`,
+            `Special missions: ${T.special.finish} for finishing, up to ${T.accuracyTop} more for accuracy, and ${T.special.firstWin} more for your first win on each level.`,
             `Acoustic Analysis pays ${T.words.finish} for finishing, however many tries you needed, and up to ${T.words.most} more for the words. Fewer tries on a word pay more.`,
             `Your first talk with each crew member pays ${T.talk.first}. A boss pays store vouchers instead: ${T.boss.finish} or more each time you beat it, and ${T.boss.firstWin} extra the first time.`,
             `A new personal best pays ${T.personalBest} more.`,
             "Once you beat a deck's boss, that deck's keys and special missions pay a quarter. First wins always pay in full.",
-            "To be paid in every other mission, finish the run with at least half of the keys right. Nothing is ever taken away.",
+            "With less than half of the keys right, finishing still pays, from half of the usual amount up. A failed run pays a little for the keys you got right. Leaving with Escape pays nothing. Nothing is ever taken away.",
             `The store on each deck sells silly things, for ${T.STORE_PRICES[0]} to ${T.STORE_PRICES[3]}. It takes your vouchers first, and then Data Blocks. The four things in a store make a set, and a set earns a title.`
         ];
         if (KC.gates.numbersLeft(d)) lines.splice(1, 0, KC.gates.numbersText());

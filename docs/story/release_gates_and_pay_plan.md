@@ -146,6 +146,14 @@ Every payment is rounded up to a multiple of 5, so totals stay easy to say and r
 
 **Acoustic Analysis (changed 2026-12-26, v3.204.0)** has its own rule in place of the first two rows. Finishing always pays 10. The words share 25 more: a full share for the first try, 60 percent for the second, 20 percent after Snippy's hint, nothing after being told. The amount is not rounded to 5. It used to pay nothing under half right on the first try.
 
+**Graded pay (changed 2026-12-27, v3.205.0, Brian: no player should get 0)** replaces the accuracy steps and the half-right minimum in both tables above:
+
+- Accuracy pays 0 at 50 percent, 5 at 90 and 15 at 100, and every step in between.
+- Under half right, finishing pays from half of the usual amount (at 0) up to all of it (at 50).
+- A failed run pays half of what it would have, without speed, and at most 1 for every 5 right keys. It never counts as a first win or a personal best.
+- Data Blocks are not rounded up to 5 any more. Boss vouchers still are, and keep their steps.
+- Still nothing: no right keys at all, runs you leave, a lost boss, a repeated talk.
+
 **Talks and bosses**
 
 | Part | Data Blocks |
@@ -158,8 +166,8 @@ Every payment is rounded up to a multiple of 5, so totals stay easy to say and r
 **Nothing is paid for**
 
 - The Earth Archive and the Echo Chamber.
-- Failed runs, and runs you leave.
-- Runs where you got less than half of the keys right. This closes the first problem above.
+- Runs you leave. (Failed runs too, until v3.205.0.)
+- Runs with no right keys. (Under half right, until v3.205.0.) This closes the first problem above.
 
 Nothing is ever taken away.
 
