@@ -179,3 +179,7 @@ Both use the pay table that is already live for special missions, so there is no
 3. **Strikes:** none in The Compost Run and three in False Alarms? I recommend this, so new typists have no pressure and Engineering feels more like Deiter.
 4. **Clues:** may TerraByte drop the two hints in section 6? I recommend yes.
 5. **Go ahead:** build both as screen reader text first, and record after your test?
+
+## Recorded (27 December 2026, v3.211.0)
+
+283 lines, 9,646 credits, approved by Brian. TerraByte has the full podcast robot sound, and Amelia reads both intros. Eight of the twelve alarm places are recorded; the other four are marked `unrecorded` in `mission_terra.js` and are not dealt. The screen reader still reads question numbers, what was typed, hints, spelling and results.
