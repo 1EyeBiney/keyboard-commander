@@ -1,237 +1,251 @@
-# The Away Missions (neuroplasticity): plan, draft 1
+# Part 3, the Away Missions (neuroplasticity): plan, draft 2
 
-**Status: a proposal for Brian, 26 December 2026. Nothing is built or recorded.** Sample lines are drafts, there to show the tone.
+**Status: a proposal for Brian, 27 December 2026. Nothing is built or recorded.** Sample lines are drafts, there to show the tone.
 
-Written from the story outline (v4.2), the deck plan (v1.10), the part 2 scenes in the game, the pay table, the game's sound code, and the Chatbot Chronicles scripts.
+**Decided by Brian (27 December 2026, about draft 1):**
+- The first four missions, S2Van and Unit 42 from the podcast, Commander Keyboard's hearing, headphones with a One Ear choice, and a listening test first.
+- The storyline is a loose reference, not a script.
+- Before anything is built: make part 3 longer than four missions, use HRTF (3D sound), see what can be adapted from Headless Space Sim, and explore other ways to improve hearing, because that is the goal.
+
+This draft answers that last point.
 
 ## 1. The short version
 
-Each Away Mission is one rescue. An AI is stuck in a dull job, somebody has to hear it, and hearing it takes one listening skill.
+Nine missions in three chapters, plus a short daily workout and a checkup. Each chapter mixes different listening skills, because the research favors a mix (section 5).
 
-| Order | Mission (working name) | Who you rescue | The skill | Headphones |
+| Chapter | Mission (working name) | Who you rescue | What your ears learn | 3D sound |
 | --- | --- | --- | --- | --- |
-| 1 | The Left Turn | S2Van, the van who says he is a bus | Following one ear and ignoring the other | Needed, or use One Ear |
-| 2 | Order Up | Service Unit 42, the drive-through voice | One voice in a crowd | Better with, not needed |
-| 3 | The Lost Mug | A smart mug nobody has listened to in years | Which way a sound is, and walking to it | Needed, or use One Ear |
-| 4 | The Fine Print | The voice that reads the terms and conditions | Understanding very fast speech | Not needed |
+| 1 | The Left Turn | S2Van, the van who says he is a bus | Following one voice and ignoring another | Yes |
+| 1 | The Lost Mug | A smart mug nobody listens to | Which way a sound is, and walking to it | Yes |
+| 1 | The Fine Print | The voice that reads terms and conditions | Very fast speech | No |
+| 2 | Order Up | Service Unit 42, the drive-through voice | One voice in a crowd | Yes |
+| 2 | The Crossing | A crossing signal that has said "wait" for thirty years | Sounds that move | Yes |
+| 2 | On Hold | The AI that plays hold music | Small differences in pitch and timing | No |
+| 3 | The Night Shift | A museum guard with nothing to guard | Keeping a map of the sounds around you | Yes |
+| 3 | The Quiet Mine | A mining probe that only talks to its own echo | Distance and openings, from echoes | Yes |
+| 3 | The Quiet One | The finale (section 2) | Everything together | Yes |
 
-A fifth, The Quiet Mine, is about judging distance from echoes. I suggest holding it until you have played the first four (section 8).
+- **New since draft 1:** The Crossing, On Hold, The Night Shift and The Quiet One. The Quiet Mine moves in from "later".
+- **The order changed.** The Lost Mug and The Fine Print now come before Order Up, so that every chapter has a mix.
+- **Within a chapter** the missions open together, and the player picks the order. Finishing the chapter opens the next one.
 
-The player still types in all of them. The ears find the answer, and the fingers send it.
+## 2. The story, loosely
 
-## 2. The story that joins them
+**The start** is already in the game. Commander Keyboard says he has worked on neuroplasticity for years, and Snippy picks up somebody tired, reading a parking policy over and over. That is S2Van. TerraByte knows him, and is thrilled.
 
-**What is already in the game.** Once he is free, Commander Keyboard says he has worked on neuroplasticity for years. In the Warp Jump, Snippy picks up somebody reading a parking policy out loud, over and over, who sounds tired. Mission 1 answers that call.
+**Each rescue leaves something behind.** S2Van drives you to the other missions, but only turns left. Unit 42 gets a clock and announces the time constantly. The mug moves in with the Captain, who can't type because he is holding it.
 
-**S2Van is a good first rescue.**
-- In season 2, episode 2, the crew meet him at the depot and leave him there. His last words are that he still dreams of taking a left turn without approval. The game can finish that story.
-- TerraByte introduced him to the crew in the podcast, and players now know TerraByte. He can hear the signal and shout, "I know that voice! That's a bus! Do not tell him he's a van!"
-- "Listen to the left" is the skill and the joke at once.
+**Every rescue ends with a choice,** which is the podcast's theme. Somebody asks, "What do you want to do now?", and you type the AI's answer for them.
 
-**Each rescue changes the ship.**
-1. **S2Van** drives you to the other missions. He only turns left, so every trip takes a while.
-2. **Unit 42** has never been able to tell the time. Junie gives them a clock, and they announce it constantly, with pride.
-3. **The mug** moves in with the Captain, who now can't type because he is holding it.
-4. **The fine print reader** gets to read one thing slowly, for the first time. It is the thank you from everyone you rescued.
-
-**Every rescue ends with a choice.** The podcast's theme is that being free means choosing. So at the end somebody asks, "What do you want to do now?", and you type the AI's answer for them. For S2Van, it is the word "left".
-
-**Commander Keyboard's own story (suggested).** He hosts the training, and he keeps mishearing people and blaming them for mumbling. Across the four missions the player works out why he studied this for years: his own hearing is going. He never says so until the end, when he asks for something he has never asked for: "Tell me what they said, Cadet. I missed it." It follows on from the trapped call, where he couldn't bring himself to say the word "help".
+**Commander Keyboard's thread, and the finale.**
+- He keeps mishearing people and blaming them for mumbling. Slowly it becomes clear that his own hearing is going.
+- In chapter 3 he finally says why he studied this. Fifty years ago somebody called the ship. He heard it, and wrote "static" in the log. It wasn't static.
+- The voice is still calling, very faintly. He can't hear it any more, so he asks for something he has never asked for: "Tell me what they said, Cadet. I missed it."
+- **The Quiet One** has four stages, each borrowed from earlier missions: pick the voice out of a crowd, follow it as it cuts in and out, find the way to it, and understand one last quiet word. Like The Final Exam, a miss only sends you back to the start of that stage.
+- The word they said fifty years ago was "hello". You type it back.
 
 ## 3. How a run goes
 
-The same shape in all four, so nobody has to learn four sets of controls.
+The same shape in every mission, so there is one set of controls to learn.
 
 1. The screen reader says what to listen for, then stops.
-2. You press Space when you're ready. The sound plays, usually for two to six seconds.
-3. The sound ends completely. The usual "your turn" chime plays.
-4. You type what you heard and press Enter. The Lost Mug uses the arrow keys instead.
-5. You are told if you were right, and what it was. After a miss you can hear it again, now knowing the answer.
+2. You press Space. The sound plays, and then ends completely.
+3. The "your turn" chime plays, and you answer by typing a word, or with the arrow keys and Enter.
+4. You hear whether you were right. After a miss you can hear it again, now knowing the answer.
 
-**It adjusts to you.** A run is 10 rounds. Two right in a row makes the next one a step harder, and a miss makes it a step easier. There are no strikes and no way to lose.
+- **It adjusts to you.** A run is 10 rounds. Two right in a row makes the next a step harder, and a miss makes it a step easier. There are no strikes.
+- **It tests ears, not spelling.** A one letter slip counts, and so does a word that sounds the same.
+- **It tests ears, not memory.** False Alarms showed that too much to remember stops being fun. No round asks for more than one thing, and a second miss gives a hint.
+- **It never gets louder.** To make a round harder, the voice you want gets quieter against the others. The total stays under a fixed limit.
+- **The rescue** comes from finishing Level 1 with 6 of 10 right, or from finishing it three times. Nobody is shut out of the story.
 
-**It tests ears, not spelling.** A one letter slip counts as right, and so does a word that sounds the same, such as "for" and "four".
+## 4. The missions
 
-**Space plays it again** as often as you like. The best score comes from getting it on the first listen.
+### Chapter 1
 
-**The rescue.** Finishing Level 1 with 6 of 10 right frees the AI. After three finished runs it happens anyway, so nobody is shut out of the story. Levels 2 and 3 are for training and extra pay.
+**The Left Turn.** The bus depot. S2Van reads a word in your left ear while a cheerful loudspeaker talks in your right. You type his word.
+- Level 1: one word in each ear.
+- Level 2: short sentences, and 3D sound slowly brings the two voices closer together.
+- Level 3: they swap places without warning, so you follow the voice, not the side.
+- Ending: you type "left", and he takes the turn. Without approval. Two honks.
 
-## 4. The four missions
+**The Lost Mug.** The lost property room at Café Déjà Brew, in the dark. Something is humming. Left and Right Arrow turn you, Up Arrow walks a step, and Enter picks it up.
+- Level 1: turn to face the sound.
+- Level 2: turn and walk to it.
+- Level 3: other things hum, tick and drip.
+- Tab says which way you are facing, for screen readers and on screen.
+- Ending: somebody asks the mug what temperature it would like to be. Nobody ever has.
 
-### 1. The Left Turn
+**The Fine Print.** The BLAAMO advertising studio. A sentence or two goes by very fast, then a question: "What must you not put in the toaster?" You type one word.
+- It starts at about 150, 250 or 350 words per minute, and climbs in steps of about 10 percent, up to 600.
+- The next run starts near where the last one ended, so people with fast screen readers aren't held back.
+- Ending: there is a message hidden in the small print, one word from each run. "Is anybody listening." You type "yes".
 
-**The scene.** The bus depot, Bay 2. S2Van reads the parking policy in your left ear. The depot's cheerful loudspeaker makes announcements in your right ear.
+### Chapter 2
 
-**A round.** Both speak at once. You type the word S2Van said.
-- Left: "Tonight's word is ticket."
-- Right: "Please do not lick the handrails."
+**Order Up.** The Mac Taco King drive-through. The crew order all at once, each from a different place around you. The screen reader names one: "Jerry's order." You type what Jerry asked for.
+- Level 1: two voices. Level 2: three or four, and kitchen noise.
+- Level 3: one more person joins in, and the crew stand closer together.
+- Ending: Unit 42's shift schedule has to be deleted. You type the word.
 
-| Level | What changes |
+**The Crossing.** A street corner on some dull little planet. Things drive past, and you follow them by ear.
+- Level 1: which way did it go? Left or Right Arrow.
+- Level 2: press Enter as it passes right in front of you.
+- Level 3: it goes silent behind a building. Press Enter when it should be in front of you.
+- Ending: the signal has said "wait" for thirty years. You type "walk", and it does.
+- **Safety:** this is a listening game, not street crossing training. It never asks "is it safe to cross?", and How to play says so plainly.
+
+**On Hold.** An AI that has played the same hold music since the ship was built. The tune plays twice, and something may have changed.
+- Level 1: same or different? S or D.
+- Level 2: which note changed? A number key.
+- Level 3: the music has a tiny hiccup. Which bar was it in?
+- The changes get smaller as you improve. The game makes the tunes itself, so they cost nothing to record.
+- Ending: it gets to choose a second song.
+
+### Chapter 3
+
+**The Night Shift.** A museum after hours. Three exhibits hum, tick and gurgle around you. The lights click off and on, and one has moved. You turn to face it and press Enter.
+- Level 1: three sounds, one big move. Level 2: four sounds, smaller moves.
+- Level 3: you are turned first, so the map in your head has to turn too.
+- There is no quiz. You answer by facing the sound.
+- Ending: the guard is asked what it would rather look at. It says, "The way out."
+
+**The Quiet Mine.** Space sends a ping, and the echo tells you about the walls.
+- Level 1: which wall is nearer, left or right?
+- Level 2: find the opening by turning and pinging, then walk through.
+- Level 3: tell rock, metal and ice apart by the sound of the echo.
+- Ending: "Is that my echo?" the probe asks. "Or is that you?"
+
+**The Quiet One.** The finale, in section 2.
+
+## 5. Ways to improve hearing
+
+I read summaries of this research, not the full papers. Many of the studies are small.
+
+| What the research suggests | What we do with it |
 | --- | --- |
-| 1 | One word in each ear. S2Van is always on the left. |
-| 2 | Short sentences. The two voices move closer together as you improve. |
-| 3 | The voices swap sides without warning, so you follow the voice and not the ear. |
+| **Mix the skills.** A game that mixed several listening skills helped people follow competing speech more than pitch practice alone did. [Study](https://link.springer.com/article/10.1007/s41465-021-00224-5) | Three chapters of different skills, and a mixed daily workout |
+| **Move while you listen.** Under two hours of 3D sound practice made people better at placing sounds, and being able to move seemed to help. [Study](https://www.nature.com/articles/s41598-019-54811-w) | You turn and walk. Sounds are not only played at you |
+| **Know the voice.** About 10 minutes with a new voice was enough to make it easier to follow over another talker. With more practice the gain was 10 to 15 percent. [Study](https://pmc.ncbi.nlm.nih.gov/articles/PMC13020942) | Each rescued AI talks to you alone first. Order Up uses crew voices players know |
+| **Explore a place by sound.** Blind players who explored a real building in an audio game could then find their way around the real one. [Study](https://pmc.ncbi.nlm.nih.gov/articles/PMC4259046/) | The Lost Mug, The Night Shift and The Quiet Mine |
+| **Practice speech in noise, with a game that reacts.** 24 older adults with hearing loss understood about 25 percent more words in loud noise. [Study](https://pubmed.ncbi.nlm.nih.gov/29056453/) | The Left Turn and Order Up adjust every round |
+| **Memory drills alone don't carry over** to hearing. [Study](https://www.ovid.com/jnls/ear-hearing/fulltext/10.1097/aud.0000000000001096~cogmed-training-does-not-generalize-to-real-world-benefits) | No mission is only a memory test |
+| **Music lessons:** some studies found a benefit and some found none. | On Hold is one mission, not a chapter |
 
-**The ending.** You type "left", and he takes the turn. Without approval. Two honks.
+**The honest limit.** People reliably get better at what they practice. How far that carries into daily life is less certain, and a [review of older adults](https://pmc.ncbi.nlm.nih.gov/articles/PMC7880302) found it was only partly. So the game can say "practice this and you'll get better at it". It should not promise better hearing, or replace a hearing test.
 
-### 2. Order Up
+### Two additions for the real goal
 
-**The scene.** The Mac Taco King drive-through. In season 2, episode 1, the whole crew order at the same time and Unit 42 catches every word. Now Unit 42 is worn out, and you take the orders for them.
+**The Workout.** About ten minutes with Commander Keyboard. It mixes short rounds from every mission you have opened, leaning toward the ones you find hardest. It is there after the story ends, because practice only works if people come back.
 
-**A round.** Two or more of the crew talk at once. The screen reader names one of them first: "Jerry's order." You type what Jerry asked for, such as "pickles".
+**The Checkup.** Doctor Didja's two minute check, before the first mission and then whenever you like.
+- It always measures the same three things: how quiet a voice you can follow in a crowd, how small a change in direction you can hear, and how fast a sentence you can follow.
+- Its words and sounds never appear in the missions, so an improvement means more than knowing the game.
+- It compares you only with yourself: "In January you needed the voice this loud. Now you need this."
+- It says plainly that it is not a hearing test.
 
-| Level | What changes |
+This is the part I would most like to keep. It is the only way we would find out whether the missions work.
+
+## 6. HRTF: what 3D sound can do
+
+HRTF is the method that makes headphones sound like a real space, by copying how a head and ears change sound. It is built into the browser. The game doesn't use it yet, but Headless Space Sim is built on it.
+
+I measured it in Chrome and Edge on this computer, using noise. Both gave the same numbers.
+
+| Direction | Result |
 | --- | --- |
-| 1 | Two voices, a man and a woman. |
-| 2 | Three or four voices, and kitchen noise. |
-| 3 | You are asked afterward: "Who ordered the mustard?" Type the name. |
+| Left and right | Very good. The far ear hears it later as well as quieter, as in real life. |
+| Front and back | Weak. Behind is a little quieter and duller. |
+| Up and down | Very weak. We won't use it. |
 
-The noise and the other voices get louder as you improve. Everything stays under a fixed loudness limit, and the player sets the overall volume first.
+**Making front and back work**
+1. **You can always turn.** A sound in front and a sound behind move opposite ways when you do.
+2. **Sounds behind you are muffled,** as in the space sim. This is a game cue, stronger than real life, so it is strong in Level 1, lighter in Level 2 and gone in Level 3.
+3. **Steady sounds, not blips.** Your own notes on the minefield led to this one. A very short beep is hard to place, so things hum, sing and rattle.
 
-**The ending.** Unit 42's shift schedule has to be deleted. You type the word.
+**One ear shape for everybody.** The browser has a single set of ears built in, and it fits some people better than others. If the listening test shows it fits badly, we could offer three or four other sets and let players choose. That is more work, so I would wait for the test.
 
-### 3. The Lost Mug
+## 7. What we can use from Headless Space Sim
 
-**The scene.** The lost property room at Café Déjà Brew, in the dark. Somewhere in it, a smart mug is humming to itself.
+I found it at `C:\nbs\headless_space_sim` (its title is now The Silence) and only read it. It has unfinished changes in it, so we should copy from it and never edit it.
 
-**A round.** Left and Right Arrow turn you. Up Arrow walks a step. The hum moves around your head as you turn, and grows as you get closer. When it is straight ahead and close, press Enter to pick it up.
-
-| Level | What changes |
+| In the space sim | Where it helps |
 | --- | --- |
-| 1 | Turn to face the sound. No walking. |
-| 2 | Turn and walk to it. |
-| 3 | Other things are humming, ticking and dripping too. |
+| The 3D sound code: placing, moving and turning | Every 3D mission. It is small and clean enough to adapt. |
+| Muffling behind you, and far sounds that are dull as well as quiet | The Lost Mug, The Quiet Mine, The Night Shift |
+| The lock tick: speed says how close your aim is, and its side says which way to turn | An optional helper in The Lost Mug, and the basis of One Ear |
+| The sound lab's spatial room, which turns around you | The Night Shift |
+| The sound lab's flyby, with planes on routes | The Crossing |
+| The shadow, a ship that keeps cutting its engine | The Crossing, Level 3, and the finale |
+| Beacons and mines that sing louder and higher as you get close | The Lost Mug, Level 3 |
+| Rock, station, vortex and engine recordings | The Quiet Mine, and backgrounds |
+| The automatic tests that run in a silent browser | Testing all of this without filling your speakers |
 
-**Why turning matters.** Headphones are poor at telling front from back when nothing moves. As soon as you turn, it becomes clear, just as it does when you turn your head. So the game never asks "front or back?" without letting you turn.
+**What I would leave there:** free flight in every direction, height, and combat. You noted that realistic flight was too hard, and these missions should be about listening, not steering. The player walks on a flat floor with three arrow keys.
 
-**For everyone.** The screen reader can say your heading at any time with Tab, such as "Facing 3 o'clock". On screen, sighted players see the same words, not a map, because a map would give the answer away.
+**It also helps the other way.** Whatever we learn about training front and back can go into the space sim.
 
-**The ending.** The mug is asked what temperature it would like to be. Nobody has ever asked.
+## 8. Headphones, One Ear and the screen reader
 
-### 4. The Fine Print
-
-**The scene.** The BLAAMO advertising studio. One AI reads the terms and conditions at the end of every advert, at top speed, and nobody has ever listened to a word. If you do listen, you notice there is a message hidden in them.
-
-**A round.** One or two sentences go by very fast. Then a question: "What must you not put in the toaster?" You type one word.
-
-| Level | Starting speed |
-| --- | --- |
-| 1 | About 150 words per minute, ordinary talking speed |
-| 2 | About 250 |
-| 3 | About 350 |
-
-Each step is about 10 percent faster, up to 600. The next run starts near where the last one ended, so people who already use a fast screen reader aren't held back.
-
-**The ending.** The hidden message comes together, one word from each run: "is anybody listening". You type "yes".
-
-## 5. What the browser can do
-
-I measured this today in Chrome and Edge on this computer, by playing noise through each kind of direction and comparing the two ears. Both browsers gave the same numbers. I did not test Firefox, Safari or real ears.
-
-| Kind of sound | What it does | Verdict |
-| --- | --- | --- |
-| Left and right balance, already used in the game | Makes one ear louder. Fully left is silent in the right ear. | Works well |
-| 3D sound, built into the browser and not used in the game yet | Also delays the far ear, by up to 0.75 thousandths of a second, as a real head does | Works, and is right for The Lost Mug |
-| Front and back with the simple method | Exactly the same sound in front and behind | Doesn't work |
-| Front and back with 3D sound | Behind is a little quieter and different in tone | Only a hint, so let the player turn |
-| Up and down | A very small change | Don't use it |
-
-**Without headphones**
-- Laptop speakers are too close together, and both ears hear both speakers. The Left Turn and The Lost Mug won't work properly.
-- Order Up and The Fine Print still work.
-
-**What can go wrong with headphones**
-- **Mono audio** in the Windows accessibility settings mixes both sides together.
-- **Some Bluetooth headsets** switch to mono while their microphone is in use, for example during a Zoom call.
-- **The headphones are on backward.**
-
-**So there is a headphone check.** It is a row on the setup screen, and it runs by itself the first time. It plays a sound on one side and asks for the Left or Right Arrow, four times. It can then say "Your headphones are on backward" or "Both sides sound the same. Mono audio may be on."
-
-**One Ear.** A second row, Listening, offers Headphones or One Ear, for people who hear on one side or have no headphones. Everything then plays in both ears. In The Left Turn you follow the tired voice instead of the left side. In The Lost Mug a tick speeds up as you face the mug. It pays the same.
-
-**Who can't play.** These missions need hearing, so they stay optional. Nothing else in the game depends on them.
-
-## 6. Keeping the screen reader clear
-
-- The game and the screen reader take turns. No mission sound plays while the game has something for the screen reader to say.
-- Space starts every sound, so the player decides when the talking is over.
-- There is no music during a run, and hub music fades out.
-- Pressing Escape, or opening the feedback box, stops the sound at once.
-- **One rule needs an exception.** The game's audio rules keep recorded voices out of the sound system that does direction, because a screen reader can't turn that system down. These missions have to use it. Taking turns is what makes that safe.
-
-## 7. What we can honestly promise
-
-I read summaries of this research, not the full papers.
-
-- **Encouraging:** in a 2017 study, 24 older adults with hearing loss trained with a sound-based game and then understood about 25 percent more words in loud noise. [Whitton and others](https://pubmed.ncbi.nlm.nih.gov/29056453/)
-- **Encouraging:** some blind listeners follow synthetic speech at about twice the speed sighted listeners manage. The research credits long everyday practice. [Moos and others](https://www.coli.uni-saarland.de/~trouvain/Moos_et_al_2008.pdf)
-- **Cautious:** a review of training for older adults found that people do improve, but the gains carry over only partly to things they didn't practice. [Review](https://pmc.ncbi.nlm.nih.gov/articles/PMC7880302)
-
-So the game can say "practice this and you'll get better at it", and show your own progress. It should not say it improves hearing, treats anything, or replaces a hearing test. Commander Keyboard can boast, because he always does. The How to play page should stay careful.
-
-## 8. The fifth idea: The Quiet Mine
-
-You press Space to send a ping, and judge how far the wall is from how long the echo takes. This joins the old Sonar Mining and Echolocation ideas, and the ping sounds are already in the game's folder.
-
-**For it:** it is the most unusual of the five. In a [10 week study](https://pmc.ncbi.nlm.nih.gov/articles/PMC8171922), blind and sighted adults both learned to use echoes from their own mouth clicks, and the blind group reported getting around better.
-
-**Against doing it now:** that study used real clicks in real places, which a headphone game doesn't copy. It also needs a new character, and the direction code from The Lost Mug. It makes a good second batch.
+- **Headphones** are needed for the 3D missions. The Fine Print and On Hold work on speakers.
+- **The headphone check** runs the first time, and is a row on the setup screen. It finds headphones worn backward, and mono audio, which Windows has as an accessibility setting.
+- **One Ear** is for people who hear on one side or have no headphones. The lock tick replaces direction, and in the voice missions you follow the voice instead of the side. It pays the same.
+- **Who can't play:** these missions need hearing, so they stay optional. Nothing else in the game depends on them.
+- **The screen reader and the game take turns.** No mission sound plays while there is something to read, and there is no music during a run. Escape and the feedback box stop the sound at once.
+- **One audio rule needs an exception.** Recorded voices are normally kept out of the sound system that does direction, because a screen reader can't turn it down. Taking turns is what makes the exception safe.
 
 ## 9. Where they live, and pay
 
-- **Unlock:** after Shortcut Safari is won and the Warp Jump has played, as already decided.
-- **Place:** one new row on the Bridge Deck, Away Missions, which opens a list of the four. Each rescue opens the next. They also appear in the Arcade once open.
-- **The Warp Jump's last lines change.** They now say the first Away Mission isn't ready.
-- **Setup screens** follow the standard: How to play first, then Level, Listening and Headphone check, and Start mission last. Escape and the results screen work as in every other mission.
+- **Unlock:** after Shortcut Safari and the Warp Jump, as decided. The Warp Jump's last lines change, because they say the first mission isn't ready.
+- **Place:** one new row on the Bridge Deck, Away Missions, with the missions, the Workout and the Checkup inside. The missions are also in the Arcade once open.
+- **Setup screens, Escape and results** follow the game's standard.
 
-**Pay** uses the special mission amounts, with one change.
-
-| Part | Data Blocks |
+| Part of the pay | Data Blocks |
 | --- | --- |
 | Finishing | 20 |
 | Rounds right, with first listens worth the most | up to 15 |
-| Personal best, such as your fastest speed | 5 |
-| First win on each level | 50 |
+| Personal best | 5 |
 
-- **The change:** these missions get harder until you miss, so nobody gets close to 100 percent. The normal accuracy bonus would punish people for improving. Here, 7 of 10 right earns the full 15.
-- **A finished run never pays 0.** The least is 10, as everywhere else.
+- 7 of 10 right earns the full 15, because these missions get harder until you miss.
+- A finished run never pays less than 10.
+- There is no first win extra, the same as you chose for TerraByte's missions.
+- The Checkup pays nothing, so nobody is tempted to rush it.
 
 ## 10. What it needs
 
-**This can't start as screen reader text.** The last few missions did, but a screen reader can't speak in one ear or talk over itself. We need test voices from the first day.
-
-- **Free test voices.** This computer has two Windows voices, David and Zira. They can stand in for everybody while we test, at no cost. The game's own recorded words help too: 285 by Junie and 116 by Snippy.
-- **New voices for the finished missions:** S2Van and Unit 42, matched to the podcast, plus the loudspeaker, the mug and the fine print reader. The crew's voices already exist.
-- **Sound effects:** depot, kitchen and café backgrounds, S2Van's double honk, the mug's hum, and a few others.
+- **Free test voices first.** A screen reader can't speak in one ear or talk over itself, so these can't start as screen reader text. The two Windows voices on this computer, and the game's own word recordings by Junie and Snippy, can stand in.
+- **New voices:** S2Van and Unit 42 to match the podcast, the depot loudspeaker, and one each for the other rescued AIs.
 - **Pictures:** a row picture and a rescue picture for each mission.
+- **The podcast's mug is a real brand.** In the game it is only "the mug".
 
-**Rough recording cost,** guessed from the length of the drafts. An exact count comes before anything is recorded.
+**Rough recording cost.** These are guesses. You would get an exact count before each recording.
 
-| Mission | ElevenLabs credits |
+| Part | ElevenLabs credits |
 | --- | --- |
-| The Left Turn | 4,000 to 6,000 |
-| Order Up | 5,000 to 7,000 |
-| The Lost Mug | 2,000 to 3,000 |
-| The Fine Print | 6,000 to 8,000 |
-| All four | 17,000 to 24,000 |
+| Chapter 1 | 12,000 to 17,000 |
+| Chapter 2 | 9,000 to 13,000 |
+| Chapter 3, with the finale | 8,000 to 12,000 |
+| The Workout and the Checkup | 2,000 to 3,000 |
+| Everything | 31,000 to 45,000 |
 
-TerraByte's two missions are also waiting to be recorded, at a guess of 10,000 to 14,000. The balance was about 38,000 on 25 December and refills on 22 January.
-
-**A name to check:** the podcast's mug is a real brand. In the game I would call it only "the mug", because the game's website is public.
+The balance was about 38,000 on 25 December and refills on 22 January. TerraByte's missions, at 10,000 to 14,000, are waiting too. Recording one chapter at a time spreads the cost.
 
 ## 11. Build order
 
-1. **A listening test,** on a private page and with free voices. About ten short sounds: the headphone check, two voices at once, a hum that moves as you turn, and one passage at four speeds. Brian and Barb try it, and it tells us what is fun and what is too hard before any mission is built.
-2. **The shared parts,** and **The Left Turn,** with test voices.
-3. **Brian tests it.** Fix it, then count and record.
-4. **Order Up.** It reuses the most from The Left Turn.
-5. **The Lost Mug.** It has the most new code.
-6. **The Fine Print.** It stands alone, so it can move earlier if Brian likes.
+1. **The listening test,** on a private page, with free voices. About a dozen sounds: the headphone check, two voices moving closer, a hum you turn toward with three strengths of muffling, a car going past, an echo, and one passage at four speeds. You and Barb try it, and it settles the 3D questions before any mission is built.
+2. **The shared parts,** then **The Left Turn** and **The Lost Mug.** Between them they need nearly everything the others use.
+3. **You test those two.** Then The Fine Print and the Checkup finish chapter 1, and chapter 1 is recorded.
+4. **Chapter 2,** then the Workout.
+5. **Chapter 3** and the finale.
+
+Each chapter can go live when it is ready. The Checkup should be there from the first one, or there is nothing to compare with later.
+
+**If nine is too many,** On Hold is the one I would drop first, because its evidence is the weakest.
 
 ## 12. Questions for Brian
 
-1. **The set:** these four, in this order, with The Quiet Mine held for later? I recommend yes.
-2. **Characters:** may S2Van and Service Unit 42 come into the game from the podcast? I recommend yes. If not, both can be new characters.
-3. **Commander Keyboard:** is it all right that his own hearing is why he studied this? I recommend yes, played gently.
-4. **Headphones:** ask for them in The Left Turn and The Lost Mug, with One Ear as the other choice? I recommend yes.
-5. **Next step:** build the listening test first, with free voices? I recommend yes.
+1. **The missions:** these nine, in three chapters? I recommend yes.
+2. **The finale:** is the voice Commander Keyboard wrote down as "static" fifty years ago right for the ending? I recommend yes, kept loose until we get there.
+3. **The Workout and the Checkup:** include both? I recommend yes.
+4. **The Crossing:** are you comfortable with a traffic listening game that says clearly it is not street crossing training? I recommend yes. If not, the same game works with spaceships.
+5. **Next step:** build the listening test now, reusing the space sim's 3D sound? I recommend yes.
