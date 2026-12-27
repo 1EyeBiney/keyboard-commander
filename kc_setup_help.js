@@ -173,11 +173,11 @@ KC.setupHelp = {
         ],
         alarms: [
             "The goal. TerraByte shouts an alarm, and Commander V-Ger tells you what really happened. You keep the ship's log, so remember what V-Ger says.",
-            "First, the alarms. Each one has a place, a number and a cause. For example, he shouts about 90 leaks in the pump room. V-Ger says there were 9, and it was soup. Space, Up Arrow or Shift Tab repeats the whole alarm, as often as you like. Enter goes on to the next one.",
-            "Then, the log. V-Ger asks for the numbers and the causes, in a different order. Type one number or one word, then press Enter. Now Space repeats only the question.",
+            "First, the alarms. For example, he shouts about 90 leaks in the pump room, and V-Ger says there were 9. Remember the 9. Space, Up Arrow or Shift Tab repeats the whole alarm, as often as you like. Enter goes on to the next one.",
+            "Then, the log. V-Ger asks about the alarms in a different order, and each question has a clue in it, such as it was an odd number. Type one number or one word, then press Enter. Now Space repeats only the question.",
             "Keys. The number row and the numpad both work. Right answers typed on the number row count toward the 150 number keys that The Core asks for, if you get at least 85 percent. Backspace fixes typos, and Slash spells what you have typed so far.",
-            "Strikes. A wrong answer is a strike, and three strikes end the run. One wrong letter in a word is forgiven once for each question. A wrong number is always a strike. There is no timer.",
-            "Levels. Level 1 has 3 alarms, and only the numbers are wrong. Level 2 has 4 alarms, and the number, the cause or both can be wrong. Level 3 has 5 alarms with bigger numbers, and sometimes TerraByte is right. The answers are new every time you play.",
+            "Strikes and hints. A wrong answer is a strike, and three strikes end the run. After a strike you get a hint. After a second strike on the same question, V-Ger tells you the answer, and you type it. One wrong letter in a word is forgiven once for each question. A wrong number is always a strike. There is no timer.",
+            "Levels. Level 1 has 3 alarms, with a number in each. Level 2 has 4 alarms, and sometimes TerraByte is right. Level 3 has 4 alarms, and for two of them you also remember what really caused the trouble, such as soup. The answers are new every time you play.",
             "The last question is about the ship. You get one try. A right answer makes up for one miss, and a wrong one costs nothing. It never gives you a strike.",
             "Data Blocks. Finishing pays, and answers that are right on the first try add up to 15 more. A run that ends on three strikes pays only a little.",
             "Escape goes back to the setup screen. The run is saved as unfinished and earns no Data Blocks."

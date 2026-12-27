@@ -1,4 +1,4 @@
-/* mission_terra.js - v3.208.0
+/* mission_terra.js - v3.209.0
  *
  * TerraByte's two memory missions (Brian, 2026-12-26;
  * docs/missions/terrabyte_memory_missions_plan.md):
@@ -6,6 +6,9 @@
  *     words, no strikes, no timer.
  *   False Alarms (D02-ALARMS, Engineering Deck): what was true, after V-Ger
  *     corrects him. Words and numbers, three strikes, no timer.
+ *     v3.209.0 (Brian, after playing it): the answers change every time, so there is
+ *     less to hold (4 alarms at most, and at most 2 words), V-Ger's questions carry
+ *     a clue, and every strike gives a hint.
  * Both deal new answers on every run and end with one trivia question.
  *
  * NOTHING HERE IS RECORDED YET: the screen reader reads it all, by Brian's choice,
@@ -68,36 +71,41 @@ GAME_DATA.terra = {
         about: "Remember what was true, not what was loudest.",
         intro: "False Alarms, on the Engineering Deck. TerraByte is on alarm duty, and to him everything is a catastrophe. Commander V-Ger calmly tells you what really happened. You keep the ship's log, so remember what she says, not what he shouts. Then she asks you for the numbers and the causes, in a different order. Three wrong answers, and TerraByte overheats.",
         levels: [
-            { n: 1, alarms: 3, quiz: 3, help: "3 alarms. V-Ger corrects only the number. 4 questions." },
-            { n: 2, alarms: 4, quiz: 6, help: "4 alarms. V-Ger corrects the number, the cause, or both. 7 questions." },
-            { n: 3, alarms: 5, quiz: 8, help: "5 alarms, bigger numbers, and sometimes TerraByte is right. 9 questions." }
+            { n: 1, alarms: 3, quiz: 3, help: "3 alarms. Remember the numbers. 4 questions." },
+            { n: 2, alarms: 4, quiz: 4, help: "4 alarms. Remember the numbers, and sometimes TerraByte is right. 5 questions." },
+            { n: 3, alarms: 4, quiz: 6, words: 2, help: "4 alarms. Remember the numbers, and what really caused two of them. 7 questions." }
         ],
         strikes: 3,
-        // loud: what he shouts. real: what it was. No cause belongs to two alarms.
+        // loud: what he shouts. real: what it was, with V-Ger's clue. No cause belongs to two alarms.
         alarms: [
-            { id: "pump", shout: "leaks in the pump room", count: "How many leaks were there in the pump room?", cause: "What was leaking in the pump room?", loud: ["acid", "lava"], real: ["soup", "tea", "paint"], tail: "We are all going to be damp!" },
-            { id: "vent", shout: "strange noises in the air vent", count: "How many noises were there in the air vent?", cause: "What was making the noises in the air vent?", loud: ["ghosts", "aliens"], real: ["mice", "fans", "pipes"], tail: "They know my name!" },
-            { id: "galley", shout: "clouds of smoke in the galley", count: "How many clouds of smoke were there in the galley?", cause: "What made the smoke in the galley?", loud: ["bombs", "dragons"], real: ["toast", "bacon", "candles"], tail: "Save the spoons! No, save me!" },
-            { id: "ceiling", shout: "footprints on the engine room ceiling", count: "How many footprints were there on the ceiling?", cause: "What made the footprints on the ceiling?", loud: ["spiders", "pirates"], real: ["boots", "mops", "ducks"], tail: "Nobody look up! I looked up!" },
-            { id: "lights", shout: "flashing lights in the control room", count: "How many lights were flashing in the control room?", cause: "What was flashing in the control room?", loud: ["lasers", "missiles"], real: ["buttons", "lamps", "toys"], tail: "I have hidden under a table!" },
-            { id: "laundry", shout: "holes in the laundry", count: "How many holes were there in the laundry?", cause: "What made the holes in the laundry?", loud: ["sharks", "meteors"], real: ["moths", "nails", "pins"], tail: "My good towel! I do not wear it, but still!" },
-            { id: "storage", shout: "shadows in the storage room", count: "How many shadows were there in the storage room?", cause: "What made the shadows in the storage room?", loud: ["monsters", "ninjas"], real: ["coats", "boxes", "chairs"], tail: "One of them waved!" },
-            { id: "puddles", shout: "puddles under the main engine", count: "How many puddles were there under the main engine?", cause: "What was in the puddles under the main engine?", loud: ["poison", "fuel"], real: ["juice", "milk", "water"], tail: "I cannot swim! I am mostly bolts!" },
-            { id: "carpet", shout: "lumps under the lounge carpet", count: "How many lumps were there under the carpet?", cause: "What was under the carpet?", loud: ["snakes", "crabs"], real: ["marbles", "cables", "peas"], tail: "I drove over one! It made a noise! I made a noise!" },
-            { id: "boiler", shout: "loud bangs in the boiler room", count: "How many bangs were there in the boiler room?", cause: "What made the bangs in the boiler room?", loud: ["cannons", "thunder"], real: ["drums", "doors", "balloons"], tail: "This is how it starts!" },
-            { id: "eyes", shout: "shining eyes behind the fuel tank", count: "How many eyes were there behind the fuel tank?", cause: "What was shining behind the fuel tank?", loud: ["wolves", "vampires"], real: ["spoons", "coins", "dials"], tail: "They did not blink! I blinked for them!" },
-            { id: "shaft", shout: "terrible smells in the elevator shaft", count: "How many smells were there in the elevator shaft?", cause: "What was smelling in the elevator shaft?", loud: ["zombies", "swamps"], real: ["socks", "cheese", "onions"], tail: "I do not have a nose! That is how bad it is!" }
+            { id: "pump", shout: "leaks in the pump room", count: "How many leaks were there in the pump room?", cause: "What was leaking in the pump room?", loud: ["acid", "lava"], real: { soup: "You eat it with a spoon.", tea: "You drink it from a cup.", paint: "You put it on a wall with a brush." }, tail: "We are all going to be damp!" },
+            { id: "vent", shout: "strange noises in the air vent", count: "How many noises were there in the air vent?", cause: "What was making the noises in the air vent?", loud: ["ghosts", "aliens"], real: { mice: "They are small, with long tails.", fans: "They blow air around.", pipes: "Water runs through them." }, tail: "They know my name!" },
+            { id: "galley", shout: "clouds of smoke in the galley", count: "How many clouds of smoke were there in the galley?", cause: "What made the smoke in the galley?", loud: ["bombs", "dragons"], real: { toast: "It started out as bread.", bacon: "It sizzles at breakfast.", candles: "They belong on a birthday cake." }, tail: "Save the spoons! No, save me!" },
+            { id: "ceiling", shout: "footprints on the engine room ceiling", count: "How many footprints were there on the ceiling?", cause: "What made the footprints on the ceiling?", loud: ["spiders", "pirates"], real: { boots: "You wear them in the rain.", mops: "You clean the floor with them.", ducks: "They quack." }, tail: "Nobody look up! I looked up!" },
+            { id: "lights", shout: "flashing lights in the control room", count: "How many lights were flashing in the control room?", cause: "What was flashing in the control room?", loud: ["lasers", "missiles"], real: { buttons: "You press them.", lamps: "You read in bed by them.", toys: "Children play with them." }, tail: "I have hidden under a table!" },
+            { id: "laundry", shout: "holes in the laundry", count: "How many holes were there in the laundry?", cause: "What made the holes in the laundry?", loud: ["sharks", "meteors"], real: { moths: "They have wings, and they eat sweaters.", nails: "You hit them with a hammer.", pins: "They are small and sharp, for sewing." }, tail: "My good towel! I do not wear it, but still!" },
+            { id: "storage", shout: "shadows in the storage room", count: "How many shadows were there in the storage room?", cause: "What made the shadows in the storage room?", loud: ["monsters", "ninjas"], real: { coats: "You wear them when it is cold.", boxes: "You pack things in them.", chairs: "You sit on them." }, tail: "One of them waved!" },
+            { id: "puddles", shout: "puddles under the main engine", count: "How many puddles were there under the main engine?", cause: "What was in the puddles under the main engine?", loud: ["poison", "fuel"], real: { juice: "It is squeezed from fruit.", milk: "It comes from a cow.", water: "Fish live in it." }, tail: "I cannot swim! I am mostly bolts!" },
+            { id: "carpet", shout: "lumps under the lounge carpet", count: "How many lumps were there under the carpet?", cause: "What was under the carpet?", loud: ["snakes", "crabs"], real: { marbles: "They are small glass balls.", cables: "You plug them in.", peas: "They are small, round and green." }, tail: "I drove over one! It made a noise! I made a noise!" },
+            { id: "boiler", shout: "loud bangs in the boiler room", count: "How many bangs were there in the boiler room?", cause: "What made the bangs in the boiler room?", loud: ["cannons", "thunder"], real: { drums: "A band has them, at the back.", doors: "They open and close.", balloons: "They are full of air, and they pop." }, tail: "This is how it starts!" },
+            { id: "eyes", shout: "shining eyes behind the fuel tank", count: "How many eyes were there behind the fuel tank?", cause: "What was shining behind the fuel tank?", loud: ["wolves", "vampires"], real: { spoons: "You stir your coffee with them.", coins: "You spend them.", dials: "They have needles, and they show the pressure." }, tail: "They did not blink! I blinked for them!" },
+            { id: "shaft", shout: "terrible smells in the elevator shaft", count: "How many smells were there in the elevator shaft?", cause: "What was smelling in the elevator shaft?", loud: ["zombies", "swamps"], real: { socks: "You wear them inside your shoes.", cheese: "It goes on pizza.", onions: "They make you cry." }, tail: "I do not have a nose! That is how bad it is!" }
         ],
         openFirst: "Brakes. A long screech. A clang. TerraByte: You again! Good! Everything is terrible! V-Ger: It is not. Please keep the log, Cadet. Write down what I say, not what he says.",
         open: ["TerraByte: Emergency! Several emergencies! They have made friends! V-Ger: Breathe in, Cadet. Listen to me, not to him.", "TerraByte: My warning light has a warning light! V-Ger: The log, please, Cadet. Facts only.", "TerraByte: I have not slept! I do not sleep! But still! V-Ger: Let us begin. Calmly."],
-        both: "{N}. And it is {C}.",
-        numberOnly: ["{N}. He is right about the {C}.", "{N}. The {C} part is true."],
-        causeOnly: ["The number is right. But it is {C}.", "Yes, {N}. But it is only {C}."],
-        neither: ["That is correct. {N}, and it is {C}. I checked twice.", "He is right. {N}, and {C}. This is unusual."],
+        // What V-Ger says about an alarm. {N} the number, {C} the cause.
+        numberOnly: ["There were {N}.", "{N}. Only {N}.", "I counted {N}."],
+        heIsRight: ["He is right. {N}.", "Yes, {N}. He can count today."],
+        both: ["{N}. And it is {C}.", "There were {N}, and it is only {C}."],
+        causeOnly: ["{N} is right. But it is {C}.", "Yes, {N}. But it is only {C}."],
+        // Her hint after a strike on a number.
+        numberHints: { 2: "As many as the Shift keys on your keyboard.", 3: "As many as the strikes you are allowed.", 4: "As many as the legs on a chair.", 5: "As many as the fingers on one hand.",
+            6: "As many as the decks on this ship.", 7: "As many as the days in a week.", 8: "As many as the legs on a spider.", 9: "One fewer than ten.",
+            10: "As many as all your fingers and thumbs.", 11: "One fewer than a dozen.", 12: "A dozen." },
         turn: "V-Ger: Thank you, TerraByte. You may stop now. Cadet, the log. What was true?",
         right: ["Logged.", "Correct.", "Precise. I approve.", "Yes. The universe is in order.", "Accurate.", "Good. Fluffernaut is purring."],
         wrong: ["That is not what happened.", "No. Breathe, and try again.", "Incorrect. Fluffernaut heard that.", "The log does not agree."],
-        wrongLoud: "That is what he shouted. What was true?",
+        wrongLoud: "That is what he shouted.",
         slip: "Nearly. Check your spelling. No strike.",
         trivia: [
             { id: "sugar", ask: "What does Lieutenant Deiter alphabetize every morning? The something packets.", answer: "sugar" },
@@ -274,29 +282,26 @@ KC.mission.terra = {
     _buildAlarms: function(L, rec) {
         const D = this.data, alarms = this._deal(D.alarms, L.alarms, rec.last), beats = [], groups = [];
         this.dealt = alarms.map(a => a.id);
-        // Which part V-Ger corrects. Level 3 always has one alarm where he is right.
+        // Which part V-Ger corrects. Level 2 and 3 can have him right about a number;
+        // Level 3 has two alarms with a cause, and he is always wrong about those.
         let types = alarms.map(() => "number");
-        if (L.n === 2) types = this._shuffle(["both", "number", "cause", this._any(["both", "number", "cause"])]);
-        if (L.n === 3) types = this._shuffle(["both", "number", "cause", "right", this._any(["both", "number", "cause", "right"])]);
-        const used = [];
+        if (L.n === 2) types = this._shuffle(["number", "number", "right", this._any(["number", "right"])]);
+        if (L.words) types = this._shuffle(["both", this._any(["both", "cause"]), "number", this._any(["number", "right"])]);
+        const pool = this._shuffle(L.n === 1 ? [2, 3, 4, 5, 6, 7, 8, 9] : [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
         alarms.forEach((a, i) => {
-            const type = types[i];
-            let n;
-            do { n = L.n === 1 ? 2 + Math.floor(Math.random() * 8) : L.n === 2 ? 2 + Math.floor(Math.random() * 18) : 11 + Math.floor(Math.random() * 78); }
-            while (used.indexOf(n) >= 0 || (L.n === 3 && (n % 11 === 0 || n % 10 === 0)));
-            used.push(n);
-            // He shouts ten times too many or, on Level 3, the digits the wrong way round.
-            const swapped = Number(String(n).split("").reverse().join(""));
-            const wrongN = L.n === 3 && Math.random() < 0.5 ? swapped : n * 10;
-            const loudN = (type === "both" || type === "number") ? wrongN : n;
-            const loudC = this._any(a.loud);
-            const c = (type === "both" || type === "cause") ? this._any(a.real) : loudC;
-            const fill = (t) => t.replace("{N}", n).replace("{C}", c);
-            const fix = type === "both" ? D.both : this._next(type, type === "number" ? D.numberOnly : type === "cause" ? D.causeOnly : D.neither);
-            beats.push({ kind: "hear", lines: `TerraByte: ALERT! ${loudN} ${a.shout}! It is ${loudC}! ${a.tail} V-Ger: ${fill(fix)}`,
+            const type = types[i], n = pool[i], word = type === "both" || type === "cause";
+            const exaggerated = type === "both" || type === "number";
+            const loudN = exaggerated ? n * 10 : n, loudC = this._any(a.loud), c = this._any(Object.keys(a.real));
+            const fix = this._next(type, { number: D.numberOnly, right: D.heIsRight, both: D.both, cause: D.causeOnly }[type]);
+            beats.push({ kind: "hear", lines: `TerraByte: ALERT! ${loudN} ${a.shout}! ${word ? `It is ${loudC}! ` : ""}${a.tail} V-Ger: ${fix.replace(/\{N\}/g, n).replace("{C}", c)}`,
                 ask: i === alarms.length - 1 ? "Press Enter for the log, or Space to hear it again." : "Press Enter for the next alarm, or Space to hear it again." });
-            const group = [{ kind: "quiz", number: true, answer: String(n), loud: loudN === n ? null : String(loudN), ask: `V-Ger: ${a.count}`, note: `${a.count} ${n}` }];
-            if (L.n > 1) group.push({ kind: "quiz", answer: c, loud: loudC === c ? null : loudC, ask: `V-Ger: ${a.cause}`, note: `${a.cause} ${c}` });
+            // The question's own clue: was he right, and roughly what the number was.
+            const size = Math.random() < 0.5 ? `It was an ${n % 2 ? "odd" : "even"} number.` : n > 6 ? "It was more than 6." : "It was 6 or fewer.";
+            const about = L.n === 1 ? "" : exaggerated ? "TerraByte exaggerated this one. " : "TerraByte was right about this number. ";
+            const group = [{ kind: "quiz", number: true, answer: String(n), loud: exaggerated ? String(loudN) : null, plain: a.count, hint: D.numberHints[n],
+                ask: `V-Ger: ${about}${size} ${a.count}`, note: `${a.count} ${n}` }];
+            if (word) group.push({ kind: "quiz", answer: c, loud: loudC, plain: a.cause, hint: `It starts with ${c[0].toUpperCase()}, and has ${c.length} letters.`,
+                ask: `V-Ger: It was not ${loudC}. ${a.real[c]} ${a.cause}`, note: `${a.cause} ${c}` });
             groups.push(group);
         });
         const quiz = this._questions(groups, L.quiz);
@@ -499,6 +504,10 @@ KC.mission.terra = {
             this._finish(`${you} ${count} ${D.overheat}`, true);
             return;
         }
+        // The hint stays with the question, so Space says it again. A second strike on
+        // the same question gives the answer: the third would end the run.
+        b.ask = this.misses === 1 ? `V-Ger: Here is a hint. ${b.hint} ${b.plain}`
+            : `V-Ger: The answer is ${b.answer}${b.number ? "" : `, spelled ${this._spell(b.answer)}`}. Type it, then press Enter.`;
         this._render();
         this._speak(`${you} ${count} V-Ger: ${typed === b.loud ? D.wrongLoud : this._next("wrong", D.wrong)} ${b.ask.replace("V-Ger: ", "")}`);
     },

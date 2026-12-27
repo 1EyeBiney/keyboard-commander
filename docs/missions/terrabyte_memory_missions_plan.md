@@ -116,9 +116,11 @@ TerraByte is on alarm duty in the engine room, and everything is a catastrophe. 
 
 | Level | Alarms | What makes it harder | Questions, with trivia |
 | --- | --- | --- | --- |
-| 1 | 3 | V-Ger corrects only the number | 4 |
-| 2 | 4 | She corrects the number, the cause or both | 7 |
-| 3 | 5 | Sometimes TerraByte is right, and she says so | 9 |
+| 1 | 3 | Numbers only | 4 |
+| 2 | 4 | Numbers only, and sometimes TerraByte is right | 5 |
+| 3 | 4 | Numbers, and two alarms also have a word to remember | 7 |
+
+**Changed after Brian's playtest (26 December 2026, v3.209.0).** The answers are new every time, so the first version was too much to hold. Levels 2 and 3 have 4 alarms, Level 3 has only 2 words, every number is from 2 to 12, V-Ger's questions carry a clue, the first strike on a question gives a hint, and the second gives the answer.
 
 ### Strikes
 
