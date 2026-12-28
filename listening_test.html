@@ -20,8 +20,8 @@ h2.part { font-size: 1.4rem; margin-top: 2.4rem; }
 <p>Put headphones on. Each button plays one sound. Under each button is what you should hear, so you can compare. S2Van and the loudspeaker have their real voices. The Fine Print is still a free Windows voice.</p>
 <p>Press Escape to stop a sound.</p>
 <main>
-<h2 class="part">New: the singing mug, four samples</h2>
-<p>These are for The Lost Mug. Each sample has two buttons. The first plays it straight in front of you. The second sends it around you: front, right, behind, left, and front again, twice as slowly as the hum in the older test, and muffled behind you as in the game.</p>
+<h2 class="part">The singing mug: two longer samples, then the first four</h2>
+<p>These are for The Lost Mug. The two longer ones are new, and come first. Each sample has two buttons. The first plays it straight in front of you. The second sends it around you: front, right, behind, left, and front again, twice as slowly as the hum in the older test, and muffled behind you as in the game.</p>
 <div id="mug"></div>
 <h2 class="part">The first listening test</h2>
 <div id="list"></div>
@@ -54,10 +54,13 @@ const TESTS = [
     ["Reading at 350 words a minute", "The same words, faster. The voice should not get higher.", [], () => read(350)],
     ["Reading at 600 words a minute", "The same words at the game's top speed.", [], () => read(600)]
 ];
-// The singing mug (28 December 2026): the same loop in front, then all the way around you.
-const mugFront = id => { E.muffle = 1; E.play(id, { loop: true, az: 0, d: 1.5 }); later(9000, stop); };
-const mugAround = id => { E.muffle = 1; const s = E.play(id, { loop: true, az: 0, d: 1.5 }); for (let i = 1; i <= 320; i++) later(i * 50, () => s.place(E._wrap(i * 360 / 320))); later(16300, stop); };
+// The singing mug (28 December 2026): the same loop in front, then all the way around you. The longer clips play once through.
+const mugFront = id => { E.muffle = 1; E.play(id, { loop: true, az: 0, d: 1.5 }); later(once(id) || 9000, stop); };
+const once = id => /_long$/.test(id) ? E.buffers[id].duration * 1000 + 200 : 0;
+const mugAround = id => { E.muffle = 1; const s = E.play(id, { loop: true, az: 0, d: 1.5 }); const ms = once(id) || 16300; for (let i = 1; i * 50 < ms; i++) later(i * 50, () => s.place(E._wrap(i * 360 / 320))); later(ms, stop); };
 const MUGS = [
+    ["A, longer", "29 seconds", "Nadia again, with Eleven v4. She was asked for the lonely tune, a sigh, a brighter tune, a low slow one, a yawn, a soft one, and a long sigh. Going around you, it circles almost twice.", "test/mug_v4_hum_long"],
+    ["B, longer", "19 seconds", "River again, with Eleven v4. The words are: la la la, fifty-seven degrees. Then a sigh and some humming. Then: nobody drinks from me, a long sigh, still warm, and a soft laugh. Going around you, it circles once.", "test/mug_v4_sing_long"],
     ["A", "a voice humming", "The newest ElevenLabs voice model, Eleven v4. The voice is Nadia. She was asked to hum a lonely little tune and sigh.", "test/mug_v4_hum"],
     ["B", "a voice singing words", "The same new model. The voice is River. The words are: la la, fifty-seven degrees, la la. Then a laugh was asked for.", "test/mug_v4_sing"],
     ["C", "a sound effect, humming", "The sound effects model. It was asked for a small, shy cartoon voice, humming to itself.", "test/mug_sfx_hum"],
