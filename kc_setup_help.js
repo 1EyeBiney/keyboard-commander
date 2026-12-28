@@ -76,7 +76,7 @@ KC.setupHelp = {
         },
         AWAY_SETUP: function() {                         // v3.210.0
             const D = KC.hub.awayData();
-            return { id: D.id, src: null, text: D.intro, howto: true };
+            return { id: D.id, src: D.introSrc || null, text: D.intro, howto: true };
         },
         ENGINE_SETUP:   function() {
             return {

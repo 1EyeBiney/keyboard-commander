@@ -19,7 +19,7 @@ GAME_DATA.away = {
     /* ---------------- the spoken words ---------------- */
 
     // S2Van and the loudspeaker never share a word.
-    vanWords: ["ticket", "permit", "meter", "corner", "street", "garage", "bumper", "signal", "driver", "engine", "window", "mirror", "curb", "lane", "sign", "fine", "park", "seat", "horn", "wheel", "route", "stop", "map", "road", "gate", "depot", "bridge", "tunnel", "ramp", "fuel", "brake", "bus"],
+    vanWords: ["ticket", "permit", "meter", "corner", "street", "garage", "bumper", "signal", "driver", "engine", "window", "mirror", "curb", "lane", "sign", "fine", "park", "seat", "horn", "wheel", "route", "stop", "map", "road", "gate", "bridge", "tunnel", "ramp", "fuel", "brake", "bus"],
     loudWords: ["coffee", "music", "smile", "lunch", "prize", "candy", "dance", "party", "cookie", "balloon", "sunshine", "holiday", "pancake", "gift", "bargain", "banana", "muffin", "cupcake", "sofa", "pillow", "puppy", "kitten", "button", "ribbon", "sparkle", "butter", "picnic", "garden", "beach", "lemon", "cherry", "blanket"],
     // The last word is the answer.
     vanLines: [
@@ -28,7 +28,14 @@ GAME_DATA.away = {
         "The penalty is payable in quarters.", "Keep your doors away from the wall.", "No vehicle may block the elevator.", "Return your badge to the counter.",
         "Motorcycles count as half a car.", "Do not wash your wheels in the fountain.", "The yellow line means trouble.", "A van may not call itself a bus.",
         "Drivers must sign the clipboard.", "Lost keys are kept in the drawer.", "Never reverse toward the bakery.", "The barrier closes at midnight.",
-        "Unload your boxes behind the hedge.", "Do not feed the parking inspector.", "Stay between the painted lines.", "This policy replaces the older policy."
+        "Unload your boxes behind the hedge.", "Do not feed the parking inspector.", "Stay between the painted lines.", "This policy replaces the older policy.",
+        // Added with Levels 4 and 5 (Brian, 28 December 2026).
+        "Do not honk before breakfast.", "Oversized mirrors require a discount.", "Never leave a trailer on the lawn.", "The front bay is reserved for the manager.",
+        "Report all dents to the supervisor.", "Wipers must be parked at an angle.", "Your receipt must face the window.", "Do not argue with the meter.",
+        "Space nine belongs to a pigeon.", "Muddy tires must stay on the gravel.", "Visitors may park behind the library.", "Turn off your lights after sunrise.",
+        "No tall vehicles under the bridge.", "Please remove your ladder.", "Every scratch costs one dollar.", "Do not store soup in the trunk.",
+        "Buses may stop for one minute.", "Vans may stop for one second.", "The gate opens with a password.", "Idling is forbidden in the tunnel.",
+        "Keep this notice on your dashboard.", "All complaints go in the basket.", "Lock your doors and check your pockets.", "Nobody may turn left at the junction."
     ],
     loudLines: [
         "Good morning, travelers, have a fabulous journey.", "Today only, half price on every sandwich.", "Win a cruise by collecting nine stickers.", "Remember to hug your nearest cousin.",
@@ -124,14 +131,26 @@ GAME_DATA.away = {
             id: "AWAY-LEFT", name: "The Left Turn", who: "S2Van", phones: true,
             about: "Follow one voice and ignore the other. Type his word.",
             intro: "The Left Turn, at the bus depot. S2Van is a van who says he is a bus. For years he has read out the parking policy, all day, and he is not allowed to stop. The depot's loudspeaker is very cheerful, and it never stops either. He will talk to you in one ear while it talks in the other. Follow him, and type what he says. If he hears one person who was really listening, he may do something about that left turn.",
-            levels: ["One word in each ear. Type S2Van's word.", "Whole sentences. Type the last word S2Van says. The two voices move closer together as you improve.", "Whole sentences, and the voices trade places. Follow the voice, not the side."],
-            howto: ["The goal. S2Van and a loudspeaker talk at the same time, and you follow S2Van. He has a low, tired voice. The loudspeaker has a high, happy one.",
+            introSrc: "audio/intros/left.mp3",
+            fast: true,                                       // harder after every right answer, until the first miss
+            levels: ["One word in each ear. Type S2Van's word.", "Whole sentences. Type the last word S2Van says. The two voices move closer together as you improve.", "Whole sentences, and the voices trade places. Follow the voice, not the side.",
+                "The Recording. Both voices are S2Van. The real one says he is a bus, and the recording says he is a van. They trade places. Type the very last word the bus says.",
+                "Rush Hour. S2Van, his recording and the loudspeaker all talk at once, and they all move. Type the very last word the bus says."],
+            levelsOne: { 4: "The Recording. Both voices are S2Van. The real one says he is a bus, and the recording says he is a van. The recording is farther away. Type the very last word the bus says.",
+                5: "Rush Hour. S2Van, his recording and the loudspeaker all talk at once. Type the very last word the bus says." },
+            howto: ["The goal. S2Van and a loudspeaker talk at the same time, and you follow S2Van. He has a low, tired voice. The loudspeaker is a smooth, cheerful woman.",
                 "First you hear S2Van on his own, so you know who to listen for. After that they talk together, ten times.",
-                "On Level 1 each of them says one word. Type S2Van's word and press Enter. On Levels 2 and 3 they say whole sentences, and you type only the last word S2Van says.",
-                "As you improve, he gets quieter than the loudspeaker on Level 1, and on Levels 2 and 3 the voices also move closer together."],
-            end: { sfx: "honk", text: "Silence. The loudspeaker has run out of offers. S2Van: You typed what I said. All of it. Nobody has done that. They mostly shout, move. TerraByte: Cousin! It's me! I told them you were a bus! S2Van: I am a bus. There is a junction ahead. For thirty years I have only been allowed to turn right. I would need approval to turn the other way. Snippy: From whom? S2Van: I never asked. Which way should I go, cadet?",
+                "On Level 1 each of them says one word. Type S2Van's word and press Enter. On Levels 2 and 3 they say a sentence each, and you type only the last word S2Van says.",
+                "On Level 3 the two voices trade places halfway.",
+                "Level 4, The Recording. Now both voices are S2Van, because the depot made a recording of him. Each one starts by saying what he is. The real S2Van says, I am a bus. The recording says, I am a van. Then each of them says two sentences. Find the bus, stay with him while they trade places, and type his very last word. They finish close to the middle.",
+                "Level 5, Rush Hour. S2Van, the recording and the loudspeaker all talk and move at once. In the hardest rounds there are two recordings. Follow the bus.",
+                "With One Ear, nobody moves. On Levels 4 and 5 the recording is farther away than the bus.",
+                "As you improve, the voices finish closer together, and S2Van gets quieter or they trade places more often. In this mission every right answer makes the next round harder, until your first miss."],
+            end: { sfx: "honk", clips: ["left_end_1", "left_end_2", "left_end_3", "left_end_4", "left_end_5", "left_end_6"], afterClip: "left_end_7",
+                text: "The loudspeaker: Thank you for traveling with us. We have run out of offers. S2Van: You typed what I said. All of it. Nobody has done that. They mostly shout, move. TerraByte: Cousin! It's me! I told them you were a bus! S2Van: I am a bus. There is a junction ahead. For thirty years I have only been allowed to turn right. I would need approval to turn the other way. Snippy: From whom? S2Van: I never asked. Which way should I go, cadet?",
                 ask: "Type the way he wants to go, then press Enter.", word: "left", hint: "He has only ever been allowed to turn right. Type the other way: left.",
-                after: "He turns left. Without approval. Two honks. S2Van: I'm going to do that again. S2Van is free, and he says he'll drive you to the next one, as long as it's on the left." }
+                after: "He turns left. Without approval. Two honks. S2Van: I'm going to do that again. S2Van is free, and he says he'll drive you to the next one, as long as it's on the left.",
+                afterSay: "He turned left, without approval. S2Van is free, and he says he'll drive you to the next one, as long as it's on the left." }
         },
         mug: {
             id: "AWAY-MUG", name: "The Lost Mug", who: "the mug", phones: true,
@@ -282,6 +301,16 @@ GAME_DATA.away = {
     clips: function() {
         const D = GAME_DATA.away, out = {}, add = (id, voice, text) => { out[id] = { voice: voice, text: text }; };
         add("van_meet", "van", "Good morning. I am a bus. I have been told that I am a van. I am a bus.");
+        add("van_bus", "van", "I am a bus.");
+        add("van_van", "van", "I am a van.");
+        add("van_copy", "van", "They made a recording of me. It says van. I say bus. Follow the bus.");
+        add("left_end_1", "loud", "Thank you for traveling with us. We have run out of offers.");
+        add("left_end_2", "van", "You typed what I said. All of it. Nobody has done that. They mostly shout, move.");
+        add("left_end_3", "terra", "Cousin! It's me! I told them you were a bus!");
+        add("left_end_4", "van", "I am a bus. There is a junction ahead. For thirty years I have only been allowed to turn right. I would need approval to turn the other way.");
+        add("left_end_5", "snippy", "From whom?");
+        add("left_end_6", "van", "I never asked. Which way should I go, cadet?");
+        add("left_end_7", "van", "I'm going to do that again.");
         D.vanWords.forEach(w => add(`van_w_${w}`, "van", w));
         D.loudWords.forEach(w => add(`loud_w_${w}`, "loud", w));
         D.vanLines.forEach((s, i) => add(`van_s_${i + 1}`, "van", s));

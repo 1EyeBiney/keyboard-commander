@@ -1,6 +1,8 @@
 # The Left Turn: harder levels and recording
 
-**Status: a proposal for Brian, 27 December 2026. Nothing here is built or recorded.**
+**Status: approved by Brian on 27 December 2026 ("yes to both"). Built and recorded in v3.214.0, waiting for his ear.**
+
+Two changes while building: on Levels 4 and 5 everybody says two sentences, because one lasts only about two seconds, and "depot" was dropped from the Level 1 words.
 
 Brian: "it might be too easy ... level 4 could maybe use S2Van's same voice and do the switching from side to side, with the pair of them staying close to the middle at the end, and level 5 might need more voices in order to pick his out."
 

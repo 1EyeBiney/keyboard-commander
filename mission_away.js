@@ -176,7 +176,7 @@ KC.mission.away = {
                 [game, level, step] = this._pick();
                 head = `Round ${n} of ${this.total}, ${GAME_DATA.away.games[game].name}.`;
             } else head = n === 1 ? `Round 1 of ${this.total}.` : `Round ${n}.`;
-            KC.ear.muffle = [1, 0.7, 0.35][level - 1];
+            KC.ear.muffle = [1, 0.7, 0.35][level - 1] || 0.35;
             R = this.make[game].call(this, { level, step });
             Object.assign(R, { game, level, step });
         }
@@ -244,6 +244,7 @@ KC.mission.away = {
 
     _key: function(k, e) {
         const R = this.cur, st = this.state;
+        if (this.telling) { this._told(); return; }           // any key goes on to what comes next
         if (st === "ENDING") { if (k === "Enter") this._endWord(); else if (k === " " || k === "ArrowUp" || k === "Tab") this._speak(this.prompt); else if (k === "/") this._spelled(); return; }
         if (st === "AFTER") { if (k === "Enter") this._finish(); else if (k === " " || k === "ArrowUp" || k === "Tab") this._speak(this.prompt); return; }
         if (!R || st === "LOADING" || st === "IDLE") return;
@@ -276,6 +277,7 @@ KC.mission.away = {
 
     _clear: function() { this.buffer = ""; if (KC.input && KC.input.flush) KC.input.flush(); },
     _type: function(ch) {
+        if (this.telling) { this.telling = null; this._clearTimers(); this._quiet(); }      // they know the answer already
         if (this.buffer.length >= 20) return;
         this.keys += 1;
         this.buffer += ch;
@@ -372,6 +374,7 @@ KC.mission.away = {
         } else {
             this.streak = clean ? this.streak + 1 : 0;
             if (!clean) next -= 1;
+            else if (this.data.fast && this.first === this.answered) { next += 1; this.streak = 0; }      // no miss yet
             else if (this.streak >= 2) { next += 1; this.streak = 0; }
             this.step = Math.max(0, Math.min(top, next));
         }
@@ -587,13 +590,39 @@ KC.mission.away = {
                 this.story = E.text;
                 this._render();
                 const say = () => { this._speak([before, E.text, E.ask].filter(Boolean).join(" ")); this._idle(() => this._speak(E.ask), E.text.length); };
-                if (E.clip) KC.ear.load(E.clip).then(b => { if (this.state !== "ENDING") return; KC.ear.play(b); this._later(b.duration * 1000 + 300, say); }, say);
+                if (E.clips) {
+                    const ask = () => { this._speak(E.ask); this._idle(() => this._speak(E.ask)); };
+                    this.telling = { done: ask };
+                    if (before) this._speak(before);
+                    this._later(before ? 1100 : 200, () => this._tell(E.clips, ask, say));
+                }
+                else if (E.clip) KC.ear.load(E.clip).then(b => { if (this.state !== "ENDING") return; KC.ear.play(b); this._later(b.duration * 1000 + 300, say); }, say);
                 else if (this.ENDS[E.sfx]) { const b = KC.ear.synth(this.ENDS[E.sfx]); KC.ear.play(b, { gain: 0.6 }); this._later(Math.min(1.5, b.duration) * 1000 + 200, () => { KC.ear.stopAll(); say(); }); }
                 else say();
                 return;
             }
         }
         this._finish(before);
+    },
+    /* Recorded lines, one after the other, from around you. done: after the last one,
+     * or as soon as a key is pressed. failed: they didn't load, so they are read. */
+    _tell: function(ids, done, failed) {
+        const cur = this.telling = { done };
+        KC.ear.loadAll(ids).then(() => {
+            if (this.telling !== cur || !this.isActive) return;
+            const v = GAME_DATA.away.clips(), at = { van: 0, loud: 60, terra: -40, snippy: 35 };
+            let t = KC.ear.now() + 0.05;
+            ids.forEach(id => { const s = KC.ear.play(id, { az: at[v[id].voice] || 0, at: t, flat: true }); t = s.end + 0.35; });
+            this._later((t - KC.ear.now()) * 1000, () => this._told());
+        }, () => { if (this.telling === cur) { this.telling = null; failed(); } });
+    },
+    _told: function() {
+        const c = this.telling;
+        if (!c) return;
+        this.telling = null;
+        this._clearTimers();
+        this._quiet();
+        c.done();
     },
     ENDS: { honk: "truck", mug: "hum", bell: "bell", signal: "signal", tune: "musicbox", click: "switch", ping: "ping" },
     _endWord: function() {
@@ -608,6 +637,11 @@ KC.mission.away = {
         this._render();
         const snd = KC.ear.synth(this.game === "left" ? "honk" : "chimes");
         KC.ear.play(snd, { gain: 0.7 });
+        if (E.afterClip) {
+            const read = () => { this._speak(this.prompt); this._idle(() => this._speak("Press Enter for your report."), E.after.length); };
+            this._later(snd.duration * 1000 + 100, () => this._tell([E.afterClip], () => { this.prompt = `${E.afterSay} Press Enter for your report.`; read(); }, read));
+            return;
+        }
         this._later(snd.duration * 1000 + 100, () => { this._speak(this.prompt); this._idle(() => this._speak("Press Enter for your report."), E.after.length); });
     },
 
@@ -682,6 +716,8 @@ KC.mission.away = {
     /* ---------------- pausing and leaving ---------------- */
 
     _pause: function() {
+        if (this.telling && this.state === "ENDING") this.prompt = `${this.story} ${this.data.end.ask}`;     // read when they come back
+        this.telling = null;
         this._clearTimers();
         this._quiet();
     },
@@ -699,6 +735,7 @@ KC.mission.away = {
         });
     },
     stop: function() {
+        this.telling = null;
         this._clearTimers();
         this._quiet();
         this.isActive = false;
@@ -784,10 +821,11 @@ KC.mission.away = {
 
     /* voices and crowd: [{ id, az, db, wait, loop }]. db: how loud against one of
      * the crowd. The total always stays the same: a hard round is a quieter voice,
-     * never a louder crowd. Returns the seconds it lasts. */
-    _mix: function(voices, crowd, tail) {
+     * never a louder crowd. share: how many of them sound at once, 1 for all.
+     * Returns the seconds it lasts. */
+    _mix: function(voices, crowd, tail, share) {
         const E = KC.ear, t = E.now() + 0.08, all = voices.concat(crowd).map(v => Object.assign({ g: Math.pow(10, (v.db || 0) / 20) }, v));
-        const k = 1 / Math.sqrt(all.reduce((n, v) => n + v.g * v.g, 0));
+        const k = 1 / Math.sqrt(all.reduce((n, v) => n + v.g * v.g, 0) * (share || 1));
         let end = 0;
         this.playing = all.map(v => {
             const s = E.play(v.id, { az: v.az || 0, d: 1, gain: v.g * k * 1.1, at: t + (v.wait || 0), loop: v.loop, flat: true });
@@ -817,7 +855,10 @@ KC.mission.away = {
  *  to follow in a crowd.
  * ========================================================================= */
 KC.mission.away.meet = {
-    left: () => ({ ask: "First, meet S2Van on his own.", need: ["van_meet"], play: function() { return KC.mission.away._mix([{ id: "van_meet", az: -60 }], []); } }),
+    left: function() {
+        const id = this.level > 3 ? "van_copy" : "van_meet";
+        return { ask: this.level > 3 ? "First, S2Van has something to tell you." : "First, meet S2Van on his own.", need: [id], play: () => this._mix([{ id, az: -60 }], []) };
+    },
     order: () => ({ ask: "First, everybody says who they are, from left to right.", need: Object.keys(GAME_DATA.away.crew).map(k => `order_${k}_meet`),
         play: function() {
             const M = KC.mission.away;
@@ -839,7 +880,11 @@ KC.mission.away.meet = {
 Object.assign(KC.mission.away, {
     SPOTS: [-75, -38, 0, 38, 75],     // Jerry, Junie, the Captain, Amelia, V-Ger
 
-    LEFT: { snr: [4, 1, -2, -5, -8, -11, -14, -17], sep: [90, 60, 45, 32, 24, 17, 12, 8], snr3: [3, 1, -1, -3, -4, -5, -6, -7], one: [3, 0, -3, -5, -7, -9, -11, -13] },
+    LEFT: { snr: [4, 1, -2, -5, -8, -11, -14, -17], sep: [90, 60, 45, 32, 24, 17, 12, 8], snr3: [2, 0, -2, -4, -6, -8, -10, -12], one: [3, 0, -3, -5, -7, -9, -11, -13],
+        // Levels 4 and 5. swaps: how often they trade places; near: where they finish, to each side;
+        // gap: how far apart the two openings are (1: one after the other); snr5: S2Van against each other voice;
+        // far: One Ear, how much quieter the recording is.
+        swaps: [1, 1, 1, 2, 2, 2, 3, 3], near: [45, 38, 32, 27, 22, 18, 14, 11], gap: [1, 1, 0.7, 0.5, 0.35, 0.2, 0, 0], snr5: [4, 3, 2, 1, 0, -1, -2, -3], far: [12, 10, 8, 7, 6, 5, 4, 3] },
     ORDERS: { n: [1, 2, 3], snr: [[3, 0, -3, -6, -8, -10, -12, -14], [6, 3, 0, -2, -4, -6, -8, -10], [6, 4, 2, 0, -2, -3, -5, -6]], squeeze: [1, 0.85, 0.7, 0.58, 0.48, 0.4, 0.33, 0.27] },
     CROSS: { arc: [70, 50, 35, 25, 18, 13, 9, 6], near: [4, 3, 2.4, 2, 1.7, 1.5, 1.35, 1.25], tol: [0.5, 0.42, 0.36, 0.31, 0.27, 0.23, 0.2, 0.17], gap: [0.5, 0.7, 0.9, 1.1, 1.3, 1.5, 1.8, 2.1] },
     HOLD: { semi: [4, 3, 2, 1.5, 1, 0.7, 0.5, 0.35], late: [0.2, 0.16, 0.13, 0.1, 0.08, 0.06, 0.05, 0.04] },
@@ -850,10 +895,66 @@ Object.assign(KC.mission.away, {
     _db: function(n) { return n < 0 ? `${-n} decibels quieter than` : n === 0 ? "as loud as" : `${n} decibels louder than`; }
 });
 
+/* The Left Turn, Levels 4 and 5. Everybody says what he is and then two sentences,
+ * and everybody finishes together. The bus and the vans have the same voice, so after
+ * the opening the only way to keep the bus is to follow him as he moves. */
+KC.mission.away._rushHour = function(S) {
+    const D = GAME_DATA.away, T = this.LEFT, one = KC.ear.one, s = S.step, five = S.level === 5, V = D.vanLines, L = D.loudLines;
+    const bus = [this._dealIndex("vanLines", V.length), this._dealIndex("vanLines", V.length)], used = bus.slice();
+    if (bus[0] === bus[1]) bus[1] = used[1] = (bus[0] + 1) % V.length;      // only when the bag is refilled
+    // The others' sentences are about as long as his, so everybody talks the whole time.
+    const like = (list, i, not) => {
+        const pick = this._any(list.map((x, j) => [Math.abs(x.length - V[i].length), j]).filter(x => !not.includes(x[1])).sort((a, b) => a[0] - b[0]).slice(0, 8))[1];
+        not.push(pick);
+        return pick;
+    };
+    const vans = Array.from({ length: five && s >= 5 ? 2 : 1 }, () => bus.map(i => like(V, i, used))), usedLoud = [];
+    const van = l => l.map(i => `van_s_${i + 1}`), last = i => this._last(V[i]), answer = last(bus[1]);
+    const who = [{ open: "van_bus", ids: van(bus), db: five && !one ? T.snr5[s] : 0 }].concat(vans.map(l => ({ open: "van_van", ids: van(l), db: one ? -T.far[s] : 0 })));
+    const loud = five ? bus.map(i => like(L, i, usedLoud)) : [];
+    if (five) who.push({ ids: loud.map(i => `loud_s_${i + 1}`), db: one ? 3 - T.far[s] : 0 });
+    const copies = vans.reduce((l, v) => l.concat(v), []).map(last), hers = loud.map(i => this._last(L[i])), first = last(bus[0]), n = who.length;
+    const order = this._shuffle(who.filter(w => w.open)), BREATH = 0.25;
+    // Where each of them is: before the first trade, and after each one.
+    const swaps = one ? 0 : T.swaps[s], spots = Array.from({ length: n }, (x, i) => -1 + 2 * i / (n - 1)), places = [this._shuffle(spots)];
+    for (let k = 1; k <= swaps; k++) {
+        let next;
+        do next = this._shuffle(spots); while (next[0] === places[k - 1][0]);           // the bus always moves
+        places.push(next);
+    }
+    const az = (i, k) => swaps ? places[k][i] * (90 + (T.near[s] - 90) * k / swaps) : 0;
+    return { type: "word", answer, others: copies.concat(hers, first), need: who.reduce((l, w) => l.concat(w.open || [], w.ids), []),
+        ask: this._new() ? "Follow the one who says he is a bus. He says two sentences. Type his very last word." : "Follow the bus.",
+        prompt: "Type the very last word the bus said.",
+        wrong: (w) => this._match(w, first) ? "That was the end of his first sentence." : copies.some(o => this._match(w, o)) ? "That was the recording." : hers.some(o => this._match(w, o)) ? "That was the loudspeaker." : "",
+        hint: () => `It starts with ${answer[0].toUpperCase()}, and has ${answer.length} letters.`,
+        tell: () => `The bus said ${answer}, spelled ${this._spell(answer)}.`,
+        play: () => {
+            const len = id => KC.ear.buffers[id].duration, clips = [], talks = w => len(w.ids[0]) + BREATH + len(w.ids[1]);
+            let t = 0;
+            order.forEach(w => { w.at = t; t += (len(w.open) + 0.15) * T.gap[s]; });
+            const end = Math.max(...order.map(w => w.at + len(w.open))) + 0.2 + Math.max(...who.map(talks));
+            who.forEach((w, i) => {
+                if (w.open) clips.push({ i, id: w.open, wait: w.at, db: w.db });
+                clips.push({ i, id: w.ids[0], wait: end - talks(w), db: w.db }, { i, id: w.ids[1], wait: end - len(w.ids[1]), db: w.db });
+            });
+            const secs = this._mix(clips.map(c => Object.assign({ az: az(c.i, 0) }, c)), [], 0, n / clips.length), now = this.playing;
+            // The trades are over about two thirds of the way through what he says.
+            const his = talks(who[0]), each = 0.6 * his / Math.max(1, swaps), slide = Math.min(0.7, each * 0.8);
+            for (let k = 1; k <= swaps; k++) for (let j = 1; j <= 14; j++) {
+                this._later((end - his * 0.92 + each * (k - 1) + slide * j / 14) * 1000, () => {
+                    clips.forEach((c, m) => { if (!now[m].dead) now[m].place(az(c.i, k - 1) + (az(c.i, k) - az(c.i, k - 1)) * j / 14); });
+                }, true);
+            }
+            return secs;
+        } };
+};
+
 KC.mission.away.make = {
 
     left: function(S) {
         const D = GAME_DATA.away, T = this.LEFT, one = KC.ear.one, L = S.level;
+        if (L > 3) return this._rushHour(S);
         let id, loud, answer, other, snr, sep;
         if (L === 1) {
             answer = this._deal("van", D.vanWords); other = this._deal("loud", D.loudWords);
@@ -861,7 +962,7 @@ KC.mission.away.make = {
         } else {
             const i = this._dealIndex("vanLines", D.vanLines.length), j = this._dealIndex("loudLines", D.loudLines.length);
             answer = this._last(D.vanLines[i]); other = this._last(D.loudLines[j]);
-            id = `van_s_${i + 1}`; loud = `loud_s_${j + 1}`; snr = one ? T.one[S.step] : L === 2 ? 0 : T.snr3[S.step]; sep = T.sep[S.step];
+            id = `van_s_${i + 1}`; loud = `loud_s_${j + 1}`; snr = one ? T.one[S.step] : T.snr3[S.step]; sep = T.sep[S.step];
         }
         const side = L === 1 ? -1 : this._any([-1, 1]), what = L === 1 ? "word" : "last word";
         const where = one ? "" : L === 3 ? `S2Van starts on your ${side < 0 ? "left" : "right"}, and they trade places.` : `S2Van is on your ${side < 0 ? "left" : "right"}.`;
@@ -872,9 +973,11 @@ KC.mission.away.make = {
             hint: () => `It starts with ${answer[0].toUpperCase()}, and has ${answer.length} letters.`,
             tell: () => `S2Van said ${answer}, spelled ${this._spell(answer)}.`,
             play: () => {
-                const t = this._mix([{ id, az: side * sep, db: snr }], [{ id: loud, az: -side * sep }]);
+                // They finish together, so his last word is never on its own.
+                const B = KC.ear.buffers, x = B[id].duration, y = B[loud].duration, all = Math.max(x, y);
+                const t = this._mix([{ id, az: side * sep, db: snr, wait: all - x }], [{ id: loud, az: -side * sep, wait: all - y }]);
                 if (L === 3 && !one) {
-                    const [a, b] = this.playing, half = KC.ear.buffers[id].duration * 400;      // both slide across
+                    const [a, b] = this.playing, half = (all - Math.min(x, y) * 0.6) * 1000;      // both slide across
                     for (let i = 1; i <= 10; i++) this._later(half + i * 60, () => { const x = side * sep * (1 - i / 5); a.place(x); b.place(-x); }, true);
                 }
                 return t;
@@ -1158,7 +1261,10 @@ Object.assign(KC.mission.away, {
 
     // The hardest round that was right, in plain words.
     measure: {
-        left: function(s, L) { return L === 1 || KC.ear.one ? `S2Van ${this._db(L === 1 ? this.LEFT.snr[s] : this.LEFT.one[s])} the loudspeaker` : `the two voices ${this.LEFT.sep[s] * 2} degrees apart`; },
+        left: function(s, L) {
+            if (L > 3) return KC.ear.one ? `the recording ${this.LEFT.far[s]} decibels quieter than S2Van` : `${["one trade", "two trades", "three trades"][this.LEFT.swaps[s] - 1]}, finishing ${this.LEFT.near[s]} degrees from the middle`;
+            return L === 1 || KC.ear.one ? `S2Van ${this._db(L === 1 ? this.LEFT.snr[s] : this.LEFT.one[s])} the loudspeaker` : `the two voices ${this.LEFT.sep[s] * 2} degrees apart, with S2Van ${this._db(this.LEFT.snr3[s])} the loudspeaker`;
+        },
         mug: function(s, L) { return L === 1 ? `step ${s + 1} of 8` : `the mug ${3 + s} steps away`; },
         fine: function(s, L) { return `${this._wpm(s, L)} words a minute`; },
         order: function(s, L) { return `one voice ${this._db(this.ORDERS.snr[L - 1][s])} each of the others`; },
@@ -1229,7 +1335,9 @@ Object.assign(KC.hub, {
     awRow: "howto",
 
     awayData: function() { return GAME_DATA.away.games[this.awGame]; },
-    awayLevel: function() { return Math.max(1, Math.min(3, KC.away.settings().levels[this.awGame] | 0 || 1)); },
+    awayLevels: function() { return (this.awayData().levels || [1]).length; },
+    awayLevelText: function() { const d = this.awayData(), n = this.awayLevel(); return KC.away.settings().ear === "one" && d.levelsOne && d.levelsOne[n] || d.levels[n - 1]; },
+    awayLevel: function() { return Math.max(1, Math.min(this.awayLevels(), KC.away.settings().levels[this.awGame] | 0 || 1)); },
     awaySetupRows: function() {
         const d = this.awayData(), one = KC.away.settings().ear === "one";
         return ["howto"].concat(d.levels ? "level" : [], d.phones ? "listen" : [], d.phones && !one ? "phones" : [], "start");
@@ -1249,14 +1357,14 @@ Object.assign(KC.hub, {
     awayRowText: function(row, spoken) {
         const s = KC.away.settings();
         if (row === "howto") return KC.setupHelp.HOWTO_ROW;
-        if (row === "level") return `Level: ${this.awayLevel()}${spoken ? `, ${this.awayLevel()} of 3` : ""}`;
+        if (row === "level") return `Level: ${this.awayLevel()}${spoken ? `, ${this.awayLevel()} of ${this.awayLevels()}` : ""}`;
         if (row === "listen") return `Listening: ${s.ear === "one" ? "One Ear" : "Headphones"}${spoken ? `, ${s.ear === "one" ? 2 : 1} of 2` : ""}`;
         if (row === "phones") return `Headphone check: ${s.checked ? "passed" : "not done yet"}`;
         return this.startRowLabel(this.awayStartName());
     },
     awayRowHelp: function(row) {
         const d = this.awayData();
-        if (row === "level") return d.levels[this.awayLevel() - 1];
+        if (row === "level") return this.awayLevelText();
         if (row === "listen") return KC.away.settings().ear === "one" ? "For one ear, one earphone, or speakers. What is in front of you is loud and clear, and what is behind you is soft and dull. It pays the same."
             : "Sounds have a direction, so you need headphones on both ears.";
         if (row === "phones") return "Four short sounds, to see that left and right are working. Enter starts it.";
@@ -1267,11 +1375,15 @@ Object.assign(KC.hub, {
         if (!rows.includes(this.awRow)) this.awRow = "howto";
         if (isEntering) KC.core.updateStatusBar();
         const row = this.awRow, i = rows.indexOf(row), help = this.awayRowHelp(row);
-        KC.els.displayText.textContent = `${d.name.toUpperCase()} — AWAY MISSIONS\n\n${d.about}\n\n${rows.map(r => `${r === row ? "> " : "  "}${this.awayRowText(r)}`).join("\n")}\n\n${help || (d.levels ? d.levels[this.awayLevel() - 1] : "")}\n\n[Up/Down: row | Left/Right: change | Enter: select | Escape: back]`;
+        KC.els.displayText.textContent = `${d.name.toUpperCase()} — AWAY MISSIONS\n\n${d.about}\n\n${rows.map(r => `${r === row ? "> " : "  "}${this.awayRowText(r)}`).join("\n")}\n\n${help || (d.levels ? this.awayLevelText() : "")}\n\n[Up/Down: row | Left/Right: change | Enter: select | Escape: back]`;
         const line = row === "start" ? this.startRowSpeech(this.awayStartName(), i + 1, n) : `${this.awayRowText(row, true)}, row ${i + 1} of ${n}. ${help}`.trim();
         if (KC.audio && KC.audio.clearIntroCallback) KC.audio.clearIntroCallback();
-        const intro = isEntering && !skipIntro && !KC.setupHelp.isDisabled(d.id) ? `${d.intro} ` : "";
+        const wanted = isEntering && !skipIntro && !KC.setupHelp.isDisabled(d.id), intro = wanted && !d.introSrc ? `${d.intro} ` : "";
         const lead = isEntering ? `${d.name} setup. ${skipIntro ? "" : "Up and Down choose a row, Left and Right change it, Enter starts. Press X to hear the mission instructions. New here? Choose How to play, the first row. "}` : "";
+        if (wanted && d.introSrc) {                                          // Amelia, then the setup screen
+            KC.audio.playIntro(d.introSrc, (prefix) => KC.mission.away._say(`${prefix ? prefix + " " : ""}${lead}${line}`));
+            return;
+        }
         KC.mission.away._say(`${intro}${lead}${line}`);
     },
     moveAwaySetup: function(dir) {
@@ -1281,7 +1393,7 @@ Object.assign(KC.hub, {
     },
     changeAwaySetup: function(dir) {
         const s = KC.away.settings();
-        if (this.awRow === "level") s.levels[this.awGame] = Math.max(1, Math.min(3, this.awayLevel() + dir));
+        if (this.awRow === "level") s.levels[this.awGame] = Math.max(1, Math.min(this.awayLevels(), this.awayLevel() + dir));
         if (this.awRow === "listen") s.ear = dir > 0 ? "one" : "both";
         KC.core.saveProgress();
         this.renderAwaySetup();
