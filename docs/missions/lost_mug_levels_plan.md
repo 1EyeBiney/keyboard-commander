@@ -1,6 +1,6 @@
 # The Lost Mug: Levels 4 and 5
 
-**Status: a proposal for Brian, 28 December 2026. Nothing here is built or recorded.**
+**Status: approved by Brian on 28 December 2026 ("yes to both new levels, render and wire"). Built and recorded in v3.216.0, waiting for his ear.**
 
 ## How time works on both levels
 - The mug has been unplugged, so it is cooling. It starts at 57 degrees. The time runs out at 20 degrees.

@@ -189,6 +189,7 @@ KC.ear = {
     E.MAKERS = {
         // Steady sounds have some hiss in them: the ear needs high notes to tell front from back.
         hum:      { secs: 4, fn: () => { const s = E.soft(0.6); return t => (harm(t, 220, 14, 0.9) * 0.5 + s() * 0.5) * (0.75 + 0.25 * Math.sin(T * 2 * t)); } },
+        steam:    { secs: 5, fn: () => { let last = 0; return t => { const n = N(), h = n - last; last = n; return h * (0.7 + 0.3 * Math.sin(T * 0.4 * t)); }; } },
         tick:     { secs: 2, fn: () => t => { const u = t % 0.5, hi = Math.floor(t / 0.5) % 2; return N() * burst(u, 160) + Math.sin(T * (hi ? 2100 : 1700) * u) * burst(u, 90) * 0.8; } },
         gurgle:   { secs: 4, fn: () => { const p = Array.from({ length: 34 }, () => [Math.random() * 3.9, 300 + Math.random() * 900]), s = E.soft(0.3); return t => p.reduce((v, [a, f]) => { const u = t - a; return u < 0 || u > 0.15 ? v : v + Math.sin(T * (f * u + f * 3 * u * u)) * burst(u, 28); }, s() * 0.25); } },
         fan:      { secs: 2, fn: () => { const s = E.soft(0.35); return t => s() * (0.6 + 0.4 * Math.sin(T * 9 * t)) + 0.15 * Math.sin(T * 130 * t); } },

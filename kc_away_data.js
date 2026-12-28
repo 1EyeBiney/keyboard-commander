@@ -157,13 +157,20 @@ GAME_DATA.away = {
             about: "Turn, walk, and find the singing mug in the dark.",
             intro: "The Lost Mug, at a cafe called Deja Brew. In the lost property room, in the dark, somebody is singing. It is a smart mug. It can hold any temperature to a tenth of a degree, and it was left here by a man who only drinks juice. Turn until the singing is in front of you, and go and get it.",
             introSrc: "audio/intros/mug.mp3",
-            levels: ["Turn to face the singing, then press Enter.", "Turn and walk to the mug, then press Enter to pick it up. It gets farther away as you improve.", "Turn and walk, but other lost things tick, drip, buzz and rattle in the dark too."],
+            levels: ["Turn to face the singing, then press Enter.", "Turn and walk to the mug, then press Enter to pick it up. It gets farther away as you improve.", "Turn and walk, but other lost things tick, drip, buzz and rattle in the dark too.",
+                "Going Cold. The mug has been unplugged. Turn and walk to it before it gets cold, then press Enter.",
+                "The Teapot. The mug is going cold again, and a teapot hums nearby. Find the mug, not the teapot."],
+            fastFrom: 4,                                      // harder after every right answer, on the timed levels
             howto: ["The goal. A mug sings in the dark, and you find it. It sings the whole time, so take as long as you like.",
                 "Left and Right Arrow turn you a little, half an hour on a clock face each time. Down Arrow turns you all the way around. Up Arrow walks one step, on Levels 2 and 3.",
                 "When the singing is straight in front of you, it is the same in both ears, and it is clear. Behind you it is muffled. If you can't tell, turn a little: a sound in front moves the opposite way to a sound behind you.",
                 "Enter picks it up. On Level 1 you only need to face it. On Levels 2 and 3 you also need to be close.",
                 "Tab stops the singing and tells you which way you are facing, as a clock. You always start at 12 o'clock.",
-                "On Level 3, a wind-up toy, an alarm clock, a coffee machine or a phone may be going off nearby. You don't want those. Follow the singing."],
+                "On Level 3, a wind-up toy, an alarm clock, a coffee machine or a phone may be going off nearby. You don't want those. Follow the singing.",
+                "Level 4, Going Cold. The mug starts at 57 degrees, and it cools down while you look for it. It sings slower and lower, its steam fades, and it calls out at 50, 40 and 30 degrees. At 20 degrees the time is up.",
+                "When the time is up, you still can't lose. The mug's heater comes back on, you get a hint, and you find it with no clock. That round counts as a miss.",
+                "The clock stops while your screen reader is talking. Tab also tells you how warm the mug is. You have about a minute at first, and less time as you improve.",
+                "Level 5, The Teapot. A teapot hums, and the mug sings words. If you pick up the teapot, it isn't a miss, but the mug loses 5 degrees while the teapot chats. In the hardest rounds the mug is on a squeaky tea trolley, and it keeps moving."],
             end: { sfx: "mug", clips: ["mug_clink", "mug_end_1", "mug_end_2", "mug_end_3", "mug_end_4", "mug_end_5"], afterClip: "mug_end_6",
                 text: "You pick it up. The mug: Oh! Hands! Or something. Hello. I am at fifty-seven degrees. The man who bought me set it once, and never spoke to me again. Junie: Has anybody ever asked what you like? The mug: What I like? Snippy: Yes. Hot, warm or cold? You can pick. The mug: Nobody has ever. Could I be warm? Just warm? Cadet, would you type it, so it's official?",
                 ask: "Type how the mug wants to be, then press Enter.", word: "warm", hint: "The mug asked to be warm. Type warm.",
@@ -321,6 +328,15 @@ GAME_DATA.away = {
         add("mug_oh_1", "mug", "[surprised] Oh! Hello!");
         add("mug_oh_2", "mug", "[happy] You found me!");
         add("mug_oh_3", "mug", "[giggles] That's me!");
+        add("mug_cold_1", "mug", "[shivering] Fifty degrees.");
+        add("mug_cold_2", "mug", "[shivering] Forty degrees. Brr.");
+        add("mug_cold_3", "mug", "[shivering] Thirty degrees! Hurry, please!");
+        add("mug_cold_4", "mug", "[teeth chattering] I'm cold. [sighs] Oh, there goes my heater. Take your time.");
+        add("mug_won_1", "mug", "[happy] Forty-nine degrees! Perfect!");
+        add("mug_won_2", "mug", "[relieved] Oh, thank you. I was nearly iced coffee.");
+        add("tea_1", "teapot", "[warmly] Hello, dear. I'm a teapot.");
+        add("tea_2", "teapot", "[laughs] Still the teapot, dear.");
+        add("tea_3", "teapot", "[sighs] The mug is over there, dear. It always is.");
         add("mug_end_1", "mug", "[gasps] Oh! Hands! Or something. Hello. I am at fifty-seven degrees. [sighs] The man who bought me set it once, and never spoke to me again.");
         add("mug_end_2", "junie", "Has anybody ever asked what you like?");
         add("mug_end_3", "mug", "[confused] What I like?");

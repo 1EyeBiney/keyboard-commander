@@ -21,7 +21,7 @@
  * something to read. In a live round the sound is hushed for the reading.
  *
  * profile.away = { rescued: { game: true }, steps: { "game|level": n }, runs: { game: n },
- *                  best: { "game|level": n }, seen: [fine print], checkups: [...] }
+ *                  best: { "game|level": n }, quick: { "game|level": seconds }, seen: [fine print], checkups: [...] }
  * profile.settings.away = { ear: "both" | "one", checked: bool, levels: { game: n } }
  */
 
@@ -33,7 +33,7 @@ KC.away = {
 
     data: function() {
         const p = KC.state.profile || {}, a = p.away = p.away || {};
-        ["rescued", "steps", "runs", "best"].forEach(k => { a[k] = a[k] || {}; });
+        ["rescued", "steps", "runs", "best", "quick"].forEach(k => { a[k] = a[k] || {}; });
         a.seen = a.seen || []; a.checkups = a.checkups || [];
         return a;
     },
@@ -132,6 +132,7 @@ KC.mission.away = {
         this.answered = 0;
         this.keys = 0;
         this.streak = 0;
+        this.quick = null;       // the quickest find of this run, in seconds (The Lost Mug, Levels 4 and 5)
         this.top = null;         // the hardest round that was right on the first answer
         this.buffer = "";
         this.resultLines = null;
@@ -321,6 +322,7 @@ KC.mission.away = {
         if (!j.ok && j.wait) { this._quiet(); KC.ear.play("rock", { gain: 0.8 }); this.state = "LOADING"; this._later(j.wait, () => { this.state = "LIVE"; this._judge({ ok: false, say: j.say }); }); return; }
         if (!j.ok) { this._miss(j.say || R.said && R.said(j.given) || "Not that one."); return; }
         this._quiet();
+        if (R.found) R.found(j);
         if (KC.audio.playSound) KC.audio.playSound("success");
         const clean = this.misses === 0;
         this.points += clean ? (this.listens <= 1 ? 1 : 0.9) : 0.4;
@@ -381,7 +383,7 @@ KC.mission.away = {
         } else {
             this.streak = clean ? this.streak + 1 : 0;
             if (!clean) next -= 1;
-            else if (this.data.fast && this.first === this.answered) { next += 1; this.streak = 0; }      // no miss yet
+            else if ((this.data.fast || this.level >= this.data.fastFrom) && this.first === this.answered) { next += 1; this.streak = 0; }      // no miss yet
             else if (this.streak >= 2) { next += 1; this.streak = 0; }
             this.step = Math.max(0, Math.min(top, next));
         }
@@ -396,10 +398,10 @@ KC.mission.away = {
         if (k === "ArrowLeft") this._turn(-R.turn);
         else if (k === "ArrowRight") this._turn(R.turn);
         else if (k === "ArrowDown") this._turn(180);
-        else if (k === "Tab") this._liveSay(`You are facing ${this._clock(R.h)}. You started at 12.`);
+        else if (k === "Tab") this._liveSay(`You are facing ${this._clock(R.h)}. You started at 12.${R.warm ? ` The mug is at ${R.warm()} degrees.` : ""}`);
         else if (k === " ") { if (R.space) R.space(); else this._liveSay(R.ask); }
         else if (k === "ArrowUp") { if (R.walk) R.walk(); else this._liveSay("You don't need to walk here. Turn to face it, then press Enter."); }
-        else if (k === "Enter" && R.judge) { this.keys += 1; this._judge(R.judge()); return; }
+        else if (k === "Enter" && R.judge) { this.keys += 1; const j = R.judge(); if (j) this._judge(j); return; }      // the teapot is no answer
         else if (R.keys && R.keys[k] !== undefined) return;
         this._render();
     },
@@ -680,6 +682,13 @@ KC.mission.away = {
         lines.push(score);
         let hard = "";
         if (this.mode === "mission" && this.top !== null) { hard = `Hardest round you got right: ${this.measure[this.game].call(this, this.top, this.level)}`; lines.push(hard); }
+        let quick = "";
+        if (this.quick !== null) {
+            const q = KC.away.data().quick, k = `${this.game}|${this.level}`, old = q[k], sec = n => `${n.toFixed(1)} seconds`;
+            if (old === undefined || this.quick < old) q[k] = this.quick;
+            quick = `Quickest find: ${sec(this.quick)}${old === undefined ? "" : this.quick < old ? `, a new best. It was ${sec(old)}` : `. Your best is ${sec(old)}`}`;
+            lines.push(quick);
+        }
         if (this.mode === "workout") Object.keys(this.tally).forEach(g => lines.push(`${GAME_DATA.away.games[g].name}: ${this.tally[g][0]} of ${this.tally[g][1]}`));
         let news = "";
         if (this.rescuedNow) {
@@ -696,7 +705,7 @@ KC.mission.away = {
             lines.push(news.replace(/\.$/, ""));
         }
         lines.push(pay.line);
-        this._results(lines, [before, `${title}. ${score}.`, hard ? `${hard}.` : "", news, pay.line].filter(Boolean).join(" "));
+        this._results(lines, [before, `${title}. ${score}.`, hard ? `${hard}.` : "", quick ? `${quick}.` : "", news, pay.line].filter(Boolean).join(" "));
     },
     _results: function(lines, spoken) {
         this._clearTimers();
@@ -820,7 +829,7 @@ KC.mission.away = {
         else if (!R) return;
         else if (st === "READY") { body = this.prompt; foot = "Space: listen | Escape: leave"; }
         else if (st === "KNOWN") { body = this.prompt; foot = "Enter: go on | Space: hear it again"; }
-        else if (st === "LIVE") { body = `${R.ask}\n\nYou are facing ${this._clock(R.h)}.`; foot = `Left/Right: turn | Down: turn around${R.walk ? " | Up: walk" : ""} | ${R.space ? "Space: listen | " : ""}${R.judge ? "Enter: that's it | " : ""}Tab: which way you face`; }
+        else if (st === "LIVE") { body = `${R.ask}\n\nYou are facing ${this._clock(R.h)}.${R.warm ? `\nThe mug is at ${R.warm()} degrees.` : ""}`; foot = `Left/Right: turn | Down: turn around${R.walk ? " | Up: walk" : ""} | ${R.space ? "Space: listen | " : ""}${R.judge ? "Enter: that's it | " : ""}Tab: which way you face`; }
         else if (R.type === "word") { body = `${st === "PLAYING" ? "Listen..." : R.prompt}\n\n> ${this.buffer}_`; foot = "Type one word, Enter to send, Space to hear it again, Slash to spell what you typed"; }
         else { body = st === "PLAYING" || st === "LOADING" ? `Listen...${R.type === "time" ? "\n\nPress Enter when it is right in front of you." : ""}` : R.prompt; foot = "Space: hear it again | Escape: leave"; }
         KC.els.displayText.textContent = `${head}\n${st === "ENDING" || st === "AFTER" ? "" : count}\n\n${body}\n\n[${foot}]`;
@@ -1065,6 +1074,7 @@ KC.mission.away.make = {
 
     mug: function(S) {
         const L = S.level;
+        if (L > 3) return this._going(S);
         return this._search({ id: "mug_song", name: "the mug", step: S.step, walk: L > 1, dist: L === 1 ? 2 : 3 + S.step,
             noise: L === 3 ? this._shuffle(["mug_clock", "mug_coffee", "mug_toy", "mug_phone"]).slice(0, S.step >= 4 ? 3 : 2) : [], loud: 0.4 + S.step * 0.08,
             steps: ["mug_step_1", "mug_step_2", "mug_step_3", "mug_step_4"], wall: "mug_wall", win: ["mug_clink", this._deal("mugOh", ["mug_oh_1", "mug_oh_2", "mug_oh_3"])],
@@ -1230,10 +1240,13 @@ Object.assign(KC.mission.away, {
     _search: function(o) {
         const E = KC.ear, rad = Math.PI / 180, b = (2 + Math.floor(Math.random() * 21)) * 15;
         const pos = [Math.sin(b * rad) * o.dist, Math.cos(b * rad) * o.dist];
-        const others = o.noise.map((id, i) => { const a = b + 70 + i * 90 + Math.random() * 40, d = 2.5 + Math.random() * 3; return { id, p: [Math.sin(a * rad) * d, Math.cos(a * rad) * d] }; });
+        const others = o.noise.map((id, i) => { const a = b + (o.apart || 70) + i * 90 + Math.random() * (o.apart ? 200 : 40), d = o.apart ? o.dist : 2.5 + Math.random() * 3; return { id, p: [Math.sin(a * rad) * d, Math.cos(a * rad) * d] }; });
         const R = { type: "live", turn: 15, h: 0, me: [0, 0], need: [o.id, "turn", "lock"].concat(o.noise, o.steps || "step", o.wall || [], o.win || []), ask: o.ask, win: o.win };
         const from = Math.random();                         // a song starts somewhere else each time
         const rel = (p, h) => { const x = p[0] - R.me[0], y = p[1] - R.me[1]; return [E._wrap(Math.atan2(x, y) / rad - h), Math.hypot(x, y)]; };
+        R.at = h => rel(pos, h);
+        R.other = i => rel(others[i].p, R.h);
+        R.roll = n => { pos[0] += Math.cos(b * rad) * n; pos[1] -= Math.sin(b * rad) * n; };      // sideways, seen from the start
         R.move = (h) => {
             if (!R.src) return;
             const [az, d] = rel(pos, h);
@@ -1277,13 +1290,109 @@ Object.assign(KC.mission.away, {
         return R;
     },
 
+    /* The Lost Mug, Levels 4 and 5: the mug cools from 57 degrees, and at 20 the time is up.
+     * The clock only runs while the player can hear the room. Level 5 adds a teapot, and
+     * in the last two steps the mug is on a trolley. */
+    COLD: { secs: [60, 54, 48, 42, 37, 33, 29, 25], dist: [3, 4, 4, 5, 6, 6, 7, 8], hot: 57, end: 20, tea: 5, roll: 0.3 },
+    _going: function(S) {
+        const E = KC.ear, T = this.COLD, five = S.level === 5, secs = T.secs[S.step], span = T.hot - T.end, rolls = five && S.step >= 6;
+        const R = this._search({ id: "mug_song_dry", name: "the mug", step: S.step, walk: true, dist: T.dist[S.step], noise: five ? ["tea_hum"] : [], loud: 1, apart: 80,
+            steps: ["mug_step_1", "mug_step_2", "mug_step_3", "mug_step_4"], wall: "mug_wall", win: ["mug_clink"],
+            ask: this._new() ? (five ? "The mug sings and a teapot hums. Walk to the mug before it gets cold, then press Enter." : "Walk to the singing before the mug gets cold, then press Enter.") : "The mug is going cold." });
+        const calls = [[50, "mug_cold_1"], [40, "mug_cold_2"], [30, "mug_cold_3"]], oh = this._deal("mugOh", ["mug_oh_1", "mug_oh_2", "mug_oh_3"]);
+        const play = R.play, move = R.move, judge = R.judge, show = R.show;
+        let t = 0, hold = 0, off = false, chain = null, teas = 0, dir = Math.random() < 0.5 ? -1 : 1, rolled = 0, last = 0, steam = null, cart = null, said = [];
+        const temp = () => T.hot - span * Math.min(1, t / secs);
+        KC.ear.muffle = 0.7;
+        R.need = R.need.concat("steam", oh, "mug_won_1", "mug_won_2", "mug_cold_4", calls.map(c => c[1]), five ? ["tea_1", "tea_2", "tea_3"] : [], rolls ? "mug_trolley" : []);
+        R.warm = () => Math.round(off ? T.hot : temp());
+        // Everything the mug takes along: its steam, its trolley and what it says.
+        R.move = h => { move(h); const [az, d] = R.at(h); [steam, cart].concat(said).forEach(s => { if (s && !s.dead) s.place(az, d); }); };
+        const mood = () => {
+            const k = off ? 0 : (T.hot - temp()) / span, c = E.ctx().currentTime;
+            R.src.src.playbackRate.setTargetAtTime(1 - 0.16 * k, c, 0.4);
+            steam.setGain(0.3 * (1 - 0.8 * k), 0.4);
+        };
+        // The mug (or the teapot) talks, and both tunes wait.
+        const talk = (id, at) => {
+            const s = E.play(id, { az: at[0], d: Math.min(at[1], 3), gain: 1.1 });
+            [R.src].concat(R.rest).forEach(x => x.setGain(0.15, 0.05));
+            this._later((s.end - E.now()) * 1000 + 100, () => { if (this.cur === R && this.state === "LIVE" && !R.src.dead) { R.src.setGain(1, 0.1); R.rest.forEach(x => x.setGain(1, 0.1)); } }, true);
+            return s;
+        };
+        const late = () => {
+            off = true;
+            if (cart) { cart.stop(); cart = null; }
+            mood();
+            const s = talk("mug_cold_4", R.at(R.h));
+            said = [s];
+            R.tries = 3;                                     // the clock was one of them
+            if (this.misses === 0) this._score(false);
+            this.misses += 1;
+            this._later((s.end - E.now()) * 1000 + 200, () => { if (this.cur === R && this.state === "LIVE") this._liveSay(`The time is up, and the clock is off. ${R.hint()}`); }, true);
+        };
+        const tick = () => {
+            if (this.cur !== R || this.state !== "LIVE" || off) return;
+            chain = this._later(100, tick, true);
+            const now = E.now(), dt = Math.min(0.3, now - last);
+            last = now;
+            if (this.hushTimer || E.now() < hold) return;    // reading, or the teapot is chatting
+            const was = temp();
+            t += dt;
+            if (rolls) {
+                rolled += dt * T.roll;
+                if (rolled > 4) { rolled = 0; dir = -dir; }
+                R.roll(dt * T.roll * dir);
+                R.move(R.h);
+            }
+            if (Math.round(was) !== Math.round(temp())) { mood(); this._render(); }
+            if (t >= secs) { late(); return; }
+            const c = calls.find(x => was > x[0] && temp() <= x[0]);
+            if (c) said = [talk(c[1], R.at(R.h))];
+        };
+        R.play = () => {
+            play();
+            const [az, d] = R.at(R.h);
+            steam = E.play("steam", { loop: true, az, d, gain: 0.3 });
+            cart = rolls && !off ? E.play("mug_trolley", { loop: true, az, d, gain: 0.6 }) : null;
+            said = [];
+            mood();
+            clearTimeout(chain);
+            last = E.now();
+            if (!off) chain = this._later(100, tick, true);
+        };
+        R.show = () => { off = true; return show(); };       // no clock when they hear the answer
+        R.judge = () => {
+            const j = judge();
+            if (j.ok || !five || R.other(0)[1] > 1.3) return j;
+            if (E.now() < hold) return null;
+            teas += 1;
+            const s = talk(`tea_${Math.min(3, teas)}`, R.other(0));
+            hold = s.end + 0.1;
+            if (!off) {                                      // a call that is skipped stays skipped
+                t = Math.min(secs - 0.2, t + secs * T.tea / span);
+                mood();
+                this._render();
+            }
+            return null;
+        };
+        R.found = j => {
+            const w = temp();
+            if (off) { R.win = ["mug_clink", oh]; return; }
+            R.win = ["mug_clink", w >= 47 && w <= 51 ? "mug_won_1" : w < 32 ? "mug_won_2" : oh];
+            j.good = `${t.toFixed(1)} seconds, at ${Math.round(w)} degrees.`;
+            if (this.mode === "mission" && this.misses === 0) this.quick = Math.min(this.quick === null ? Infinity : this.quick, Math.round(t * 10) / 10);
+        };
+        return R;
+    },
+
     // The hardest round that was right, in plain words.
     measure: {
         left: function(s, L) {
             if (L > 3) return KC.ear.one ? `the recording ${this.LEFT.far[s]} decibels quieter than S2Van` : `${["one trade", "two trades", "three trades"][this.LEFT.swaps[s] - 1]}, finishing ${this.LEFT.near[s]} degrees from the middle`;
             return L === 1 || KC.ear.one ? `S2Van ${this._db(L === 1 ? this.LEFT.snr[s] : this.LEFT.one[s])} the loudspeaker` : `the two voices ${this.LEFT.sep[s] * 2} degrees apart, with S2Van ${this._db(this.LEFT.snr3[s])} the loudspeaker`;
         },
-        mug: function(s, L) { return L === 1 ? `step ${s + 1} of 8` : `the mug ${3 + s} steps away`; },
+        mug: function(s, L) { return L === 1 ? `step ${s + 1} of 8` : L > 3 ? `the mug ${this.COLD.dist[s]} steps away, with ${this.COLD.secs[s]} seconds on the clock${L === 5 && s >= 6 ? ", on a trolley" : ""}` : `the mug ${3 + s} steps away`; },
         fine: function(s, L) { return `${this._wpm(s, L)} words a minute`; },
         order: function(s, L) { return `one voice ${this._db(this.ORDERS.snr[L - 1][s])} each of the others`; },
         crossing: function(s, L) { return L === 1 ? `step ${s + 1} of 8` : L === 2 ? `within ${Math.round(this.CROSS.tol[s] * 100) / 10} tenths of a second` : `${this.CROSS.gap[s]} seconds of silence`; },
