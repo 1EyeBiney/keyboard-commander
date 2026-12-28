@@ -41,7 +41,7 @@ Sounds: a squeaky trolley (4 seconds, two tries). The teapot's hum is mug A's cl
 
 ## The clock, both levels
 - Round 1 gives 30 seconds on Level 4, and 45 on Level 5, which has two things to pick up.
-- Found with more than half the clock left: the next clock is 20 percent shorter. Found in time, but slower: it stays. Time up: it is 30 percent longer.
+- Found with more than a third of the clock left: the next clock is 20 percent shorter. Found in time, but slower: it stays. Time up: it is 30 percent longer.
 - Never under 8 seconds on Level 4 or 14 on Level 5, and never over 90. Every run starts again at round 1's clock.
 - Distance and trolley speed still climb with right answers, separately from the clock.
 - Under 20 seconds the mug only calls out at 30 degrees, because three calls would cover most of the round.
