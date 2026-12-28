@@ -48,7 +48,7 @@ KC.economy = {
         // the words together pay up to `most`. credit: the share for a word right
         // on the first try, the second, after Snippy's hint, after being told.
         words:    { finish: 10, most: 25, credit: [1, 0.6, 0.2, 0] },
-        away:     { finish: 20, most: 15 },              // v3.210.0: the Away Missions; 7 of 10 right earns the most
+        away:     { finish: 20, most: 15, speed: 15 },   // v3.210.0: the Away Missions; 7 of 10 right earns the most. speed: The Lost Mug, Levels 4 and 5 (COLD.pay in mission_away.js)
         talk:     { first: 20 },                         // a replay pays nothing
         boss:     { finish: 25, firstWin: 50 },          // in store vouchers; harder options add their own 10 each
         accuracy: [[100, 15], [95, 10], [90, 5]],        // bosses, in steps
@@ -119,7 +119,7 @@ KC.economy = {
     estimate: function(id) {
         const T = this.TABLE, acc = T.accuracy[0][1];
         if (id === "AWAY-CHECKUP") return "none";
-        if (this.isAway(id)) return `${T.away.finish} to ${T.away.finish + T.away.most + T.personalBest} Data Blocks`;
+        if (this.isAway(id)) return `${T.away.finish} to ${T.away.finish + T.away.most + T.personalBest + (id === "AWAY-MUG" ? T.away.speed : 0)} Data Blocks`;
         if (id === "DEV-SHORTCUT-TEST") return "none";
         if (this.STANDARD.includes(id)) return `${T.standard.finish / 2} to ${T.standard.finish + acc + T.speed[2] + T.personalBest} Data Blocks`;
         if (id === "D01-COMMS") return `${T.talk.first} Data Blocks for each first talk, and ${T.boss.finish} or more store vouchers for beating Lieutenant Deiter`;

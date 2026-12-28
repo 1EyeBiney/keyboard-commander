@@ -37,7 +37,7 @@ Sounds: a squeaky trolley (4 seconds, two tries). The teapot's hum is mug A's cl
 
 # Round 2, after Brian's test
 
-**Status: a proposal, 28 December 2026. Nothing in this part is built or recorded.** Brian almost always got the mug in 11 seconds or less.
+**Status: approved ("yes to both"), built and recorded in v3.217.0, 28 December 2026, waiting for his ear.** Brian almost always got the mug in 11 seconds or less.
 
 ## The clock, both levels
 - Round 1 gives 30 seconds on Level 4, and 45 on Level 5, which has two things to pick up.
@@ -57,7 +57,7 @@ The mug is on the trolley from round 1. It starts slower than now, and speeds up
 
 ## Pay, for now in Data Blocks
 - Finishing pays 20 and right answers up to 15, as today.
-- New: a speed bonus from the average time for each pickup. 15 seconds or less pays 5, 12 or less pays 10, 9 or less pays 15. A round where the time ran out counts its whole clock.
+- New: a speed bonus from the average time for each pickup. 15 seconds or less pays 5, 12 or less pays 10, 9 or less pays 15. A round where the time ran out counts its whole clock, and at least 20 seconds for each pickup.
 - It is one small table in kc_economy.js, so a new currency for part 3 can replace it later.
 
 ## Lines to record
