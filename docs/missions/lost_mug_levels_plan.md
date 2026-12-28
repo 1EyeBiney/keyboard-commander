@@ -34,3 +34,38 @@ Teapot (Nadia, Eleven v4):
 3. [sighs] The mug is over there, dear. It always is.
 
 Sounds: a squeaky trolley (4 seconds, two tries). The teapot's hum is mug A's clip, already recorded.
+
+# Round 2, after Brian's test
+
+**Status: a proposal, 28 December 2026. Nothing in this part is built or recorded.** Brian almost always got the mug in 11 seconds or less.
+
+## The clock, both levels
+- Round 1 gives 30 seconds on Level 4, and 45 on Level 5, which has two things to pick up.
+- Found with more than half the clock left: the next clock is 20 percent shorter. Found in time, but slower: it stays. Time up: it is 30 percent longer.
+- Never under 8 seconds on Level 4 or 14 on Level 5, and never over 90. Every run starts again at round 1's clock.
+- Distance and trolley speed still climb with right answers, separately from the clock.
+- Under 20 seconds the mug only calls out at 30 degrees, because three calls would cover most of the round.
+
+## Level 4
+The mug is on the trolley from round 1. It starts slower than now, and speeds up to a little faster than now.
+
+## Level 5
+- Pick up both, in the order given before the round: "Mug first, then the teapot," or the other way around.
+- The order is mixed, and never the same more than twice in a row. Strict turns could be learned without listening.
+- What you picked up goes quiet, so the other one is left. Picking the wrong one first costs 5 degrees and isn't a miss.
+- The mug moves and the teapot stands still.
+
+## Pay, for now in Data Blocks
+- Finishing pays 20 and right answers up to 15, as today.
+- New: a speed bonus from the average time for each pickup. 15 seconds or less pays 5, 12 or less pays 10, 9 or less pays 15. A round where the time ran out counts its whole clock.
+- It is one small table in kc_economy.js, so a new currency for part 3 can replace it later.
+
+## Lines to record
+Mug (River, Eleven v4):
+1. [whispers] Not me yet! The teapot goes first.
+2. [happy] Got us both! And I'm still warm.
+
+Teapot (Nadia, Eleven v4):
+1. [gently] Not yet, dear. The mug goes first.
+2. [warmly] Oh, lovely. Thank you, dear.
+3. [happy] There we are, dear. Both of us.
