@@ -11,14 +11,21 @@
 body { background: #111; color: #eee; font: 1.15rem/1.5 Verdana, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; }
 button { font: inherit; background: #222; color: #fff; border: 2px solid #6c6; border-radius: .4rem; padding: .4rem .9rem; margin: .3rem 0; }
 button:focus { outline: 4px solid #fd4; }
-h2 { font-size: 1.2rem; margin-top: 1.6rem; }
+h2, h3 { font-size: 1.2rem; margin-top: 1.6rem; }
+h2.part { font-size: 1.4rem; margin-top: 2.4rem; }
 </style>
 </head>
 <body>
 <h1>Listening test</h1>
-<p>Put headphones on. Each button plays one sound. Under each button is what you should hear, so you can compare. The voices are free Windows voices, and only stand in for real recordings.</p>
+<p>Put headphones on. Each button plays one sound. Under each button is what you should hear, so you can compare. S2Van and the loudspeaker have their real voices. The Fine Print is still a free Windows voice.</p>
 <p>Press Escape to stop a sound.</p>
-<main id="list"></main>
+<main>
+<h2 class="part">New: the singing mug, four samples</h2>
+<p>These are for The Lost Mug. Each sample has two buttons. The first plays it straight in front of you. The second sends it around you: front, right, behind, left, and front again, twice as slowly as the hum in the older test, and muffled behind you as in the game.</p>
+<div id="mug"></div>
+<h2 class="part">The first listening test</h2>
+<div id="list"></div>
+</main>
 <script src="kc_clock.js?v=3.214.0"></script>
 <script>window.KC = { audio: { ctx: null } };</script>
 <script src="kc_ear.js?v=3.214.0"></script>
@@ -47,9 +54,28 @@ const TESTS = [
     ["Reading at 350 words a minute", "The same words, faster. The voice should not get higher.", [], () => read(350)],
     ["Reading at 600 words a minute", "The same words at the game's top speed.", [], () => read(600)]
 ];
+// The singing mug (28 December 2026): the same loop in front, then all the way around you.
+const mugFront = id => { E.muffle = 1; E.play(id, { loop: true, az: 0, d: 1.5 }); later(9000, stop); };
+const mugAround = id => { E.muffle = 1; const s = E.play(id, { loop: true, az: 0, d: 1.5 }); for (let i = 1; i <= 320; i++) later(i * 50, () => s.place(E._wrap(i * 360 / 320))); later(16300, stop); };
+const MUGS = [
+    ["A", "a voice humming", "The newest ElevenLabs voice model, Eleven v4. The voice is Nadia. She was asked to hum a lonely little tune and sigh.", "test/mug_v4_hum"],
+    ["B", "a voice singing words", "The same new model. The voice is River. The words are: la la, fifty-seven degrees, la la. Then a laugh was asked for.", "test/mug_v4_sing"],
+    ["C", "a sound effect, humming", "The sound effects model. It was asked for a small, shy cartoon voice, humming to itself.", "test/mug_sfx_hum"],
+    ["D", "a sound effect, mug noises", "The sound effects model. It was asked for a humming mug with steam and little clinks.", "test/mug_sfx_mug"]
+];
+MUGS.forEach(([letter, name, text, id]) => {
+    const h = document.createElement("h3"), p = document.createElement("p"), box = document.getElementById("mug");
+    h.textContent = `Mug ${letter}, ${name}`; p.textContent = text; box.append(h, p);
+    [["in front", mugFront], ["around you", mugAround]].forEach(([way, go]) => {
+        const b = document.createElement("button"), d = document.createElement("div");
+        b.textContent = `Play mug ${letter}, ${way}`;
+        b.onclick = () => { stop(); E.loadAll([id]).then(() => later(500, () => go(id))); };
+        d.append(b); box.append(d);
+    });
+});
 const list = document.getElementById("list");
 TESTS.forEach(([name, text, need, go], i) => {
-    const h = document.createElement("h2"), b = document.createElement("button"), p = document.createElement("p");
+    const h = document.createElement("h3"), b = document.createElement("button"), p = document.createElement("p");
     h.textContent = `${i + 1}. ${name}`; b.textContent = `Play sound ${i + 1}, ${name}`; p.textContent = text;
     b.onclick = () => { stop(); E.muffle = 1; E.loadAll(need).then(() => later(500, go)); };   // the screen reader finishes the button first
     list.append(h, b, p);
