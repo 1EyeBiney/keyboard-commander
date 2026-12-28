@@ -247,6 +247,7 @@ KC.mission.away = {
         if (this.telling) { this._told(); return; }           // any key goes on to what comes next
         if (st === "ENDING") { if (k === "Enter") this._endWord(); else if (k === " " || k === "ArrowUp" || k === "Tab") this._speak(this.prompt); else if (k === "/") this._spelled(); return; }
         if (st === "AFTER") { if (k === "Enter") this._finish(); else if (k === " " || k === "ArrowUp" || k === "Tab") this._speak(this.prompt); return; }
+        if (this.won) { this._clearTimers(); this._quiet(); this.won(); return; }
         if (!R || st === "LOADING" || st === "IDLE") return;
         if (st === "READY") { if (k === " ") this._play(); else if (k === "Enter" || k === "ArrowUp" || k === "Tab") { this._clearTimers(); this._speak(this.prompt); } return; }
         if (st === "KNOWN") { if (k === "Enter") this._goOn(); else if (k === " ") this._play(); else if (k === "Tab" || k === "ArrowUp") this._speak(this.prompt); return; }
@@ -327,7 +328,13 @@ KC.mission.away = {
         this._score(clean);
         if (this.mode === "finale") { this._stageWon(); return; }
         const ck = this.mode === "workout" && this.round % 4 === 0 ? this._deal("ck", GAME_DATA.away.ck) : "";
-        this._round(["Right.", j.good, ck].filter(Boolean).join(" "));
+        const next = () => { this.won = null; this._round(["Right.", j.good, ck].filter(Boolean).join(" ")); };
+        if (!R.win) { next(); return; }
+        this.won = next;                                     // a short sound first; any key skips it
+        this.state = "LOADING";
+        let t = KC.ear.now() + 0.05;
+        R.win.forEach(id => { if (KC.ear.buffers[id]) t = KC.ear.play(id, { az: 0, d: 1, at: t, flat: true }).end + 0.05; });
+        this._later((t - KC.ear.now()) * 1000 + 50, next);
     },
     _miss: function(text) {
         const R = this.cur;
@@ -585,6 +592,7 @@ KC.mission.away = {
                 const E = this.data.end;
                 this.state = "ENDING";
                 this.cur = null;
+                this._clearTimers();
                 this._clear();
                 this.prompt = E.ask;
                 this.story = E.text;
@@ -610,9 +618,9 @@ KC.mission.away = {
         const cur = this.telling = { done };
         KC.ear.loadAll(ids).then(() => {
             if (this.telling !== cur || !this.isActive) return;
-            const v = GAME_DATA.away.clips(), at = { van: 0, loud: 60, terra: -40, snippy: 35 };
+            const v = GAME_DATA.away.clips(), at = { van: 0, loud: 60, terra: -40, snippy: 35, junie: -45, mug: 0 };
             let t = KC.ear.now() + 0.05;
-            ids.forEach(id => { const s = KC.ear.play(id, { az: at[v[id].voice] || 0, at: t, flat: true }); t = s.end + 0.35; });
+            ids.forEach(id => { const s = KC.ear.play(id, { az: at[(v[id] || {}).voice] || 0, at: t, flat: true }); t = s.end + 0.35; });
             this._later((t - KC.ear.now()) * 1000, () => this._told());
         }, () => { if (this.telling === cur) { this.telling = null; failed(); } });
     },
@@ -722,6 +730,7 @@ KC.mission.away = {
         this._quiet();
     },
     _resume: function() {
+        if (this.won) { this._render(); this._later(1200, () => { if (this.won) this.won(); }); return; }
         if (["LOADING", "PLAYING", "LIVE"].includes(this.state)) {
             const known = this.state !== "LIVE" && this.known;
             this.state = known ? "KNOWN" : "READY";
@@ -735,7 +744,7 @@ KC.mission.away = {
         });
     },
     stop: function() {
-        this.telling = null;
+        this.telling = this.won = null;
         this._clearTimers();
         this._quiet();
         this.isActive = false;
@@ -1056,9 +1065,10 @@ KC.mission.away.make = {
 
     mug: function(S) {
         const L = S.level;
-        return this._search({ id: "hum", name: "the mug", step: S.step, walk: L > 1, dist: L === 1 ? 2 : 3 + S.step,
-            noise: L === 3 ? this._shuffle(["tick", "drip", "fan", "buzz"]).slice(0, S.step >= 4 ? 3 : 2) : [], loud: 0.4 + S.step * 0.08,
-            tol: L === 1 ? [30, 30, 23, 23, 16, 16, 16, 16][S.step] : 0, ask: this._new() ? (L === 1 ? "Turn to face the hum, then press Enter." : "Turn and walk to the hum, then press Enter.") : "The mug is humming." });
+        return this._search({ id: "mug_song", name: "the mug", step: S.step, walk: L > 1, dist: L === 1 ? 2 : 3 + S.step,
+            noise: L === 3 ? this._shuffle(["mug_clock", "mug_coffee", "mug_toy", "mug_phone"]).slice(0, S.step >= 4 ? 3 : 2) : [], loud: 0.4 + S.step * 0.08,
+            steps: ["mug_step_1", "mug_step_2", "mug_step_3", "mug_step_4"], wall: "mug_wall", win: ["mug_clink", this._deal("mugOh", ["mug_oh_1", "mug_oh_2", "mug_oh_3"])],
+            tol: L === 1 ? [30, 30, 23, 23, 16, 16, 16, 16][S.step] : 0, ask: this._new() ? (L === 1 ? "Turn to face the singing, then press Enter." : "Turn and walk to the singing, then press Enter.") : "The mug is singing." });
     },
 
     night: function(S) {
@@ -1221,7 +1231,8 @@ Object.assign(KC.mission.away, {
         const E = KC.ear, rad = Math.PI / 180, b = (2 + Math.floor(Math.random() * 21)) * 15;
         const pos = [Math.sin(b * rad) * o.dist, Math.cos(b * rad) * o.dist];
         const others = o.noise.map((id, i) => { const a = b + 70 + i * 90 + Math.random() * 40, d = 2.5 + Math.random() * 3; return { id, p: [Math.sin(a * rad) * d, Math.cos(a * rad) * d] }; });
-        const R = { type: "live", turn: 15, h: 0, me: [0, 0], need: [o.id, "step", "turn", "lock"].concat(o.noise), ask: o.ask };
+        const R = { type: "live", turn: 15, h: 0, me: [0, 0], need: [o.id, "turn", "lock"].concat(o.noise, o.steps || "step", o.wall || [], o.win || []), ask: o.ask, win: o.win };
+        const from = Math.random();                         // a song starts somewhere else each time
         const rel = (p, h) => { const x = p[0] - R.me[0], y = p[1] - R.me[1]; return [E._wrap(Math.atan2(x, y) / rad - h), Math.hypot(x, y)]; };
         R.move = (h) => {
             if (!R.src) return;
@@ -1232,7 +1243,7 @@ Object.assign(KC.mission.away, {
         R.play = () => {
             E.stopAll();
             const [az, d] = rel(pos, R.h);
-            R.src = E.play(o.id, { loop: true, az, d, gain: 1 });
+            R.src = E.play(o.id, { loop: true, az, d, gain: 1, offset: from * (E.buffers[o.id] ? E.buffers[o.id].duration : 0) });
             R.rest = others.map(x => { const [a, e] = rel(x.p, R.h); return E.play(x.id, { loop: true, az: a, d: e, gain: o.loud }); });
             if (o.cut) { let on = true; const flip = () => { on = !on; R.src.setGain(on ? 1 : 0, 0.04); this._later(on ? 1500 : 900, flip, true); }; this._later(1500, flip, true); }
             // One Ear: ticks that speed up as you turn toward it.
@@ -1243,8 +1254,15 @@ Object.assign(KC.mission.away, {
             this.keys += 1;
             const [az, d] = err();
             R.me = [R.me[0] + Math.sin(R.h * rad), R.me[1] + Math.cos(R.h * rad)];
-            E.play("step", { gain: 0.7 });
-            if (Math.hypot(R.me[0], R.me[1]) > o.dist + 6) { R.me = [R.me[0] - Math.sin(R.h * rad), R.me[1] - Math.cos(R.h * rad)]; this._liveSay("That's the wall. Turn around."); return; }
+            const foot = o.steps ? o.steps[R.foot = ((R.foot || 0) + 1 + Math.floor(Math.random() * (o.steps.length - 1))) % o.steps.length] : "step";
+            E.play(foot, { gain: 0.7 });
+            if (Math.hypot(R.me[0], R.me[1]) > o.dist + 6) { R.me = [R.me[0] - Math.sin(R.h * rad), R.me[1] - Math.cos(R.h * rad)]; const say = () => this._liveSay("That's the wall. Turn around.");
+                if (!o.wall) { say(); return; }
+                E.play(o.wall, { gain: 0.8, flat: true });
+                clearTimeout(R.thud);                          // one reading, however often they walk into it
+                R.thud = this._later(700, () => { if (this.cur === R && this.state === "LIVE") say(); });
+                return;
+            }
             R.move(R.h);
         };
         R.judge = () => {

@@ -154,17 +154,21 @@ GAME_DATA.away = {
         },
         mug: {
             id: "AWAY-MUG", name: "The Lost Mug", who: "the mug", phones: true,
-            about: "Turn, walk, and find the humming mug in the dark.",
-            intro: "The Lost Mug, at a cafe called Deja Brew. In the lost property room, in the dark, somebody is humming. It is a smart mug. It can hold any temperature to a tenth of a degree, and it was left here by a man who only drinks juice. Turn until the hum is in front of you, and go and get it.",
-            levels: ["Turn to face the hum, then press Enter.", "Turn and walk to the hum, then press Enter to pick it up. It gets farther away as you improve.", "Turn and walk, but other things tick, drip and whir in the dark too."],
-            howto: ["The goal. Something hums in the dark, and you find it. It hums the whole time, so take as long as you like.",
+            about: "Turn, walk, and find the singing mug in the dark.",
+            intro: "The Lost Mug, at a cafe called Deja Brew. In the lost property room, in the dark, somebody is singing. It is a smart mug. It can hold any temperature to a tenth of a degree, and it was left here by a man who only drinks juice. Turn until the singing is in front of you, and go and get it.",
+            introSrc: "audio/intros/mug.mp3",
+            levels: ["Turn to face the singing, then press Enter.", "Turn and walk to the mug, then press Enter to pick it up. It gets farther away as you improve.", "Turn and walk, but other lost things tick, drip, buzz and rattle in the dark too."],
+            howto: ["The goal. A mug sings in the dark, and you find it. It sings the whole time, so take as long as you like.",
                 "Left and Right Arrow turn you a little, half an hour on a clock face each time. Down Arrow turns you all the way around. Up Arrow walks one step, on Levels 2 and 3.",
-                "When the hum is straight in front of you, it is the same in both ears, and it is clear. Behind you it is muffled. If you can't tell, turn a little: a sound in front moves the opposite way to a sound behind you.",
+                "When the singing is straight in front of you, it is the same in both ears, and it is clear. Behind you it is muffled. If you can't tell, turn a little: a sound in front moves the opposite way to a sound behind you.",
                 "Enter picks it up. On Level 1 you only need to face it. On Levels 2 and 3 you also need to be close.",
-                "Tab stops the hum and tells you which way you are facing, as a clock. You always start at 12 o'clock."],
-            end: { sfx: "mug", text: "You pick it up. It is warm. The mug: Oh! Hands! Or something. Hello. I am at 57 degrees. The man who bought me set it once and never spoke to me again. Junie: Has anybody ever asked what you like? The mug: What I like? Snippy: Yes. Hot, warm or cold? You can pick. The mug: Nobody has ever. Could I be warm? Just warm? Cadet, would you type it, so it's official?",
+                "Tab stops the singing and tells you which way you are facing, as a clock. You always start at 12 o'clock.",
+                "On Level 3, a wind-up toy, an alarm clock, a coffee machine or a phone may be going off nearby. You don't want those. Follow the singing."],
+            end: { sfx: "mug", clips: ["mug_clink", "mug_end_1", "mug_end_2", "mug_end_3", "mug_end_4", "mug_end_5"], afterClip: "mug_end_6",
+                text: "You pick it up. The mug: Oh! Hands! Or something. Hello. I am at fifty-seven degrees. The man who bought me set it once, and never spoke to me again. Junie: Has anybody ever asked what you like? The mug: What I like? Snippy: Yes. Hot, warm or cold? You can pick. The mug: Nobody has ever. Could I be warm? Just warm? Cadet, would you type it, so it's official?",
                 ask: "Type how the mug wants to be, then press Enter.", word: "warm", hint: "The mug asked to be warm. Type warm.",
-                after: "The mug: Oh, that's lovely. The mug is free, and it has moved in with the Captain. The Captain can't type any more, because he's holding it. He says that is the only reason." }
+                after: "The mug: Oh, that's lovely. La la la. The mug is free, and it has moved in with the Captain. The Captain can't type any more, because he's holding it. He says that is the only reason.",
+                afterSay: "The mug is free, and it has moved in with the Captain. The Captain can't type any more, because he's holding it. He says that is the only reason." }
         },
         fine: {
             id: "AWAY-FINE", name: "The Fine Print", who: "the Fine Print", phones: false,
@@ -311,6 +315,18 @@ GAME_DATA.away = {
         add("left_end_5", "snippy", "From whom?");
         add("left_end_6", "van", "I never asked. Which way should I go, cadet?");
         add("left_end_7", "van", "I'm going to do that again.");
+        // The Lost Mug. The tags in brackets are for Eleven v4, and nobody hears them.
+        add("mug_song_1", "mug", "[sings] La la la, fifty-seven degrees, la la la... [sighs] [humming] Hmm hmm, hm-hm hmmm... [sings] La la, nobody drinks from me, la la la... [long sigh] [sings softly] Still warm, la la... [laughs softly]");
+        add("mug_song_2", "mug", "[sings] La la la, left on a shelf, la la la... [sighs] [humming] Hmm hmm hmmm, hm-hm... [sings] La la, he only drinks juice, la la la... [yawns] [sings softly] Somebody find me, la la... [long sigh]");
+        add("mug_oh_1", "mug", "[surprised] Oh! Hello!");
+        add("mug_oh_2", "mug", "[happy] You found me!");
+        add("mug_oh_3", "mug", "[giggles] That's me!");
+        add("mug_end_1", "mug", "[gasps] Oh! Hands! Or something. Hello. I am at fifty-seven degrees. [sighs] The man who bought me set it once, and never spoke to me again.");
+        add("mug_end_2", "junie", "Has anybody ever asked what you like?");
+        add("mug_end_3", "mug", "[confused] What I like?");
+        add("mug_end_4", "snippy", "Yes. Hot, warm or cold? You can pick.");
+        add("mug_end_5", "mug", "[softly] Nobody has ever... Could I be warm? Just warm? Cadet, would you type it, so it's official?");
+        add("mug_end_6", "mug", "[happy sigh] Oh, that's lovely. [sings] La la la...");
         D.vanWords.forEach(w => add(`van_w_${w}`, "van", w));
         D.loudWords.forEach(w => add(`loud_w_${w}`, "loud", w));
         D.vanLines.forEach((s, i) => add(`van_s_${i + 1}`, "van", s));
