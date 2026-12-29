@@ -365,4 +365,4 @@ Windows names. On a Mac, Command is accepted wherever Control is asked for, and 
 - The exam needs a qualifying round at all six stations, then the typed call to Commander Keyboard (row 2 of the exam setup). The test1 and BRIAN profiles skip both.
 - Scenes: the way into the Archive (first Bridge arrival after winning), the rescue (first exam pass, before the results), the Warp Jump (next Bridge arrival). Screen reader lines only. Nothing is recorded.
 - Animals: a right answer now and then plays a wrong animal, slow and low, then the right one.
-- Shortcuts checked against the Primer. Left for Brian: JAWS Insert N for the next sentence, and N in Gmail.
+- Shortcuts checked against the Primer. Three doubtful ones replaced in v3.218.0 (Brian: "just replace those"): JAWS Insert Up Arrow for the current line, Narrator Control Insert Period for the next sentence, and R to reply in Gmail.

@@ -1415,7 +1415,6 @@ GAME_DATA.safari.rooms.gmail = {
                 return;
             }
             if (e.key === "ArrowDown" || e.key === "ArrowUp" || (plain && (k === "KeyJ" || k === "KeyK"))) { m._say(`${x.subject}. From ${x.from}. ${x.body} U goes back to the list.`); return; }
-            if (plain && k === "KeyN") { m._say(x.body); return; }
             m._soft(); return;
         }
         // ---- the message list
@@ -1906,7 +1905,9 @@ Object.assign(KC.mission.safari, {
         const t = this.rTasks[this.rIndex];
         if (!t) {
             if (this.exam) { this.task = null; this._later(() => this._examRoom(), 600); return; }
-            this._finishSoon(600); return;
+            // v3.218.0: Junie's last words were never said.
+            if (lead) this._say(`Junie: ${lead}`);
+            this._finishSoon(lead ? this._estMs(lead) + 300 : 600); return;
         }
         this.task = { t: t, text: t.say, hinted: false };
         this._say(`${lead ? lead + " " : ""}Junie: ${t.say}`);
@@ -1928,7 +1929,8 @@ Object.assign(KC.mission.safari, {
         }
         if (!this.rs || this.state !== "ROOM") { if (!inField) e.preventDefault(); return; }
         if (!e.repeat || inField) this.keys++;
-        this.room.key(e, this.rs, this, inField);
+        this._prog = true;                    // the program's own words are never Junie's recorded ones
+        try { this.room.key(e, this.rs, this, inField); } finally { this._prog = false; }
         this._render();
         // Checked straight away, so passing through the right place counts.
         if (inField) this._roomCheckSoon(); else this._roomCheck();
@@ -1957,7 +1959,7 @@ Object.assign(KC.mission.safari, {
         this.rIndex++;
         // Let the program's own words (Sent, Deleted) finish first.
         const lr = KC.els && KC.els.liveRegion;
-        const wait = Math.min(2500, this._estMs(lr ? lr.innerText : "") * 0.6);
+        const wait = Math.min(2500, this._estMs(lr ? lr.innerText : "") * (this._voiced() ? 1 : 0.6));
         this._later(() => this._roomTask(t.t.ok), wait);
     },
 

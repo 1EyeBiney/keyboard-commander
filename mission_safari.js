@@ -179,7 +179,7 @@ GAME_DATA.safari = {
         ["ppt", "Backspace", "in a slide show, the previous slide"], ["ppt", "Tab", "next object on the slide"],
         // Fleet Call: Gmail and Google Calendar. "A B" = A, then B. "A|B" = A or B.
         ["gmail", "KeyC", "write a new message"], ["gmail", "KeyX", "select a message"],
-        ["gmail", "KeyN", "go to the message body"], ["gmail", "Shift+Digit3", "delete the selected messages"],
+        ["gmail", "KeyR", "reply"], ["gmail", "Shift+Digit3", "delete the selected messages"],
         ["gmail", "Ctrl+Shift+KeyC", "add the CC field"], ["gmail", "Ctrl+Shift+KeyB", "add the BCC field"],
         ["gmail", "Ctrl+Enter", "send the message"], ["gmail", "KeyG KeyI", "go to the Inbox"],
         ["gmail", "KeyG KeyT", "go to sent messages"], ["gmail", "KeyG KeyD", "go to drafts"],
@@ -216,7 +216,7 @@ GAME_DATA.safari = {
         ["word", "F12", "open Save As in Word"], ["word", "Control Shift N", "apply the normal style in Word"],
         ["word", "Alt, then H, then E", "clear the formatting in Word"], ["word", "Alt, then R, then W", "count the words in Word"],
         ["log", "Insert F", "hear the formatting of the text"], ["log", "Alt Down Arrow", "read the next sentence", "nvda"],
-        ["log", "Alt Down Arrow", "read the next sentence", "narrator"], ["log", "Insert N", "read the next sentence", "jaws"],
+        ["log", "Control Insert Period", "read the next sentence", "narrator"], ["log", "Insert Up Arrow", "read the current line", "jaws"],
         ["log", "Insert Down Arrow", "read everything from here, say all"],
         ["browser", "Alt D", "move to the address bar"], ["browser", "Control T", "open a new tab"],
         ["browser", "Control Tab", "move to the next tab"], ["browser", "Control W", "close the tab"],
@@ -342,7 +342,7 @@ GAME_DATA.safari = {
             { k: "undo", say: "Undo that. Snippy wants her sentence back.", hint: "Control Z.", par: 1 }
         ]},
         { line: "Captain Fingers says his keyboard is resting today.", tasks: [
-            { k: "sel", text: "Fingers", say: "Junie whispers: the Captain must never see this. Select the word Fingers.", hint: "Control Right Arrow, then Control Shift Right Arrow.", par: 2 },
+            { k: "sel", text: "Fingers", say: "Quietly now. The Captain must never see this. Select the word Fingers.", hint: "Control Right Arrow, then Control Shift Right Arrow.", par: 2 },
             { k: "val", v: "Captain says his keyboard is resting today.", say: "Delete it.", hint: "Delete, or Backspace.", par: 1 },
             { k: "end", say: "Go to the end of the line.", hint: "End.", par: 1 },
             { k: "val", v: "Captain says his keyboard is resting", say: "Delete the last word, today, without going letter by letter.", hint: "Control Backspace deletes the word before the cursor. It may take two presses because of the period.", par: 2 }
@@ -714,10 +714,11 @@ KC.mission.safari = {
 
     _choices: function(it) {
         const d = GAME_DATA.safari, r = this.cfg.reader;
-        const fit = x => x[1] !== it.keys && (!x[3] || x[3] === r);
+        // v3.218.0: never a second right answer (Alt D and Control L both reach the address bar).
+        const fit = x => x[1] !== it.keys && x[2] !== it.action && (!x[3] || x[3] === r);
         // Wrong answers from the same stop first, so they sound alike.
         const near = d.handsOff.filter(x => fit(x) && x[0] === it.stop).map(x => x[1])
-            .concat(d.press.filter(x => x[0] === it.stop).map(x => this.speakKeys(x[1])));
+            .concat(d.press.filter(x => fit(x) && x[0] === it.stop).map(x => this.speakKeys(x[1])));
         const far = d.handsOff.filter(x => fit(x) && x[0] !== it.stop).map(x => x[1]);
         const pick = [];
         [near, far].forEach(list => {
@@ -795,7 +796,7 @@ KC.mission.safari = {
         else if (!this.exam && this.right % 6 === 0 && KC.part2.trapped()) this._mend();   // v3.206.0: one more animal mended
         this.cur = null;
         this._say(text);
-        this._later(() => this._nextCall(), 700 + Math.min(1500, 45 * text.length));
+        this._later(() => this._nextCall(), this._after(text, 700 + Math.min(1500, 45 * text.length)));
     },
 
     _wrongFinal: function(text) {
@@ -805,7 +806,7 @@ KC.mission.safari = {
         this._tone(196, 0, 0.12, this.VOL_MISS);
         this.cur = null;
         this._say(text);
-        this._later(() => this._nextCall(), 900 + 45 * text.length);
+        this._later(() => this._nextCall(), this._after(text, 900 + 45 * text.length));
     },
 
     _status: function() {
@@ -829,7 +830,7 @@ KC.mission.safari = {
                 const t = c.it.type === "press" ? `Time. It was ${this.speakKeys(c.it.keys)}.` : `Time. It was ${c.it.keys}.`;
                 this._tone(196, 0, 0.12, this.VOL_MISS);
                 this._say(t);
-                this._later(() => this._nextCall(), 900 + 45 * t.length);
+                this._later(() => this._nextCall(), this._after(t, 900 + 45 * t.length));
             } else if (left < 3000 && Math.floor(left / 1000) < 3 - this.cur.ticks) {
                 this.cur.ticks++;
                 this._tone(1200, 0, 0.03, this.VOL_TICK);
@@ -978,7 +979,7 @@ KC.mission.safari = {
                 text = `Press it. ${this._area(it)}. ${this._cap(this._split(it.action).what)}: ${this.speakKeys(it.keys)}. Press it now.`;
             } else {
                 const s = this._split(it.action);
-                text = this.cfg.core ? `Hands off. ${this._area(it)}. To ${s.what}: ${it.keys}. Press Enter to go on.` : `Hands off. ${this._area(it)}. To ${s.what}, ${it.keys}. Never press it here. ${this.TRY[it.stop] || ""} Press Enter to go on.`;
+                text = this.cfg.core ? `Hands off. ${this._area(it)}. To ${s.what}: ${it.keys}. Press Enter to go on.` : `Hands off. ${this._area(it)}. ${this._voiced() ? `Which keys ${s.what}?` : `To ${s.what},`} ${it.keys}. Never press it here. ${this.TRY[it.stop] || ""} Press Enter to go on.`;
             }
             this.cur.text = text;
             this._labelCue(it);
@@ -1034,8 +1035,9 @@ KC.mission.safari = {
                 if (c.choices[c.choice] === c.it.keys && !c.hinted) {
                     this.hoRight++; this.right++; this.firstTry++;
                     this._chime();
-                    this._say(`Right. ${c.it.keys}.${this.cfg.core ? "" : " Never press it here."}`);
-                    this._later(() => this._guideNext(), 1600);
+                    const ok = `Right. ${c.it.keys}.${this.cfg.core ? "" : " Never press it here."}`;
+                    this._say(ok);
+                    this._later(() => this._guideNext(), this._after(ok, 1600));
                 } else {
                     this.misses++;
                     this.missMap[c.it.id] = (this.missMap[c.it.id] || 0) + 1;
@@ -1043,7 +1045,7 @@ KC.mission.safari = {
                     const t = c.choices[c.choice] === c.it.keys ? `Right, with a hint. It is ${c.it.keys}. It comes back later.` : `Not quite. It is ${c.it.keys}. It comes back later.`;
                     this._tone(196, 0, 0.12, this.VOL_MISS);
                     this._say(t);
-                    this._later(() => this._guideNext(), 900 + 45 * t.length);
+                    this._later(() => this._guideNext(), this._after(t, 900 + 45 * t.length));
                 }
             }
             return;
@@ -1054,10 +1056,12 @@ KC.mission.safari = {
         if (m === "yes") {
             this.cur = null;
             this._chime();
-            if (c.teach) { this.gIdx++; this._say("Got it."); this._later(() => this._guideNext(), 900); return; }
-            if (c.misses === 0 && !c.hinted) { this.right++; this.firstTry++; this._say(this._praise()); }
-            else { this.gQueue.push(c.it); this._say("That's it. It comes back later."); }
-            this._later(() => this._guideNext(), 1200);
+            if (c.teach) { this.gIdx++; this._say("Got it."); this._later(() => this._guideNext(), this._after("Got it.", 900)); return; }
+            let said = "That's it. It comes back later.";
+            if (c.misses === 0 && !c.hinted) { this.right++; this.firstTry++; said = this._praise(); }
+            else this.gQueue.push(c.it);
+            this._say(said);
+            this._later(() => this._guideNext(), this._after(said, 1200));
             return;
         }
         if (c.it.keys.indexOf("Ctrl+") === 0 && !e.ctrlKey && !e.metaKey && c.it.keys.slice(-e.code.length) === e.code) {
@@ -1265,7 +1269,7 @@ KC.mission.safari = {
                     this._setValue(r.v, r.a, r.b, false);
                     this._say("Redone.");
                 } else if (k === "KeyF") {
-                    if (!this.doc.multi) { this._say("Find works in the log, on Level 3."); return; }
+                    if (!this.doc.multi) { this._say("Find works in the log, on Level 4, Full watch."); return; }
                     this.findMode = true; this.findBuf = "";
                     this._say("Find. Type the word, then Enter.");
                     return;
@@ -1636,7 +1640,7 @@ KC.mission.safari = {
             gStop: lv === "guide" ? this.g.stop : undefined, gBatch: lv === "guide" ? this.g.b + 1 : undefined, gDone: lv === "guide" ? why === "complete" : undefined, qualify: lv === "calls" ? !!this.qualify : undefined }, clear, missed, guide, deal);
         this.resultLines = this.cfg.core ? lines.map(l => l.replace(/Junie:/g, "Snippy:")) : lines;
         this.resultIndex = 0;
-        const summary = `${lines[0]} ${verdict} Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`;
+        const summary = `${this._voiced() ? `${verdict} ${lines[0]}` : `${lines[0]} ${verdict}`} Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`;
         this._renderResults();
         const report = () => {
             if (this.dictationId !== tok) return;
@@ -1738,6 +1742,9 @@ KC.mission.safari = {
     },
 
     _estMs: function(text) { return 300 + 45 * String(text || "").length; },
+    // mission_safari_voice.js replaces these for a station with recorded lines.
+    _voiced: function() { return false; },
+    _after: function(text, ms) { return ms; },
 
     _later: function(fn, ms) { const t = setTimeout(fn, ms); this.timeouts.push(t); return t; },
 
@@ -1984,7 +1991,12 @@ Object.assign(KC.hub, {
             : `${this.sfRowText(rows[this.sfIndex], true)}, row ${this.sfIndex + 1} of ${n}.`;
         const lead = isEntering ? `${this.sfTitle()} setup. Up and Down choose a row, Left and Right change it. Start mission is the last row. Press X to hear the mission instructions. ` : "";
         if (KC.audio && KC.audio.clearIntroCallback) KC.audio.clearIntroCallback();
-        if (isEntering && !this.sfSkipIntro && !this.isSafariIntroDisabled()) { KC.mission.safari._say(`${this.sfIntroText()} ${lead}${row}`); return; }
+        if (isEntering && !this.sfSkipIntro && !this.isSafariIntroDisabled()) {
+            // v3.218.0: a station with recorded lines has a recorded intro.
+            const src = KC.mission.safari.introSrc && KC.mission.safari.introSrc();
+            if (src) { KC.audio.playIntro(src, (prefix) => KC.mission.safari._say(`${prefix ? prefix + " " : ""}${lead}${row}`)); return; }
+            KC.mission.safari._say(`${this.sfIntroText()} ${lead}${row}`); return;
+        }
         KC.mission.safari._say(`${lead}${row}`);
     },
 
