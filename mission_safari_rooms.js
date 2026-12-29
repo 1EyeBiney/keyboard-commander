@@ -1543,7 +1543,7 @@ GAME_DATA.safari.rooms.ppt = {
           check: st => st.show && st.at === 1 && st.backs > 0, ok: "Why a parade. Still no reason." },
         { say: "Leave the slide show.", hint: "Escape.",
           check: st => !st.show && st.shows > 0, ok: "Back to editing." },
-        { say: "Start the slide show from the current slide, your Snacks slide.", hint: "Shift F5 starts from the slide you are on.",
+        { say: "Start the slide show from the current slide.", hint: "Shift F5 starts from the slide you are on.",
           check: st => st.show && st.showFrom === 3, ok: "Snacks, on the big screen. The Briefing room is clear." }
     ],
 
