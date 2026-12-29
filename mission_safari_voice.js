@@ -23,8 +23,9 @@ Object.assign(KC.mission.safari, {
         return !!v && !!this.cfg && !this.cfg.exam && v.stations.indexOf(this.cfg.station) !== -1;
     },
     introSrc: function() {
-        const v = GAME_DATA.safari.voice, id = this.cfg && `intro_${this.cfg.station}`;
-        return this._voiced() ? `${v.dir}${id}.mp3` : "";
+        // The station's own words, then two clips every station shares.
+        const dir = GAME_DATA.safari.voice.dir;
+        return this._voiced() ? [`intro_${this.cfg.station}`, "intro_ways", "intro_new"].map(x => `${dir}${x}.mp3`) : "";
     },
 
     // The clip whose words start at i and end at a punctuation mark: { id, ms, end }.
@@ -116,7 +117,7 @@ Object.assign(KC.mission.safari, {
 
     _estMs: function(text) {
         const parts = this.isActive ? this._parts(text) : null;
-        return parts ? 350 + parts.reduce((n, p) => n + (p.id ? p.ms + this.CLIP_GAP + 60 :      // 60: a clip's start-up
+        return parts ? 350 + parts.reduce((n, p) => n + (p.id ? p.ms + this.CLIP_GAP + 110 :     // 110: a clip's start-up
             this._oldEst(p.text)), 0) : this._oldEst(text);
     },
     _after: function(text, ms) { return this._voiced() ? Math.max(ms, this._estMs(text) + 150) : ms; },

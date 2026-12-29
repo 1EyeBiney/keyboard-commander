@@ -415,7 +415,7 @@ KC.mission.safari = {
     REWARD_FIRST_CLEAR: 20,
     CLEAR_ACC: 85,
     QUALIFY_PASS: 80,
-    VOL_RIGHT: 0.05, VOL_MISS: 0.06, VOL_TICK: 0.03,
+    VOL_RIGHT: 0.05, VOL_MISS: 0.06, VOL_TICK: 0.03, VOL_CHOICE: 0.05,
 
     NAMES: { Ctrl: "Control", Shift: "Shift", Alt: "Alt", ArrowLeft: "Left Arrow", ArrowRight: "Right Arrow",
         ArrowUp: "Up Arrow", ArrowDown: "Down Arrow", Space: "Spacebar", Backspace: "Backspace", Delete: "Delete",
@@ -516,7 +516,7 @@ KC.mission.safari = {
             const open = this.cfg.core
                 ? (first ? "Snippy: Screen reader quiz. I name a command, you choose its keys from three, with Up and Down, then Enter. Never press them here. Slash repeats, Backslash gives the answer, Equals the score." : "Snippy: Quiz. Ready. Snippy is always ready.")
                 : first
-                ? `Junie: Welcome to the Bridge. I call an action and where you are, you press the shortcut. Hold the keys together. Slash repeats, Backslash gives a hint, Equals gives the score.${amelia}`
+                ? `Junie: Welcome to the Bridge. I call an action, you press the shortcut or choose its keys. Hold the keys together. Slash repeats, Backslash gives a hint, Equals gives the score.${amelia}`
                 : `Junie: Call signs. Ready.${amelia}`;
             this._say(open);
             this._later(() => this._nextCall(), this._estMs(open));
@@ -746,11 +746,12 @@ KC.mission.safari = {
             const n = c.choices.length;
             if (e.key === "ArrowDown" || e.key === "ArrowUp") {
                 c.choice = c.choice === -1 ? (e.key === "ArrowDown" ? 0 : n - 1) : (c.choice + (e.key === "ArrowDown" ? 1 : -1) + n) % n;
+                this._choiceTone(c.choice);
                 this._say(`${c.choices[c.choice]}, ${c.choice + 1} of ${n}.`);
                 this._render();
             } else if (e.key === "Enter") {
                 if (c.choice === -1) { this._say("Use Up and Down to hear the answers first."); return; }
-                if (c.choices[c.choice] === c.it.keys) { this.hoRight++; this._right(`Right. ${c.it.keys}.${this.cfg.core ? "" : " Never press it here."}`); }
+                if (c.choices[c.choice] === c.it.keys) { this.hoRight++; this._right(this._handsRight(c.it)); }
                 else this._wrongFinal(`Not quite. It is ${c.it.keys}.`);
             }
             return;
@@ -774,9 +775,22 @@ KC.mission.safari = {
         this._say(text);
     },
 
+    // v3.219.0: every line in a list comes once before any comes again, never the same twice in a row.
+    _vary: function(name, list) {
+        const v = this._varied = this._varied || {}, b = v[name] = v[name] || { bag: [], last: "" };
+        if (!b.bag.length) b.bag = list.slice();
+        const pool = b.bag.filter(x => x !== b.last), from = pool.length ? pool : b.bag;
+        b.last = from[Math.floor(Math.random() * from.length)];
+        b.bag.splice(b.bag.indexOf(b.last), 1);
+        return b.last;
+    },
+    // A right Hands off answer: "Correct. Alt F4. Never press it here."
+    _handsRight: function(it) {
+        return `${this._vary("hands", ["Right.", "Correct.", "Exactly.", "That's the one.", "You've got it."])} ${it.keys}.${this.cfg.core ? "" : " Never press it here."}`;
+    },
+
     _praise: function() {
-        const p = ["Copy that.", "Done.", "Got it.", "Logged.", "Nice."];
-        return p[Math.floor(Math.random() * p.length)];
+        return this._vary("praise", ["Copy that.", "Done.", "Got it.", "Logged.", "Nice.", "You've got it.", "Just like that.", "Exactly.", "Perfect.", "Correct.", "Textbook.", "That's the one."]);
     },
 
     _meaning: function(combo, stop) {
@@ -887,6 +901,19 @@ KC.mission.safari = {
         if (it.stop === "gdocs" && s.app) return `Google ${s.app}`;
         return this._stopSay(it.stop);
     },
+    // v3.219.0 (Brian): the program is said only when a round mixes programs: always in the
+    // exam, and in a round whose items belong to more than one.
+    _mixed: function() {
+        if (this.exam) return true;
+        const list = (this.state === "GUIDE" ? this.gItems : this.deck) || [];
+        return list.some(x => this._area(x) !== this._area(list[0]));
+    },
+    _areaSay: function(it) { return this._mixed() ? `${this._area(it)}. ` : ""; },
+    // "Windows, batch 1 of 6"; just "Batch 1 of 6" at a station with one topic.
+    _batchSay: function(stop, b, n) {
+        const one = this.stationPart(this.cfg.station, this.cfg.platform).topics.length === 1;
+        return `${one ? "Batch" : this._stopSay(stop) + ", batch"} ${b} of ${n}`;
+    },
     // A sound to go with each label, to come later: put a file name here, such as "audio/sfx_press.mp3".
     LABEL_SOUNDS: { press: "", hands: "" },
     _labelCue: function(it) {
@@ -894,9 +921,9 @@ KC.mission.safari = {
         if (!f) return;
         try { const a = new Audio(f); a.volume = 0.6; a.play().catch(() => {}); } catch (e) { }
     },
-    _callText: function(it) { return `Press it. ${this._area(it)}. ${this._cap(this._split(it.action).what)}.`; },
+    _callText: function(it) { return `Press it. ${this._areaSay(it)}${this._cap(this._split(it.action).what)}.`; },
     _handsText: function(it) {
-        return `Hands off. ${this._area(it)}. Which keys ${this._split(it.action).what}? Up and Down hear the answers, Enter chooses.`;
+        return `Hands off. ${this._areaSay(it)}Which keys ${this._split(it.action).what}? Up and Down hear the answers, Enter chooses.`;
     },
 
     _guideItems: function(stop, cfg) {
@@ -944,7 +971,7 @@ KC.mission.safari = {
         this.gQueue = [];
         this.gAsked = 0;
         this.state = "GUIDE";
-        const where = `${this._stopSay(pick.stop)}, batch ${pick.b + 1} of ${pick.n}${pick.fresh ? "" : ", for review"}. ${this.gItems.length} ${this.cfg.core ? "commands" : "shortcuts"}.`;
+        const where = `${this._batchSay(pick.stop, pick.b + 1, pick.n)}${pick.fresh ? "" : ", for review"}. ${this.gItems.length} ${this.cfg.core ? "commands" : "shortcuts"}.`;
         const open = this.cfg.core
             ? (first ? `Snippy: Welcome to my core. Field Guide. I tell you each screen reader command and its keys. Never press them here; the game cannot hear them, and some would close it. Try them for real later. Then I check you remember. No clock. Slash repeats, Backslash gives the keys. ${where}` : `Snippy: Field Guide. ${where}`)
             : first
@@ -976,10 +1003,10 @@ KC.mission.safari = {
             this.cur = { it: it, misses: 0, teach: true, seqPos: 0, seqAlt: -1 };
             let text;
             if (it.type === "press") {
-                text = `Press it. ${this._area(it)}. ${this._cap(this._split(it.action).what)}: ${this.speakKeys(it.keys)}. Press it now.`;
+                text = `Press it. ${this._areaSay(it)}${this._cap(this._split(it.action).what)}: ${this.speakKeys(it.keys)}. Press it now.`;
             } else {
                 const s = this._split(it.action);
-                text = this.cfg.core ? `Hands off. ${this._area(it)}. To ${s.what}: ${it.keys}. Press Enter to go on.` : `Hands off. ${this._area(it)}. ${this._voiced() ? `Which keys ${s.what}?` : `To ${s.what},`} ${it.keys}. Never press it here. ${this.TRY[it.stop] || ""} Press Enter to go on.`;
+                text = this.cfg.core ? `Hands off. ${this._areaSay(it)}To ${s.what}: ${it.keys}. Press Enter to go on.` : `Hands off. ${this._areaSay(it)}${this._voiced() ? `Which keys ${s.what}?` : `To ${s.what},`} ${it.keys}. Never press it here. ${this.TRY[it.stop] || ""} Press Enter to go on.`;
             }
             this.cur.text = text;
             this._labelCue(it);
@@ -1027,6 +1054,7 @@ KC.mission.safari = {
             const n = c.choices.length;
             if (e.key === "ArrowDown" || e.key === "ArrowUp") {
                 c.choice = c.choice === -1 ? (e.key === "ArrowDown" ? 0 : n - 1) : (c.choice + (e.key === "ArrowDown" ? 1 : -1) + n) % n;
+                this._choiceTone(c.choice);
                 this._say(`${c.choices[c.choice]}, ${c.choice + 1} of ${n}.`);
                 this._render();
             } else if (e.key === "Enter") {
@@ -1035,7 +1063,7 @@ KC.mission.safari = {
                 if (c.choices[c.choice] === c.it.keys && !c.hinted) {
                     this.hoRight++; this.right++; this.firstTry++;
                     this._chime();
-                    const ok = `Right. ${c.it.keys}.${this.cfg.core ? "" : " Never press it here."}`;
+                    const ok = this._handsRight(c.it);
                     this._say(ok);
                     this._later(() => this._guideNext(), this._after(ok, 1600));
                 } else {
@@ -1056,7 +1084,7 @@ KC.mission.safari = {
         if (m === "yes") {
             this.cur = null;
             this._chime();
-            if (c.teach) { this.gIdx++; this._say("Got it."); this._later(() => this._guideNext(), this._after("Got it.", 900)); return; }
+            if (c.teach) { this.gIdx++; const ok = this._praise(); this._say(ok); this._later(() => this._guideNext(), this._after(ok, 900)); return; }
             let said = "That's it. It comes back later.";
             if (c.misses === 0 && !c.hinted) { this.right++; this.firstTry++; said = this._praise(); }
             else this.gQueue.push(c.it);
@@ -1076,6 +1104,9 @@ KC.mission.safari = {
         const what = this._meaning(got, c.it.stop);
         this._say(`That was ${this.speak(got)}${what ? `, ${what}` : ""}. The keys are ${this.speakKeys(c.it.keys)}. Press them now.`);
     },
+
+    // v3.219.0: moving through the Hands off answers, one pitch for each place in the list.
+    _choiceTone: function(i) { this._tone([294, 370, 466][i] || 466, 0, 0.09, this.VOL_CHOICE); },
 
     _chime: function() { this._tone(660, 0, 0.08, this.VOL_RIGHT); this._tone(880, 0.08, 0.1, this.VOL_RIGHT); },
 
@@ -1572,11 +1603,11 @@ KC.mission.safari = {
             guide = done ? this._guideSave(rec) : rec.guide;
             if (done && g.fresh) batchBonus = this.REWARD_BATCH;
             clear = done && this.guideAllDone(guide, this.cfg);
-            lines.push(done ? `Batch complete. ${this._stopSay(g.stop)}, batch ${g.b + 1} of ${g.n}, ${this.gItems.length} ${this.cfg.core ? "commands" : "shortcuts"}.`
-                : `You ended the batch. ${this._stopSay(g.stop)}, batch ${g.b + 1} of ${g.n} is not saved yet; it comes back next time.`);
+            lines.push(done ? `Batch complete. ${this._batchSay(g.stop, g.b + 1, g.n)}, ${this.gItems.length} ${this.cfg.core ? "commands" : "shortcuts"}.`
+                : `You ended the batch. ${this._batchSay(g.stop, g.b + 1, g.n)} is not saved yet; it comes back next time.`);
             lines.push(this.calls ? `Quiz: ${this.right} right without help, ${this.misses} ${this.misses === 1 ? "miss" : "misses"}.` : "The quiz did not start.");
             const nx = done ? (() => { const nextG = guide; const stops = this._stopIds();
-                for (let i = 0; i < stops.length; i++) { const n = this.guideBatches(stops[i]).length; const d0 = nextG[this._guideKeyOf(stops[i])] || 0; if (n && d0 < n) return `Next time: ${this._stopSay(stops[i])}, batch ${d0 + 1} of ${n}.`; }
+                for (let i = 0; i < stops.length; i++) { const n = this.guideBatches(stops[i]).length; const d0 = nextG[this._guideKeyOf(stops[i])] || 0; if (n && d0 < n) return `Next time: ${this._batchSay(stops[i], d0 + 1, n)}.`; }
                 return "Every batch here is learned. Next time is review, or try Level 2, Call signs."; })() : "";
             if (nx) lines.push(nx);
             verdict = done ? (g.fresh ? (this.cfg.core ? "Snippy: Stored in my core. Snippy never forgets. Snippy sometimes misplaces." : "Junie: Logged in the field guide. Laminated, obviously.") : "Junie: Good review. Still sharp.") : "Junie: The guide waits for you.";
@@ -1714,7 +1745,7 @@ KC.mission.safari = {
         if (this.state === "CALLS" && this.cur) {
             const it = this.cur.it;
             const what = this._split(it.action).what;
-            let body = `${this._label(it).toUpperCase()}\n${this._area(it).toUpperCase()}\n\n${it.type === "press" ? what.toUpperCase() : "WHICH KEYS " + what.toUpperCase() + "?"}`;
+            let body = `${this._label(it).toUpperCase()}\n${this._mixed() ? this._area(it).toUpperCase() + "\n" : ""}\n${it.type === "press" ? what.toUpperCase() : "WHICH KEYS " + what.toUpperCase() + "?"}`;
             if (it.type === "hands") body += "\n\n" + this.cur.choices.map((c, i) => (i === this.cur.choice ? "> " : "  ") + c).join("\n");
             KC.els.displayText.textContent = `${head}\n\nCall ${this.calls} of ${this.deck.length}   Right: ${this.right}   Misses: ${this.misses}\n\n${body}\n\n[Press the shortcut | Slash: repeat | Backslash: hint | Equals: score | Escape: back to the setup]`;
         } else if (this.state === "ROOM" && this.rs) {
@@ -1722,7 +1753,7 @@ KC.mission.safari = {
         } else if (this.state === "GUIDE" && this.cur) {
             const it = this.cur.it, sp = this._split(it.action);
             const top = this.gPhase === "teach" ? `LEARNING ${this.gIdx + 1} OF ${this.gItems.length}` : `QUIZ: ${this.gQueue.length + 1} TO GO   Right: ${this.right}   Misses: ${this.misses}`;
-            let body = `${this._label(it).toUpperCase()}\n${this._area(it).toUpperCase()}\n\n${sp.what.toUpperCase()}`;
+            let body = `${this._label(it).toUpperCase()}\n${this._mixed() ? this._area(it).toUpperCase() + "\n" : ""}\n${sp.what.toUpperCase()}`;
             if (this.cur.teach) body += `\n\nKEYS: ${it.type === "press" ? this.speakKeys(it.keys).toUpperCase() : it.keys.toUpperCase() + " (HANDS OFF: NEVER PRESS IT HERE)"}`;
             if (it.type === "hands" && this.cur.choices) body += "\n\n" + this.cur.choices.map((c, i) => (i === this.cur.choice ? "> " : "  ") + c).join("\n");
             KC.els.displayText.textContent = `${head}\n\n${this._stopName(this.g.stop).toUpperCase()}, BATCH ${this.g.b + 1} OF ${this.g.n}\n${top}\n\n${body}\n\n[Press the keys | Slash: repeat | Backslash: keys | Equals: progress | Escape: back to the setup]`;
@@ -1822,11 +1853,16 @@ Object.assign(KC.hub, {
         return rows.concat(["handsOff", "reader", "pace", "round", "history", "start"]);
     },
 
+    // v3.219.0 (Brian): the two ways of testing and the X key, in every station's instructions.
+    SF_X: "Press X while I talk to turn this off, or later to hear it again.",
+    SF_WAYS: "I test you two ways. Press it: press the shortcut. Hands off: don't press those keys, because they would leave the game. Use Up and Down to hear three answers, then Enter.",
+    SF_NEW: "New here? Choose How to play, the first row.",
+
     sfIntroText: function() {
-        if (this.sfExam()) return "Shortcut Safari, the exam. Junie here. The Earth Archive is corrupted, and Commander Keyboard is trapped inside it. Amelia's song showed the way in: every shortcut from every station. Pass with 85 percent and the Archive is yours to save. New here? Choose How to play, the first row.";
-        if (this.sfCore()) return "Snippy's Core, on the Bridge. Snippy here. This is where I keep every screen reader command, filed by screen reader. NVDA, JAWS or Narrator, choose yours on the Screen reader row. The game cannot hear these keys, so I teach them, I quiz you, and you try them for real later. New here? Choose How to play, the first row.";
+        if (this.sfExam()) return "Shortcut Safari, the exam. Junie here. The Earth Archive is corrupted, and Commander Keyboard is trapped inside it. Amelia's song showed the way in: every shortcut from every station. Pass with 85 percent and the Archive is yours to save. " + `${this.SF_WAYS} ${this.SF_X} ${this.SF_NEW}`;
+        if (this.sfCore()) return "Snippy's Core, on the Bridge. Snippy here. This is where I keep every screen reader command, filed by screen reader. NVDA, JAWS or Narrator, choose yours on the Screen reader row. The game cannot hear these keys, so I teach them, I quiz you, and you try them for real later. " + `${this.SF_X} ${this.SF_NEW}`;
         const st = this.sfStation();
-        return `${st.name}, a Bridge station. Lieutenant Junie here. ${st.blurb} I have no hands, so you press the keys. New here? Choose How to play, the first row.`;
+        return `${st.name}, a Bridge station. Lieutenant Junie here. ${st.blurb} I have no hands, so you press the keys. ${this.SF_WAYS} ${this.SF_X} ${this.SF_NEW}`;
     },
 
     sfHowtoCore: [
@@ -1872,12 +1908,12 @@ Object.assign(KC.hub, {
         const st = this.sfStation(), lv = this.sfLevels();
         const out = [
             `The goal. ${st.blurb} Start with Level 1, the Field Guide, which tells you the keys. When you know them, Call signs tests you, then the practice rooms put them to work.`,
-            "Level 1, Field Guide. Junie teaches one batch of up to 5 shortcuts. For each one she says the action and the keys, for example: Text editing: copy. Control C. Press it now. Hold the keys together. Then a short quiz: she says only the action, you press the keys. A miss tells you the keys, and that one comes back later. Each shortcut has to be right twice without help. There is no clock. Each finished batch is saved, and the Topic or Level row says how many you have learned.",
-            "Level 2, Call signs. Every call opens the same way: Press it or Hands off, then the program, then the task. For example: Press it. Word. Bold. Press the shortcut. Hands off calls ask which keys do it, and you choose from three; never press those keys here. A right answer chimes and the next call comes. A wrong one makes a low tone and tells you what you pressed. After two misses on one call, Junie tells you the keys. Call signs is open from the start; you don't have to finish the Field Guide first.",
+            "Two ways to test you. Press it means press the shortcut, now. Hands off means don't press it: that shortcut belongs to Windows, the browser, another program or your screen reader, and pressing it here would close or leave the game. Junie asks which keys do it, and you choose from three answers: Up and Down hear them, with a different tone for each one, and Enter chooses. The Hands off row turns those questions on or off.",
+            "Level 1, Field Guide. Junie teaches one batch of up to 5 shortcuts. For each one she says the action and the keys, for example: Press it. Copy: Control C. Press it now. Hold the keys together. Then a short quiz: she says only the action, you press the keys. A miss tells you the keys, and that one comes back later. Each shortcut has to be right twice without help. There is no clock. Each finished batch is saved, and the Topic or Level row says how many you have learned.",
+            "Level 2, Call signs. Every call opens the same way: Press it or Hands off, then the task. For example: Press it. Copy. When a round mixes programs, the program comes before the task: Press it. Word. Bold. A right answer chimes and the next call comes. A wrong one makes a low tone and tells you what you pressed. After two misses on one call, Junie tells you the keys. Call signs is open from the start; you don't have to finish the Field Guide first.",
             "The Round row. A qualifying round is half of the station's shortcuts, Hands off questions included, never the same one twice. The ones you missed come first next time, then the ones you didn't get, so two rounds in a row cover the whole station. Pass with 80 percent on Steady or Sharp, where Backslash for the keys counts as a miss, and the station counts toward unlocking Shortcut Safari. A practice round is 10 calls from the Topic you choose; it doesn't count."
         ];
         if (st.platforms) out.push("Platform. Microsoft or Google. Each platform has its own shortcuts, practice rooms and saved progress, so you can learn both.");
-        out.push("Hands off. Some shortcuts belong to the browser, Windows, another program or your screen reader, and pressing them here would close the game or the window. For those, Junie asks which keys do something, and you choose from three answers with Up and Down, then Enter. Never press them. The Hands off row turns these on or off.");
         out.push("Screen reader. Choose NVDA, JAWS or Narrator, so the questions and quick keys match the one you use. The Field Guide keeps your progress for each screen reader.");
         lv.filter(L => this.HOWTO_ROOMS[L.id]).forEach(L => out.push(`Level ${L.n}, ${L.name}. ${this.HOWTO_ROOMS[L.id]}`));
         out.push("Keys during a round. Slash repeats the call or the order. Backslash gives a hint, or the keys in the Field Guide. Equals gives the score. Escape goes back to the setup screen, and the round is saved as unfinished. Pressing Control on its own stops your screen reader talking, so hear the whole call first.");

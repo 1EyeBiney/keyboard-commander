@@ -65,7 +65,8 @@ KC.setupHelp = {
             return { id: KC.hub.scIntroId, src: KC.hub.scIntroSrcNow() || null, text: KC.hub.scIntroSrcNow() ? null : KC.hub.scIntroText(), paused: KC.hub.scPage !== null, howto: true };
         },
         SAFARI_SETUP: function() {                       // v3.101.0
-            return { id: KC.hub.sfIntroId, src: null, text: KC.hub.sfIntroText(), paused: KC.hub.sfPage !== null, howto: true };
+            const src = KC.mission.safari.introSrc && KC.mission.safari.introSrc();   // v3.219.0: recorded at some stations
+            return { id: KC.hub.sfIntroId, src: src || null, text: src ? null : KC.hub.sfIntroText(), paused: KC.hub.sfPage !== null, howto: true };
         },
         INTERCEPT_SETUP: function() {                    // v3.95.0
             return { id: KC.hub.icIntroId, src: KC.hub.icSettings().voice === "reader" ? null : KC.hub.icIntroSrc, text: KC.hub.icSettings().voice === "reader" ? KC.hub.icIntroText() : null, paused: KC.hub.icPage !== null, howto: true };
