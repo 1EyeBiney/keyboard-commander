@@ -1,8 +1,8 @@
 # Bridge station hosts: plan
 
-Status, 29 December 2026: a plan with first drafts. Nothing is recorded and no code is changed. Brian asked for a mix of hosts, nobody with more than two. The line-up below is a suggestion until he answers.
+Status, 29 December 2026: Brian approved the line-up and the recording. Built in v3.220.0; the lines in use are in mission_safari_hosts.js, which wins where it differs from the drafts below.
 
-## Suggested line-up
+## Line-up
 
 | Station | Host | Why |
 | --- | --- | --- |

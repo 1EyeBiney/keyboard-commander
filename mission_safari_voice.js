@@ -6,8 +6,8 @@
  * scores, numbers, wrong keys and what the pretend programs show.
  *
  * Clips  : mission_safari_clips.js, made by voice/tools/station_export.py:
- *          { "the words": [clip id, milliseconds] }. Add a station's lines
- *          there first, then its id to stations.
+ *          { host: { "the words": [clip id, milliseconds] } }. Add a station's
+ *          lines there first, then its id to stations.
  * Joins  : only between sentences. "The keys are Control C." plays as "Control C."
  */
 Object.assign(KC.mission.safari, {
@@ -20,37 +20,44 @@ Object.assign(KC.mission.safari, {
 
     _voiced: function() {
         const v = GAME_DATA.safari.voice;
-        return !!v && !!this.cfg && !this.cfg.exam && v.stations.indexOf(this.cfg.station) !== -1;
+        return !!v && !!this.cfg && v.stations.indexOf(this.cfg.exam ? "exam" : this.cfg.station) !== -1;
     },
+    // The setup screen's instructions as a list of clips, or "" when one is missing.
     introSrc: function() {
-        // The station's own words, then two clips every station shares.
-        const dir = GAME_DATA.safari.voice.dir;
-        return this._voiced() ? [`intro_${this.cfg.station}`, "intro_ways", "intro_new"].map(x => `${dir}${x}.mp3`) : "";
+        if (!this._voiced()) return "";
+        const v = GAME_DATA.safari.voice, c = v.clips[KC.hub.sfHost().name] || {};
+        const list = KC.hub.sfIntroParts().map(t => c[t.toLowerCase().replace(/[.,:;!?]+$/, "")]);
+        return list.every(Boolean) ? list.map(x => `${v.dir}${x[0]}.mp3`) : "";
     },
 
-    // The clip whose words start at i and end at a punctuation mark: { id, ms, end }.
-    _clipAt: function(text, i) {
-        const v = GAME_DATA.safari.voice;
-        if (!v.sorted) v.sorted = Object.keys(v.clips).sort((a, b) => b.length - a.length);
+    // The clip in one voice whose words start at i and end at a punctuation mark: { id, ms, end }.
+    _clipAt: function(who, text, i) {
+        const v = GAME_DATA.safari.voice, clips = v.clips[who];
+        if (!clips) return null;
+        v.sorted = v.sorted || {};
+        const sorted = v.sorted[who] = v.sorted[who] || Object.keys(clips).sort((a, b) => b.length - a.length);
         const low = text.toLowerCase();
-        for (const p of v.sorted) {
+        for (const p of sorted) {
             if (!low.startsWith(p, i)) continue;
             const rest = /^([.,:;!?]+|$)/.exec(text.slice(i + p.length));
-            if (rest) return { id: v.clips[p][0], ms: v.clips[p][1], end: i + p.length + rest[0].length };
+            if (rest) return { id: clips[p][0], ms: clips[p][1], end: i + p.length + rest[0].length };
         }
         return null;
     },
 
     // text -> [{ id, ms, text }] for clips and [{ text }] for the screen reader; null when nothing is recorded.
+    // "Amelia: " and the like change the voice. The Captain reads his own excuses.
     _parts: function(text) {
         if (this._prog || !this._voiced() || /^That was /.test(text)) return null;
-        text = String(text).replace(/\b(Junie|Amelia): /g, "");
-        const out = [];
-        let i = 0, any = false;
+        text = String(text);
+        const out = [], tag = /^(Junie|Amelia|Deiter|Jerry|V-Ger|Snippy): /;
+        let i = 0, any = false, who = this._host();
         while (i < text.length) {
             if (text[i] === " ") { i++; continue; }
+            const w = tag.exec(text.slice(i));
+            if (w) { who = w[1]; i += w[0].length; continue; }
             const lead = /^(The keys are|It is|It was) /.exec(text.slice(i));
-            const c = this._clipAt(text, i) || (lead && this._clipAt(text, i + lead[0].length));
+            const c = this._clipAt(who, text, i) || (lead && this._clipAt(who, text, i + lead[0].length)) || this._clipAt("Captain", text, i);
             if (c) { out.push({ id: c.id, ms: c.ms, text: text.slice(i, c.end) }); any = true; i = c.end; continue; }
             const m = /^.*?[.!?](?=\s|$)/.exec(text.slice(i));
             const s = m ? m[0] : text.slice(i);

@@ -72,13 +72,13 @@ GAME_DATA.safari = {
     // mission: Field Guide, Call signs, then its practice rooms. Office and Comms
     // have a Platform row; each platform has its own topics, rooms and progress.
     stations: [
-        { id: "edit",    name: "Text Editing and Navigation", host: "Junie", topics: ["log"], rooms: ["orders", "watch"],
+        { id: "edit",    name: "Text Editing and Navigation", host: "Amelia", topics: ["log"], rooms: ["orders", "watch"],
           blurb: "Moving, selecting and editing text: the keys that work the same in an edit box, Notepad and Word." },
-        { id: "office",  name: "Office", host: "Junie", blurb: "Word, Excel and a little PowerPoint, or Google Docs, Sheets and Slides.",
+        { id: "office",  name: "Office", host: "Deiter", blurb: "Word, Excel and a little PowerPoint, or Google Docs, Sheets and Slides.",
           platforms: { ms: { topics: ["word", "excel", "ppt"], rooms: ["room_word", "room_cargo", "room_ppt"] }, google: { topics: ["gdocs"], rooms: ["room_gdoc", "room_gsheet"] } } },
-        { id: "comms",   name: "Comms", host: "Junie", blurb: "Mail, calendars and Zoom, in Outlook or Gmail and Google Calendar.",
+        { id: "comms",   name: "Comms", host: "Jerry", blurb: "Mail, calendars and Zoom, in Outlook or Gmail and Google Calendar.",
           platforms: { ms: { topics: ["comms", "zoom"], rooms: ["room_comms", "room_zoom"] }, google: { topics: ["gmail", "gcal", "zoom"], rooms: ["room_gmail", "room_zoom"] } } },
-        { id: "web",     name: "Web Browsing", host: "Junie", topics: ["nav", "browser"], rooms: ["room_nav", "room_browser"],
+        { id: "web",     name: "Web Browsing", host: "V-Ger", topics: ["nav", "browser"], rooms: ["room_nav", "room_browser"],
           blurb: "Quick keys on a web page in browse mode, and the browser's own commands." },
         { id: "core",    name: "Snippy's Core", host: "Snippy", topics: ["core"], rooms: [],
           blurb: "Your screen reader's own commands, for NVDA, JAWS or Narrator." },
@@ -389,7 +389,7 @@ GAME_DATA.safari = {
         { k: "sel", text: "NOT", say: "Select it.", hint: "Control Shift Right Arrow.", par: 1 },
         { k: "val", v: "CAPTAINS CHAIR\nDO SIT. THIS MEANS YOU.\nSigned, Lieutenant Junie. Laminated.", say: "Delete it.", hint: "Delete.", par: 1 },
         { k: "all", say: "Select the whole sign.", hint: "Control A.", par: 1 },
-        { k: "clip", text: "CAPTAINS CHAIR\nDO SIT. THIS MEANS YOU.\nSigned, Lieutenant Junie. Laminated.", say: "Copy it, so Junie can laminate the new one.", hint: "Control C.", par: 1 }
+        { k: "clip", text: "CAPTAINS CHAIR\nDO SIT. THIS MEANS YOU.\nSigned, Lieutenant Junie. Laminated.", say: "Copy it, so I can laminate the new one.", hint: "Control C.", par: 1 }
     ]}
 };
 
@@ -502,7 +502,8 @@ KC.mission.safari = {
         const first = rec.history.length === 0;
         // Amelia sang her song in the cut scene before the stations opened. She would like an encore.
         const amelia = (this.cfg.core || this.cfg.exam) ? "" : (first || Math.random() < 0.25)
-            ? " Amelia: Shall I sing Shortcut Safari again? Junie: No." : "";
+            ? (this._host() === "Amelia" ? ` ${this._h("song")}` : ` Amelia: Shall I sing Shortcut Safari again? ${this._host()}: ${this._h("song")}`) : "";
+        this._exHost = null;
         if (this.exam) {
             this._examStart(first);
         } else if (this.level.room) {
@@ -513,11 +514,7 @@ KC.mission.safari = {
             this.state = "CALLS";
             this.deck = this._buildDeck();
             if (!this.deck.length) { this._say("No shortcuts for that stop and screen reader. Change the Topic row."); this.exitSoon(); return; }
-            const open = this.cfg.core
-                ? (first ? "Snippy: Screen reader quiz. I name a command, you choose its keys from three, with Up and Down, then Enter. Never press them here. Slash repeats, Backslash gives the answer, Equals the score." : "Snippy: Quiz. Ready. Snippy is always ready.")
-                : first
-                ? `Junie: Welcome to the Bridge. I call an action, you press the shortcut or choose its keys. Hold the keys together. Slash repeats, Backslash gives a hint, Equals gives the score.${amelia}`
-                : `Junie: Call signs. Ready.${amelia}`;
+            const open = `${this._host()}: ${this._h(first ? "first" : "again")}${amelia}`;
             this._say(open);
             this._later(() => this._nextCall(), this._estMs(open));
         } else {
@@ -526,8 +523,8 @@ KC.mission.safari = {
             this.qIndex = 0;
             this.clip = "";
             const open = this.level.id === "orders"
-                ? `Junie: Captain's orders. He will not edit them himself. Moving and selecting keys work as in Notepad, and your screen reader reads the line. Slash repeats the order, Backslash gives a hint.${amelia}`
-                : `Junie: Full watch. A whole log, four lines.${this.practice ? "" : ` You have ${Math.round(this.pace.logMs / 60000)} minutes.`}${amelia}`;
+                ? `Amelia: ${this._h("orders")}${amelia}`
+                : `Amelia: ${this._h("watch")}${this.practice ? "" : ` You have ${Math.round(this.pace.logMs / 60000)} minutes.`}${amelia}`;
             this._say(open);
             if (this.level.id === "watch" && !this.practice) this.logDeadline = performance.now() + this._estMs(open) + this.pace.logMs;
             this._later(() => this._startDoc(), this._estMs(open));
@@ -693,6 +690,7 @@ KC.mission.safari = {
             this._finish("complete"); return;
         }
         const it = this.deck[this.calls];
+        if (this.exam) this._exHost = this.station(this._stationOfTopic(it.stop)).host;   // v3.220.0: the host who taught it
         this.calls++;
         this.cur = { it: it, misses: 0, clockAt: 0, ticks: 0 };
         let text;
@@ -752,7 +750,7 @@ KC.mission.safari = {
             } else if (e.key === "Enter") {
                 if (c.choice === -1) { this._say("Use Up and Down to hear the answers first."); return; }
                 if (c.choices[c.choice] === c.it.keys) { this.hoRight++; this._right(this._handsRight(c.it)); }
-                else this._wrongFinal(`Not quite. It is ${c.it.keys}.`);
+                else this._wrongFinal(`${this._vary("miss", this._h("miss"))} It is ${c.it.keys}.`);
             }
             return;
         }
@@ -777,6 +775,7 @@ KC.mission.safari = {
 
     // v3.219.0: every line in a list comes once before any comes again, never the same twice in a row.
     _vary: function(name, list) {
+        name = `${this._host()} ${name}`;
         const v = this._varied = this._varied || {}, b = v[name] = v[name] || { bag: [], last: "" };
         if (!b.bag.length) b.bag = list.slice();
         const pool = b.bag.filter(x => x !== b.last), from = pool.length ? pool : b.bag;
@@ -786,11 +785,11 @@ KC.mission.safari = {
     },
     // A right Hands off answer: "Correct. Alt F4. Never press it here."
     _handsRight: function(it) {
-        return `${this._vary("hands", ["Right.", "Correct.", "Exactly.", "That's the one.", "You've got it."])} ${it.keys}.${this.cfg.core ? "" : " Never press it here."}`;
+        return `${this._vary("hands", this._h("hands"))} ${it.keys}.${this._host() === "Snippy" ? "" : " Never press it here."}`;
     },
 
     _praise: function() {
-        return this._vary("praise", ["Copy that.", "Done.", "Got it.", "Logged.", "Nice.", "You've got it.", "Just like that.", "Exactly.", "Perfect.", "Correct.", "Textbook.", "That's the one."]);
+        return this._vary("praise", this._h("praise"));
     },
 
     _meaning: function(combo, stop) {
@@ -972,11 +971,7 @@ KC.mission.safari = {
         this.gAsked = 0;
         this.state = "GUIDE";
         const where = `${this._batchSay(pick.stop, pick.b + 1, pick.n)}${pick.fresh ? "" : ", for review"}. ${this.gItems.length} ${this.cfg.core ? "commands" : "shortcuts"}.`;
-        const open = this.cfg.core
-            ? (first ? `Snippy: Welcome to my core. Field Guide. I tell you each screen reader command and its keys. Never press them here; the game cannot hear them, and some would close it. Try them for real later. Then I check you remember. No clock. Slash repeats, Backslash gives the keys. ${where}` : `Snippy: Field Guide. ${where}`)
-            : first
-            ? `Junie: Field Guide. I tell you the keys, you press them, holding them together. Then I check you remember. No clock, and a miss costs nothing. Slash repeats, Backslash gives the keys.${amelia} ${where}`
-            : `Junie: Field Guide.${amelia} ${where}`;
+        const open = `${this._host()}: ${this._h(first ? "guide" : "guideAgain")}${amelia} ${where}`;
         this._say(open);
         this._later(() => this._guideNext(), this._estMs(open));
     },
@@ -993,8 +988,7 @@ KC.mission.safari = {
                     if (!q.some((x, i) => i && q[i - 1] === x)) break;
                 }
                 this.gQueue = q;
-                const t = this.cfg.core ? "That is the batch. Try each one for real later, outside the game, in any window. Now the quiz. I name the command, you choose its keys from three. A miss tells you the answer, and that one comes back later."
-                    : "Now the quiz. I say the action, you press the keys. A miss tells you the keys, and that one comes back later.";
+                const t = this._h("quiz");
                 this._say(t);
                 this._later(() => this._guideNext(), this._estMs(t));
                 return;
@@ -1006,7 +1000,7 @@ KC.mission.safari = {
                 text = `Press it. ${this._areaSay(it)}${this._cap(this._split(it.action).what)}: ${this.speakKeys(it.keys)}. Press it now.`;
             } else {
                 const s = this._split(it.action);
-                text = this.cfg.core ? `Hands off. ${this._areaSay(it)}To ${s.what}: ${it.keys}. Press Enter to go on.` : `Hands off. ${this._areaSay(it)}${this._voiced() ? `Which keys ${s.what}?` : `To ${s.what},`} ${it.keys}. Never press it here. ${this.TRY[it.stop] || ""} Press Enter to go on.`;
+                text = this.cfg.core ? `Hands off. ${this._areaSay(it)}${this._voiced() ? `Which keys ${s.what}?` : `To ${s.what}:`} ${it.keys}. Press Enter to go on.` : `Hands off. ${this._areaSay(it)}${this._voiced() ? `Which keys ${s.what}?` : `To ${s.what},`} ${it.keys}. Never press it here. ${this.TRY[it.stop] || ""} Press Enter to go on.`;
             }
             this.cur.text = text;
             this._labelCue(it);
@@ -1070,7 +1064,7 @@ KC.mission.safari = {
                     this.misses++;
                     this.missMap[c.it.id] = (this.missMap[c.it.id] || 0) + 1;
                     this.gQueue.push(c.it);
-                    const t = c.choices[c.choice] === c.it.keys ? `Right, with a hint. It is ${c.it.keys}. It comes back later.` : `Not quite. It is ${c.it.keys}. It comes back later.`;
+                    const t = c.choices[c.choice] === c.it.keys ? `Right, with a hint. It is ${c.it.keys}. It comes back later.` : `${this._vary("miss", this._h("miss"))} It is ${c.it.keys}. It comes back later.`;
                     this._tone(196, 0, 0.12, this.VOL_MISS);
                     this._say(t);
                     this._later(() => this._guideNext(), this._after(t, 900 + 45 * t.length));
@@ -1085,7 +1079,7 @@ KC.mission.safari = {
             this.cur = null;
             this._chime();
             if (c.teach) { this.gIdx++; const ok = this._praise(); this._say(ok); this._later(() => this._guideNext(), this._after(ok, 900)); return; }
-            let said = "That's it. It comes back later.";
+            let said = this._h("back");
             if (c.misses === 0 && !c.hinted) { this.right++; this.firstTry++; said = this._praise(); }
             else this.gQueue.push(c.it);
             this._say(said);
@@ -1188,9 +1182,9 @@ KC.mission.safari = {
         el.setSelectionRange(0, 0);
         const ex = GAME_DATA.safari.excuses[Math.floor(Math.random() * GAME_DATA.safari.excuses.length)];
         let lead;
-        if (doc.chair) lead = "Junie: One more. The sign on the Captain's Chair. I laminated it myself. Commander Keyboard says it is time it changed.";
-        else if (doc.multi) lead = `Junie: ${doc.name}. The Captain says: ${ex} So it is yours. It has four lines.`;
-        else lead = `Junie: Order ${this.qIndex + 1} of ${this.queue.length}. The Captain says: ${ex} So it is yours. The line reads: ${doc.text}`;
+        if (doc.chair) lead = "";             // said as the part began
+        else if (doc.multi) lead = `Amelia: ${doc.name}. The Captain says: ${ex} So it is yours. It has four lines.`;
+        else lead = `Amelia: ${this.exam ? "" : `Order ${this.qIndex + 1} of ${this.queue.length}. `}The Captain says: ${ex} So it is yours. The line reads: ${doc.text}`;
         el.focus();
         this._startTask(lead);
     },
@@ -1210,20 +1204,24 @@ KC.mission.safari = {
         this._checkSoon();
     },
 
-    _docDone: function() {
+    // said: the last words about this line; what comes next waits for them.
+    _docDone: function(said) {
+        const chair = this.doc && this.doc.chair, wait = ms => said ? this._after(said, ms) : ms;
+        if (said && !chair) this._say(said);
         this.task = null;
         this.qIndex++;
         if (this.doc && this.doc.chair) {
             this._examTally();
-            this._say("Junie: DO SIT. It says so now, and I laminated it myself. The chair is yours, Cadet. Mind the lamination.");
-            this._finishSoon(5500);
+            const last = `${said ? said + " " : ""}Junie: DO SIT. It says so now, and I laminated it myself. The chair is yours, Cadet. Mind the lamination.`;
+            this._say(last);
+            this._finishSoon(this._after(last, 5500));
             return;
         }
         if (this.qIndex >= this.queue.length) {
-            if (this.exam) { this._examTally(); this._later(() => this._examNext(), 1200); return; }
-            this._finishSoon(1200); return;
+            if (this.exam) { this._examTally(); this._later(() => this._examNext(), wait(1200)); return; }
+            this._finishSoon(wait(1200)); return;
         }
-        this._later(() => this._startDoc(), 1500);
+        this._later(() => this._startDoc(), wait(1500));
     },
 
     _snap: function(el) { return { v: el.value, a: el.selectionStart, b: el.selectionEnd }; },
@@ -1410,8 +1408,9 @@ KC.mission.safari = {
         this._later(() => {
             if (this.dictationId !== tok) return;
             this.tIndex++;
-            if (this.tIndex >= this.doc.tasks.length) { this._say(`Done.${over}`); this._docDone(); }
-            else this._startTask(`Done.${over}`);
+            const ok = this._praise();
+            if (this.tIndex >= this.doc.tasks.length) { this._docDone(`${ok}${over}`); }
+            else this._startTask(`${ok}${over}`);
         }, 400);
     },
 
@@ -1424,8 +1423,8 @@ KC.mission.safari = {
         this.missMap["order:" + t.t.say] = (this.missMap["order:" + t.t.say] || 0) + 1;
         this._tone(196, 0, 0.12, this.VOL_MISS);
         this.tIndex++;
-        const lead = `Time. Junie did that one: ${t.t.hint}`;
-        if (this.tIndex >= this.doc.tasks.length) { this._say(lead); this._docDone(); }
+        const lead = `Time. I did that one: ${t.t.hint}`;
+        if (this.tIndex >= this.doc.tasks.length) this._docDone(lead);
         else this._startTask(lead);
     },
 
@@ -1471,9 +1470,8 @@ KC.mission.safari = {
     },
 
     _examStart: function(first) {
-        const open = first
-            ? "Junie: Shortcut Safari. The Earth Archive is corrupted, and Commander Keyboard is trapped inside it. Amelia's song is the way in. Every shortcut you know mends a piece of it. First, calls from every station; then one of the Captain's orders; then a short job in each practice room; and last, the sign on the Captain's Chair. You pass with 85 percent. Slash repeats, Backslash gives a hint, but a hint costs you the point."
-            : "Junie: Shortcut Safari. The Archive is still corrupted. Calls first.";
+        this._exHost = "Amelia";
+        const open = `Amelia: ${this._h(first ? "examFirst" : "examAgain")}`;
         this._say(open);
         this._animal(true);
         this.exam.phase = -1;
@@ -1485,6 +1483,7 @@ KC.mission.safari = {
         const ex = this.exam;
         if (!ex || !this.isActive) return;
         const was = ex.phase;
+        this._exHost = "Amelia";
         if (was === 0) { ex.pts += this.firstTry; ex.total += this.calls; this._examCallsLog(); }
         ex.phase++;
         const wingName = this.WINGS[was % this.WINGS.length] || "";
@@ -1501,18 +1500,19 @@ KC.mission.safari = {
             this.queue = [{ name: "", text: o.line, tasks: o.tasks, multi: false }];
             this.qIndex = 0;
             this._exSnap = { d: this.done, j: this.byJunie };
-            say(`${wing}Junie: Part 2. One of the Captain's orders, in an edit box.`, () => this._startDoc());
+            say(`${wing}Amelia: ${this._h("examPart2")}`, () => this._startDoc());
         } else if (ex.phase === 2) {
             const rooms = this.stationRoomsAll();
             this.exRooms = rooms.slice();
-            say(`${wing}Junie: Part 3. A short job in each practice room: ${rooms.map(r => GAME_DATA.safari.rooms[r].name).join(", ")}.`, () => this._examRoom());
+            say(`${wing}Amelia: ${this._h("examPart3")}`, () => this._examRoom());
         } else if (ex.phase === 3) {
             this.state = "ORDERS"; this.clip = "";
             const c = GAME_DATA.safari.chairSign;
             this.queue = [{ name: c.name, text: c.text, tasks: c.tasks, multi: true, chair: true }];
             this.qIndex = 0;
             this._exSnap = { d: this.done, j: this.byJunie };
-            say(`${wing}Junie: Last part. The sign on the Captain's Chair.`, () => this._startDoc());
+            this._exHost = "Junie";
+            say(`${wing}Junie: Last part. The sign on the Captain's Chair. I laminated it myself. Commander Keyboard says it is time it changed.`, () => this._startDoc());
         }
     },
 
@@ -1556,7 +1556,8 @@ KC.mission.safari = {
         const id = this.exRooms.shift();
         if (!id) { this._roomForm(false); this._examNext(); return; }
         const R = GAME_DATA.safari.rooms[id];
-        this._roomStart("", id, R.exam, `Junie: ${R.name}. ${R.examIntro || ""}`);
+        this._exHost = this.station(this._stationOfRoom(id)).host;
+        this._roomStart("", id, R.exam, `${this._host()}: ${R.name}. ${R.examIntro || ""}`);
     },
 
     /* ====================================================================
@@ -1566,6 +1567,8 @@ KC.mission.safari = {
         if (this.state === "FINISHING" || this.state === "COMPLETE") return;
         const tok = this._newToken();
         this.state = "FINISHING";
+        this._exHost = "Amelia";
+        const said = f => `${this._host()}: ${this._h(f)}`;
         this.cur = null; this.task = null;
         this._hideEdit();
         if (this._roomForm) this._roomForm(false);
@@ -1589,14 +1592,14 @@ KC.mission.safari = {
             if (weak.length) lines.push(`Weakest stations: ${weak.map(w => `${this.station(w.id).name}, ${w.r} of ${w.t}`).join("; ")}. Go back to their Call signs, and their practice rooms.`);
             verdict = clear
                 ? "The Earth Archive is restored, every animal has its own sound back, and Commander Keyboard is free."
-                : (why === "complete" ? `Junie: Not yet. The Archive is still corrupted, and Commander Keyboard is still inside. ${weak.length ? `Practise at ${weak.map(w => this.station(w.id).name).join(" and ")}` : "Practise at the stations"}, then try again.` : "Junie: The Archive will wait. Commander Keyboard says he is fine. He is not fine.");
+                : said(why === "complete" ? "examFail" : "examQuit");
         } else if (this.level.room) {
             const total = this.rTasks.length;
             acc = Math.floor(this.done / total * 100);
             clear = why === "complete" && this.hints === 0;
             lines.push(`${why === "complete" ? `${this.room.name} complete.` : "You ended the round."} ${this.done} of ${total} jobs done.`);
             lines.push(`Hints: ${this.hints}. Keys pressed: ${this.keys}. Time: ${mins} ${Number(mins) === 1 ? "minute" : "minutes"}.`);
-            verdict = clear ? "Junie: No hints. The Captain will think he did it himself." : (why === "complete" ? "Junie: Done. Clear the room with no hints for the bonus." : "Junie: The desk will wait. The Captain's inbox will not shrink by itself.");
+            verdict = clear ? said("roomClear") : (why === "complete" ? said("roomDone") : "The desk will wait. The Captain's inbox will not shrink by itself.");
         } else if (lv === "guide") {
             const g = this.g, done = why === "complete";
             acc = this.calls ? Math.floor(this.firstTry / this.calls * 100) : 0;
@@ -1610,7 +1613,7 @@ KC.mission.safari = {
                 for (let i = 0; i < stops.length; i++) { const n = this.guideBatches(stops[i]).length; const d0 = nextG[this._guideKeyOf(stops[i])] || 0; if (n && d0 < n) return `Next time: ${this._batchSay(stops[i], d0 + 1, n)}.`; }
                 return "Every batch here is learned. Next time is review, or try Level 2, Call signs."; })() : "";
             if (nx) lines.push(nx);
-            verdict = done ? (g.fresh ? (this.cfg.core ? "Snippy: Stored in my core. Snippy never forgets. Snippy sometimes misplaces." : "Junie: Logged in the field guide. Laminated, obviously.") : "Junie: Good review. Still sharp.") : "Junie: The guide waits for you.";
+            verdict = done ? said(g.fresh ? "learned" : "review") : "The guide waits for you.";
         } else if (lv === "calls") {
             const asked = Math.max(1, this.calls);
             acc = Math.floor(this.firstTry / asked * 100);
@@ -1621,20 +1624,16 @@ KC.mission.safari = {
             lines.push(`Accuracy: ${acc} percent. ${this.misses} ${this.misses === 1 ? "miss" : "misses"}${this.hints ? `, ${this.hints} ${this.hints === 1 ? "hint" : "hints"}` : ""}.${this.qualify ? ` A qualifying round, pass mark ${this.QUALIFY_PASS} percent.` : " A practice round."}`);
             lines.push(this.times.length ? `Average time to the right keys: ${avg.toFixed(1)} seconds.` : "No calls timed.");
             if (this.hoTotal) lines.push(`Hands off questions: ${this.hoRight} of ${this.hoTotal} right.`);
-            verdict = clear ? "Junie: Qualified. This station counts toward Shortcut Safari. I may laminate your score."
-                : !this.qualify ? "Junie: Good practice. A practice round doesn't count toward Shortcut Safari; a qualifying round does."
-                : this.practice ? `Junie: Good practice. To qualify, score ${this.QUALIFY_PASS} percent on Steady or Sharp.`
-                : `Junie: Not yet. A qualifying round needs ${this.QUALIFY_PASS} percent, and a hint counts as a miss. The ones you missed come first next time.`;
+            verdict = said(clear ? "qualified" : !this.qualify ? "practice" : this.practice ? "practicePace" : "notYet");
         } else {
             const total = this.tasksTotal;
             acc = total ? Math.floor(this.done / total * 100) : 0;
             clear = why === "complete" && !this.practice && this.byJunie === 0;
             const whyText = { complete: lv === "watch" ? "Watch complete." : "Orders complete.", ended: "You ended the round.", time: "Time is up for the watch." }[why] || "Round over.";
-            lines.push(`${whyText} ${this.done} of ${total} orders done by you, ${this.byJunie} by Junie.`);
-            lines.push(`Keys pressed: ${this.keys}. Junie's par: ${this.par}.${this.keys <= this.par ? " Under par. Show-off." : ""}`);
+            lines.push(`${whyText} ${this.done} of ${total} orders done by you, ${this.byJunie} by ${this._host()}.`);
+            lines.push(`Keys pressed: ${this.keys}. ${this._host()}'s par: ${this.par}.${this.keys <= this.par ? " Under par. Show-off." : ""}`);
             lines.push(`Time: ${mins} ${Number(mins) === 1 ? "minute" : "minutes"}.`);
-            verdict = clear ? (lv === "watch" ? "Junie: A whole watch, and every order done by you. I have nothing to correct. It feels strange." : "Junie: The Captain's orders are fixed. He will take the credit.")
-                : (this.practice ? "Junie: Good practice. Try Steady when you are ready." : "Junie: Clear the level by doing every order yourself, on Steady or Sharp.");
+            verdict = said(clear ? (lv === "watch" ? "watchClear" : "ordersClear") : this.practice ? "ordersPractice" : "ordersMore");
         }
         const missed = rec.missed;
         Object.keys(this.missMap).forEach(k => { if (k.indexOf("order:") !== 0) missed[k] = (missed[k] || 0) + this.missMap[k]; });
@@ -1669,7 +1668,7 @@ KC.mission.safari = {
             total: this.exam ? this.exam.total : lv === "calls" || lv === "guide" ? this.calls : this.tasksTotal, platform: this.cfg.platform,
             acc: acc, keys: this.keys, par: this.par, clear: clear, hints: this.level.room ? this.hints : undefined,
             gStop: lv === "guide" ? this.g.stop : undefined, gBatch: lv === "guide" ? this.g.b + 1 : undefined, gDone: lv === "guide" ? why === "complete" : undefined, qualify: lv === "calls" ? !!this.qualify : undefined }, clear, missed, guide, deal);
-        this.resultLines = this.cfg.core ? lines.map(l => l.replace(/Junie:/g, "Snippy:")) : lines;
+        this.resultLines = lines;
         this.resultIndex = 0;
         const summary = `${this._voiced() ? `${verdict} ${lines[0]}` : `${lines[0]} ${verdict}`} Press Enter to return to the mission setup, Escape to return to the deck hub, or Down Arrow to review the report.`;
         this._renderResults();
@@ -1764,8 +1763,6 @@ KC.mission.safari = {
 
     /* ---------------- speech and sound ---------------- */
     _say: function(text) {
-        // In Snippy's Core, Snippy hosts.
-        if (this.cfg && this.cfg.core && this.isActive) text = String(text).replace(/Junie:/g, "Snippy:").replace(/Junie /g, "Snippy ");
         const lr = KC.els && KC.els.liveRegion;
         if (!KC.core || !KC.core.announce) return;
         if (lr && lr.innerText === text) { lr.innerText = ""; setTimeout(() => KC.core.announce(text), 80); return; }
@@ -1858,11 +1855,14 @@ Object.assign(KC.hub, {
     SF_WAYS: "I test you two ways. Press it: press the shortcut. Hands off: don't press those keys, because they would leave the game. Use Up and Down to hear three answers, then Enter.",
     SF_NEW: "New here? Choose How to play, the first row.",
 
+    // The pieces, in the order they are recorded and played.
+    sfIntroParts: function() {
+        const h = this.sfHost();
+        if (this.sfCore()) return [h.intro, this.SF_NEW];
+        return [this.sfExam() ? h.examIntro : h.intro, `${this.SF_WAYS} ${this.SF_X}`, this.SF_NEW];
+    },
     sfIntroText: function() {
-        if (this.sfExam()) return "Shortcut Safari, the exam. Junie here. The Earth Archive is corrupted, and Commander Keyboard is trapped inside it. Amelia's song showed the way in: every shortcut from every station. Pass with 85 percent and the Archive is yours to save. " + `${this.SF_WAYS} ${this.SF_X} ${this.SF_NEW}`;
-        if (this.sfCore()) return "Snippy's Core, on the Bridge. Snippy here. This is where I keep every screen reader command, filed by screen reader. NVDA, JAWS or Narrator, choose yours on the Screen reader row. The game cannot hear these keys, so I teach them, I quiz you, and you try them for real later. " + `${this.SF_X} ${this.SF_NEW}`;
-        const st = this.sfStation();
-        return `${st.name}, a Bridge station. Lieutenant Junie here. ${st.blurb} I have no hands, so you press the keys. ${this.SF_WAYS} ${this.SF_X} ${this.SF_NEW}`;
+        return this.sfIntroParts().join(" ");
     },
 
     sfHowtoCore: [
@@ -1984,7 +1984,7 @@ Object.assign(KC.hub, {
             case "level": {
                 const lv = this.sfLevels(), L = lv.find(x => x.id === s.level) || lv[0];
                 const learned = L.id === "guide" && (this.sfCore() || this.sfTopics().length === 1) ? this.sfLearned(this.sfTopics()) : "";
-                return `Level ${L.n}: ${L.name}, ${L.detail}${learned}${pos(this.sfPos(lv.map(x => x.id), L.id))}`; }
+                return `Level ${L.n}: ${L.name}, ${this.sfHosted(L.detail)}${learned}${pos(this.sfPos(lv.map(x => x.id), L.id))}`; }
             case "platform": { const P = d.platforms.find(x => x.id === s.platform) || d.platforms[0]; return `Platform: ${P.name}${pos(this.sfPos(d.platforms.map(x => x.id), P.id))}`; }
             case "stop": {
                 const ids = ["all"].concat(this.sfTopics());
@@ -2018,7 +2018,7 @@ Object.assign(KC.hub, {
         this.sfIndex = ((this.sfIndex % n) + n) % n;
         const st = this.sfStation();
         let content = this.sfExam() ? "SHORTCUT SAFARI — THE EXAM, BRIDGE DECK\n\nSave the Earth Archive: every shortcut from every station.\n\n"
-            : `${st.name.toUpperCase()} — BRIDGE STATION, ${st.host === "Snippy" ? "SNIPPY" : "LIEUTENANT JUNIE"}\n\n${st.blurb}\n\n`;
+            : `${st.name.toUpperCase()} — BRIDGE STATION, ${this.sfHost().full.toUpperCase()}\n\n${st.blurb}\n\n`;
         rows.forEach((row, i) => { content += `${i === this.sfIndex ? "> " : "  "}${this.sfRowText(row, false)}\n`; });
         content += "\n[Up/Down: row | Left/Right: change | Enter: start | Escape: return to the deck hub]";
         KC.els.displayText.textContent = content;
@@ -2091,7 +2091,7 @@ Object.assign(KC.hub, {
         const row = this.sfRows[this.sfIndex];
         if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro();
         if (KC.setupHelp) KC.setupHelp.textHoldUntil = 0;
-        if (row === "howto") { KC.setupHelp.openGuide(this.sfTitle().toUpperCase(), this.sfHowtoFor(), () => this.renderSafariSetup(false)); return; }
+        if (row === "howto") { KC.setupHelp.openGuide(this.sfTitle().toUpperCase(), this.sfHowtoFor().map(x => this.sfCore() ? x : this.sfHosted(x)), () => this.renderSafariSetup(false)); return; }
         if (row === "history") { this.openSafariHistory(); return; }
         if (this.sfExam() && this.sfExamMissing().length) { KC.mission.safari._say(`Locked. ${this.sfExamMissing().length} stations still need a qualifying Call signs round: ${this.sfExamMissing().join(", ")}.`); return; }
         // v3.206.0 (Brian): a short, glitchy typed call with him opens the exam (kc_part2.js).

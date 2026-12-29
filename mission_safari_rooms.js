@@ -29,7 +29,7 @@ GAME_DATA.safari.rooms = {
      * ------------------------------------------------------------------ */
     comms: {
         name: "Comms desk",
-        intro: "Junie: The Comms desk. The Captain's inbox, in Outlook. He has not opened it since the last nebula. Up and Down move through the messages, Enter reads one. I give you one job at a time.",
+        intro: "The Comms desk. The Captain's inbox, in Outlook. He has not opened it since the last nebula. Up and Down move through the messages, Enter reads one. I give you one job at a time.",
         mail: [
             { id: "barb", from: "Doctor Barb", cc: [], subject: "Waffle iron", body: "Has anyone seen my waffle iron? It was last seen in the galley, talking to a keyboard." },
             { id: "captain", from: "The Captain", cc: ["Lieutenant Junie", "Amelia"], subject: "Parade on Deck 3", body: "There will be a parade in my honour at noon. Attendance is mandatory. Bring confetti." },
@@ -51,8 +51,8 @@ GAME_DATA.safari.rooms = {
               check: (st, m) => st.sent.some(x => x.mode === "reply" && x.ref === "barb" && m._has(x.body, "on its way")), ok: "Doctor Barb will be relieved." },
             { say: "The Captain wants everyone to answer his parade message. Reply all. Type: I will be there. Send it.", hint: "Find the Captain's message, then Control Shift R replies to everyone on it. Type, then Control Enter.",
               check: (st, m) => st.sent.some(x => x.mode === "replyAll" && x.ref === "captain" && m._has(x.body, "there")), ok: "Everyone on the message heard you. Brace for confetti." },
-            { say: "Forward Snippy's message to Junie, so I know the feeding times.", hint: "Find Snippy's message, then Control F forwards it. Type Junie in the To field, then Control Enter.",
-              check: (st, m) => st.sent.some(x => x.mode === "forward" && x.ref === "snippy" && m._has(x.to, "junie")), ok: "Received. I will not feed it. Ever." },
+            { say: "Forward Snippy's message to Junie, so she knows the feeding times.", hint: "Find Snippy's message, then Control F forwards it. Type Junie in the To field, then Control Enter.",
+              check: (st, m) => st.sent.some(x => x.mode === "forward" && x.ref === "snippy" && m._has(x.to, "junie")), ok: "Junie has it. She is laminating it now." },
             { say: "Write a new message to Amelia. Subject: song. Message: no.", hint: "Control Shift M. Type Amelia in the To field, Tab, type song, Tab, type no, then Control Enter.",
               check: (st, m) => st.sent.some(x => x.mode === "new" && m._has(x.to, "amelia") && m._has(x.subject, "song") && m._has(x.body, "no")), ok: "Clear and kind. Well, clear." },
             { say: "Delete the message from the Garbage Deck Prize Office. There is no asteroid.", hint: "Find it with Up and Down, then press Delete.",
@@ -228,7 +228,7 @@ GAME_DATA.safari.rooms = {
     cargo: {
         name: "Cargo manifest",
         COLS: 8, ROWS: 12,
-        intro: "Junie: The cargo manifest, in Excel. The Captain calls it his spreadsheet. He has never opened it. Arrows move from cell to cell, and I read each cell as its name and what is in it. One job at a time.",
+        intro: "The cargo manifest, in Excel. The Captain calls it his spreadsheet. He has never opened it. Arrows move from cell to cell, and I read each cell as its name and what is in it. One job at a time.",
         data: [
             ["Item", "Deck", "Count", "Price"],
             ["Waffle irons", "Medbay", 1, 39.5],
@@ -255,7 +255,7 @@ GAME_DATA.safari.rooms = {
             { say: "Go to cell F1 and put today's date in it. Control G goes straight to a cell.", hint: "Control G, type F1, Enter. Then Control Semicolon types today's date.",
               check: st => st.cells[0][5].date === true, ok: "Dated. Very official." },
             { say: "Put a total at the bottom of the Count column, in cell C7.", hint: "Go to C7, then Alt Equals for AutoSum, then Enter.",
-              check: st => st.cells[6][2].sum === true, ok: "The total is in. The Comms desk could never." }
+              check: st => st.cells[6][2].sum === true, ok: "The total is in. Every cell is in order. I may weep." }
         ],
 
         make: function() {
@@ -467,7 +467,7 @@ GAME_DATA.safari.rooms = {
      * ------------------------------------------------------------------ */
     nav: {
         name: "Navigation page",
-        intro: "Junie: The navigation page. The Galley's web page, in browse mode, as your screen reader would show it. Down Arrow reads the next line, Up Arrow the one before. The quick keys jump. I give you one job at a time.",
+        intro: "The navigation page. The Galley's web page, in browse mode, as your screen reader would show it. Down Arrow reads the next line, Up Arrow the one before. The quick keys jump. I give you one job at a time.",
         page: [
             { t: "landmark", text: "banner" },
             { t: "heading", lv: 1, text: "Galley News" },
@@ -638,7 +638,7 @@ GAME_DATA.safari.levels.push(
 
 GAME_DATA.safari.rooms.files = {
     name: "Ship's files",
-    intro: "Junie: Ship's files. The Captain's Documents folder, in File Explorer. He calls it organised. Up and Down move through the files, Enter opens a folder, Backspace goes back. I give you one job at a time.",
+    intro: "Ship's files. The Captain's Documents folder, in File Explorer. He calls it organised. Up and Down move through the files, Enter opens a folder, Backspace goes back. I give you one job at a time.",
     KINDS: { folder: "File folder", word: "Word document", excel: "Excel sheet", text: "Text document" },
     start: [
         { id: "logs", name: "Captain's logs", kind: "folder", parent: "root" },
@@ -916,7 +916,7 @@ GAME_DATA.safari.levels.push(
 
 GAME_DATA.safari.rooms.browser = {
     name: "Browser bay",
-    intro: "Junie: Browser bay. The ship's web browser, open on the Bridge home page. The page reads line by line with Up and Down. I give you one job at a time.",
+    intro: "Browser bay. The ship's web browser, open on the Bridge home page. The page reads line by line with Up and Down. I give you one job at a time.",
     SITES: {
         home: { url: "bridge.ship", title: "Bridge home page", lines: ["Bridge home page, heading level 1", "Welcome aboard. The Captain is on a break.", "Today: a parade on Deck 3, at noon."] },
         galley: { url: "galley.ship", title: "The Galley", lines: ["The Galley, heading level 1", "Today's menu: space noodles, or noodles from space.", "Extra noodles cost nothing. Noodles are free on this ship.", "Order a meal from the galley desk."] },
@@ -1081,7 +1081,7 @@ GAME_DATA.safari.levels.push(
 
 GAME_DATA.safari.rooms.word = {
     name: "Speech writer",
-    intro: "Junie: Speech writer. The Captain's parade speech, in Word. He wrote it himself, which explains a lot. It is five lines. Your screen reader reads it as you move. I give you one job at a time.",
+    intro: "Speech writer. The Captain's parade speech, in Word. He wrote it himself, which explains a lot. It is five lines. Your screen reader reads it as you move. I give you one job at a time.",
     TEXT: ["Parade speech", "By the Captain", "Crew of the ship, today we celebrate me.", "I have been brave. I have been braver.", "Thank you, and you are welcome."],
     LABEL: "Parade speech, Word document",
     HEAD: "PARADE SPEECH.DOCX",
@@ -1169,7 +1169,7 @@ GAME_DATA.safari.rooms.word = {
         }).join("\n");
     },
 
-    typing: function() { return false; },   // Slash, Backslash and Equals stay Junie's keys here
+    typing: function() { return false; },   // Slash, Backslash and Equals stay the host's keys here
 
     selLines: function(el) {
         const a = this.lineAt(el, el.selectionStart);
@@ -1286,7 +1286,7 @@ GAME_DATA.safari.levels.push(
 
 GAME_DATA.safari.rooms.gmail = {
     name: "Gmail desk",
-    intro: "Junie: Gmail desk. The Captain's other inbox, in Gmail. He has two, so he can ignore twice as much. J and K move through the messages, or Down and Up. Enter opens one. I give you one job at a time.",
+    intro: "Gmail desk. The Captain's other inbox, in Gmail. He has two, so he can ignore twice as much. J and K move through the messages, or Down and Up. Enter opens one. I give you one job at a time.",
     DRAFTS: [ { id: "d1", from: "Draft", to: "everyone", cc: [], subject: "Parade speech ideas", body: "Idea 1: me. Idea 2: also me." } ],
     SENT: [ { id: "s1", from: "To Commander Keyboard", to: "Commander Keyboard", cc: [], subject: "My standards", body: "Mine are higher." } ],
     tasks: [
@@ -1301,7 +1301,7 @@ GAME_DATA.safari.rooms.gmail = {
         { say: "Select the message from the Garbage Deck Prize Office, and delete it.", hint: "Move to it with J or K, then X selects it. Then Shift 3, the number sign, deletes.",
           check: st => st.deleted.some(x => x.id === "spam"), ok: "Deleted. Z would bring it back. It will not." },
         { say: "Write a new message to Amelia, with Junie on CC. Subject: song. Message: still no.", hint: "C writes a new message. Type Amelia in To. Control Shift C adds the CC field: type Junie. Tab to Subject, type song, Tab to the message, type still no. Control Enter sends.",
-          check: (st, m) => st.sent.some(x => x.mode === "new" && m._has(x.to, "amelia") && m._has(x.cc, "junie") && m._has(x.subject, "song") && m._has(x.body, "still no")), ok: "Sent, with me copied. Thank you." },
+          check: (st, m) => st.sent.some(x => x.mode === "new" && m._has(x.to, "amelia") && m._has(x.cc, "junie") && m._has(x.subject, "song") && m._has(x.body, "still no")), ok: "Sent, with Junie copied. She will be thrilled. Quietly." },
         { say: "Go to your sent messages.", hint: "G, then T.",
           check: st => st.view === "list" && st.folder === "sent", ok: "Sent mail. Your reply to Snippy is at the top." },
         { say: "Go to your drafts.", hint: "G, then D.",
@@ -1459,7 +1459,7 @@ GAME_DATA.safari.levels.push(
     const R = GAME_DATA.safari.rooms, W = R.word, C = R.cargo;
     R.gdoc = Object.assign(Object.create(W), {
         name: "Docs desk",
-        intro: "Junie: Docs desk. The Captain's parade speech again, in Google Docs this time. He shares it with everyone. It is five lines, and your screen reader reads it as you move. In real Google Docs, turn on screen reader support first, with Control Alt Z. One job at a time.",
+        intro: "Docs desk. The Captain's parade speech again, in Google Docs this time. He shares it with everyone. It is five lines, and your screen reader reads it as you move. In real Google Docs, turn on screen reader support first, with Control Alt Z. One job at a time.",
         LABEL: "Parade speech, Google Docs",
         HEAD: "PARADE SPEECH — GOOGLE DOCS",
         alignKey: (e, ctrl) => ctrl && e.shiftKey && !e.altKey ? { KeyE: "center", KeyL: "left", KeyR: "right", KeyJ: "justify" }[e.code] : null,
@@ -1482,7 +1482,7 @@ GAME_DATA.safari.levels.push(
     });
     R.gsheet = Object.assign(Object.create(C), {
         name: "Sheets desk",
-        intro: "Junie: Sheets desk. The cargo manifest, in Google Sheets. The Captain says it is the same as Excel. It mostly is. Arrows move from cell to cell, and I read each one. One job at a time.",
+        intro: "Sheets desk. The cargo manifest, in Google Sheets. The Captain says it is the same as Excel. It mostly is. Arrows move from cell to cell, and I read each one. One job at a time.",
         tasks: [
             C.tasks[0], C.tasks[1], C.tasks[2], C.tasks[3], C.tasks[4],
             { say: "Select the whole row of confetti cannons, row 4.", hint: "Shift Spacebar selects the row you are on.",
@@ -1519,7 +1519,7 @@ GAME_DATA.safari.levels.push(
 
 GAME_DATA.safari.rooms.ppt = {
     name: "Briefing room",
-    intro: "Junie: Briefing room. The Captain's parade briefing, in PowerPoint. Four slides. You start in the slide list: Up and Down move through the slides. I give you one job at a time.",
+    intro: "Briefing room. The Captain's parade briefing, in PowerPoint. Four slides. You start in the slide list: Up and Down move through the slides. I give you one job at a time.",
     SLIDES: [
         { title: "Parade briefing", body: "By the Captain" },
         { title: "Why a parade", body: "Because I said so." },
@@ -1685,7 +1685,7 @@ GAME_DATA.safari.levels.push(
 
 GAME_DATA.safari.rooms.zoom = {
     name: "Meeting room",
-    intro: "Junie: Meeting room. The Captain's parade meeting, on Zoom. You joined muted, with your video off, which is wise. The Zoom keys all start with Alt. I give you one job at a time.",
+    intro: "Meeting room. The Captain's parade meeting, on Zoom. You joined muted, with your video off, which is wise. The Zoom keys all start with Alt. I give you one job at a time.",
     PEOPLE: ["The Captain, host", "Lieutenant Junie", "Amelia", "Snippy", "Doctor Barb", "You"],
     tasks: [
         { say: "Unmute yourself. The Captain wants to hear you.", hint: "Alt A mutes and unmutes.",
@@ -1894,7 +1894,7 @@ Object.assign(KC.mission.safari, {
         if (!this.exam) this.hints = 0;
         this.state = "ROOM";
         if (!this.exam) this.tasksTotal = this.rTasks.length;
-        const open = intro || `${R.intro}${amelia}`;
+        const open = intro || `${this._host()}: ${R.intro}${amelia}`;
         this._say(open);
         this._render();
         this._later(() => this._roomTask(), this._estMs(open));
@@ -1906,11 +1906,11 @@ Object.assign(KC.mission.safari, {
         if (!t) {
             if (this.exam) { this.task = null; this._later(() => this._examRoom(), 600); return; }
             // v3.218.0: Junie's last words were never said.
-            if (lead) this._say(`Junie: ${lead}`);
+            if (lead) this._say(`${this._host()}: ${lead}`);
             this._finishSoon(lead ? this._estMs(lead) + 300 : 600); return;
         }
         this.task = { t: t, text: t.say, hinted: false };
-        this._say(`${lead ? lead + " " : ""}Junie: ${t.say}`);
+        this._say(`${lead ? lead + " " : ""}${this._host()}: ${t.say}`);
         this._render();
         this._roomCheckSoon();
     },
@@ -1922,7 +1922,7 @@ Object.assign(KC.mission.safari, {
         if (!inField && plain && (e.code === "Slash" || e.code === "Backslash" || e.code === "Equal")) {
             e.preventDefault();
             if (!t) return;
-            if (e.code === "Slash") this._say(`Junie: ${t.text}`);
+            if (e.code === "Slash") this._say(`${this._host()}: ${t.text}`);
             else if (e.code === "Backslash") { if (!t.hinted) { t.hinted = true; this.hints++; } this._say(typeof t.t.hint === "function" ? t.t.hint(this.cfg.reader) : t.t.hint); }
             else this._say(`Job ${this.rIndex + 1} of ${this.rTasks.length}. ${this.done} done, ${this.hints} ${this.hints === 1 ? "hint" : "hints"}.`);
             return;
@@ -1948,8 +1948,8 @@ Object.assign(KC.mission.safari, {
         this.rs.last = null;
         if (!t.t.check(this.rs, this)) {
             // Something went out or went away, but not what Junie asked.
-            if (last === "send") this._later(() => this._say(`Junie: That went out, but it is not what I asked. ${t.t.say}`), 1500);
-            if (last === "delete") this._later(() => this._say("Junie: Not that one. Control Z brings it back."), 1500);
+            if (last === "send") this._later(() => this._say(`${this._host()}: That went out, but it is not what I asked. ${t.t.say}`), 1500);
+            if (last === "delete") this._later(() => this._say(`${this._host()}: Not that one. Control Z brings it back.`), 1500);
             return;
         }
         this.task = null;
