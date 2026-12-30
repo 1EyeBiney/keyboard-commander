@@ -1,0 +1,10 @@
+{
+ "shots": [
+  {
+   "name": "10_row_about",
+   "title": "Menu: About",
+   "refs": ["art/crew/04_amelia.jpg", "art/locations/web/01_ship_exterior.jpg", "art/rows/web/02_row_archive.jpg"],
+   "prompt": "Generate a 16:9 image. Clean, modern sci-fi cartoon style for a family video game: bold shapes, smooth shading, crisp outlines, glowing consoles, deep blues and teals with warm accent lights. Original design, not based on any existing film, show or game. No text, letters, numbers or logos anywhere in the image. Friendly and fun, never frightening. The welcome hall of a starship, set up like a small museum, in the same style of room as the third attached picture. In the middle, a large round display table with a detailed scale model of the starship from the second attached picture floating above it in a soft beam of light. On the left, Commander Amelia, exactly as she looks in the first attached picture (black ponytail, headset, see-through body of glowing code, no arms and no legs, hovering in the air), smiles proudly at the viewer like a tour guide welcoming a visitor. On the right, a lit glass display case holds an old fashioned studio microphone and a pair of headphones. On the back wall hang a few empty gold picture frames, each with only a soft blue glow inside, and a big window shows stars. Amelia is the only person in the picture. No writing on the frames, the case or the table."
+  }
+ ]
+}

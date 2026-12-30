@@ -635,7 +635,7 @@ KC.store = {
     /* --- Ship sounds --- */
 
     on: function(id) { return this.owned(id) && !this.data().off[id]; },
-    MENUS: /^(HUB|MENU_NAV|LINES|ELEVATOR|ARCADE|ARCHIVE|SETTINGS|STORE|CACHE|BRIEFING|\w+_SETUP)$/,
+    MENUS: /^(HUB|MENU_NAV|LINES|ELEVATOR|ARCADE|ARCHIVE|SETTINGS|STORE|CACHE|ABOUT|BRIEFING|\w+_SETUP)$/,
     fx: null,
     // One sound at a time, quieter than speech.
     ship: function(clip, volume, rate = 1) {

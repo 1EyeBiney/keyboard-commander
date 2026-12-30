@@ -445,6 +445,7 @@ KC.hub = {
         { label: "Data Cache", type: "cache", desc: "Your Data Blocks and store vouchers, your collection, the prizes you won from bosses, and your titles." },
         { label: "Sound and Sight Settings", type: "settings", desc: "Adjust themes, text size and ambient music, and turn helpful tips on or off." },
         { label: "Send feedback", type: "feedback", desc: "Tell us about a problem or an idea. Control Shift F does the same from anywhere in the game, even during a mission." },   // v3.185.0
+        { label: "About", type: "about", desc: "The story behind the game, in four tabs. Visit The Chatbot Chronicles, the comedy series that inspired it. More is coming soon." },   // v3.221.0
         { label: "Stay Out", type: "stay_out", desc: "For authorized personnel only. Opens the Dev Console with a verbal warning." },
         { label: "Save and Exit", type: "save_exit", desc: "Save your current progress and power down the terminal." }
     ],
@@ -795,7 +796,8 @@ KC.hub = {
         ["Stay Out", "art/rows/web/06_row_stay_out.jpg"],
         ["Save and Exit", "art/rows/web/07_row_save_exit.jpg"],
         ["Call Commander Keyboard", "art/rows/web/08_row_call_commander.jpg"],
-        ["Send feedback", "art/rows/web/09_row_send_feedback.jpg"]   // v3.186.0
+        ["Send feedback", "art/rows/web/09_row_send_feedback.jpg"],  // v3.186.0
+        ["About", "art/rows/web/10_row_about.jpg"]                   // v3.221.0
     ],
     // v3.145.0: shown on a boss's results screen after a win. The last two wait for their bosses.
     VICTORY_IMAGES: {

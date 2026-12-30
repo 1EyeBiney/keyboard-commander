@@ -453,6 +453,9 @@ KC.input = {
             return;
         }
 
+        // --- ABOUT (v3.221.0) --- kc_about.js
+        if (KC.state.status === "ABOUT") { KC.about.key(e); return; }
+
         // --- MENU NAVIGATION ---
         if (KC.state.status === "MENU_NAV") {
             e.preventDefault(); 
@@ -506,6 +509,7 @@ KC.input = {
                 else if (selected.type === "echoc") KC.echoc.init(); 
                 else if (selected.type === "settings") KC.hub.openSettingsMenu();
                 else if (selected.type === "feedback") KC.feedback.show();   // v3.185.0
+                else if (selected.type === "about") KC.about.enter();        // v3.221.0
                 else if (selected.type === "stay_out") {
                     KC.core.announce("Abandon all hope, yee who enter.");
                     setTimeout(() => {
