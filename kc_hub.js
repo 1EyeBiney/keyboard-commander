@@ -467,7 +467,7 @@ KC.hub = {
         // v3.131.0 (Brian): the top row of every hub says which deck you are on.
         const here = GAME_DATA.hubs[deckID].here;
         const whereRow = here ? [{ label: `You are on ${here.deck}, deck ${deckID}`, type: "deck_info", desc: `${here.deck.charAt(0).toUpperCase() + here.deck.slice(1)} is ${here.position}. ${here.about} Use Up and Down to choose a row.` }] : [];
-        const baseMenu = whereRow.concat(GAME_DATA.hubs[deckID].menu, KC.part2.rows(deckID), this.hubCommonRows)   // v3.206.0: the Bridge stations;
+        const baseMenu = whereRow.concat(GAME_DATA.hubs[deckID].menu, KC.part2.rows(deckID), this.hubCommonRows)   // v3.222.0: Bridge Stations and Away Missions;
         const callsign = KC.state.profile && KC.state.profile.name ? KC.state.profile.name : "";
         const devUnlocked = callsign === "BRIAN" || callsign.toLowerCase().includes("bot");
         return baseMenu.filter(item => item.type !== "stay_out" || devUnlocked).map(item => {
@@ -563,7 +563,7 @@ KC.hub = {
     openMissionItem: function(item) {
         if (!item) return false;
         if (KC.gates.lockedBoss(item)) return true;           // v3.172.0: only the price, until it is paid
-        if (KC.part2.lockedRow(item)) return true;            // v3.206.0
+        KC.bridge.from = false;                               // v3.222.0: Escape on a setup screen goes to the deck hub
         if (item.type === "archive_mission") { this.enterArchiveSetup(); return true; }
         if (item.type === "acoustic_mission") { this.enterAcousticSetup(); return true; }
         if (item.type === "comms_mission") { this.enterCommsSetup(); return true; }
@@ -574,8 +574,11 @@ KC.hub = {
         if (item.type === "final_mission") { this.enterFinalSetup(); return true; }
         if (item.type === "engine_mission") { this.enterEngineSetup(); return true; }
         if (item.type === "terra_mission") { this.enterTerraSetup(item.game); return true; }   // v3.208.0
-        if (item.type === "away_menu") { this.enterAwayMenu(); return true; }                 // v3.210.0
-        if (item.type === "away_mission") { this.awFromMenu = false; this.enterAwaySetup(item.game); return true; }
+        if (item.type === "bridge_menu") { KC.bridge.enter(item.tab); return true; }          // v3.222.0
+        if (item.type === "away_mission") {
+            if (!KC.away.story(() => this.openMissionItem(item))) this.enterAwaySetup(item.game);   // v3.222.0: its chapter's scene first, from the Arcade too
+            return true;
+        }
         if (item.type === "typetest_mission") { this.enterTypetestSetup(); return true; }
         if (item.type === "shift_mission") { this.enterShiftSetup(); return true; }
         if (item.type === "intercept_mission") { this.enterInterceptSetup(); return true; }
@@ -754,6 +757,7 @@ KC.hub = {
         ["Acoustic Analysis", "art/missions/web/04_acoustic_analysis.jpg"],
         ["Launch Codes", "art/missions/web/05_launch_codes.jpg"],
         ["Interception", "art/missions/web/06_interception.jpg"],
+        ["Bridge Stations", "art/scenes/web/10_junie_card.jpg"],  // v3.222.0
         ["Bridge station: Text Editing", "art/missions/web/07_station_text_editing.jpg"],
         ["Bridge station: Office", "art/missions/web/08_station_office.jpg"],
         ["Bridge station: Comms", "art/missions/web/09_station_comms.jpg"],
@@ -2133,7 +2137,7 @@ KC.hub = {
             // v3.202.0 (Brian): a talk line, or any line once the boss is open, goes to the boss's setup screen.
             const r = KC.state.lineReader, onTalk = r.lines[r.index].indexOf("Talk to ") === 0;
             if (KC.gates.forSale(deckID) && !onTalk) KC.gates.openUnlock(deckID, () => this.enterDeckStatus());
-            else if (onTalk && deckID === 5) this.enterSafariSetup(false, "exam");   // v3.206.0
+            else if (onTalk && deckID === 5) { KC.bridge.from = false; this.enterSafariSetup(false, "exam"); }   // v3.206.0
             else if (onTalk || (this.bossOpen(deckID) && !this.bossBeaten(deckID))) this[deckID === 5 ? "enterFinalSetup" : KC.gates.SETUPS[deckID]]();
             else KC.core.announce("Enter does nothing on this line. Escape returns to the deck hub.");
         };

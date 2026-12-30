@@ -45,7 +45,7 @@ These change some older decisions. Where they do, the older text below has been 
 12. **No PDF shortcuts.** Brian's advice for PDFs is to hand them to an AI model for reading and pulling information out. PowerPoint gets only one light level.
 13. **Shortcut Safari becomes the name of the second boss**, unlocked by doing the station missions. The old seven-level Shortcut Safari mission is taken apart into the stations.
 14. **Freeing Commander Keyboard.** Winning Shortcut Safari frees him. He says he has been working on neuroplasticity for years, and that introduces the Away Missions.
-15. **Away Missions unlock only after both exams**, so only after Shortcut Safari is won.
+15. **Away Missions** unlock after The Final Exam, together with the stations (changed by Brian, 30 December 2026; see "Round 6 decision"). It used to be after both exams.
 
 ## The tutorial's tone (the model for every cut scene)
 
@@ -110,8 +110,8 @@ These change some older decisions. Where they do, the older text below has been 
 - Amelia finally gets to play her song. The cut scene with "Shortcut Safari" plays (Escape skips it), and the six stations around the Bridge open.
 - Each station teaches one family of shortcuts. Animal sounds from The Earth Archive turn up in the Safari missions (decided). Suggested: the corrupted animals are the joke, such as a cow that quacks or a lion that sounds like a dial-up modem, and getting the shortcuts right puts the right sound back.
 - Doing the station missions unlocks the second boss, Shortcut Safari, which tests all the shortcut content. Its last order is the chair sign: you delete NOT, and the Captain's Chair is officially yours.
-- Commander Keyboard is freed. He says he has been working on neuroplasticity for years, which leads straight into the Away Missions.
-- Decided (round 4): the Warp Jump follows the Shortcut Safari win and carries the ship off to the Away Missions.
+- Commander Keyboard is freed. He says he has been working on neuroplasticity for years, which leads into the Away Missions, or looks back on them if the player has already been out.
+- Decided (round 4): the Warp Jump follows the Shortcut Safari win and carries the ship off to the Away Missions. If the player opens the Away Missions first, the jump happens then.
 
 ### After the Bridge: Away Missions
 
@@ -300,9 +300,9 @@ These change some older decisions. Where they do, the older text below has been 
   - Cut scene with Amelia's "Shortcut Safari" song (Escape skips it). The six stations open.
   - Station missions, each with Field Guide, Call signs and practice rooms (see "The Bridge stations").
   - Shortcut Safari, the second Bridge boss, unlocked by the station missions, testing all shortcut content. Last order: delete NOT from the chair sign.
-  - Prize: the Archive is saved, Commander Keyboard is freed, and the Away Missions open.
+  - Prize: the Archive is saved, and Commander Keyboard is freed. The Away Missions are open already.
 - **Story problem:** first the Armada's last attack, then a corrupted Archive with a retired typist stuck in it.
-- **Tie to the main thread:** the Armada and the handover close the typing story. The Archive rescue gives the shortcut content its own stakes and brings Commander Keyboard back for the Away Missions.
+- **Tie to the main thread:** the Armada and the handover close the typing story. The Archive rescue gives the shortcut content its own stakes and brings Commander Keyboard back in person.
 - **Cut scene ideas:**
   - Elevator ride in (decided, round 4): Commander Keyboard's last ride as the ship's typist, with no new keys, and the Armada's fleet filling the Bridge viewscreen as the doors open.
   - Talking tasks (decided, round 4): the typing test is the gate for The Final Exam. For Shortcut Safari, the gate is a short, glitchy typed call with Commander Keyboard from inside the Archive.
@@ -349,8 +349,8 @@ Every station has the same shape: Field Guide (learn), Call signs (test), then p
 ### After the Bridge: Away Missions
 
 - **Keys:** none new. Listening skills (neuroplasticity training, to help players improve their listening).
-- **Unlock (decided):** only after both exams, so after the Shortcut Safari boss is won.
-- **Story (decided):** freed from the Archive, Commander Keyboard says he has been working on neuroplasticity for years, and that introduces the Away Missions.
+- **Unlock (decided, round 6):** after The Final Exam, at the same time as the stations.
+- **Story (decided):** Commander Keyboard has been working on neuroplasticity for years. If he is free, he introduces the Away Missions himself. If he is still trapped, he does it on a bad line from the Archive, and Doctor Didja opens them from his notes.
 - **Rescues (decided, round 4):** rescue AIs stuck in dull jobs, in the spirit of the Chronicles' "Gloriously Misguided Mission to Save AI from Lives of Mundane and Drudgery". Each rescue needs one listening skill, such as picking one voice out of two (Dichotic Listening) or following very fast speech (The Overclocker). His research is the training and the rescues are the stories.
 - **Commander Keyboard:** the Away Missions' host (suggested), reachable in the Earth Archive and through the Call row.
 
@@ -387,6 +387,10 @@ Round 3 decisions are near the top of this file.
 
 1. **The Tactical Deck boss is named The Armada's Advance Guard.**
 2. **The Shortcut Safari boss unlocks** when Call signs is cleared at every station.
+
+## Round 6 decision (Brian, 30 December 2026)
+
+Parts 2 and 3 are no longer in a line. Beating The Final Exam opens two submenus on the Bridge Deck at the same time: Bridge Stations (shortcuts, ending with Shortcut Safari) and Away Missions (listening). Players do either or both, in any order. Part 1 stays required for now. Built in v3.222.0.
 
 No open questions right now.
 

@@ -11,9 +11,9 @@
 GAME_DATA.away = {
 
     chapters: [
-        { n: 1, name: "Chapter 1", games: ["left", "mug", "fine"], scene: "away_ch1" },
-        { n: 2, name: "Chapter 2", games: ["order", "crossing", "hold"], scene: "away_ch2" },
-        { n: 3, name: "Chapter 3", games: ["night", "mine", "quiet"], scene: "away_ch3" }
+        { n: 1, name: "Chapter 1", games: ["left", "mug", "fine"], scene: "away_ch1", trapped: "away_open" },
+        { n: 2, name: "Chapter 2", games: ["order", "crossing", "hold"], scene: "away_ch2", trapped: "away_ch2_call" },
+        { n: 3, name: "Chapter 3", games: ["night", "mine", "quiet"], scene: "away_ch3", trapped: "away_ch3_call" }
     ],
 
     /* ---------------- the spoken words ---------------- */
@@ -272,7 +272,8 @@ GAME_DATA.away = {
                 "A miss takes you back to the start of that stage, never farther, and it gets a little easier each time. You can't lose."],
             end: { sfx: "signal", text: "Commander Keyboard: What was it? Tell me what they said, Cadet. I missed it. You tell him. It was hello. Commander Keyboard: Hello. That's all? Fifty years, and it was hello. I wrote static. I was busy. I had a form to fill in. Amelia: They're still on the line, Commander. Commander Keyboard: Well, don't just sit there, Cadet. My hearing's going, but my manners are fine. Say it back.",
                 ask: "Type it back, then press Enter.", word: "hello", also: ["hi", "hey"], hint: "Say hello back. Type hello.",
-                after: "For a while there is only the hum of the ship. Then, a little louder than before: Hello. Oh. There you are. Commander Keyboard gets out the old log, finds the line that says static, and crosses it out. He asks you to type the correction. Then he asks everybody to stop mumbling, please, because he doesn't want to miss anything else." }
+                after: "For a while there is only the hum of the ship. Then, a little louder than before: Hello. Oh. There you are. Commander Keyboard gets out the old log, finds the line that says static, and crosses it out. He asks you to type the correction. Then he asks everybody to stop mumbling, please, because he doesn't want to miss anything else.",
+                afterTrapped: "For a while there is only the hum of the ship. Then, a little louder than before: Hello. Oh. There you are. On the line from the Archive, Commander Keyboard asks Amelia to get out the old log. She finds the line that says static, and he asks you to cross it out and type the correction. Then he asks everybody to stop mumbling, please, and that includes the goat, because he doesn't want to miss anything else." }
         },
         workout: {
             id: "AWAY-WORKOUT", name: "The Workout", phones: true, extra: true,
@@ -417,6 +418,57 @@ Object.assign(GAME_DATA.part2_scenes, {
 // The Warp Jump used to say the first Away Mission wasn't ready.
 GAME_DATA.part2_scenes.warp_jump.steps[2].name = "Arriving";
 GAME_DATA.part2_scenes.warp_jump.steps[2].lines = [["Amelia", "Nearly there, Commander! Snippy is picking up more of them already. When you want to go and get them, choose Away Missions, on the Bridge Deck menu."]];
+
+/* v3.222.0 (Brian): the Away Missions no longer wait for Shortcut Safari. These play
+ * instead for a player whose Commander Keyboard is still trapped in the Archive: he is
+ * only a voice on a bad line, and Doctor Didja opens the missions from his notes. */
+(function() {
+    const S = GAME_DATA.part2_scenes, jump = S.warp_jump.steps, ch1 = S.away_ch1.steps, ch2 = S.away_ch2.steps, ch3 = S.away_ch3.steps, free = S.ck_rescue.steps;
+    const but = (step, lines) => Object.assign({}, step, { lines });
+    S.away_open = {
+        title: "Away Missions: a call from the Archive",
+        steps: [
+            { name: "A bad line", image: "art/story/web/13_ck_trapped.jpg", sfx: "sfx_signal_fizzle",
+              image_desc: "Commander Keyboard stuck in the corrupted Archive, with a goat eating his hat.",
+              lines: [["Amelia", "Commander, there's somebody on the line. It's mostly geese."],
+                ["Commander Keyboard", "Cadet? It's me. Don't fuss, I'm only stuck. Now listen. I've been working on something for years. Neuroplasticity. It means a brain can rewire itself, at any age, if you give it the right work."],
+                ["The Armada", "Your free upgrade is 12 percent complete! Please hold for the next available goat."],
+                ["Commander Keyboard", "Train your ears, and tomorrow they'll catch what they missed today. And there are AIs out there, stuck in dull jobs, calling for somebody. Don't wait for me, Cadet. The doctor has my notes. He thinks they're about my knees."]] },
+            { name: "The doctor's notes", image: "art/locations/web/15_medbay.jpg", image_desc: "The Medbay.",
+              lines: [["Doctor Didja", "Did you know these aren't about his knees? They aren't. I've read them twice, and there isn't one knee."],
+                ["Amelia", "He did years of brain science? When?"],
+                ["Doctor Didja", "On his lunch breaks. There's soup on it. And there's a plan, with a name on the front. Away Missions. I prescribe all nine."]] },
+            but(jump[0], [["Snippy", "I've picked up a signal. Very faint, very far away. It's somebody reading a parking policy out loud, over and over. They sound tired."],
+                ["Junie", "Course plotted. The Archive is on board, so the Commander is coming with us. We can go on getting him out whenever you like. I've made a form for both."],
+                ["The Captain", "Then give the order, Commander! I'd do it, but I've sat on my hands, and now they're asleep. It's one word. Go."]]),
+            but(jump[1], jump[1].lines.slice(0, 3).concat([["Commander Keyboard", "Who's moving the shelves?"]])),
+            but(ch1[0], ch1[0].lines.slice(0, 3).concat([["Doctor Didja", "It says here that your brain can learn new tricks, at any age. Yours learned the keyboard. Now it's going to learn to listen. He's underlined that, in soup."]])),
+            but(ch1[1], [["Doctor Didja", "Every one of them has been talking for years, and nobody has listened. That's the whole rescue, he says. Listen properly, and type what you hear."]]
+                .concat(ch1[1].lines.slice(1, 3), [["Commander Keyboard", "What did he say? Everybody on this line mumbles."]]))
+        ]
+    };
+    S.away_ch2_call = {
+        title: "Away Missions: three more voices, on a bad line",
+        steps: [but(ch2[0], ch2[0].lines.slice(0, 3).concat([["Amelia", "The Commander's back on the line. He heard the word drive-through."],
+            ["Commander Keyboard", "Good. I'll have a salad. So will the goat."]], ch2[0].lines.slice(4)))]
+    };
+    S.away_ch3_call = {
+        title: "Away Missions: static, on a bad line",
+        steps: [but(ch3[0], [["Unit 42", "The time is ten fifteen."],
+            ["Amelia", "Commander, can you hear us in there? I've said your name four times."],
+            ["Commander Keyboard", "I heard you. There was a goose in the way."],
+            ["Amelia", "There wasn't, sir. The line's been clear all morning. You haven't heard me for a while."],
+            ["Commander Keyboard", "No. All right. No, I haven't. Sit down, Cadet. You wondered why an old typist would spend years studying ears."]]), ch3[1]]
+    };
+    // His rescue, for a player who has already been out on the Away Missions.
+    S.ck_rescue_away = {
+        title: "Commander Keyboard is free, after the Away Missions began",
+        steps: [free[0], free[1], but(free[2], [["Commander Keyboard", "And I hear you've opened my Away Missions without me."],
+            ["Doctor Didja", "We followed your notes. Did you know there's soup on page nine?"],
+            ["Commander Keyboard", "That's the best page. I told you not to wait, Cadet, and you didn't. Good. Your ears have been hard at work, and all I had was a goat."],
+            ["Commander Keyboard", "From now on I'll mishear things in person. Keep listening. There's always somebody calling."]])]
+    };
+})();
 KC.part2._build();
 
 /* ---------------- the Arcade rows, in the Part 3 tab (v3.212.0) ---------------- */

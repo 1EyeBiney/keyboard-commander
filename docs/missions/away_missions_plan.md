@@ -2,6 +2,8 @@
 
 **Status: approved by Brian on 27 December 2026 ("yes to all 5, you can build them all and I will test"). All of it is built in v3.210.0 with free Windows voices, and waits for his test. Nothing is recorded.**
 
+**Changed by Brian on 30 December 2026 (v3.222.0):** the Away Missions open together with the Bridge stations, as soon as The Final Exam is beaten. Shortcut Safari no longer comes first. A player who goes out before freeing Commander Keyboard hears him on a bad line from the Archive, and Doctor Didja opens the missions from his notes.
+
 **Where the build differs from this plan**
 - A round where you type gives one more try with a hint. Then it tells you, and you can hear it again before you go on. Rounds with only two choices tell you straight away.
 - The Checkup takes about five minutes, not two, because two minutes gave too few tries to measure anything.
@@ -203,8 +205,8 @@ I found it at `C:\nbs\headless_space_sim` (its title is now The Silence) and onl
 
 ## 9. Where they live, and pay
 
-- **Unlock:** after Shortcut Safari and the Warp Jump, as decided. The Warp Jump's last lines change, because they say the first mission isn't ready.
-- **Place:** one new row on the Bridge Deck, Away Missions, with the missions, the Workout and the Checkup inside. The missions are also in the Arcade once open.
+- **Unlock:** after The Final Exam, together with the Bridge stations (Brian, 30 December 2026). It used to be after Shortcut Safari and the Warp Jump.
+- **Place:** the Away Missions row on the Bridge Deck, under Bridge Stations, with the missions, the Workout and the Checkup inside. The missions are also in the Arcade once open.
 - **Setup screens, Escape and results** follow the game's standard.
 
 | Part of the pay | Data Blocks |

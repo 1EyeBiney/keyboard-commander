@@ -15,6 +15,10 @@
  * piece. When every clip of a step is in audio_bank (KC.part2.clipTexts gives
  * the names), the step plays the recordings instead.
  *
+ * v3.222.0 (Brian): the Away Missions (part 3) open together with the stations, and
+ * Shortcut Safari no longer guards them. The two submenus are in kc_bridge.js. A
+ * player who goes out before the rescue hears other scenes (kc_away_data.js).
+ *
  * The test profiles (KC.hub.bossDev) have every row open, no call needed, and
  * all three scenes in the Archive's Story scenes list.
  */
@@ -125,9 +129,10 @@ GAME_DATA.part2_scenes = {
             { name: "The stations", image: "art/scenes/web/10_junie_card.jpg",
               image_desc: "Lieutenant Junie holding up a card.",
               lines: [
-                ["Junie", "Here is the plan, Commander. Yes, you. You're the Keyboard Commander now. There are six stations around the Bridge, and each one teaches a family of shortcuts. They are on the deck menu, and they are labeled. The labels are laminated."],
+                ["Junie", "Here is the plan, Commander. Yes, you. You're the Keyboard Commander now. There are six stations around the Bridge, and each one teaches a family of shortcuts. Choose Bridge Stations on the deck menu. They are labeled. The labels are laminated."],
                 ["Junie", "Pass a qualifying round at all six. Then we call the Commander, and you go in after him."],
-                ["Snippy", "One of the stations is mine. It's the good one."]
+                ["Snippy", "One of the stations is mine. It's the good one."],
+                ["Amelia", "And if you'd rather train your ears than your fingers, Commander, there's a second row, right under it. Away Missions. Snippy keeps hearing faint voices out there. Do them in any order you like. The Commander says he can wait. The goat is less sure."]
               ] }
         ]
     },
@@ -190,6 +195,7 @@ GAME_DATA.part2_scenes = {
 
 KC.part2 = {
     WAY_IN: "archive_way_in", RESCUE: "ck_rescue", WARP: "warp_jump",
+    RESCUE_AWAY: "ck_rescue_away", AWAY_OPEN: "away_open",     // v3.222.0: the Away Missions came first
 
     /* --- Where the player is --- */
 
@@ -211,56 +217,31 @@ KC.part2 = {
     total: function() { return GAME_DATA.safari.stations.length; },
     examOpen: function() { return this.open() && KC.hub.sfExamMissing().length === 0; },
 
-    /* --- The Bridge Deck menu --- */
-
-    // The Arcade's own items, so there is one description of each.
-    _items: function() { return GAME_DATA.arcade.reduce((all, dept) => all.concat(dept.items), []); },
-    rows: function(deckID) {
-        if (deckID !== 5 || !this.open()) return [];
-        const items = this._items();
-        const out = items.filter(i => i.type === "safari_station").map(i => ({ label: i.name, type: i.type, station: i.station,
-            desc: `${this.qualified(i.station) ? "Qualified." : "Not qualified yet."} ${i.desc}` }));
-        const exam = items.find(i => i.type === "safari_exam");
-        const row = { label: exam.name, type: exam.type, desc: exam.desc };
-        const missing = KC.hub.sfExamMissing();
-        if (missing.length) {
-            row.label += " (locked)";
-            row.locked = `Locked. Pass a qualifying round at every Bridge station to open it. Still to pass: ${missing.join(", ")}.`;
-            row.desc = `The Earth Archive is corrupted, and Commander Keyboard is trapped inside. ${row.locked}`;
-        } else if (this.freed()) row.desc = "Passed. The Earth Archive is restored, and Commander Keyboard is free. Every shortcut from every Bridge station, in one exam.";
-        else if (this.callNeeded()) row.desc = `${exam.desc} Call Commander Keyboard first.`;
-        return out.concat(row, KC.away.open() ? KC.away.row() : []);   // v3.210.0
-    },
-    // Enter on Shortcut Safari before every station is passed. True when handled.
-    lockedRow: function(item) {
-        if (item.type !== "safari_exam" || !item.locked) return false;
-        if (KC.audio.playSound) KC.audio.playSound('error');
-        KC.core.announce(`Shortcut Safari. ${item.locked}`);
-        return true;
-    },
+    // The two submenus on the Bridge Deck menu (kc_bridge.js).
+    rows: function(deckID) { return deckID === 5 && this.open() ? KC.bridge.hubRows() : []; },
 
     // The Deck status row, once The Final Exam is beaten: { state, desc }.
     goal: function() {
         const n = this.stationsDone(), all = this.total();
-        if (this.freed() && KC.away.open()) {                 // v3.210.0
-            const k = KC.away.count(), t = KC.away.ORDER.length;
-            return { state: `${k} of ${t} Away Missions rescued`, desc: k < t ? "Tired AIs are calling from all over space. Choose Away Missions on this menu, and listen." : "Everybody is free. The Workout and the Checkup are in Away Missions whenever you like." };
-        }
-        if (this.freed()) return { state: "Shortcut Safari passed", desc: "The Earth Archive is restored, and Commander Keyboard is free." };
-        if (n < all) return { state: `${n} of ${all} Bridge stations qualified`, desc: "Pass a qualifying round at every station to reach Commander Keyboard." };
-        if (this.callNeeded()) return { state: "every Bridge station qualified", desc: "Call Commander Keyboard from the Shortcut Safari setup screen, then save him." };
-        return { state: "Shortcut Safari is open", desc: "Pass it with 85 percent to save Commander Keyboard." };
+        const k = KC.away.count(), t = KC.away.ORDER.length, away = `${k} of ${t} Away Missions rescued`;
+        const listen = k < t ? "Tired AIs are calling from all over space. Choose Away Missions on this menu, and listen." : "Everybody is free. The Workout and the Checkup are in Away Missions whenever you like.";
+        if (this.freed()) return { state: away, desc: listen };
+        // v3.222.0: shortcuts and listening side by side, in any order.
+        const or = k < t ? " Or choose Away Missions, and train your ears. Any order is fine." : " The Away Missions are all done.";
+        if (n < all) return { state: `${n} of ${all} Bridge stations qualified, ${away}`, desc: `Choose Bridge Stations, and pass a qualifying round at every station to reach Commander Keyboard.${or}` };
+        if (this.callNeeded()) return { state: `every Bridge station qualified, ${away}`, desc: `Call Commander Keyboard from the Shortcut Safari setup screen, in Bridge Stations, then save him.${or}` };
+        return { state: `Shortcut Safari is open, ${away}`, desc: `Pass it with 85 percent to save Commander Keyboard. It is in Bridge Stations.${or}` };
     },
     // Lines for the full list. A line that starts with "Talk to " takes Enter to the setup screen.
     statusLines: function() {
-        if (!this.open()) return ["Beat The Final Exam to open the six Bridge stations, on this deck's menu."];
+        if (!this.open()) return ["Beat The Final Exam to open Bridge Stations and Away Missions, on this deck's menu."];
         const missing = GAME_DATA.safari.stations.filter(st => !this.qualified(st.id)).map(st => st.name);
         const out = [`Bridge stations qualified: ${this.stationsDone()} of ${this.total()}.${missing.length ? ` Still to pass: ${missing.join(", ")}.` : ""}`];
         if (this.examOpen()) out.push(`Talk to Commander Keyboard, in the corrupted Archive: ${this.called() || this.freed() ? "done" : "not yet"}.`);
         out.push(this.freed() ? "Shortcut Safari: passed. Commander Keyboard is free."
             : this.examOpen() && !this.callNeeded() ? "Shortcut Safari is open."
             : "Shortcut Safari opens after every station and the call.");
-        if (KC.away.open()) out.push(`Away Missions rescued: ${KC.away.count()} of ${KC.away.ORDER.length}.`);
+        out.push(`Away Missions rescued: ${KC.away.count()} of ${KC.away.ORDER.length}.`);
         return out;
     },
 
@@ -269,7 +250,8 @@ KC.part2 = {
     // The scene this arrival on the Bridge Deck should play, or null.
     due: function() {
         const seen = (id) => KC.scenes.seen(id);
-        if (this.freed()) return !seen(this.RESCUE) ? this.RESCUE : !seen(this.WARP) ? this.WARP : null;
+        // The ship has already jumped if the Away Missions came first.
+        if (this.freed()) return !this.rescueSeen() ? this.rescueId() : !seen(this.WARP) && !seen(this.AWAY_OPEN) ? this.WARP : null;
         return KC.hub.bossBeaten(5) && !seen(this.WAY_IN) ? this.WAY_IN : null;
     },
     // From KC.hub.enterHub. True when a scene took over; the hub follows it.
@@ -279,11 +261,13 @@ KC.part2 = {
         this.play(id, () => { KC.tips.quiet = true; KC.hub.enterHub(); });
         return true;
     },
+    rescueId: function() { return KC.scenes.seen(this.AWAY_OPEN) ? this.RESCUE_AWAY : this.RESCUE; },
+    rescueSeen: function() { return KC.scenes.seen(this.RESCUE) || KC.scenes.seen(this.RESCUE_AWAY); },
     play: function(id, done) { KC.scenes.play(id, { onDone: done }); },
     // From Shortcut Safari's results: his rescue comes first, once.
     rescue: function(done) {
-        if (KC.scenes.seen(this.RESCUE)) { done(); return; }
-        this.play(this.RESCUE, done);
+        if (this.rescueSeen()) { done(); return; }
+        this.play(this.rescueId(), done);
     },
 
     clipId: function(scene, step, line) { return `p2_${scene}_${step + 1}_${line + 1}`; },

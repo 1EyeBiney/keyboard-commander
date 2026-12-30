@@ -44,8 +44,17 @@ KC.away = {
         s.ear = s.ear === "one" ? "one" : "both"; s.levels = s.levels || {};
         return s;
     },
-    // After Commander Keyboard is free and the ship has jumped.
-    open: function() { return KC.hub.bossDev() || (KC.part2.freed() && KC.scenes.seen(KC.part2.WARP)); },
+    // v3.222.0 (Brian): with the Bridge stations, once The Final Exam is beaten.
+    open: function() { return KC.part2.open(); },
+    // Each chapter has two openings: the second is for a player whose Commander
+    // Keyboard is still trapped in the Archive. Either one counts as seen.
+    // True when one took over; done follows it.
+    story: function(done) {
+        const c = this.open() && GAME_DATA.away.chapters.find(x => this.chapterOpen(x.n) && !KC.scenes.seen(x.scene) && !KC.scenes.seen(x.trapped));
+        if (!c) return false;
+        KC.scenes.play(KC.part2.trapped() ? c.trapped : c.scene, { onDone: done });
+        return true;
+    },
     rescued: function(g) { return !!this.data().rescued[g]; },
     count: function() { return this.ORDER.filter(g => this.rescued(g)).length; },
     chapterOpen: function(n) {
@@ -56,12 +65,6 @@ KC.away = {
         if (!c) return this.open() && (g !== "workout" || this.count() > 0 || KC.hub.bossDev());
         if (!this.chapterOpen(c.n)) return false;
         return g !== "quiet" || KC.hub.bossDev() || c.games.every(x => x === "quiet" || this.rescued(x));
-    },
-    // The row on the Bridge Deck menu.
-    row: function() {
-        const n = this.count();
-        return { label: `Away Missions, ${n} of ${this.ORDER.length} rescued`, type: "away_menu", image: "art/story/web/15_warp_jump.jpg",
-            desc: "Listening missions. Tired AIs all over space, and nobody has ever listened to them. Rescue them with your ears. Headphones needed for most of them." };
     }
 };
 
@@ -639,22 +642,23 @@ KC.mission.away = {
     ENDS: { honk: "truck", mug: "hum", bell: "bell", signal: "signal", tune: "musicbox", click: "switch", ping: "ping" },
     _endWord: function() {
         const E = this.data.end, typed = this.buffer;
+        const after = E.afterTrapped && KC.part2.trapped() ? E.afterTrapped : E.after;   // v3.222.0
         if (!typed) { this._speak(E.ask); return; }
         this._clear();
         if (!this._match(typed, E.word, E.also)) { this._render(); this._speak(`You typed ${typed}. ${E.hint}`); this._idle(() => this._speak(E.hint)); return; }
         this.state = "AFTER";
-        this.story = E.after;
-        this.prompt = `${E.after} Press Enter for your report.`;
+        this.story = after;
+        this.prompt = `${after} Press Enter for your report.`;
         this._clearTimers();
         this._render();
         const snd = KC.ear.synth(this.game === "left" ? "honk" : "chimes");
         KC.ear.play(snd, { gain: 0.7 });
         if (E.afterClip) {
-            const read = () => { this._speak(this.prompt); this._idle(() => this._speak("Press Enter for your report."), E.after.length); };
+            const read = () => { this._speak(this.prompt); this._idle(() => this._speak("Press Enter for your report."), after.length); };
             this._later(snd.duration * 1000 + 100, () => this._tell([E.afterClip], () => { this.prompt = `${E.afterSay} Press Enter for your report.`; read(); }, read));
             return;
         }
-        this._later(snd.duration * 1000 + 100, () => { this._speak(this.prompt); this._idle(() => this._speak("Press Enter for your report."), E.after.length); });
+        this._later(snd.duration * 1000 + 100, () => { this._speak(this.prompt); this._idle(() => this._speak("Press Enter for your report."), after.length); });
     },
 
     // How much of the 15 for right answers: all of it from 7 in 10.
@@ -1453,59 +1457,8 @@ Object.assign(KC.mission.away, {
     }
 });
 
-/* =========================================================================
- *  THE AWAY MISSIONS MENU (status AWAY_MENU), from the Bridge Deck
- * ========================================================================= */
+/* The menu with all of them is a tab of kc_bridge.js. */
 Object.assign(KC.hub, {
-    awIndex: 0,
-    awFromMenu: false,
-
-    awayRows: function() {
-        const D = GAME_DATA.away, A = KC.away, rows = [];
-        D.chapters.forEach(c => {
-            if (!A.chapterOpen(c.n)) {
-                rows.push({ label: `${c.name}: locked`, desc: `Rescue everybody in Chapter ${c.n - 1} to open it.` });
-                return;
-            }
-            c.games.forEach(g => {
-                const d = D.games[g], open = A.gameOpen(g);
-                rows.push({ game: open ? g : null, label: `${d.name}${A.rescued(g) ? ", rescued" : open ? "" : ", locked"}`,
-                    desc: `${c.name}. ${open ? `${d.about}${d.phones ? " Headphones." : " Speakers are fine."}` : "Rescue the night guard and the probe first."}` });
-            });
-        });
-        const w = A.gameOpen("workout");
-        rows.push({ game: w ? "workout" : null, label: `The Workout${w ? "" : ", locked"}`, desc: w ? D.games.workout.about : "It opens after your first rescue." });
-        const n = A.data().checkups.length;
-        rows.push({ game: "checkup", label: "The Checkup", desc: `${D.games.checkup.about} ${n ? `Done ${n} ${n === 1 ? "time" : "times"}.` : "Best done before your first mission."}` });
-        rows.push({ back: true, label: "Back to the Bridge Deck", desc: "" });
-        return rows;
-    },
-    // Each chapter opens with its scene, once.
-    enterAwayMenu: function(keep) {
-        const c = GAME_DATA.away.chapters.find(x => KC.away.chapterOpen(x.n) && !KC.scenes.seen(x.scene));
-        if (c) { KC.scenes.play(c.scene, { onDone: () => KC.hub.enterAwayMenu(keep) }); return; }
-        KC.state.status = "AWAY_MENU";
-        if (KC.input && KC.input.flush) KC.input.flush();
-        if (!keep) this.awIndex = 0;
-        this.renderAwayMenu(true);
-    },
-    renderAwayMenu: function(entering) {
-        const rows = this.awayRows(), n = rows.length;
-        this.awIndex = ((this.awIndex % n) + n) % n;
-        const r = rows[this.awIndex];
-        if (entering) KC.core.updateStatusBar();
-        KC.els.displayText.textContent = `AWAY MISSIONS — ${KC.away.count()} OF 9 RESCUED\n\n${rows.map((x, i) => `${i === this.awIndex ? "> " : "  "}${x.label}`).join("\n")}\n\n${r.desc}\n\n[Up/Down: choose | Enter: open | Escape: back to the deck hub]`;
-        KC.mission.away._say(`${entering ? `Away Missions. ${KC.away.count()} of 9 rescued. ` : ""}${r.label}, ${this.awIndex + 1} of ${n}. ${r.desc}`.trim());
-    },
-    moveAwayMenu: function(dir) { this.awIndex += dir; this.renderAwayMenu(); },
-    selectAwayMenu: function() {
-        const r = this.awayRows()[this.awIndex];
-        if (r.back) { this.enterHub(); return; }
-        if (!r.game) { if (KC.audio.playSound) KC.audio.playSound("error"); KC.mission.away._say(`${r.label}. ${r.desc}`); return; }
-        this.awFromMenu = true;
-        this.enterAwaySetup(r.game);
-    },
-
     /* =====================================================================
      *  SETUP SCREEN, shared by all of them (status AWAY_SETUP)
      * ===================================================================== */
@@ -1526,10 +1479,6 @@ Object.assign(KC.hub, {
         if (KC.input && KC.input.flush) KC.input.flush();
         if (!replay) this.awRow = "howto";
         this.renderAwaySetup(true, replay);
-    },
-    leaveAwaySetup: function() {
-        if (this.awFromMenu) { this.enterAwayMenu(true); return; }
-        this.enterHub();
     },
     awayStartName: function() { const d = this.awayData(); return d.levels ? `${d.name}, Level ${this.awayLevel()}` : d.name; },
     awayRowText: function(row, spoken) {

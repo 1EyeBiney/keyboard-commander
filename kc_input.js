@@ -793,24 +793,26 @@ KC.input = {
             return;
         }
 
-        // --- AWAY MISSIONS (v3.210.0) --- the menu and the shared setup screen (mission_away.js).
-        if (KC.state.status === "AWAY_MENU" || KC.state.status === "AWAY_SETUP") {
+        // --- BRIDGE_MENU (v3.222.0) --- Bridge Stations and Away Missions, two tabs (kc_bridge.js).
+        if (KC.state.status === "BRIDGE_MENU") { e.preventDefault(); KC.bridge.key(e); return; }
+
+        // --- AWAY_SETUP (v3.210.0) --- the Away Missions' shared setup screen (mission_away.js).
+        if (KC.state.status === "AWAY_SETUP") {
             if (e.repeat) return;                                // S4
             e.preventDefault();
-            const menu = KC.state.status === "AWAY_MENU";
             if (e.key === "ArrowDown" || e.key === "ArrowUp") {
                 const dir = e.key === "ArrowDown" ? 1 : -1;
                 KC.audio.playSound('click');
-                if (menu) KC.hub.moveAwayMenu(dir); else KC.hub.moveAwaySetup(dir);
+                KC.hub.moveAwaySetup(dir);
             }
-            else if (!menu && (e.key === "ArrowRight" || e.key === "ArrowLeft")) { KC.audio.playSound('click'); KC.hub.changeAwaySetup(e.key === "ArrowRight" ? 1 : -1); }
-            else if (e.key === "Enter") { this.flush(); if (menu) KC.hub.selectAwayMenu(); else KC.hub.selectAwaySetup(); }
-            else if (!menu && (e.key === "x" || e.key === "X")) { if (KC.setupHelp) KC.setupHelp.pressX(); }
+            else if (e.key === "ArrowRight" || e.key === "ArrowLeft") { KC.audio.playSound('click'); KC.hub.changeAwaySetup(e.key === "ArrowRight" ? 1 : -1); }
+            else if (e.key === "Enter") { this.flush(); KC.hub.selectAwaySetup(); }
+            else if (e.key === "x" || e.key === "X") { if (KC.setupHelp) KC.setupHelp.pressX(); }
             else if (e.key === "Escape") {
                 if (KC.audio && KC.audio.stopIntro)        KC.audio.stopIntro();         // S6 step 1
                 if (KC.audio && KC.audio.stopActiveAudio)  KC.audio.stopActiveAudio();   // S6 step 2
                 this.flush();                                                            // S6 step 3
-                if (menu) KC.hub.enterHub(); else KC.hub.leaveAwaySetup();               // S6 step 4
+                KC.bridge.leaveSetup();                                                  // S6 step 4
             }
             return;
         }
@@ -861,7 +863,7 @@ KC.input = {
                 if (KC.audio && KC.audio.stopIntro)        KC.audio.stopIntro();
                 if (KC.audio && KC.audio.stopActiveAudio)  KC.audio.stopActiveAudio();
                 this.flush();
-                KC.hub.enterHub();
+                KC.bridge.leaveSetup();
             }
             return;
         }

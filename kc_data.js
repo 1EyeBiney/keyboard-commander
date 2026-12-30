@@ -1874,8 +1874,8 @@ const GAME_DATA = {
     },
     {
         name: "Part 2, Shortcuts",
-        empty: "Nothing here yet. Beat The Final Exam to open the Bridge stations.",
-        where: "Everything here is on the Bridge Deck.",
+        empty: "Nothing here yet. Beat The Final Exam to open the Bridge Stations.",
+        where: "Everything here is on the Bridge Deck, under Bridge Stations.",
         items: [
             // v3.101.0: Bridge Deck shortcut mission, in the arcade for testing.
             { name: "Bridge station: Text Editing and Navigation", type: "safari_station", station: "edit", target_id: "D05-ST-EDIT", desc: "Amelia's station. Moving, selecting and editing text, the keys that work the same in an edit box, Notepad and Word.", obj: "Field Guide, Call signs, Captain's Orders and Full watch." },
@@ -1890,7 +1890,7 @@ const GAME_DATA = {
     },
     {
         name: "Part 3, Neuroplasticity Away Missions",
-        empty: "Nothing here yet. These open later in the story, after Part 2.",
+        empty: "Nothing here yet. Beat The Final Exam to open the Away Missions.",
         where: "Everything here is on the Bridge Deck, under Away Missions.",
         items: []                                             // filled by kc_away_data.js
     }
