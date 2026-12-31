@@ -38,3 +38,8 @@
 * **Rule:** A mission that asks for single keys calls `KC.track.ask/hit/miss/late` for each one. One that takes typed answers calls `KC.track.word`, and one that asks for shortcuts calls `KC.track.shortcut`. `KC.economy.pay` or `kc_abandon.js` ends the run and saves it.
 * **Rule:** Speed in `career.history_buffer` is `rate`, in keys per second. On screen it is always words per minute: times 12.
 * **Rule (Brian, v3.224.0):** Every mission records the same things. A new mission whose accuracy is not about keys goes in `KC.track.measure`, so a report never mixes the two.
+
+## Instructor (Brian, 2026-12-30, v3.225.0)
+* **Rule:** Anything only an instructor may do goes in kc_instructor.js, behind the passcode. No student screen mentions the menu or its shortcut.
+* **Rule:** `profile.target` is the instructor's target and wins over the student's own choice. Only the instructor menu writes it.
+* **Rule:** `kbc_instructor` holds hashes only. A forgotten passcode must never cost a student record.

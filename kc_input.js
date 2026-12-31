@@ -106,9 +106,12 @@ KC.input = {
         // --- DEV CONSOLE INTERCEPT ---
         if (e.ctrlKey && e.shiftKey && e.key === 'F2') {
             e.preventDefault();
-            KC.dev.toggleConsole();
+            // v3.225.0 (Brian): the instructor menu, behind a passcode. The console is a row in it.
+            if (e.repeat) return;
+            if (KC.state.status === "DEV_CONSOLE") KC.dev.toggleConsole(); else KC.instructor.shortcut();
             return;
         }
+        if (KC.instructor.active()) { KC.instructor.key(e); return; }
 
         if (KC.state.status === "DEV_CONSOLE") {
             e.preventDefault();
@@ -513,7 +516,7 @@ KC.input = {
                 else if (selected.type === "stay_out") {
                     KC.core.announce("Abandon all hope, yee who enter.");
                     setTimeout(() => {
-                        KC.dev.toggleConsole();
+                        KC.instructor.open();                // v3.225.0
                     }, 1500); // Give the TTS time to read the warning before popping the console
                 }
                 else if (selected.type === "save_exit") { KC.core.saveProgress(); KC.store.farewell(() => KC.core.restart("Progress saved.")); }

@@ -1276,6 +1276,9 @@ Object.assign(KC.hub, {
         const d = { length: 3, level: "words", voice: "reader", speed: 25, accuracy: 85 };
         Object.keys(d).forEach(k => { if (s[k] === undefined) s[k] = d[k]; });
         if (s.level === "hardwords") s.level = "hardsent";        // v3.76.0: level removed
+        // v3.225.0 (Brian): an instructor's target is used instead of the student's choice.
+        const t = KC.instructor.target(p);
+        if (t) { s.speed = t.speed; s.accuracy = t.accuracy; }
         return s;
     },
 
@@ -1298,6 +1301,7 @@ Object.assign(KC.hub, {
         const s = this.ttSettings();
         const d = GAME_DATA.typetest;
         const pos = (txt) => spoken ? `, ${txt}` : "";
+        const goal = (txt) => KC.instructor.target(KC.state.profile) ? ", set by your instructor" : pos(txt);
         switch (row) {
             case "howto": return "How to play, press Enter for a step-by-step guide";
             case "length": {
@@ -1308,8 +1312,8 @@ Object.assign(KC.hub, {
                 const L = d.levels.find(x => x.id === s.level) || d.levels[0];
                 return `Level ${L.n}: ${L.name}, ${L.detail}${pos(this.ttPos(d.levels.map(x => x.id), L.id))}`;
             }
-            case "speed": return `Target speed: ${s.speed} words per minute${pos(this.ttPos(d.speeds, s.speed))}`;
-            case "accuracy": return `Target accuracy: ${s.accuracy} percent${pos(this.ttPos(d.accuracies, s.accuracy))}`;
+            case "speed": return `Target speed: ${s.speed} words per minute${goal(this.ttPos(d.speeds, s.speed))}`;
+            case "accuracy": return `Target accuracy: ${s.accuracy} percent${goal(this.ttPos(d.accuracies, s.accuracy))}`;
             case "history": {
                 const n = KC.mission.typetest._getRecord().history.length;
                 return n ? `History: ${n} ${n === 1 ? "test" : "tests"} saved, press Enter to review` : "History: no tests saved yet";
@@ -1374,6 +1378,7 @@ Object.assign(KC.hub, {
         };
         if (row === "length") s.length = step(d.lengths.map(x => x.min), s.length);
         else if (row === "level") s.level = step(d.levels.map(x => x.id), s.level);
+        else if ((row === "speed" || row === "accuracy") && KC.instructor.target(KC.state.profile)) { this.renderTypetestSetup(false); return; }
         else if (row === "speed") s.speed = step(d.speeds, s.speed);
         else if (row === "accuracy") s.accuracy = step(d.accuracies, s.accuracy);
         else { this.renderTypetestSetup(false); return; }

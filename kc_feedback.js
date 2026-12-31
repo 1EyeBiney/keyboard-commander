@@ -30,7 +30,7 @@ KC.feedback = {
     init: function() {
         const say = KC.core.announce;
         KC.core.announce = function(text) {
-            if (text) KC.feedback._note(KC.feedback.spoken, String(text).slice(0, 400), KC.feedback.SPOKEN);
+            if (text && !KC.instructor.active()) KC.feedback._note(KC.feedback.spoken, String(text).slice(0, 400), KC.feedback.SPOKEN);
             return say.apply(KC.core, arguments);
         };
         KCClock.onPlay = (a) => {
@@ -63,13 +63,13 @@ KC.feedback = {
             return;
         }
         if (e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey && String(e.key).toLowerCase() === "f"
-            && !["SHORTCUT_TEST", "FAREWELL"].includes(KC.state.status)) {
+            && !["SHORTCUT_TEST", "FAREWELL", "INSTRUCTOR"].includes(KC.state.status)) {
             e.preventDefault();
             e.stopImmediatePropagation();
             if (!e.repeat) this.show();
             return;
         }
-        if (!mod && typeof e.key === "string") {
+        if (!mod && typeof e.key === "string" && !KC.instructor.active()) {   // v3.225.0: never a passcode
             const name = (e.ctrlKey ? "Control+" : "") + (e.altKey ? "Alt+" : "") + (e.shiftKey && e.key.length > 1 ? "Shift+" : "") + (e.key === " " ? "Space" : e.key);
             this._note(this.keys, name, this.KEYS);
         }
