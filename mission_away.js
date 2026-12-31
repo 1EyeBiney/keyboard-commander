@@ -309,12 +309,18 @@ KC.mission.away = {
         if (typed === answer || (also || []).map(a => a.replace(/[^a-z0-9]/g, "")).includes(typed) || same.includes(typed)) return true;
         return answer.length >= 4 && !(not || []).includes(typed) && KC.mission.comms._oneOff(typed, answer);
     },
+    // v3.224.0: the spelling of a typed answer, for the reports.
+    _track: function(typed, answer, also, not) {
+        if ((not || []).includes(typed)) return;
+        KC.track.word(typed, [answer].concat((also || []).map(a => a.replace(/[^a-z0-9]/g, "")), GAME_DATA.away.same[answer] || []));
+    },
     _submit: function() {
         const R = this.cur, typed = this.buffer;
         if (!typed && this.mode !== "checkup") { this._quiet(); this.state = "ANSWER"; this._speak(`${R.prompt} Then press Enter. Space plays it again.`); return; }
         this._clear();
         this._quiet();
         const ok = !!typed && this._match(typed, R.answer, R.also, R.others);
+        if (typed && R.answer) this._track(typed, R.answer, R.also, R.others);
         this._judge({ ok, given: typed, say: ok ? "" : `You typed ${typed}. ${R.wrong ? R.wrong(typed) : ""}`.trim() });
     },
 
@@ -645,6 +651,7 @@ KC.mission.away = {
         const after = E.afterTrapped && KC.part2.trapped() ? E.afterTrapped : E.after;   // v3.222.0
         if (!typed) { this._speak(E.ask); return; }
         this._clear();
+        this._track(typed, E.word, E.also);
         if (!this._match(typed, E.word, E.also)) { this._render(); this._speak(`You typed ${typed}. ${E.hint}`); this._idle(() => this._speak(E.hint)); return; }
         this.state = "AFTER";
         this.story = after;

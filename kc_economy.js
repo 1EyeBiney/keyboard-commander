@@ -303,12 +303,11 @@ KC.economy = {
 
     _log: function(p, info, r) {
         p.session_log = p.session_log || [];
+        // v3.224.0 (Brian): every mission has its most missed keys, from the same count if it has none of its own.
+        const own = info.missed && typeof info.missed === "object" ? info.missed : KC.track.missed();
         const act = KC.track.commit(p, info, r);           // v3.223.0: before this run is in the log
-        let missed = [];
-        if (info.missed && typeof info.missed === "object") {
-            missed = Object.keys(info.missed).map(k => [k, info.missed[k]]).filter(x => x[1] > 0)
-                .sort((a, b) => b[1] - a[1]).slice(0, 5);
-        }
+        const missed = Object.keys(own).map(k => [k, own[k]]).filter(x => x[1] > 0)
+            .sort((a, b) => b[1] - a[1]).slice(0, 5);
         p.session_log.push({
             t: new Date().toISOString(),
             id: info.id || "unknown",
@@ -316,7 +315,7 @@ KC.economy = {
             level: (info.level !== undefined) ? info.level : null,
             deck: this._deckName(),
             keySet: info.keySet || null,
-            secs: r.secs, act: act, keys: r.keys, errors: r.errors, acc: r.acc, wpm: r.wpm,
+            secs: r.secs, act: act, keys: r.keys, errors: r.errors, acc: r.acc, of: KC.track.measure(info), wpm: r.wpm,
             missed: missed,
             result: r.result,
             len: KC.gates._kind(info.id) ? this._lengthMode(info) : null,

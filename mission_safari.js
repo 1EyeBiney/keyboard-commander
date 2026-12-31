@@ -763,6 +763,7 @@ KC.mission.safari = {
             this._say("Hold Control.");
             return;
         }
+        this._track(c, { got: got });
         c.misses++;
         this.misses++;
         this.missMap[c.it.id] = (this.missMap[c.it.id] || 0) + 1;
@@ -799,8 +800,19 @@ KC.mission.safari = {
         return here ? `${here[2]}${here[0] !== stop ? ` at ${this._stopName(here[0])}` : ""}` : "";
     },
 
+    // v3.224.0: each shortcut, for the reports. A hint makes it not right. Hands off
+    // shortcuts are chosen from a list, never pressed, so they are not here.
+    _track: function(c, o) {
+        if (c.teach || c.it.type !== "press") return;
+        if (o.right && !c.misses && !c.hinted) o.ms = performance.now() - c.askedAt;
+        else o.right = false;
+        KC.track.shortcut(c.it.keys, Object.assign(o, { again: c.tracked }));
+        c.tracked = true;
+    },
+
     _right: function(text) {
         const c = this.cur;
+        this._track(c, { right: true });
         if (c.misses === 0) this.firstTry++;
         this.right++;
         this.times.push((performance.now() - c.askedAt) / 1000);
@@ -837,6 +849,7 @@ KC.mission.safari = {
             const left = this.cur.clockAt - now;
             if (left <= 0) {
                 const c = this.cur;
+                this._track(c, { late: true });
                 this.misses++;
                 this.missMap[c.it.id] = (this.missMap[c.it.id] || 0) + 1;
                 this.cur = null;
@@ -1078,6 +1091,7 @@ KC.mission.safari = {
         if (m === "yes") {
             this.cur = null;
             this._chime();
+            this._track(c, { right: true });
             if (c.teach) { this.gIdx++; const ok = this._praise(); this._say(ok); this._later(() => this._guideNext(), this._after(ok, 900)); return; }
             let said = this._h("back");
             if (c.misses === 0 && !c.hinted) { this.right++; this.firstTry++; said = this._praise(); }
@@ -1090,6 +1104,7 @@ KC.mission.safari = {
             this._say(`Hold Control. The keys are ${this.speakKeys(c.it.keys)}.`);
             return;
         }
+        this._track(c, { got: got });
         c.misses++;
         if (!c.teach) {
             if (c.misses === 1) { this.misses++; this.missMap[c.it.id] = (this.missMap[c.it.id] || 0) + 1; }

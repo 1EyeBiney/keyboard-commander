@@ -1049,6 +1049,8 @@ KC.mission.comms = {
             return;
         }
 
+        if (!this.isShout()) KC.track.word(typed, this._replyWords(), this.wantsCaps());   // v3.224.0
+
         // v3.149.0: the right word without its capital is not a miss.
         if (this.wantsCaps()) {
             const words = this._replyWords();
@@ -1179,6 +1181,7 @@ KC.mission.comms = {
         const shift = KC.mission.shift;
         const want = this.node.answer[this.buffer.length];
         if (!want) { this._say(this._shoutCue()); return false; }
+        if (ch !== want) KC.track.miss(want, ch);            // v3.224.0
         if (ch === want.toLowerCase()) {
             this._shoutSlip(`That was a small ${want}. Louder! Hold ${shift.shiftFor(want)}, and type ${want}.`);
             return false;
@@ -1197,6 +1200,7 @@ KC.mission.comms = {
             return false;
         }
         this.shoutZaps = 0;
+        KC.track.hit(want);
         this._newToken();                                    // a letter typed over the lines
         if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
         this._typeChar(ch);

@@ -471,6 +471,7 @@ KC.mission.acoustic = {
             return;
         }
         const answers = this.current.answers[this.gapIndex] || [];
+        KC.track.word(typed, answers);                       // v3.224.0
         if (answers.indexOf(typed) !== -1) {                 // S1: exact match only
             this._onCorrect();
         } else {

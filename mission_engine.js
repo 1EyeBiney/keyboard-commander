@@ -603,6 +603,7 @@ KC.mission.engine = {
                 ev.judged = true;
                 ev.grade = "miss";
                 this.roundStats.missed += 1;
+                this._track(ev, { late: true });
                 this._cough();
                 this._addTune(-2);
             }
@@ -658,6 +659,7 @@ KC.mission.engine = {
         if (k !== ev.k) {
             ev.grade = "wrong";
             this.roundStats.wrong.push({ need: ev.k, got: k });
+            this._track(ev, { got: k });
             this._clank(false);
             this._addTune(-2);
             return;
@@ -667,11 +669,20 @@ KC.mission.engine = {
         else if (bestD <= this.rw.good) grade = "good";
         ev.grade = grade;
         this.roundStats[grade] += 1;
+        this._track(ev, { right: true });
         this.roundStats.offsets.push(ev.off);
         const now = ctx.currentTime;
         this._cylinder(k, now, grade === "ok" ? "rattle" : "clean");
         if (grade === "perfect") this._sparkle(now + 0.02);
         this._addTune(grade === "perfect" ? 4 : (grade === "good" ? 3 : 1));
+    },
+
+    // v3.224.0: for the reports; the warm-up doesn't count. A beat has no time to find a key.
+    _track: function(ev, o) {
+        if (this.round === 0) return;
+        const pad = this.keyset && this.keyset.numpad;
+        if (o.got) o.got = o.got === "!row" ? "Number row" : pad ? `Numpad ${o.got}` : o.got;
+        KC.track.add(pad ? `Numpad ${ev.k}` : ev.k, o);
     },
 
     _addTune: function(x) {

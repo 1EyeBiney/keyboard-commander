@@ -476,6 +476,7 @@ KC.mission.terra = {
         const b = this.beat, typed = this.buffer;
         if (b.kind === "hear") { this._sound('click'); this._go(); return; }
         if (!typed) { this._speak([], "Type your answer first, then press Enter. Space repeats the question."); return; }
+        KC.track.word(typed, [b.answer]);                    // v3.224.0
         if (typed === b.answer) { this._right(); return; }
         // Words where a number is wanted, or the other way round, are no mistake.
         const digits = /^\d+$/.test(typed);
