@@ -87,7 +87,39 @@ GAME_DATA.away = {
         ["Tickets cannot be exchanged for money, food, or a smaller elephant. We only have the one elephant.", "Which animal does the company have?", "elephant", ["elephants"]],
         ["The paint dries in one hour. Watching it dry is another ten dollars. Popcorn is available.", "Which snack is available?", "popcorn", []],
         ["In case of fire, leave the building. In case of flood, leave the basement. In case of clowns, call us.", "What should you leave in case of a flood?", "basement", ["basements"]],
-        ["Terms may change without notice. If you notice, the terms will change again.", "What may change without notice?", "terms", ["term"]]
+        ["Terms may change without notice. If you notice, the terms will change again.", "What may change without notice?", "terms", ["term"]],
+        // Added with Levels 4 and 5 (Brian, 31 December 2026).
+        ["This blanket is warm on one side. We are not permitted to say which side. Good luck, and good night.", "What product is warm on one side?", "blanket", ["blankets"]],
+        ["The treadmill does not go anywhere. Customers who arrive somewhere should contact us immediately.", "Which product does not go anywhere?", "treadmill", ["treadmills"]],
+        ["Our pizza is delivered in thirty minutes or it becomes a hat. Hats cannot be returned.", "What does a late pizza become?", "hat", ["hats"]],
+        ["The mirror shows actual size. Complaints about the contents of the mirror will not be answered.", "What shows actual size?", "mirror", ["mirrors"]],
+        ["Every bicycle comes with two wheels. A third wheel may arrive later, looking for its friends.", "What comes with two wheels?", "bicycle", ["bike", "bicycles"]],
+        ["The guitar was owned by somebody famous. We do not remember who. He was tall, and he owed us money.", "Which instrument did somebody famous own?", "guitar", ["guitars"]],
+        ["Shake the snow globe gently. The people inside have asked for one quiet weekend in January.", "In which month do they want a quiet weekend?", "january", []],
+        ["This lawn mower is very quiet. If you cannot find it, listen for the screaming of the tulips.", "Which flowers scream?", "tulips", ["tulip"]],
+        ["The hotel has a pool. The pool has a dolphin. The dolphin has the only key to the minibar.", "Which animal has the key?", "dolphin", ["dolphins"]],
+        ["Paper towels are strong when wet. They are also strong when angry, so please speak kindly.", "What is strong when wet?", "towels", ["towel", "paper", "papertowels"]],
+        ["By signing here you accept the piano. The piano is already in your kitchen. Please do not look surprised.", "In which room is the piano?", "kitchen", []],
+        ["This cereal contains nuts, raisins, and one small plastic lawyer. Do not swallow the lawyer.", "What is made of plastic?", "lawyer", ["lawyers"]],
+        ["The compass points north. On weekends it points at the nearest bakery, and we have stopped arguing.", "Where does the compass point on weekends?", "bakery", ["bakeries"]],
+        ["Gift cards expire in one year, or when the wizard says so. The wizard does not take calls.", "Who can make the gift cards expire?", "wizard", ["wizards"]],
+        ["The tent sleeps four adults, or one adult and a badger who has not been told about sharing.", "Which animal may be in the tent?", "badger", ["badgers"]],
+        ["Our coffee is stirred by hand. The hand belongs to Kevin. Kevin would like to go home now.", "Who stirs the coffee?", "kevin", []],
+        ["Do not open the envelope before midnight. After midnight, do not open the envelope at all.", "What must you not open?", "envelope", ["envelopes"]],
+        ["This lamp has three settings: dim, bright, and concerned. The third setting cannot be switched off.", "What has three settings?", "lamp", ["lamps"]],
+        ["Passengers may bring one suitcase and one grudge. Extra grudges travel in the hold.", "What may you bring besides a suitcase?", "grudge", ["grudges"]],
+        ["The cactus needs water twice a year. It needs a compliment every morning, and it can tell if you are lying.", "Which plant is this?", "cactus", ["cacti"]]
+    ],
+    // The salesman, Level 5. His words are not the answer.
+    saleLines: [
+        "Buy now! Buy a banana! Buy two bananas and get a boat!",
+        "Folks, this goat won't last! Call today, call Thursday, call your mother!",
+        "Seven dollars! Eleven dollars! Who wants a trumpet?",
+        "Incredible pillows! Unbelievable soup! It slices, it dices, it plays the violin!",
+        "You need this hat! Your parrot needs this hat! Everybody gets a hat!",
+        "But wait, there's more! There's a spoon! There's a bigger spoon!",
+        "Only forty left! Now only thirty! Now a wizard has them all!",
+        "Don't walk, run! Bring your piano! Bring your umbrella!"
     ],
 
     // Order Up. Each person says who they are, then what they want.
@@ -182,10 +214,15 @@ GAME_DATA.away = {
             id: "AWAY-FINE", name: "The Fine Print", who: "the Fine Print", phones: false,
             about: "Follow very fast speech, then answer with one word.",
             intro: "The Fine Print, at an advertising studio. After every commercial, somebody has to read the terms and conditions, as fast as possible, so that nobody can follow them. That is his whole job. He reads, and then you get one question about it. The better you follow, the faster he goes. This one works on speakers too.",
-            levels: ["Starts at 150 words a minute, about the speed of ordinary talking.", "Starts at 250 words a minute.", "Starts at 350 words a minute, for people who use a fast screen reader."],
+            levels: ["Starts at 150 words a minute, about the speed of ordinary talking.", "Starts at 250 words a minute.", "Starts at 350 words a minute, for people who use a fast screen reader.",
+                "The Commercial Break. Starts at 450 words a minute, while advertising noises go off on both sides.", "The Hard Sell. Starts at 500 words a minute, with the noises, and a salesman who shouts offers at the same time."],
+            fast: true,
             howto: ["The goal. A voice reads some small print very fast. Then your screen reader asks one question about it, and you type one word.",
-                "The speed adjusts to you. Two right in a row, and he goes 10 percent faster. Miss, and he slows down. The top speed is 600 words a minute.",
+                "The speed adjusts to you. Until your first miss, every right answer makes him 10 percent faster. After that, it takes two in a row. Miss, and he slows down. The top speed is 600 words a minute, and 900 on Levels 4 and 5.",
                 "You don't have to remember all of it. Every question has a one word answer that he said out loud.",
+                "Level 4, The Commercial Break. A jingle, a cash register, a buzzer, a cheering crowd, a telephone and falling coins try to distract you. They get louder as you improve.",
+                "Level 5, The Hard Sell. A salesman also shouts offers, at a normal speed. Follow the fast voice. Some of the salesman's words sound like answers, but they never are.",
+                "If you miss, you can hear it once more without the noises, now that you know the answer.",
                 "The next run starts near the speed where you left off."],
             end: { clip: "fine_end", text: "The commercial is over, but he keeps reading, very quietly, and for the first time he is slow. The Fine Print: Section nine hundred. Is anybody listening?",
                 ask: "Type your answer, then press Enter.", word: "yes", also: ["yeah", "yep", "i am", "me"], hint: "He asked if anybody is listening. Type yes.",
@@ -300,7 +337,7 @@ GAME_DATA.away = {
     // Added to every How to play.
     howtoShared: ["How a round goes. Your screen reader says what to listen for. Press Space when it has finished, and the sound plays. When you hear two soft rising notes, it's your turn. Your screen reader and the sounds take turns, so they never talk over each other.",
         "Space plays the sound again. You can answer as often as you need, but the first answer after one listen scores best.",
-        "It adjusts to you. There are ten rounds. Two right in a row makes the next one harder, and a miss makes it easier. So nearly everybody misses about three. There are no strikes. One wrong letter doesn't matter, and neither does a word that sounds the same.",
+        "It adjusts to you. There are ten rounds. Right answers make the next one harder, and a miss makes it easier. So nearly everybody misses about three. There are no strikes. One wrong letter doesn't matter, and neither does a word that sounds the same.",
         "The rescue. Get 6 of 10 right on your first answer, on any level, or finish three runs.",
         "Data Blocks. Finishing pays 20, and right answers add up to 15 more. You get all 15 for about 7 of 10."],
     howtoPhones: "Headphones. This mission needs them, on both ears and the right way around. The Headphone check row tells you whether they are working. If you hear on one side, or have no headphones, set Listening to One Ear. Direction then becomes loud and clear in front, and soft and dull behind, and it pays the same.",
@@ -355,6 +392,7 @@ GAME_DATA.away = {
         D.vanLines.forEach((s, i) => add(`van_s_${i + 1}`, "van", s));
         D.loudLines.forEach((s, i) => add(`loud_s_${i + 1}`, "loud", s));
         D.fine.forEach((f, i) => add(`fine_${i + 1}`, "fine", f[0]));
+        D.saleLines.forEach((s, i) => add(`sale_${i + 1}`, "sale", s));
         add("fine_end", "fine_slow", "Is anybody listening?");
         Object.keys(D.crew).forEach(k => {
             add(`order_${k}_meet`, k, D.crew[k].say.split(". ")[0] + ".");

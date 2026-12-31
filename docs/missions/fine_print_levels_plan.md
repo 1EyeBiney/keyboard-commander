@@ -1,6 +1,6 @@
 # The Fine Print: Levels 4 and 5, and recording
 
-**Status: a proposal for Brian, 31 December 2026. Nothing here is built or recorded.**
+**Status: both levels, the faster climb and the 20 texts are built with free test voices in v3.228.0, 31 December 2026. The voice test (351 credits) and the recording (7,161, plus up to 700) wait for Brian.**
 
 ## How the speed works
 - The game already plays recorded clips. It measures each one's own speed, then tells the browser to play it faster without raising the pitch. No screen reader or browser voice is used for the reading. The clips are made with a free Windows voice for now.

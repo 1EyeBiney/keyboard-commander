@@ -206,6 +206,14 @@ KC.ear = {
         kitchen:  { secs: 6, fn: () => { const s = E.soft(0.7), p = Array.from({ length: 14 }, () => [Math.random() * 5.8, 1500 + Math.random() * 3000]); return t => p.reduce((v, [a, f]) => { const u = t - a; return u < 0 || u > 0.4 ? v : v + Math.sin(T * f * u) * burst(u, 14) * 0.7; }, s() * 0.6); } },
         static:   { secs: 4, fn: () => { const s = E.soft(0.5); return t => s() * (0.8 + 0.2 * Math.sin(T * 0.5 * t)) + (Math.random() > 0.9996 ? 2 : 0); } },
 
+        // The Fine Print, Levels 4 and 5: the noises of a commercial.
+        ad_jingle: { secs: 1.1, loop: false, fn: () => { const n = [79, 83, 86, 91, 86, 91]; return t => n.reduce((v, m, i) => { const u = t - i * 0.14, f = 440 * Math.pow(2, (m - 69) / 12); return u < 0 ? v : v + (Math.sin(T * f * u) + 0.4 * Math.sin(T * 2 * f * u)) * burst(u, 7); }, 0); } },
+        ad_till:   { secs: 0.9, loop: false, fn: () => t => N() * burst(t, 70) + N() * 0.8 * burst(t - 0.09, 60) + (t < 0.16 ? 0 : (Math.sin(T * 2640 * t) + 0.7 * Math.sin(T * 3960 * t) + 0.4 * Math.sin(T * 6100 * t)) * burst(t - 0.16, 6)) },
+        ad_buzzer: { secs: 0.7, loop: false, fn: () => t => (t < 0.28 || t > 0.38) ? harm(t, 155, 14, 0.6) * Math.min(1, (0.7 - t) / 0.03) : 0 },
+        ad_cheer:  { secs: 1.6, loop: false, fn: () => { const s = E.soft(0.35), c = Array.from({ length: 90 }, () => Math.random() * 1.5), w = Array.from({ length: 7 }, () => [300 + Math.random() * 500, 3 + Math.random() * 4]); return t => (s() * 1.6 + w.reduce((v, [f, r]) => v + 0.12 * Math.sin(T * f * t + 6 * Math.sin(T * r * t)), 0) + c.reduce((v, a) => t < a || t > a + 0.03 ? v : v + N() * burst(t - a, 160), 0)) * Math.min(1, t / 0.25, (1.6 - t) / 0.4); } },
+        ad_phone:  { secs: 1.0, loop: false, fn: () => t => (Math.sin(T * 1318 * t) + Math.sin(T * 1661 * t)) * (Math.sin(T * 22 * t) > 0 ? 1 : 0.25) * Math.min(1, t / 0.01, (1 - t) / 0.08) },
+        ad_coins:  { secs: 1.2, loop: false, fn: () => { const p = Array.from({ length: 16 }, () => [Math.random() * 0.9, 3200 + Math.random() * 3600]); return t => p.reduce((v, [a, f]) => { const u = t - a; return u < 0 || u > 0.25 ? v : v + (Math.sin(T * f * u) + 0.6 * Math.sin(T * f * 1.52 * u)) * burst(u, 26); }, 0); } },
+
         ping:     { secs: 0.12, loop: false, fn: () => t => (Math.sin(T * (1400 * t + 3000 * t * t)) + 0.5 * N()) * burst(t, 38) * Math.min(1, t / 0.002) },
         plain:    { secs: 0.3, loop: false, fn: () => { const s = E.soft(0.4); return t => (s() * 1.5 + Math.sin(T * 1500 * t) * 0.3) * burst(t, 26); } },
         rock:     { secs: 0.45, loop: false, fn: () => { const s = E.soft(0.06); return t => (s() * 4 + Math.sin(T * 170 * t) * 0.6) * burst(t, 17); } },

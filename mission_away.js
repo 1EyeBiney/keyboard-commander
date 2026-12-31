@@ -111,7 +111,7 @@ KC.mission.away = {
 
     ROUNDS: 10,
     WORKOUT_ROUNDS: 12,
-    TOP: 7,               // the hardest step, except in The Fine Print
+    TOP: 7,               // the hardest step, except in The Fine Print (_top)
     READ_MS: 60,          // per letter: how long a live sound stays hushed, and the idle clock
     IDLE_MS: 20000,
 
@@ -151,7 +151,7 @@ KC.mission.away = {
         if (this.mode === "phones") this.sides = this._shuffle(["left", "right", "right", "left"]);
         if (this.mode === "mission") {
             const a = KC.away.data(), k = `${this.game}|${this.level}`;
-            this.step = Math.max(0, Math.min(this._top(this.game), (a.steps[k] || 0) - 1));      // a little easier than last time
+            this.step = Math.max(0, Math.min(this._top(this.game, this.level), (a.steps[k] || 0) - 1));      // a little easier than last time
         }
     },
     start: function() {
@@ -162,7 +162,8 @@ KC.mission.away = {
         if (meet) { this.cur = Object.assign({ type: "meet" }, meet); this._ready(""); }
         else this._round("");
     },
-    _top: function(game) { return game === "fine" ? 15 : this.TOP; },
+    // The Fine Print goes on up to its top speed: 600 words a minute, and 900 on Levels 4 and 5.
+    _top: function(game, level) { return game === "fine" ? [15, 10, 6, 8, 7][level - 1] : this.TOP; },
 
     // The next round. `before`: what is said about the last one.
     _round: function(before) {
@@ -383,7 +384,7 @@ KC.mission.away = {
         R.scored = true;
         this.answered += 1;
         if (this.mode === "finale") return;
-        const a = KC.away.data(), k = `${R.game}|${R.level}`, top = this._top(R.game);
+        const a = KC.away.data(), k = `${R.game}|${R.level}`, top = this._top(R.game, R.level);
         if (clean && (this.top === null || R.step > this.top)) this.top = R.step;
         if (clean) a.best[k] = Math.max(a.best[k] === undefined ? -1 : a.best[k], R.step);
         let next = R.step;
@@ -485,7 +486,7 @@ KC.mission.away = {
     _pick: function() {
         const a = KC.away.data(), lv = KC.away.settings().levels;
         const open = KC.away.ORDER.filter(g => g !== "quiet" && KC.away.gameOpen(g) && g !== this.lastPick)
-            .map(g => { const level = lv[g] || 1, step = a.steps[`${g}|${level}`] || 0; return { g, level, step, w: 1 + 2 * (1 - step / this._top(g)) }; });
+            .map(g => { const level = lv[g] || 1, step = a.steps[`${g}|${level}`] || 0; return { g, level, step, w: 1 + 2 * (1 - step / this._top(g, level)) }; });
         let r = Math.random() * open.reduce((n, o) => n + o.w, 0), o = open[open.length - 1];
         for (const x of open) { r -= x.w; if (r <= 0) { o = x; break; } }
         this.lastPick = o.g;
@@ -868,18 +869,23 @@ KC.mission.away = {
         return end + (tail || 0.1);
     },
     // Fast speech, with a normal pitch: an audio element can do that and Web Audio can't.
-    _speech: function(id, item, wpm) {
+    // around(secs), if given, starts the noises, and returns how long the voice waits, in seconds.
+    _speech: function(id, item, wpm, around) {
         const words = item[0].split(/\s+/).length;
+        const play = around => new Promise((ok, no) => {
+            const a = this.voice = new Audio(`${KC.ear.DIR}${id}.mp3`), go = () => { if (this.voice === a) a.play().catch(no); };
+            a.preservesPitch = true;
+            a.onended = () => { this.voice = null; KC.ear.live.forEach(s => s.setGain(0, 0.04)); ok(); };
+            a.onerror = no;
+            a.onloadedmetadata = () => {
+                a.onloadedmetadata = null;
+                a.playbackRate = Math.max(0.5, Math.min(6, wpm / (words / a.duration * 60)));
+                if (around) this._later(around(a.duration / a.playbackRate) * 1000, go); else go();
+            };
+        });
         return { type: "word", answer: item[2], also: item[3], prompt: item[1], ask: "", need: [], after: true,
             hint: () => `It starts with ${item[2][0].toUpperCase()}. ${item[1]}`, tell: () => `The answer was ${item[2]}. ${item[1]}`,
-            play: () => new Promise((ok, no) => {
-                const a = this.voice = new Audio(`${KC.ear.DIR}${id}.mp3`);
-                a.preservesPitch = true;
-                a.onloadedmetadata = () => { a.playbackRate = Math.max(0.5, Math.min(4, wpm / (words / a.duration * 60))); };
-                a.onended = () => { this.voice = null; ok(); };
-                a.onerror = no;
-                a.play().catch(no);
-            }) };
+            play: () => play(around), show: () => play() };
     }
 };
 
@@ -1037,10 +1043,21 @@ KC.mission.away.make = {
         const D = GAME_DATA.away, a = KC.away.data();
         let left = D.fine.map((f, i) => i).filter(i => !a.seen.includes(i));
         if (!left.length) { a.seen = a.seen.slice(-10); left = D.fine.map((f, i) => i).filter(i => !a.seen.includes(i)); }
-        const i = this._any(left), wpm = this._wpm(S.step, S.level);
+        const i = this._any(left), L = S.level, wpm = this._wpm(S.step, L), item = D.fine[i];
         a.seen.push(i);
-        const R = this._speech(`fine_${i + 1}`, D.fine[i], wpm);
-        R.ask = this._new() ? `${wpm} words a minute. Listen, and then you get a question.` : `${wpm} words a minute.`;
+        let line = -1;
+        if (L === 5) {                                       // never a line with the answer in it
+            const ok = D.saleLines.map((s, n) => n).filter(n => !this._words(D.saleLines[n]).some(w => w === item[2] || item[3].includes(w)) && n !== this.lastSale);
+            line = this.lastSale = this._any(ok);
+        }
+        const R = this._speech(`fine_${i + 1}`, item, wpm, L > 3 ? secs => this._break(secs, S.step, line) : null);
+        if (L > 3) R.need = this.BREAK.ids.concat(line < 0 ? [] : [`sale_${line + 1}`]);
+        if (line >= 0) {
+            R.others = this._words(D.saleLines[line]);
+            R.wrong = typed => R.others.includes(typed) ? "That was the salesman." : "";
+        }
+        R.ask = !this._new() ? `${wpm} words a minute.` : L < 4 ? `${wpm} words a minute. Listen, and then you get a question.`
+            : `${wpm} words a minute. Follow the fast voice, not the ${L === 5 ? "salesman or the noises" : "noises"}. Then you get a question.`;
         return R;
     },
     crossing: function(S) {
@@ -1225,7 +1242,22 @@ KC.mission.away.stages = [
 ];
 
 Object.assign(KC.mission.away, {
-    _wpm: function(step, level) { return Math.min(600, Math.round([150, 250, 350][level - 1] * Math.pow(1.1, step) / 5) * 5); },
+    /* The commercial around the small print: noises on both sides, and on Level 5 the
+     * salesman. db: how loud against the reader, by step. lead: how long before him. */
+    BREAK: { ids: ["ad_jingle", "ad_till", "ad_buzzer", "ad_cheer", "ad_phone", "ad_coins"], every: 0.45, lead: 0.6,
+        noise: [-14, -12.5, -11, -9.5, -8, -6.5, -5, -4, -3], sale: [-9, -8, -7, -6, -5, -4, -3, -2, -2] },
+    _words: function(s) { return s.toLowerCase().replace(/[^a-z ]/g, "").split(" "); },
+    _break: function(secs, step, line) {
+        const E = KC.ear, B = this.BREAK, t0 = E.now() + 0.05, amp = db => Math.pow(10, db / 20);
+        let side = this._any([-1, 1]);
+        if (line >= 0) E.play(`sale_${line + 1}`, { az: side * 70, at: t0, gain: amp(B.sale[step]), flat: true });
+        for (let t = line >= 0 ? B.lead / 2 : 0; t < B.lead + secs - 0.15; t += B.every) {
+            side = -side;
+            E.play(this._deal("ads", B.ids), { az: side * (50 + Math.random() * 60), at: t0 + t, gain: amp(B.noise[step]), flat: true });
+        }
+        return B.lead;
+    },
+    _wpm: function(step, level) { return Math.min(level > 3 ? 900 : 600, Math.round([150, 250, 350, 450, 500][level - 1] * Math.pow(1.1, step) / 5) * 5); },
 
     // A ping at a wall of rock, metal or ice, blurred toward the same plain echo.
     _pingWall: function(mat, blur, t) {

@@ -14,7 +14,7 @@ $task = $asTask.MakeGenericMethod([Windows.Media.SpeechSynthesis.SpeechSynthesis
 $cast = @{
     van = @("Mark", 0.55, 0.9); loud = @("Zira", 1.5, 1.05); fine = @("Mark", 1.0, 1.1); fine_slow = @("Mark", 0.95, 0.75)
     jerry = @("Mark", 1.45, 1.1); junie = @("Zira", 0.95, 1.05); captain = @("David", 0.6, 0.95); amelia = @("Zira", 1.7, 1.0); vger = @("Zira", 0.4, 0.9)
-    caller = @("Zira", 1.25, 0.75); check = @("David", 1.0, 1.0)
+    sale = @("David", 1.35, 1.15); caller = @("Zira", 1.25, 0.75); check = @("David", 1.0, 1.0)
     babble1 = @("David", 1.3, 1.0); babble2 = @("Zira", 1.0, 1.0); babble3 = @("Mark", 0.9, 1.0); babble4 = @("Zira", 0.7, 1.1)
 }
 $all = [Windows.Media.SpeechSynthesis.SpeechSynthesizer]::AllVoices
