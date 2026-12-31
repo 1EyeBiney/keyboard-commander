@@ -214,19 +214,21 @@ GAME_DATA.away = {
             id: "AWAY-FINE", name: "The Fine Print", who: "the Fine Print", phones: false,
             about: "Follow very fast speech, then answer with one word.",
             intro: "The Fine Print, at an advertising studio. After every commercial, somebody has to read the terms and conditions, as fast as possible, so that nobody can follow them. That is his whole job. He reads, and then you get one question about it. The better you follow, the faster he goes. This one works on speakers too.",
+            introSrc: "audio/intros/fine.mp3",
             levels: ["Starts at 150 words a minute, about the speed of ordinary talking.", "Starts at 250 words a minute.", "Starts at 350 words a minute, for people who use a fast screen reader.",
                 "The Commercial Break. Starts at 350 words a minute, while advertising noises go off on both sides.", "The Hard Sell. Starts at 400 words a minute, with the noises, and a salesman who shouts offers at the same time."],
             fast: true,
             howto: ["The goal. A voice reads some small print very fast. Then your screen reader asks one question about it, and you type one word.",
-                "The speed adjusts to you. Until your first miss, every right answer makes him 10 percent faster. After that, it takes two in a row. Miss, and he slows down. The top speed is 600 words a minute.",
+                "The speed adjusts to you. Until your first miss, every right answer makes him 10 percent faster. After that, it takes two in a row. Miss, and he slows down. The top speed is 600 words a minute, and 900 from Level 3.",
                 "You don't have to remember all of it. Every question has a one word answer that he said out loud.",
-                "Level 4, The Commercial Break. A jingle, a cash register, a buzzer, a cheering crowd, a telephone and falling coins try to distract you. They get louder as you improve.",
+                "Level 4, The Commercial Break. A jingle, a cash register, a chainsaw, a cheering crowd, a telephone, a fire truck, an air horn and a drum roll try to distract you. They get louder as you improve.",
                 "Level 5, The Hard Sell. A salesman also shouts offers, at a normal speed. Follow the fast voice. Some of the salesman's words sound like answers, but they never are.",
                 "If you miss, you can hear it once more without the noises, now that you know the answer.",
                 "The next run starts near the speed where you left off."],
-            end: { clip: "fine_end", text: "The commercial is over, but he keeps reading, very quietly, and for the first time he is slow. The Fine Print: Section nine hundred. Is anybody listening?",
+            end: { clips: ["ad_winddown", "fine_end_1"], afterClip: ["fine_end_2", "fine_end_3"], text: "The commercial is over, but he keeps reading, very quietly, and for the first time he is slow. The Fine Print: Section nine hundred. Is anybody listening?",
                 ask: "Type your answer, then press Enter.", word: "yes", also: ["yeah", "yep", "i am", "me"], hint: "He asked if anybody is listening. Type yes.",
-                after: "The Fine Print: Oh. Oh! Then I'd like to say something slowly. Good. Morning. He takes eleven seconds over it. The Fine Print is free. He reads bedtime stories on the Crew Quarters Deck now, and Jerry has never once heard the end of one." }
+                after: "The Fine Print: Oh. Oh! Then I'd like to say something slowly. Good. Morning. He takes eleven seconds over it. The Fine Print is free. He reads bedtime stories on the Crew Quarters Deck now, and Jerry has never once heard the end of one.",
+                afterSay: "He takes his time over it. The Fine Print is free. He reads bedtime stories on the Crew Quarters Deck now, and Jerry has never once heard the end of one." }
         },
         order: {
             id: "AWAY-ORDER", name: "Order Up", who: "Service Unit 42", phones: true,
@@ -393,7 +395,9 @@ GAME_DATA.away = {
         D.loudLines.forEach((s, i) => add(`loud_s_${i + 1}`, "loud", s));
         D.fine.forEach((f, i) => add(`fine_${i + 1}`, "fine", f[0]));
         D.saleLines.forEach((s, i) => add(`sale_${i + 1}`, "sale", s));
-        add("fine_end", "fine_slow", "Is anybody listening?");
+        add("fine_end_1", "fine", "[softly] Section nine hundred. [pause] Is anybody listening?");
+        add("fine_end_2", "fine", "[surprised] Oh. Oh! [warmly] Then I'd like to say something slowly.");
+        add("fine_end_3", "fine", "[very slowly] Good... [long pause] Morning.");
         Object.keys(D.crew).forEach(k => {
             add(`order_${k}_meet`, k, D.crew[k].say.split(". ")[0] + ".");
             D.menu.forEach(x => add(`order_${k}_${x}`, k, D.crew[k].say.replace("{X}", x)));

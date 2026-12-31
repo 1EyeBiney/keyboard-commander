@@ -1,8 +1,8 @@
 # The Fine Print: Levels 4 and 5, and recording
 
-**Status: both levels, the faster climb and the 20 texts are built with free test voices in v3.228.0, 31 December 2026. The recording (7,161, plus up to 700) waits for Brian.**
+**Status: both levels, the faster climb and the 20 texts are built with free test voices in v3.228.0, 31 December 2026. Everything was recorded in v3.229.0 for 7,327 credits: Eric reads, Johnny Dynamite is the salesman, a chainsaw and a fire truck replace the buzzer and the coins, and an air horn, a drum roll and the studio winding down are new.**
 
-**After his first test (v3.228.1): Level 4 starts at 350 and Level 5 at 400, and nothing goes above 600. This replaces the speeds below.** The voice test is on voice_samples.html: 500 credits for five readers and three salesmen.
+**After his first test (v3.228.1): Level 4 starts at 350 and Level 5 at 400, and Levels 3 to 5 go up to 900 again since v3.229.0. This replaces the speeds below.** The voice test is on voice_samples.html: 500 credits for five readers and three salesmen.
 
 ## How the speed works
 - The game already plays recorded clips. It measures each one's own speed, then tells the browser to play it faster without raising the pitch. No screen reader or browser voice is used for the reading. The clips are made with a free Windows voice for now.

@@ -162,8 +162,8 @@ KC.mission.away = {
         if (meet) { this.cur = Object.assign({ type: "meet" }, meet); this._ready(""); }
         else this._round("");
     },
-    // The Fine Print goes on up to its top speed, 600 words a minute (Brian: 450 is already hard with the noises).
-    _top: function(game, level) { return game === "fine" ? [15, 10, 6, 6, 5][level - 1] : this.TOP; },
+    // The Fine Print goes on up to its top speed: 600 words a minute, and 900 from Level 3 (Brian: some players will go over 600).
+    _top: function(game, level) { return game === "fine" ? [15, 10, 10, 10, 9][level - 1] : this.TOP; },
 
     // The next round. `before`: what is said about the last one.
     _round: function(before) {
@@ -661,9 +661,9 @@ KC.mission.away = {
         this._render();
         const snd = KC.ear.synth(this.game === "left" ? "honk" : "chimes");
         KC.ear.play(snd, { gain: 0.7 });
-        if (E.afterClip) {
+        if (E.afterClip) {                                   // one clip, or a list
             const read = () => { this._speak(this.prompt); this._idle(() => this._speak("Press Enter for your report."), after.length); };
-            this._later(snd.duration * 1000 + 100, () => this._tell([E.afterClip], () => { this.prompt = `${E.afterSay} Press Enter for your report.`; read(); }, read));
+            this._later(snd.duration * 1000 + 100, () => this._tell([].concat(E.afterClip), () => { this.prompt = `${E.afterSay} Press Enter for your report.`; read(); }, read));
             return;
         }
         this._later(snd.duration * 1000 + 100, () => { this._speak(this.prompt); this._idle(() => this._speak("Press Enter for your report."), after.length); });
@@ -879,7 +879,7 @@ KC.mission.away = {
             a.onerror = no;
             a.onloadedmetadata = () => {
                 a.onloadedmetadata = null;
-                a.playbackRate = Math.max(0.5, Math.min(6, wpm / (words / a.duration * 60)));
+                a.playbackRate = Math.max(0.5, Math.min(8, wpm / (words / a.duration * 60)));
                 if (around) this._later(around(a.duration / a.playbackRate) * 1000, go); else go();
             };
         });
@@ -1244,20 +1244,20 @@ KC.mission.away.stages = [
 Object.assign(KC.mission.away, {
     /* The commercial around the small print: noises on both sides, and on Level 5 the
      * salesman. db: how loud against the reader, by step. lead: how long before him. */
-    BREAK: { ids: ["ad_jingle", "ad_till", "ad_buzzer", "ad_cheer", "ad_phone", "ad_coins"], every: 0.45, lead: 0.6,
-        noise: [-14, -12, -10, -8, -6, -4.5, -3], sale: [-9, -7.5, -6, -5, -4, -3, -2] },
+    BREAK: { ids: ["ad_jingle", "ad_till", "ad_chainsaw", "ad_cheer", "ad_phone", "ad_firetruck", "ad_airhorn", "ad_drumroll"], every: 0.6, lead: 0.6,
+        noise: s => Math.min(-3, -14 + 1.6 * s), sale: s => Math.min(-2, -9 + s) },
     _words: function(s) { return s.toLowerCase().replace(/[^a-z ]/g, "").split(" "); },
     _break: function(secs, step, line) {
         const E = KC.ear, B = this.BREAK, t0 = E.now() + 0.05, amp = db => Math.pow(10, db / 20);
         let side = this._any([-1, 1]);
-        if (line >= 0) E.play(`sale_${line + 1}`, { az: side * 70, at: t0, gain: amp(B.sale[step]), flat: true });
+        if (line >= 0) E.play(`sale_${line + 1}`, { az: side * 70, at: t0, gain: amp(B.sale(step)), flat: true });
         for (let t = line >= 0 ? B.lead / 2 : 0; t < B.lead + secs - 0.15; t += B.every) {
             side = -side;
-            E.play(this._deal("ads", B.ids), { az: side * (50 + Math.random() * 60), at: t0 + t, gain: amp(B.noise[step]), flat: true });
+            E.play(this._deal("ads", B.ids), { az: side * (50 + Math.random() * 60), at: t0 + t, gain: amp(B.noise(step)), flat: true });
         }
         return B.lead;
     },
-    _wpm: function(step, level) { return Math.min(600, Math.round([150, 250, 350, 350, 400][level - 1] * Math.pow(1.1, step) / 5) * 5); },
+    _wpm: function(step, level) { return Math.min(level > 2 ? 900 : 600, Math.round([150, 250, 350, 350, 400][level - 1] * Math.pow(1.1, step) / 5) * 5); },
 
     // A ping at a wall of rock, metal or ice, blurred toward the same plain echo.
     _pingWall: function(mat, blur, t) {
