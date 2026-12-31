@@ -1509,11 +1509,11 @@ Object.assign(KC.hub, {
         if (!rows.includes(this.awRow)) this.awRow = "howto";
         if (isEntering) KC.core.updateStatusBar();
         const row = this.awRow, i = rows.indexOf(row), help = this.awayRowHelp(row);
-        KC.els.displayText.textContent = `${d.name.toUpperCase()} — AWAY MISSIONS\n\n${d.about}\n\n${rows.map(r => `${r === row ? "> " : "  "}${this.awayRowText(r)}`).join("\n")}\n\n${help || (d.levels ? this.awayLevelText() : "")}\n\n[Up/Down: row | Left/Right: change | Enter: select | Escape: back]`;
+        KC.els.displayText.textContent = `${d.name.toUpperCase()} — AWAY MISSIONS\n\n${d.about}\n\n${rows.map(r => `${r === row ? "> " : "  "}${this.awayRowText(r)}`).join("\n")}\n\n${help || (d.levels ? this.awayLevelText() : "")}\n\n[Up/Down: row | Left/Right: change | Enter: select | Escape: back to ${KC.bridge.backTo()}]`;
         const line = row === "start" ? this.startRowSpeech(this.awayStartName(), i + 1, n) : `${this.awayRowText(row, true)}, row ${i + 1} of ${n}. ${help}`.trim();
         if (KC.audio && KC.audio.clearIntroCallback) KC.audio.clearIntroCallback();
         const wanted = isEntering && !skipIntro && !KC.setupHelp.isDisabled(d.id), intro = wanted && !d.introSrc ? `${d.intro} ` : "";
-        const lead = isEntering ? `${d.name} setup. ${skipIntro ? "" : "Up and Down choose a row, Left and Right change it, Enter starts. Press X to hear the mission instructions. New here? Choose How to play, the first row. "}` : "";
+        const lead = isEntering ? `${d.name} setup. ${skipIntro ? "" : `Up and Down choose a row, Left and Right change it, Enter starts. Press X to hear the mission instructions. Escape goes back to ${KC.bridge.backTo()}. New here? Choose How to play, the first row.`}` : "";
         if (wanted && d.introSrc) {                                          // Amelia, then the setup screen
             KC.audio.playIntro(d.introSrc, (prefix) => KC.mission.away._say(`${prefix ? prefix + " " : ""}${lead}${line}`));
             return;

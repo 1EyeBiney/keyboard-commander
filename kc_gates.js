@@ -231,12 +231,12 @@ KC.gates = {
     openUnlock: function(d, back, paid = () => KC.hub[this.SETUPS[d]]()) {
         KC.tips.sawPrice(d);                                  // v3.176.0: no more tips about paying
         const can = this.ready(d);
-        const exit = can ? "Press Enter to pay, or Escape to go back." : "Press Escape to go back.";
+        const exit = can ? "Press Enter to pay, or Left Arrow or Escape to go back." : "Press Left Arrow or Escape to go back.";
         const lines = this.unlockLines(d).concat(exit);
         KC.hub.openLineReader(`UNLOCK ${this.bossName(d).toUpperCase()}`, lines,
-            `Locked. ${lines[0]} ${lines[1]} ${can ? "Press Enter to pay" : "Down Arrow reads more"}, or Escape to go back.`);
+            `Locked. ${lines[0]} ${lines[1]} ${can ? "Press Enter to pay" : "Down Arrow reads more"}, or Left Arrow or Escape to go back.`);
         const r = KC.state.lineReader;
-        r.footer = can ? "Up/Down: Read | Enter: Pay | Esc: Back" : "Up/Down: Read | Esc: Back";
+        r.footer = can ? "Up/Down: Read | Enter: Pay | Left or Esc: Back" : "Up/Down: Read | Left or Esc: Back";
         r.onEscape = back;
         r.onEnter = () => this._pay(d, paid);
         KC.hub.renderLineReader();
@@ -271,7 +271,7 @@ KC.gates = {
         const text = `Paid. ${name} is open. You have ${p.wallet.data_blocks} Data Blocks left.`;
         KC.hub.openLineReader(`${name.toUpperCase()} IS OPEN`, [text]);
         const done = KC.state.lineReader;
-        done.footer = "Enter: Go to the setup screen | Esc: Back to the deck hub";
+        done.footer = "Enter: Go to the setup screen | Left or Esc: Back to the deck hub";
         done.onEnter = () => { clearTimeout(timer); paid(); };
         const timer = setTimeout(() => {
             if (KC.state.status === "LINES" && KC.state.lineReader === done) paid();

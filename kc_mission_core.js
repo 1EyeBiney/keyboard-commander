@@ -345,8 +345,8 @@ KC.mission = {
         if (this.setupCursor === startRow) announceText += `. ${KC.hub.startRowHint.replace(/\.$/, "")}`;   // v3.68.0
 
         if (!silent && !navOnly) {
-            let instructions = "Use Arrow keys to adjust. Press Enter to start, or Escape to cancel.";
-            announceText = `${lesson.name} Setup. ${instructions} ${announceText}. Press X to hear the mission instructions.${H ? " " + KC.setupHelp.HOWTO_NEW : ""}`;
+            let instructions = "Use Arrow keys to adjust. Press Enter to start.";
+            announceText = `${lesson.name} Setup. ${instructions} ${announceText}. Press X to hear the mission instructions. Escape goes back to the deck hub.${H ? " " + KC.setupHelp.HOWTO_NEW : ""}`;
 
             if (!KC.state.profile.disabled_intros[lesson.id] && lesson.audio_briefing) {
                 if (KC.audio && KC.audio.playIntro) {

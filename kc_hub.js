@@ -624,14 +624,14 @@ KC.hub = {
             content += marker + label + "\n";
             if (i === KC.state.elevatorIndex) speech = `${label}, ${i + 1} of ${decks.length}.`;
         });
-        content += "\n[Up/Down: Choose a deck | Enter: Ride | Escape: Back to the deck hub]";
+        content += "\n[Up/Down: Choose a deck | Enter: Ride | Left or Escape: Back to the deck hub]";
         KC.els.displayText.textContent = content;
         // v3.186.0 (Brian): an open deck shows its own picture; a locked one keeps the lift, so nothing is given away.
         const chosen = decks[KC.state.elevatorIndex];
         if (KC.gates.deckOpen(chosen)) this.showHubImage(chosen, null);
         else this.showHubImage(null, { type: "elevator" });
         KC.els.statusBar.textContent = `Elevator | ${decks.filter(d => KC.gates.deckOpen(d)).length} of ${decks.length} decks open`;
-        if (isEntering) speech = "Elevator. Choose a deck with Up and Down, Enter to ride, Escape to go back. " + speech;
+        if (isEntering) speech = "Elevator. Choose a deck with Up and Down, Enter to ride, Left Arrow or Escape to go back. " + speech;
         setTimeout(() => KC.core.announce(speech), 100);
     },
 
@@ -1032,7 +1032,7 @@ KC.hub = {
         content += "\n[Up/Down to select, Left/Right to change, Enter to begin, Escape to return to the deck hub]";
         KC.els.displayText.textContent = content;
 
-        const lead = isEntering ? `Earth Archive setup. Use Left and Right to change a setting, Enter to begin. Press X to hear the mission instructions. ${KC.setupHelp.HOWTO_NEW} ` : "";
+        const lead = isEntering ? `Earth Archive setup. Use Left and Right to change a setting, Enter to begin. Press X to hear the mission instructions. Escape goes back to the deck hub. ${KC.setupHelp.HOWTO_NEW} ` : "";
         // v3.62.0: row position, e.g. "Finger Guide: Every letter, 2 of 3".
         const curRow = rows[this.archiveSetupIndex];
         const announceText = (curRow === "start")
@@ -1181,7 +1181,7 @@ KC.hub = {
         KC.els.displayText.textContent = content;
 
         // v3.59.1: position in the list, so every arrow press says something new.
-        const lead = isEntering ? `Acoustic Analysis setup. Use the arrow keys to choose a level, Enter to begin. Press X to hear the mission instructions. ${KC.setupHelp.HOWTO_NEW} ` : "";
+        const lead = isEntering ? `Acoustic Analysis setup. Use the arrow keys to choose a level, Enter to begin. Press X to hear the mission instructions. Escape goes back to the deck hub. ${KC.setupHelp.HOWTO_NEW} ` : "";
         const announceText = onStart
             ? `${lead}${this.startRowSpeech(startDetail, total, total)}`
             : `${lead}${onHowto ? KC.setupHelp.HOWTO_ROW : `${label}, ${this.acousticLevelIndex + 1} of ${n}`}, row ${this.acousticCursor + 1} of ${total}.`;
@@ -1328,7 +1328,7 @@ KC.hub = {
         // used when her intro is not playing.
         const introWillPlay = isEntering && !this.commsSkipIntro && !this.isCommsIntroDisabled();
         const remember = (this.commsRecord().badge || introWillPlay) ? "" : "Remember the words you type for Junie and Jerry. Lieutenant Deiter will ask you for every one of them. ";
-        const lead = isEntering ? "Crew Comms setup. " + remember + `Use the arrow keys to choose who to talk to, Enter to begin. Press X to hear the mission instructions. ${KC.setupHelp.HOWTO_NEW} ` : "";
+        const lead = isEntering ? "Crew Comms setup. " + remember + `Use the arrow keys to choose who to talk to, Enter to begin. Press X to hear the mission instructions. Escape goes back to the deck hub. ${KC.setupHelp.HOWTO_NEW} ` : "";
         const announceText = `${lead}${row}`;
 
         // v3.64.0: Amelia's recorded intro, like the other missions' setup
@@ -1467,7 +1467,7 @@ KC.hub = {
         const row = onStart
             ? this.startRowSpeech(startDetail, total, total)
             : `${onHowto ? KC.setupHelp.HOWTO_ROW : this.incinRowText(rows[this.incinCursor - 1], true)}, row ${this.incinCursor + 1} of ${total}.`;
-        const lead = isEntering ? `Incinerator setup. Use the arrow keys to choose, Enter to begin. Press X to hear the mission instructions. ${KC.setupHelp.HOWTO_NEW} ` : "";
+        const lead = isEntering ? `Incinerator setup. Use the arrow keys to choose, Enter to begin. Press X to hear the mission instructions. Escape goes back to the deck hub. ${KC.setupHelp.HOWTO_NEW} ` : "";
         const announceText = `${lead}${row}`;
         // v3.65.2: Amelia's recorded intro, like the other missions' setup
         // screens; the announcement waits for it, arrows cancel the wait.
@@ -1615,7 +1615,7 @@ KC.hub = {
         const row = onStart
             ? this.startRowSpeech(startDetail, total, total)
             : `${onHowto ? KC.setupHelp.HOWTO_ROW : this.coreRowText(rows[this.coreCursor - 1], true)}, row ${this.coreCursor + 1} of ${total}.`;
-        const lead = isEntering ? `The Core setup. Use the arrow keys to choose, Enter to begin. Press X to hear the mission instructions. ${KC.setupHelp.HOWTO_NEW} ` : "";
+        const lead = isEntering ? `The Core setup. Use the arrow keys to choose, Enter to begin. Press X to hear the mission instructions. Escape goes back to the deck hub. ${KC.setupHelp.HOWTO_NEW} ` : "";
         // v3.148.0: Amelia's recorded intro; the announcement waits for it.
         if (isEntering && !this.coreSkipIntro && !this.isCoreIntroDisabled() && KC.audio && KC.audio.playIntro) {
             KC.audio.playIntro(this.coreIntroSrc, (prefix) => {
@@ -1879,8 +1879,8 @@ KC.hub = {
             : `${this.engineRowText(rows[this.engineIndex], true)}, row ${this.engineIndex + 1} of ${n}.${help && !(rows[this.engineIndex] === "calibrate" && (isEntering || notice)) ? " " + help : ""}`;
         let lead = notice ? notice + " " : "";
         if (isEntering) {
-            if (!this.engineCalibrated()) lead = "Engine Tuning setup. " + (this.engineSkipIntro || this.isEngineIntroDisabled() ? "First, calibrate your timing. Every computer plays sound a little late, and the game has to allow for yours. " : "") + "Press Enter on row 1 to calibrate now. How to play is row 2. Up and Down choose a row, Left and Right change it. Press X to hear the mission instructions. ";
-            else lead = "Engine Tuning setup. Up and Down choose a row, Left and Right change it, Enter starts. New here? Choose How to play, row 2. Press X to hear the mission instructions. ";
+            if (!this.engineCalibrated()) lead = "Engine Tuning setup. " + (this.engineSkipIntro || this.isEngineIntroDisabled() ? "First, calibrate your timing. Every computer plays sound a little late, and the game has to allow for yours. " : "") + "Press Enter on row 1 to calibrate now. How to play is row 2. Up and Down choose a row, Left and Right change it. Press X to hear the mission instructions. Escape goes back to the deck hub. ";
+            else lead = "Engine Tuning setup. Up and Down choose a row, Left and Right change it, Enter starts. New here? Choose How to play, row 2. Press X to hear the mission instructions. Escape goes back to the deck hub. ";
         }
         const announceText = `${lead}${row}`;
         if (isEntering && !this.engineSkipIntro && !this.isEngineIntroDisabled()) {
@@ -2132,14 +2132,14 @@ KC.hub = {
     enterDeckStatus: function(speech) {
         const deckID = this.currentDeckID();
         const lines = this.deckStatusLines(deckID);
-        this.openLineReader("DECK STATUS", lines, speech || `${lines[0]} ${lines[1] || ""} Up and Down read more, Escape returns to the deck hub.`);
+        this.openLineReader("DECK STATUS", lines, speech || `${lines[0]} ${lines[1] || ""} Up and Down read more, Left Arrow or Escape returns to the deck hub.`);
         KC.state.lineReader.onEnter = () => {
             // v3.202.0 (Brian): a talk line, or any line once the boss is open, goes to the boss's setup screen.
             const r = KC.state.lineReader, onTalk = r.lines[r.index].indexOf("Talk to ") === 0;
             if (KC.gates.forSale(deckID) && !onTalk) KC.gates.openUnlock(deckID, () => this.enterDeckStatus());
             else if (onTalk && deckID === 5) { KC.bridge.from = false; this.enterSafariSetup(false, "exam"); }   // v3.206.0
             else if (onTalk || (this.bossOpen(deckID) && !this.bossBeaten(deckID))) this[deckID === 5 ? "enterFinalSetup" : KC.gates.SETUPS[deckID]]();
-            else KC.core.announce("Enter does nothing on this line. Escape returns to the deck hub.");
+            else KC.core.announce("Enter does nothing on this line. Left Arrow or Escape returns to the deck hub.");
         };
     },
 
@@ -2187,7 +2187,7 @@ KC.hub = {
     renderLineReader: function() {
         const r = KC.state.lineReader;
         const body = r.lines.map((l, i) => (i === r.index ? "> " : "  ") + l).join("\n");
-        KC.els.displayText.textContent = `${r.title}\n\n${body}\n\n[${r.footer || "Up/Down: Read | Esc: Back to the deck hub"}]`;
+        KC.els.displayText.textContent = `${r.title}\n\n${body}\n\n[${r.footer || "Up/Down: Read | Left or Esc: Back to the deck hub"}]`;
     },
 
     moveLineReader: function(dir) {

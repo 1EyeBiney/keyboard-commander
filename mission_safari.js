@@ -2035,12 +2035,12 @@ Object.assign(KC.hub, {
         let content = this.sfExam() ? "SHORTCUT SAFARI — THE EXAM, BRIDGE DECK\n\nSave the Earth Archive: every shortcut from every station.\n\n"
             : `${st.name.toUpperCase()} — BRIDGE STATION, ${this.sfHost().full.toUpperCase()}\n\n${st.blurb}\n\n`;
         rows.forEach((row, i) => { content += `${i === this.sfIndex ? "> " : "  "}${this.sfRowText(row, false)}\n`; });
-        content += "\n[Up/Down: row | Left/Right: change | Enter: start | Escape: return to the deck hub]";
+        content += "\n[Up/Down: row | Left/Right: change | Enter: start | Escape: back to " + KC.bridge.backTo() + "]";
         KC.els.displayText.textContent = content;
         const row = rows[this.sfIndex] === "start" && !(this.sfExam() && (this.sfExamMissing().length || KC.part2.callNeeded()))
             ? this.startRowSpeech(this.sfTitle(), this.sfIndex + 1, n)
             : `${this.sfRowText(rows[this.sfIndex], true)}, row ${this.sfIndex + 1} of ${n}.`;
-        const lead = isEntering ? `${this.sfTitle()} setup. Up and Down choose a row, Left and Right change it. Start mission is the last row. Press X to hear the mission instructions. ` : "";
+        const lead = isEntering ? `${this.sfTitle()} setup. Up and Down choose a row, Left and Right change it. Start mission is the last row. Press X to hear the mission instructions. Escape goes back to ${KC.bridge.backTo()}. ` : "";
         if (KC.audio && KC.audio.clearIntroCallback) KC.audio.clearIntroCallback();
         if (isEntering && !this.sfSkipIntro && !this.isSafariIntroDisabled()) {
             // v3.218.0: a station with recorded lines has a recorded intro.
@@ -2093,10 +2093,10 @@ Object.assign(KC.hub, {
         const lines = this.sfHistoryLines(), n = lines.length;
         this.sfPageIndex = Math.max(0, Math.min(n - 1, this.sfPageIndex + dir));
         const i = this.sfPageIndex;
-        KC.els.displayText.textContent = `${this.sfTitle().toUpperCase()} — HISTORY, NEWEST FIRST\n\nROUND ${i + 1} OF ${n}\n\n${lines[i]}\n\n[Down: next | Up: previous | Enter or Escape: back to the menu]`;
+        KC.els.displayText.textContent = `${this.sfTitle().toUpperCase()} — HISTORY, NEWEST FIRST\n\nROUND ${i + 1} OF ${n}\n\n${lines[i]}\n\n[Down: next | Up: previous | Enter, Left or Escape: back to the menu]`;
         let tail = "";
-        if (i === 0 && dir === 0) tail = " Down Arrow for the next one. Enter or Escape goes back to the menu.";
-        else if (i === n - 1 && dir !== 0) tail = " That's the last one. Enter or Escape goes back to the menu.";
+        if (i === 0 && dir === 0) tail = " Down Arrow for the next one. Enter, Left Arrow or Escape goes back to the menu.";
+        else if (i === n - 1 && dir !== 0) tail = " That's the last one. Enter, Left Arrow or Escape goes back to the menu.";
         KC.mission.safari._say(`${(i === 0 && dir === 0) ? "History, newest first. " : ""}Round ${i + 1} of ${n}. ${lines[i]}${tail}`);
     },
 

@@ -46,10 +46,10 @@ KC.echoc = {
         content += this.briefing_text + "\n\n";
         content += "[ STATUS: STANDBY ]\n";
         content += "Press [ENTER] to Activate Diagnostics.\n";
-        content += "Press [ESCAPE] to Abort and return to Hub.";
+        content += "Press [LEFT ARROW] or [ESCAPE] to Abort and return to Hub.";
 
         KC.els.displayText.textContent = content;
-        KC.core.announce("Echo Chamber selected. " + this.briefing_text + " Press Enter to activate diagnostics, or Escape to return.");
+        KC.core.announce("Echo Chamber selected. " + this.briefing_text + " Press Enter to activate diagnostics, or Left Arrow or Escape to return.");
     },
 
     /**

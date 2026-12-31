@@ -969,7 +969,7 @@ if (KC.hub) Object.assign(KC.hub, {
         const row = onStart
             ? this.startRowSpeech(startDetail, total, total)
             : `${onHowto ? KC.setupHelp.HOWTO_ROW : this.advanceRowText(rows[this.advanceCursor - 1], true)}, row ${this.advanceCursor + 1} of ${total}.`;
-        const lead = isEntering ? `The Advance Guard setup. Use the arrow keys to choose, Enter to begin. Press X to hear the mission instructions. ${KC.setupHelp.HOWTO_NEW} ` : "";
+        const lead = isEntering ? `The Advance Guard setup. Use the arrow keys to choose, Enter to begin. Press X to hear the mission instructions. Escape goes back to the deck hub. ${KC.setupHelp.HOWTO_NEW} ` : "";
         const off = (KC.state.profile && KC.state.profile.disabled_intros) || {};
         const wantIntro = isEntering && !skipIntro && off[this.advanceIntroId] !== true;
         if (wantIntro && this.advanceIntroSrc && KC.audio && KC.audio.playIntro) {

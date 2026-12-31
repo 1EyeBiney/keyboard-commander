@@ -262,8 +262,8 @@ KC.setupHelp = {
     HOWTO_ROW: "How to play, press Enter for a step-by-step guide",
     HOWTO_NEW: "New here? Choose How to play, the first row.",
     HOWTO_LAST: "That's the last step. Press Escape to return to the mission setup screen.",
-    HOWTO_FIRST: "Down Arrow for the next step. Escape goes back to the mission setup screen.",
-    HOWTO_FOOTER: "[Down: next step | Up: previous | Escape: back to mission setup]",
+    HOWTO_FIRST: "Down Arrow for the next step. Left Arrow or Escape goes back to the mission setup screen.",
+    HOWTO_FOOTER: "[Down: next step | Up: previous | Left or Escape: back to mission setup]",
 
     guide: null,         // null, or { status, title, steps, index, onClose }
 
@@ -321,7 +321,7 @@ KC.setupHelp = {
         const click = () => { if (KC.audio && KC.audio.playSound) KC.audio.playSound('click'); };
         if (e.key === "ArrowDown")    { click(); this.stepGuide(1); }
         else if (e.key === "ArrowUp") { click(); this.stepGuide(-1); }
-        else if (e.key === "Enter" || e.key === "Escape") {
+        else if (e.key === "Enter" || e.key === "Escape" || e.key === "ArrowLeft") {
             click();
             if (KC.input && KC.input.flush) KC.input.flush();
             this.closeGuide();

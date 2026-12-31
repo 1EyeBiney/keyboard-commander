@@ -225,7 +225,7 @@ KC.call = {
     },
 
     _render: function(text) {
-        KC.els.displayText.textContent = `CALL: COMMANDER KEYBOARD\n\n${text}\n\n[Enter: Next line | Esc: Hang up]`;
+        KC.els.displayText.textContent = `CALL: COMMANDER KEYBOARD\n\n${text}\n\n[Enter: Next line | Left or Esc: Hang up]`;
         if (KC.els.statusBar) KC.els.statusBar.textContent = "On a call with Commander Keyboard";
         KC.hub.showHubImage(null, { label: "Call Commander Keyboard" });
     },
@@ -233,7 +233,7 @@ KC.call = {
     key: function(e) {
         if (e.repeat) return;
         if (e.key === "Enter") this.next();
-        else if (e.key === "Escape") this.hangUp(false);
+        else if (e.key === "Escape" || e.key === "ArrowLeft") this.hangUp(false);
     }
 };
 

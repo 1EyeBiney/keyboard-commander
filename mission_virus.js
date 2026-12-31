@@ -1279,7 +1279,7 @@ if (KC.hub) Object.assign(KC.hub, {
         const row = onStart
             ? this.startRowSpeech(startDetail, total, total)
             : `${onHowto ? KC.setupHelp.HOWTO_ROW : this.virusRowText(rows[this.virusCursor - 1], true)}, row ${this.virusCursor + 1} of ${total}.`;
-        const lead = isEntering ? `The Virus setup. Use the arrow keys to choose, Enter to begin. Press X to hear the mission instructions. ${KC.setupHelp.HOWTO_NEW} ` : "";
+        const lead = isEntering ? `The Virus setup. Use the arrow keys to choose, Enter to begin. Press X to hear the mission instructions. Escape goes back to the deck hub. ${KC.setupHelp.HOWTO_NEW} ` : "";
         const off = (KC.state.profile && KC.state.profile.disabled_intros) || {};
         const wantIntro = isEntering && !skipIntro && off[this.virusIntroId] !== true;
         if (wantIntro && this.virusIntroSrc && KC.audio && KC.audio.playIntro) {

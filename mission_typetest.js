@@ -1343,7 +1343,7 @@ Object.assign(KC.hub, {
         const row = (rows[this.ttIndex] === "start")
             ? this.startRowSpeech("Typing Certification", this.ttIndex + 1, n)
             : `${this.ttRowText(rows[this.ttIndex], true)}, row ${this.ttIndex + 1} of ${n}.`;
-        const lead = isEntering ? "Typing Certification setup. Up and Down choose a row, Left and Right change it, Enter starts. Press X to hear the mission instructions. " : "";
+        const lead = isEntering ? "Typing Certification setup. Up and Down choose a row, Left and Right change it, Enter starts. Press X to hear the mission instructions. Escape goes back to the deck hub. " : "";
         const announceText = `${lead}${row}`;
         if (isEntering && !this.ttSkipIntro && !this.isTypetestIntroDisabled()) {
             if (this.ttIntroSrc && KC.audio && KC.audio.playIntro) {
@@ -1417,15 +1417,15 @@ Object.assign(KC.hub, {
         const i = this.ttPageIndex;
         const title = (this.ttPage === "howto") ? "HOW TO PLAY" : "HISTORY, NEWEST FIRST";
         const label = (this.ttPage === "howto") ? "Step" : "Test";
-        KC.els.displayText.textContent = `TYPING CERTIFICATION — ${title}\n\n${label.toUpperCase()} ${i + 1} OF ${n}\n\n${lines[i]}${(this.ttPage === "howto" && i === n - 1) ? "\n\n" + KC.setupHelp.HOWTO_LAST : ""}\n\n${(this.ttPage === "howto") ? KC.setupHelp.HOWTO_FOOTER : "[Down: next | Up: previous | Enter or Escape: back to the menu]"}`;
+        KC.els.displayText.textContent = `TYPING CERTIFICATION — ${title}\n\n${label.toUpperCase()} ${i + 1} OF ${n}\n\n${lines[i]}${(this.ttPage === "howto" && i === n - 1) ? "\n\n" + KC.setupHelp.HOWTO_LAST : ""}\n\n${(this.ttPage === "howto") ? KC.setupHelp.HOWTO_FOOTER : "[Down: next | Up: previous | Enter, Left or Escape: back to the menu]"}`;
         let tail = "";
         // v3.77.0: How to play pages use the standard lines (kc_setup_help.js).
         if (this.ttPage === "howto") {
             if (i === n - 1) tail = ` ${KC.setupHelp.HOWTO_LAST}`;
             else if (i === 0 && dir === 0) tail = ` ${KC.setupHelp.HOWTO_FIRST}`;
         }
-        else if (i === 0 && dir === 0) tail = " Down Arrow for the next one. Enter or Escape goes back to the menu.";
-        else if (i === n - 1 && dir !== 0) tail = " That's the last one. Enter or Escape goes back to the menu.";
+        else if (i === 0 && dir === 0) tail = " Down Arrow for the next one. Enter, Left Arrow or Escape goes back to the menu.";
+        else if (i === n - 1 && dir !== 0) tail = " That's the last one. Enter, Left Arrow or Escape goes back to the menu.";
         const head = (this.ttPage === "history" && i === 0 && dir === 0) ? "History, newest first. " : "";
         KC.mission.typetest._say(`${head}${label} ${i + 1} of ${n}. ${lines[i]}${tail}`);
     },

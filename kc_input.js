@@ -308,7 +308,7 @@ KC.input = {
         // --- ECHO CHAMBER: START SCREEN ---
         if (KC.state.status === "ECHOC_START") {
             e.preventDefault(); 
-            if (e.key === "Escape") {
+            if (e.key === "Escape" || (e.key === "ArrowLeft" && !e.repeat)) {   // v3.227.0 (Brian): Left goes back too
                 this.flush();
                 KC.echoc.exit();
             } else if (e.key === "Enter") {
@@ -428,7 +428,7 @@ KC.input = {
             e.preventDefault();
             if (e.key === "ArrowDown") { KC.audio.playSound('click'); KC.hub.moveLineReader(1); }
             else if (e.key === "ArrowUp") { KC.audio.playSound('click'); KC.hub.moveLineReader(-1); }
-            else if (e.key === "Escape") { this.flush(); const back = KC.state.lineReader && KC.state.lineReader.onEscape; if (back) back(); else KC.hub.enterHub(); }
+            else if (e.key === "Escape" || (e.key === "ArrowLeft" && !e.repeat)) { this.flush(); const back = KC.state.lineReader && KC.state.lineReader.onEscape; if (back) back(); else KC.hub.enterHub(); }
             else if (e.repeat) return;
             else if (e.key === "Enter" && KC.state.lineReader && KC.state.lineReader.onEnter) { this.flush(); KC.state.lineReader.onEnter(); }
             return;
@@ -452,7 +452,7 @@ KC.input = {
             if (e.key === "ArrowDown") KC.hub.moveElevator(1);
             else if (e.key === "ArrowUp") KC.hub.moveElevator(-1);
             else if (e.key === "Enter") { this.flush(); KC.hub.selectElevator(); }
-            else if (e.key === "Escape") { this.flush(); KC.hub.enterHub(); }
+            else if (e.key === "Escape" || (e.key === "ArrowLeft" && !e.repeat)) { this.flush(); KC.hub.enterHub(); }
             return;
         }
 
@@ -828,7 +828,7 @@ KC.input = {
             if (KC.hub.ttPage !== null) {                        // How to play or History pages
                 if (e.key === "ArrowDown")    { KC.audio.playSound('click'); KC.hub.stepTypetestPage(1); }
                 else if (e.key === "ArrowUp") { KC.audio.playSound('click'); KC.hub.stepTypetestPage(-1); }
-                else if (e.key === "Enter" || e.key === "Escape") { KC.audio.playSound('click'); KC.hub.closeTypetestPage(); }
+                else if (["Enter", "Escape", "ArrowLeft"].includes(e.key)) { KC.audio.playSound('click'); KC.hub.closeTypetestPage(); }
                 return;
             }
             if (e.key === "ArrowDown")       { KC.audio.playSound('click'); KC.hub.moveTypetestSetup(1); }
@@ -853,7 +853,7 @@ KC.input = {
             if (KC.hub.sfPage !== null) {                        // History pages
                 if (e.key === "ArrowDown")    { KC.audio.playSound('click'); KC.hub.stepSafariPage(1); }
                 else if (e.key === "ArrowUp") { KC.audio.playSound('click'); KC.hub.stepSafariPage(-1); }
-                else if (e.key === "Enter" || e.key === "Escape") { KC.audio.playSound('click'); KC.hub.closeSafariPage(); }
+                else if (["Enter", "Escape", "ArrowLeft"].includes(e.key)) { KC.audio.playSound('click'); KC.hub.closeSafariPage(); }
                 return;
             }
             if (e.key === "ArrowDown")       { KC.audio.playSound('click'); KC.hub.moveSafariSetup(1); }
@@ -878,7 +878,7 @@ KC.input = {
             if (KC.hub.icPage !== null) {                        // History pages
                 if (e.key === "ArrowDown")    { KC.audio.playSound('click'); KC.hub.stepInterceptPage(1); }
                 else if (e.key === "ArrowUp") { KC.audio.playSound('click'); KC.hub.stepInterceptPage(-1); }
-                else if (e.key === "Enter" || e.key === "Escape") { KC.audio.playSound('click'); KC.hub.closeInterceptPage(); }
+                else if (["Enter", "Escape", "ArrowLeft"].includes(e.key)) { KC.audio.playSound('click'); KC.hub.closeInterceptPage(); }
                 return;
             }
             if (e.key === "ArrowDown")       { KC.audio.playSound('click'); KC.hub.moveInterceptSetup(1); }
@@ -904,7 +904,7 @@ KC.input = {
             if (KC.hub.scPage !== null) {                        // History pages
                 if (e.key === "ArrowDown")    { KC.audio.playSound('click'); KC.hub.stepShiftPage(1); }
                 else if (e.key === "ArrowUp") { KC.audio.playSound('click'); KC.hub.stepShiftPage(-1); }
-                else if (e.key === "Enter" || e.key === "Escape") { KC.audio.playSound('click'); KC.hub.closeShiftPage(); }
+                else if (["Enter", "Escape", "ArrowLeft"].includes(e.key)) { KC.audio.playSound('click'); KC.hub.closeShiftPage(); }
                 return;
             }
             if (e.key === "ArrowDown")       { KC.audio.playSound('click'); KC.hub.moveShiftSetup(1); }

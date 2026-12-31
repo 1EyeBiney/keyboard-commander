@@ -100,11 +100,15 @@ KC.bridge = {
     select: function() {
         const r = this.rows()[this.index];
         if (r.locked) { KC.audio.playSound("error"); KC.mission.comms._say(`${r.label}. ${r.desc}`); return; }
+        this.opening = true;                                  // the setup screen says where Escape goes
         if (r.game) KC.hub.enterAwaySetup(r.game); else KC.hub.openMissionItem(r.item);
+        this.opening = false;
         this.from = true;                                     // after it: opening a mission clears it
     },
     // Escape on a station's or an Away Mission's setup screen.
     leaveSetup: function() { if (this.from) this.enter(); else KC.hub.enterHub(); },
+    // Where that Escape goes, for the setup screen to say.
+    backTo: function() { return this.opening || this.from ? this.TABS[this.tab].name : "the deck hub"; },
 
     key: function(e) {
         if (e.repeat) return;                                 // S4

@@ -370,7 +370,7 @@ KC.store = {
         this.data().seen[d] = true;
         KC.core.saveProgress();
         this.draw();
-        const keys = "Up and Down choose an item. D describes it. Enter buys it, and then you get its sound and its picture. Space plays an item you own. Escape goes back.";
+        const keys = "Up and Down choose an item. D describes it. Enter buys it, and then you get its sound and its picture. Space plays an item you own. Left Arrow or Escape goes back.";
         const text = `${this.spoken(d)}. You have ${this.purse()}. ${this.rowText()} ${keys}`;
         if (this.welcomed[d]) { KC.core.announce(text); return; }
         this.welcomed[d] = true;
@@ -390,7 +390,7 @@ KC.store = {
         const s = GAME_DATA.stores[this.d], it = s.items[this.index];
         const rows = s.items.map((x, i) => `${i === this.index ? "> " : "  "}${x.name}: ${this.state(i)}`).join("\n");
         const about = it.ship ? `${it.desc}\nShip sound: ${it.ship}.` : it.desc;
-        this.show(`${s.name.toUpperCase()}\nYou have ${this.purse()}. Shopkeeper: ${this.who(s.keeper)}.\n\n${rows}\n\n${note || about}\n\n[Up/Down: Choose | D: Describe it | Enter: Buy | Space: Hear it, once it is yours | Esc: Back]`);
+        this.show(`${s.name.toUpperCase()}\nYou have ${this.purse()}. Shopkeeper: ${this.who(s.keeper)}.\n\n${rows}\n\n${note || about}\n\n[Up/Down: Choose | D: Describe it | Enter: Buy | Space: Hear it, once it is yours | Left or Esc: Back]`);
         KC.hub.showHubImage(null, null, (this.owned(it.id) && this.image(it.id)) || this.image(`store_${this.d}`) || KC.hub.DECK_IMAGES[this.d]);
     },
     describe: function(it) {
@@ -579,7 +579,7 @@ KC.store = {
         this.stop();
         if (st === "STORE") {
             const items = GAME_DATA.stores[this.d].items;
-            if (this.pendingEntry && !["Escape", "ArrowUp", "ArrowDown", "d", "D"].includes(k)) {   // a key during the welcome
+            if (this.pendingEntry && !["Escape", "ArrowLeft", "ArrowUp", "ArrowDown", "d", "D"].includes(k)) {   // a key during the welcome
                 const text = this.pendingEntry;
                 this.pendingEntry = null;
                 KC.core.announce(text);
@@ -601,7 +601,7 @@ KC.store = {
                 else this.no("You will hear it once you buy it. D describes it.");
             }
             else if (k === "d" || k === "D") { this.armed = false; this.describe(items[this.index]); }
-            else if (k === "Escape") {
+            else if (k === "Escape" || k === "ArrowLeft") {
                 KC.input.flush();
                 if (this.armed) { this.armed = false; this.draw(); KC.core.announce(`Not bought. ${this.rowText()}`); }
                 else KC.hub.enterHub();

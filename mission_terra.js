@@ -802,7 +802,7 @@ Object.assign(KC.hub, {
             + `\n\n${help}\n\n[Up/Down: row | Left/Right: change | Enter: start | Escape: return to the deck hub]`;
         const line = row === "start" ? this.startRowSpeech(`${D.name}, Level ${this.terraLevel()}`, this.tbIndex + 1, n)
             : `${this.terraRowText(row, true)}, row ${this.tbIndex + 1} of ${n}.${row === "level" ? ` ${help}` : ""}`;
-        const lead = isEntering ? `${D.name} setup. Up and Down choose a row, Left and Right change it, Enter starts. Press X to hear the mission instructions. ` : "";
+        const lead = isEntering ? `${D.name} setup. Up and Down choose a row, Left and Right change it, Enter starts. Press X to hear the mission instructions. Escape goes back to the deck hub. ` : "";
         if (KC.audio && KC.audio.clearIntroCallback) KC.audio.clearIntroCallback();
         if (isEntering && !skipIntro && !KC.setupHelp.isDisabled(D.id) && KC.audio && KC.audio.playIntro) {
             KC.audio.playIntro(D.introSrc, (prefix) => KC.mission.terra._say(`${prefix ? prefix + " " : ""}${lead}${line}`));     // v3.211.0: Amelia

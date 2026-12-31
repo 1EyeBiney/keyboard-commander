@@ -1477,7 +1477,7 @@ Object.assign(KC.hub, {
         const row = (rows[this.scIndex] === "start")
             ? this.startRowSpeech("Shift Change", this.scIndex + 1, n)
             : `${this.scRowText(rows[this.scIndex], true)}, row ${this.scIndex + 1} of ${n}.`;
-        const lead = isEntering ? "Shift Change setup. Up and Down choose a row, Left and Right change it, Enter starts. Press X to hear the mission instructions. " : "";
+        const lead = isEntering ? "Shift Change setup. Up and Down choose a row, Left and Right change it, Enter starts. Press X to hear the mission instructions. Escape goes back to the deck hub. " : "";
         const announceText = `${lead}${row}`;
         if (KC.audio && KC.audio.clearIntroCallback) KC.audio.clearIntroCallback();
         if (isEntering) KC.mission.shift.preloadVoices();
@@ -1545,10 +1545,10 @@ Object.assign(KC.hub, {
         const n = lines.length;
         this.scPageIndex = Math.max(0, Math.min(n - 1, this.scPageIndex + dir));
         const i = this.scPageIndex;
-        KC.els.displayText.textContent = `SHIFT CHANGE — HISTORY, NEWEST FIRST\n\nSHIFT ${i + 1} OF ${n}\n\n${lines[i]}\n\n[Down: next | Up: previous | Enter or Escape: back to the menu]`;
+        KC.els.displayText.textContent = `SHIFT CHANGE — HISTORY, NEWEST FIRST\n\nSHIFT ${i + 1} OF ${n}\n\n${lines[i]}\n\n[Down: next | Up: previous | Enter, Left or Escape: back to the menu]`;
         let tail = "";
-        if (i === 0 && dir === 0) tail = " Down Arrow for the next one. Enter or Escape goes back to the menu.";
-        else if (i === n - 1 && dir !== 0) tail = " That's the last one. Enter or Escape goes back to the menu.";
+        if (i === 0 && dir === 0) tail = " Down Arrow for the next one. Enter, Left Arrow or Escape goes back to the menu.";
+        else if (i === n - 1 && dir !== 0) tail = " That's the last one. Enter, Left Arrow or Escape goes back to the menu.";
         const head = (i === 0 && dir === 0) ? "History, newest first. " : "";
         KC.mission.shift._say(`${head}Shift ${i + 1} of ${n}. ${lines[i]}${tail}`);
     },

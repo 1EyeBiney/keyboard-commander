@@ -10,6 +10,7 @@
 * **`ArrowLeft` / `ArrowRight`:** Adjust the value of the currently selected row (e.g., changing Difficulty).
 * **`Enter`:** Confirm selection or initialize mission.
 * **`Escape`:** Leave the run (see Escape in a Mission), close menu, or return to Hub.
+* **Left Arrow goes back (Brian, 2026-12-31, v3.227.0):** on any screen off a deck hub, How to play guide or History page where Left has no other job, `ArrowLeft` does what `Escape` does (not on `e.repeat`). With tabs, only from the first tab. Never in settings, on mission setup screens or in the feedback box. A mission setup screen says on arrival where Escape goes.
 
 ## Target Key Restrictions
 * **Rule:** System modifier keys can never be used as active targets in typing missions.
@@ -26,8 +27,8 @@
 
 ## How to Play Row (Brian, 2026-12-09, v3.77.0)
 * **Rule:** Row 1 of every mission setup screen (existing and future) is `How to play, press Enter for a step-by-step guide`. Start mission stays the last row; positions count the How to play row (`Quadrant: Home Row, 2 of 9`).
-* **Rule:** Enter on it opens a guide read one step at a time through the screen reader: `Step 2 of 7. ...`. Down = next step, Up = previous, Enter or Escape = back to the mission setup screen (never the deck hub).
-* **Rule:** The last step always ends with `That's the last step. Press Escape to return to the mission setup screen.`, spoken and shown on screen. The on-screen footer reads `[Down: next step | Up: previous | Escape: back to mission setup]`.
+* **Rule:** Enter on it opens a guide read one step at a time through the screen reader: `Step 2 of 7. ...`. Down = next step, Up = previous, Enter, Left or Escape = back to the mission setup screen (never the deck hub).
+* **Rule:** The last step always ends with `That's the last step. Press Escape to return to the mission setup screen.`, spoken and shown on screen. The on-screen footer reads `[Down: next step | Up: previous | Left or Escape: back to mission setup]`.
 * **Rule:** While a guide is open, X does nothing, the `X: hear mission instructions` line is hidden and the idle prompt waits.
 * **Rule:** The spoken setup greeting ends with `New here? Choose How to play, the first row.` (or the mission intro text says it), and the idle prompt adds `How to play, the first row, explains the mission.`
 * **How:** use the shared guide reader, `KC.setupHelp.openGuide(title, steps, onClose)` in kc_setup_help.js. Steps live in `KC.setupHelp.howto`, written from how the mission actually plays. X still plays the mission's recorded intro, unchanged.
