@@ -162,8 +162,8 @@ KC.mission.away = {
         if (meet) { this.cur = Object.assign({ type: "meet" }, meet); this._ready(""); }
         else this._round("");
     },
-    // The Fine Print goes on up to its top speed: 600 words a minute, and 900 on Levels 4 and 5.
-    _top: function(game, level) { return game === "fine" ? [15, 10, 6, 8, 7][level - 1] : this.TOP; },
+    // The Fine Print goes on up to its top speed, 600 words a minute (Brian: 450 is already hard with the noises).
+    _top: function(game, level) { return game === "fine" ? [15, 10, 6, 6, 5][level - 1] : this.TOP; },
 
     // The next round. `before`: what is said about the last one.
     _round: function(before) {
@@ -1245,7 +1245,7 @@ Object.assign(KC.mission.away, {
     /* The commercial around the small print: noises on both sides, and on Level 5 the
      * salesman. db: how loud against the reader, by step. lead: how long before him. */
     BREAK: { ids: ["ad_jingle", "ad_till", "ad_buzzer", "ad_cheer", "ad_phone", "ad_coins"], every: 0.45, lead: 0.6,
-        noise: [-14, -12.5, -11, -9.5, -8, -6.5, -5, -4, -3], sale: [-9, -8, -7, -6, -5, -4, -3, -2, -2] },
+        noise: [-14, -12, -10, -8, -6, -4.5, -3], sale: [-9, -7.5, -6, -5, -4, -3, -2] },
     _words: function(s) { return s.toLowerCase().replace(/[^a-z ]/g, "").split(" "); },
     _break: function(secs, step, line) {
         const E = KC.ear, B = this.BREAK, t0 = E.now() + 0.05, amp = db => Math.pow(10, db / 20);
@@ -1257,7 +1257,7 @@ Object.assign(KC.mission.away, {
         }
         return B.lead;
     },
-    _wpm: function(step, level) { return Math.min(level > 3 ? 900 : 600, Math.round([150, 250, 350, 450, 500][level - 1] * Math.pow(1.1, step) / 5) * 5); },
+    _wpm: function(step, level) { return Math.min(600, Math.round([150, 250, 350, 350, 400][level - 1] * Math.pow(1.1, step) / 5) * 5); },
 
     // A ping at a wall of rock, metal or ice, blurred toward the same plain echo.
     _pingWall: function(mat, blur, t) {

@@ -1,6 +1,8 @@
 # The Fine Print: Levels 4 and 5, and recording
 
-**Status: both levels, the faster climb and the 20 texts are built with free test voices in v3.228.0, 31 December 2026. The voice test (351 credits) and the recording (7,161, plus up to 700) wait for Brian.**
+**Status: both levels, the faster climb and the 20 texts are built with free test voices in v3.228.0, 31 December 2026. The recording (7,161, plus up to 700) waits for Brian.**
+
+**After his first test (v3.228.1): Level 4 starts at 350 and Level 5 at 400, and nothing goes above 600. This replaces the speeds below.** The voice test is on voice_samples.html: 500 credits for five readers and three salesmen.
 
 ## How the speed works
 - The game already plays recorded clips. It measures each one's own speed, then tells the browser to play it faster without raising the pitch. No screen reader or browser voice is used for the reading. The clips are made with a free Windows voice for now.

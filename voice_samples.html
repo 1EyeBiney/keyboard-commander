@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice samples: The Fine Print - Keyboard Commander</title>
+<!-- For Brian (31 December 2026). Not linked from the game. The samples are in audio/mg_away/test. -->
+<style>
+body { font: 1.2rem/1.5 Verdana, sans-serif; background: #111; color: #eee; max-width: 44rem; margin: 2rem auto; padding: 0 1rem; }
+button, select { font: inherit; background: #222; color: #fff; border: 2px solid #6c6; border-radius: .4rem; padding: .4rem .9rem; margin: .3rem 0; }
+:focus { outline: 4px solid #fd4; }
+</style>
+</head>
+<body>
+<h1>Voice samples: The Fine Print</h1>
+<p>There are two parts to cast: the reader, and the salesman on Level 5. Each voice has its own heading. Each button plays one sample. Press it again to stop, or press another to switch. Escape stops everything.</p>
+<p>Every voice in a part reads the same words. One recording is played at every speed, the same way the game does it.</p>
+<p id="status" role="status"></p>
+<main>
+<h2>The reader</h2>
+<p>He says: Terms may change without notice. If you notice, the terms will change again.</p>
+<div id="readers"></div>
+<h2>The salesman</h2>
+<p>The salesman always talks at a normal speed. The words are: Buy now! Buy two bananas and get a boat!</p>
+<div id="sellers"></div>
+<h2>Both together</h2>
+<p>Choose one of each and a speed. The reader is in the middle and the salesman is on your left, a little quieter, as in the game.</p>
+<p><label for="r">Reader</label> <select id="r"></select></p>
+<p><label for="s">Salesman</label> <select id="s"></select></p>
+<p><label for="w">Speed</label> <select id="w"><option value="300">300 words a minute</option><option value="350">350 words a minute</option><option value="400" selected>400 words a minute</option><option value="450">450 words a minute</option><option value="600">600 words a minute</option></select></p>
+<p><button type="button" id="both">Play both together</button></p>
+</main>
+<script>
+const DIR = "audio/mg_away/test/", WORDS = 13;
+const READERS = [["1", "Daniel", "British, a steady news voice.", "fine_reader_1_daniel"], ["2", "Eric", "American, smooth and trustworthy.", "fine_reader_2_eric"], ["3", "Bill", "American, older and crisp.", "fine_reader_3_bill"], ["4", "David", "American, deep and smooth. His full name in your library is David, Audiobook and Documentary.", "fine_reader_4_david"], ["5", "Commercial guy", "The announcer from the podcast's mug commercial, reading the small print.", "fine_reader_5_commercial_guy"]];
+const SELLERS = [["1", "Commercial guy", "The announcer from the podcast's mug commercial.", "fine_salesman_1_commercial_guy"], ["2", "Johnny Dynamite", "An old-fashioned radio DJ.", "fine_salesman_2_johnny_dynamite"], ["3", "Christina", "A woman with an energetic commercial voice, so she is easy to tell apart from the reader.", "fine_salesman_3_christina"]];
+const SPEEDS = [[0, "as recorded"], [300, "300 words a minute"], [450, "450 words a minute"], [600, "600 words a minute"]];
+const $ = id => document.getElementById(id);
+let on = [], now = null, ctx = null;
+const stop = () => { on.forEach(a => a.pause()); on = []; now = null; };
+function sound(id, wpm, wait) {
+    const a = new Audio(`${DIR}${id}.mp3`);
+    a.preservesPitch = true;
+    a.onloadedmetadata = () => {
+        if (wpm) a.playbackRate = wpm / (WORDS / a.duration * 60);
+        setTimeout(() => { if (on.includes(a)) a.play().catch(fail); }, wait || 0);
+    };
+    a.onended = () => { on = on.filter(x => x !== a); if (!on.length) now = null; };
+    a.onerror = fail;
+    on.push(a);
+    return a;
+}
+function fail() { stop(); $("status").textContent = "That sample did not play. Check your internet connection and try again."; }
+// Runs a button: a second press stops it.
+function press(b, go) {
+    const same = now === b;
+    stop();
+    $("status").textContent = "";
+    if (same) return;
+    now = b;
+    go();
+}
+function add(box, tag, text) { const x = document.createElement(tag); x.textContent = text; box.append(x); return x; }
+function button(box, text, go) { const b = add(add(box, "div", ""), "button", text); b.type = "button"; b.onclick = () => press(b, go); }
+READERS.forEach(([n, name, about, id]) => {
+    add($("readers"), "h3", `Reader ${n}: ${name}`); add($("readers"), "p", about);
+    SPEEDS.forEach(([w, label]) => button($("readers"), `${name}, ${label}`, () => sound(id, w)));
+});
+SELLERS.forEach(([n, name, about, id]) => {
+    add($("sellers"), "h3", `Salesman ${n}: ${name}`); add($("sellers"), "p", about);
+    button($("sellers"), `${name}`, () => sound(id, 0));
+});
+[["r", READERS], ["s", SELLERS]].forEach(([id, list]) => list.forEach(([n, name, , file]) => { const o = add($(id), "option", `${n}: ${name}`); o.value = file; }));
+$("both").onclick = () => press($("both"), () => {
+    ctx = ctx || new AudioContext();
+    ctx.resume();
+    const s = sound($("s").value, 0), v = ctx.createGain(), p = ctx.createStereoPanner();
+    v.gain.value = 0.6; p.pan.value = -0.8;
+    ctx.createMediaElementSource(s).connect(v).connect(p).connect(ctx.destination);
+    sound($("r").value, +$("w").value, 600);
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") stop(); });
+</script>
+</body>
+</html>
