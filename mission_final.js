@@ -887,6 +887,7 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
             this.callWindow = this.opt.speed.window * this._lerp(s.windowStart, s.windowEnd, n / Math.max(1, s.count - 1));
             if (s.kind === "fleet") KC.mission.intercept._sfx("ic_flyby" + (1 + n % 3), 0.12);
             this._setTarget(this.plan[n]);
+            KC.track.ask();
             this.cue = this.cues ? this.cues[n] : null;
             this._render();
             this._sayTarget(true);
@@ -919,6 +920,7 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
     _callTimeout: function() {
         const missed = this.target, race = this.stage.kind === "race";
         if (!race) { this.errors += 1; this._countMiss(missed); }
+        if (missed && missed.length === 1) KC.track.late(missed); else KC.track.moved();
         if (KC.audio && KC.audio.playSound) KC.audio.playSound('error');
         this._setTarget(null);
         this.done += 1;
@@ -1003,7 +1005,7 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
         const want = this._wanted();
         this.idleMs = 0;
         if (!want) { if (KC.audio && KC.audio.playSound) KC.audio.playSound('wait'); return false; }
-        if (ch === want) { this.keys += 1; this._right(1); return true; }
+        if (ch === want) { KC.track.hit(want, this.stage.kind !== "queue" && this.target.length === 1); this.keys += 1; this._right(1); return true; }
 
         const line = this._fluent(), now = Date.now();
         if (this.ordering && this.target === GAME_DATA.final_no && this.pos === 0 && ch.toLowerCase() === "y") {
@@ -1017,9 +1019,11 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
             this.recent = (this.recent + ch).slice(-2);
             const on = this._resync(ch);
             if (on > 0) {
-                if (this.missRun === 0) { this._miss(want, ch); if (this.state !== "PLAYING") return false; }
+                if (this.missRun === 0) { this._miss(want, ""); if (this.state !== "PLAYING") return false; }
                 this.keys += 1;
                 const left = on === 2 ? want : "";
+                KC.track.moved();
+                KC.track.hit(ch);
                 this._right(on);
                 this.dropped = left;
                 return true;
@@ -1047,7 +1051,8 @@ KC.mission.finalexam = Object.assign(Object.create(KC.mission.advance), {
         return 0;
     },
 
-    _miss: function(want) {
+    _miss: function(want, ch) {
+        KC.track.miss(want, ch);
         this.keys += 1;
         this.errors += 1;
         this.missRun += 1;

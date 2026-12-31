@@ -1028,6 +1028,7 @@ KC.input = {
             }
             if (KC.audio && KC.audio.stopTestNodes) KC.audio.stopTestNodes();
             KC.state.status = "PAUSED";
+            KC.track.pause();                        // v3.223.0
             this._pauseAnnounced = false;
             const h = KC.mission && KC.mission.activeHandler;
             if (h && typeof h.pause === "function") h.pause();   // v3.199.1: stop its clock too
@@ -1071,6 +1072,7 @@ KC.input = {
 
     resumeFromPause: function() {
         KC.state.status = "ACTIVE_TYPING";
+        KC.track.resume();
         const aud = this._pausedAudio;
         this._pausedAudio = null;
         KC.core.announce("Resumed.", true);

@@ -148,6 +148,8 @@ KC.mission_launch = {
         const right = this.matches(this.entered, this.targetCode);
         this.totalKeys += asked;
         this.errors += asked - right;
+        // v3.223.0: which characters were wrong. A code that is not over: only as far as it was typed.
+        if (this.entered) KC.track.line(KC.mission.typetest.align(this.targetCode.slice(0, asked).toUpperCase(), this.entered), true);
         this.entered = "";
         return right;
     },
@@ -620,6 +622,7 @@ KC.mission_launch = {
             });
             
             if (typedChar === targetChar) {
+                KC.track.hit(targetChar.toLowerCase());
                 this.currentIndex++;
                 if (this.currentIndex === this.targetCode.length) {
                     this.state = "DONE";
@@ -657,6 +660,7 @@ KC.mission_launch = {
                     }
                 }
             } else {
+                KC.track.miss(targetChar.toLowerCase(), typedChar.toLowerCase());
                 this.state = "FAILED";
                 this.errors++;
 

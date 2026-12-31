@@ -557,8 +557,10 @@ KC.mission.archive = {
         const target = word.word.charAt(this.letterIndex);   // canonical UPPERCASE
 
         if (pressedUpper === target) {                       // S1: strict ===
+            KC.track.hit(target.toLowerCase());
             this._onCorrect();
         } else {
+            KC.track.miss(target.toLowerCase(), pressedUpper.toLowerCase());
             this._onWrong(pressedUpper, target);
         }
     },

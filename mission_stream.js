@@ -229,6 +229,7 @@ KC.handlers.stream = {
 
         if (size === 1) {
             this.buffer[0].activeTime = Date.now();
+            KC.track.ask();
             this.speakTarget(char);
         }
 
@@ -270,6 +271,7 @@ KC.handlers.stream = {
             // v3.196.2: named keys such as "Enter" and "Home" have capitals in the key sets.
             if (inputChar === target.char.toLowerCase()) {
                 // Correct
+                KC.track.hit(KC.handlers.reflex._trackName(target.char), true);
                 KC.state.currentStreak++;
                 if (KC.state.currentStreak > KC.state.missionMaxStreak) {
                     KC.state.missionMaxStreak = KC.state.currentStreak;
@@ -283,6 +285,7 @@ KC.handlers.stream = {
                 
                 if (this.buffer.length > 0) {
                     this.buffer[0].activeTime = Date.now();
+                    KC.track.ask();
                     this.speakTarget(this.buffer[0].char);
                 }
                 
@@ -290,6 +293,7 @@ KC.handlers.stream = {
                 
             } else {
                 // Incorrect
+                KC.track.miss(KC.handlers.reflex._trackName(target.char), KC.handlers.reflex._trackName(e.key));
                 KC.state.stats.errors++;
                 if (this.buffer[0]) { const m = KC.state.stats.missed || (KC.state.stats.missed = {}); const t = String(this.buffer[0].char).toLowerCase(); m[t] = (m[t] || 0) + 1; }   // v3.120.0
                 KC.state.currentStreak = 0;

@@ -42,6 +42,7 @@ KC.handlers.reflex = {
 
     timeUp: function() {
         if (!this.isActive || KC.state.status !== "ACTIVE_TYPING") return;
+        KC.track.late(this._trackName(this.currentTarget), true);
         this.miss("Too slow. ");
     },
 
@@ -116,6 +117,7 @@ KC.handlers.reflex = {
 
         // Setup Target
         this.currentTarget = this.sequence[this.currentIndex];
+        KC.track.ask();
         
         // Visual Update
         KC.els.displayText.textContent = `>> SYSTEM OVERRIDE ACTIVE <<\nTarget: ${this.currentTarget.toUpperCase()}\nRemaining: ${this.sequence.length - this.currentIndex}`;
@@ -153,6 +155,7 @@ KC.handlers.reflex = {
 
         if (inputChar.toLowerCase() === this.currentTarget.toLowerCase()) {
             // SUCCESS
+            KC.track.hit(this._trackName(this.currentTarget), true);
             this.clearHint();
             
             // v1.74.0: Streak Tracking
@@ -169,9 +172,13 @@ KC.handlers.reflex = {
         } else {
             // FAILURE
             KC.state.stats.errors++;
+            KC.track.miss(this._trackName(this.currentTarget), this._trackName(inputChar));
             this.miss("");
         }
     },
+
+    // v3.223.0: this mission takes a and A alike; "Home" and "F5" keep their names.
+    _trackName: function(k) { return k.length === 1 ? k.toLowerCase() : k; },
 
     // A wrong key, or no key in time.
     miss: function(lead) {

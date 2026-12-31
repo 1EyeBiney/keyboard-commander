@@ -511,6 +511,7 @@ KC.mission.core = {
         this.callElapsed = 0;
         this.callWindow = this._lerp(s.windowStart, s.windowEnd, (this.issued - 1) / Math.max(1, s.count - 1));
         this._speakCall();
+        KC.track.ask();
         this._render();
     },
 
@@ -542,6 +543,7 @@ KC.mission.core = {
 
     _callTimeout: function() {
         const missed = this.target;
+        KC.track.late(missed);
         this.target = null;
         this.errors += 1;
         this._spark();
@@ -700,6 +702,7 @@ KC.mission.core = {
             if (!this.target) { if (KC.audio && KC.audio.playSound) KC.audio.playSound('wait'); return; }
             this.keys += 1;
             if (ch === this.target) {
+                KC.track.hit(ch, true);
                 if (KC.audio && KC.audio.playSound) KC.audio.playSound('click');
                 this.target = null;
                 this.done += 1;
@@ -707,6 +710,7 @@ KC.mission.core = {
                 this._render();
                 this._later(250, () => this._nextCall());
             } else {
+                KC.track.miss(this.target, ch);
                 this._miss(s.miss);
                 if (this.state === "PLAYING" && this.target) this._say(`Type ${this._keyName(this.target)}.`);
             }
@@ -717,6 +721,7 @@ KC.mission.core = {
             if (!this.queue.length) { if (KC.audio && KC.audio.playSound) KC.audio.playSound('wait'); return; }
             this.keys += 1;
             if (ch === this.queue[0]) {
+                KC.track.hit(ch);
                 if (KC.audio && KC.audio.playSound) KC.audio.playSound('click');
                 this.queue.shift();
                 this.done += 1;
@@ -726,6 +731,7 @@ KC.mission.core = {
                 if (this.queue.length) this._speakDigit(this.queue[0]);
                 this._render();
             } else {
+                KC.track.miss(this.queue[0], ch);
                 this._miss(s.miss);
                 if (this.state === "PLAYING" && this.queue.length) this._speakDigit(this.queue[0]);
             }
@@ -736,12 +742,14 @@ KC.mission.core = {
             if (!this.code) { if (KC.audio && KC.audio.playSound) KC.audio.playSound('wait'); return; }
             this.keys += 1;
             if (ch === this.code[this.pos]) {
+                KC.track.hit(ch);
                 this.pos += 1;
                 this._gain(s.gainDigit);
                 if (this.pos >= this.code.length) { this._codeDone(); return; }
                 if (KC.audio && KC.audio.playSound) KC.audio.playSound('click');
                 this._render();
             } else {
+                KC.track.miss(this.code[this.pos], ch);
                 this._miss(s.miss);
                 if (this.state === "PLAYING" && this.code) {
                     // Still being read: Belle picks up again from the digit

@@ -167,7 +167,14 @@ KC.core = {
 
     saveProgress: function() {
         if (!KC.state.profile || !KC.state.profile.name) return;
-        localStorage.setItem(this.SAVE_PREFIX + KC.state.profile.name, JSON.stringify(KC.state.profile));
+        try {
+            localStorage.setItem(this.SAVE_PREFIX + KC.state.profile.name, JSON.stringify(KC.state.profile));
+        } catch (err) {
+            // v3.223.0: a full browser must not stop the game in the middle of a results screen.
+            if (this._saveFailed) return;
+            this._saveFailed = true;
+            this.announceWithNext("Your progress could not be saved: this browser has no room left, or does not allow saving.");
+        }
     },
 
     loadRoster: function() {
@@ -191,6 +198,8 @@ KC.core = {
             wallet: { data_blocks: 0, vouchers: 0, logic_shards: 0, sync_sparks: 0, consecutive_coins: 0, glitch: 0 },
             career: { startTime: Date.now(), totalKeys: 0, errors: 0, runs: 0, runs_left: 0, missions_completed: 0, history_buffer: [], zone_stats: {} }
         };
+        KC.track.migrate(newProfile);            // v3.223.0: a permanent ID, and the records for reports
+        KC.track.fixZones(newProfile);
         KC.state.profile = newProfile;
         if (!KC.state.roster.includes(name)) {
             KC.state.roster.push(name);
@@ -206,6 +215,9 @@ KC.core = {
             if (!KC.state.profile.career.history_buffer) KC.state.profile.career.history_buffer = [];
             if (!KC.state.profile.career.zone_stats) KC.state.profile.career.zone_stats = {};
             KC.economy.seedCareer(KC.state.profile);   // v3.155.0: lifetime totals
+            const newId = !KC.state.profile.sid;
+            KC.track.migrate(KC.state.profile);        // v3.223.0
+            KC.track.fixZones(KC.state.profile);
             if (!KC.state.profile.settings) KC.state.profile.settings = { theme: "matrix", font_size: "100", bgm_style: "default", bgm_volume: 10, preferred_voice: "Belle", mission_voices: {}, archive_guide: "every", archive_home_row: true };
             if (!KC.state.profile.settings.theme) KC.state.profile.settings.theme = "matrix";
             if (!KC.state.profile.settings.font_size) KC.state.profile.settings.font_size = "100";
@@ -223,6 +235,7 @@ KC.core = {
                 KC.state.profile.currentLessonID = "D00-01"; // Reset to start of Deck 0
                 delete KC.state.profile.currentLessonIndex;
             }
+            if (newId) this.saveProgress();            // the ID must be the same next time
         } else {
             this.createProfile(name);
         }

@@ -303,6 +303,7 @@ KC.economy = {
 
     _log: function(p, info, r) {
         p.session_log = p.session_log || [];
+        const act = KC.track.commit(p, info, r);           // v3.223.0: before this run is in the log
         let missed = [];
         if (info.missed && typeof info.missed === "object") {
             missed = Object.keys(info.missed).map(k => [k, info.missed[k]]).filter(x => x[1] > 0)
@@ -315,7 +316,7 @@ KC.economy = {
             level: (info.level !== undefined) ? info.level : null,
             deck: this._deckName(),
             keySet: info.keySet || null,
-            secs: r.secs, keys: r.keys, errors: r.errors, acc: r.acc, wpm: r.wpm,
+            secs: r.secs, act: act, keys: r.keys, errors: r.errors, acc: r.acc, wpm: r.wpm,
             missed: missed,
             result: r.result,
             len: KC.gates._kind(info.id) ? this._lengthMode(info) : null,

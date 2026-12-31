@@ -2249,9 +2249,12 @@ KC.hub = {
             } else {
                 const entry = history[history.length - 1 - KC.state.archive.index];
                 const dateStr = new Date(entry.date).toLocaleDateString();
+                // v3.223.0: words of five keys a minute. Before it, `wpm` held keys a second as
+                // text, and real words a minute, as a number, for the Keyboard Commander race.
+                const speed = Math.round(typeof entry.rate === "number" ? entry.rate * 12 : typeof entry.wpm === "string" ? Number(entry.wpm) * 12 : entry.wpm || 0);
                 content = `Entry ${KC.state.archive.index + 1} of ${history.length}\n`;
-                content += `DATE: ${dateStr}\nMISSION: ${entry.id}\nREGION: ${entry.region}\nWPM: ${entry.wpm}\nACCURACY: ${entry.acc}%\nGRADE: ${entry.grade}`;
-                audioPrompt = `History Entry ${KC.state.archive.index + 1}. ${entry.id} in ${entry.region}. ${entry.wpm} TRS. Accuracy ${entry.acc} percent.`;
+                content += `DATE: ${dateStr}\nMISSION: ${entry.id}\nREGION: ${entry.region}\nWORDS PER MINUTE: ${speed}\nACCURACY: ${entry.acc}%\nGRADE: ${entry.grade}`;
+                audioPrompt = `History Entry ${KC.state.archive.index + 1}. ${entry.id} in ${entry.region}. ${speed} words per minute. Accuracy ${entry.acc} percent.`;
             }
         } else if (KC.state.archive.tab === 2) {
             // v3.119.0: replay the tutorial and any cut scene already seen.
@@ -2280,11 +2283,11 @@ KC.hub = {
             } else {
                 const zoneName = zones[KC.state.archive.index];
                 const stat = career.zone_stats[zoneName];
-                const avgWPM = Math.round(stat.wpmSum / stat.missions);
+                const avgWPM = stat.speeds ? Math.round(stat.wpmSum / stat.speeds) : null;   // v3.223.0: null for a zone with only old runs
                 const avgAcc = Math.round(stat.accSum / stat.missions);
                 content = `Zone ${KC.state.archive.index + 1} of ${zones.length}\n`;
-                content += `REGION: ${zoneName}\nTOTAL MISSIONS: ${stat.missions}\nAVG WPM: ${avgWPM}\nAVG ACCURACY: ${avgAcc}%`;
-                audioPrompt = `Zone ${KC.state.archive.index + 1}. ${zoneName}. ${stat.missions} missions completed. Average Speed ${avgWPM}. Average Accuracy ${avgAcc} percent.`;
+                content += `REGION: ${zoneName}\nTOTAL MISSIONS: ${stat.missions}\nAVERAGE WORDS PER MINUTE: ${avgWPM === null ? "none yet" : avgWPM}\nAVG ACCURACY: ${avgAcc}%`;
+                audioPrompt = `Zone ${KC.state.archive.index + 1}. ${zoneName}. ${stat.missions} missions completed. Average speed ${avgWPM === null ? "none yet" : `${avgWPM} words per minute`}. Average Accuracy ${avgAcc} percent.`;
             }
         }
 

@@ -689,6 +689,7 @@ KC.mission.shift = {
         // v3.93.0: a correction or reminder still talking is now out of date.
         if (this._vStale) this._vStop();
         this.goodKeys += 1;
+        KC.track.hit(want);
         if (isCap) {
             this.capTotal += 1;
             if (!this.posMissed) this.capFirst += 1;
@@ -733,6 +734,8 @@ KC.mission.shift = {
         this.typos += 1;
         this.patientErr = true;
         this.mistakeLog.push({ want: want, got: k, text: p.text });
+        KC.track.miss(want, k);
+        if (want !== " ") KC.track.moved();
         if (want === " ") { this._armIdle(this.dictationId); return; }
         if (k === " ") {
             const sp = p.text.indexOf(" ", this.pos);
@@ -755,6 +758,7 @@ KC.mission.shift = {
         const isCap = /[A-Z]/.test(want);
         this.patientErr = true;
         this.mistakeLog.push({ want: want, got: k, text: p.text });
+        KC.track.miss(want, k);
         if (!this.posMissed) {
             if (isCap) this.capMiss[want] = (this.capMiss[want] || 0) + 1;
             else this.extraCaps += 1;
@@ -764,6 +768,7 @@ KC.mission.shift = {
             return;
         }
         // Second miss: typed for you.
+        KC.track.moved();
         if (isCap) this.capTotal += 1;
         this.posMissed = false;
         this.typed += want;

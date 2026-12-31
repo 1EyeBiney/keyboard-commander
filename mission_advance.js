@@ -445,6 +445,7 @@ KC.mission.advance = Object.assign(Object.create(KC.mission.virus), {
         const item = this.plan[this.issued];
         this.issued += 1;
         this.target = s.kind === "duet" ? item[1] : item;
+        KC.track.ask();
         if (s.kind !== "orders") this.callWindow = this.opt.speed.window * this._lerp(s.windowStart, s.windowEnd, (this.issued - 1) / Math.max(1, s.count - 1));
         this._render();
         if (s.kind === "duet") this._hold(this._clacks(item[0].length), () => this._sayTarget());
@@ -462,6 +463,7 @@ KC.mission.advance = Object.assign(Object.create(KC.mission.virus), {
         if (KC.audio && KC.audio.playSound) KC.audio.playSound('error');
         this.tries += 1;
         const again = this.stage.kind === "duet" && this.tries < 2;
+        KC.track.late(missed, again);
         if (!again) { this.target = null; this.done += 1; }
         const then = again ? () => this._sayTarget() : () => this._next();
         this._rise(this.stage.timeout);
@@ -544,6 +546,7 @@ KC.mission.advance = Object.assign(Object.create(KC.mission.virus), {
             this.errors += 1;
             this.quick = 0;
             this._countMiss(want);
+            KC.track.miss(want, ch);
             if (KC.audio && KC.audio.playSound) KC.audio.playSound('error');
             if (!this.ordering) this._rise(s.miss);
             this._render();
@@ -552,6 +555,7 @@ KC.mission.advance = Object.assign(Object.create(KC.mission.virus), {
             return false;
         }
 
+        KC.track.hit(want, s.kind === "calls");
         this._endHold();
         this._stopLine();
         if (this.keyHelp || !this.orderTalk) this._vStop();  // with no key help, the rest of the order must still be heard

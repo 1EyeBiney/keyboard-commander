@@ -921,7 +921,7 @@ KC.mission = {
             KC.state.profile.career.history_buffer.push({
                 date: Date.now(),
                 id: missionID,
-                wpm: transmissionRate,
+                rate: Number(transmissionRate) || 0,   // v3.223.0: keys a second
                 acc: acc,
                 grade: grade,
                 region: regionName
@@ -932,10 +932,11 @@ KC.mission = {
             
             // 2. Update Zone Specific Stats
             if (!KC.state.profile.career.zone_stats[regionName]) {
-                KC.state.profile.career.zone_stats[regionName] = { missions: 0, wpmSum: 0, accSum: 0 };
+                KC.state.profile.career.zone_stats[regionName] = { missions: 0, wpmSum: 0, speeds: 0, accSum: 0 };
             }
             KC.state.profile.career.zone_stats[regionName].missions += 1;
-            KC.state.profile.career.zone_stats[regionName].wpmSum += Number(transmissionRate) || 0;
+            KC.state.profile.career.zone_stats[regionName].wpmSum += (Number(transmissionRate) || 0) * 12;   // v3.223.0: words of five keys a minute
+            KC.state.profile.career.zone_stats[regionName].speeds = (KC.state.profile.career.zone_stats[regionName].speeds || 0) + 1;
             KC.state.profile.career.zone_stats[regionName].accSum += acc;
             
             // 3. Force save

@@ -398,7 +398,8 @@ KC.handlers.race = {
 
         if (e.key.length === 1) {
             const want = this.nextLetter();
-            if (want && e.key.toLowerCase() !== want) this.noteMiss(want);
+            if (want && e.key.toLowerCase() !== want) { this.noteMiss(want); KC.track.miss(want, e.key.toLowerCase()); }
+            else if (want) KC.track.hit(want);
             this.inputBuffer += e.key;
             this.typedAt = Date.now();
             this.totalKeys++;
@@ -424,7 +425,7 @@ KC.handlers.race = {
         } else {
             this.ckScore++;
             const want = this.nextLetter();
-            if (want && this.inputBuffer && this.HELP_KEYS.includes(want) && Date.now() - this.typedAt >= this.STALL_MS) this.noteMiss(want);
+            if (want && this.inputBuffer && this.HELP_KEYS.includes(want) && Date.now() - this.typedAt >= this.STALL_MS) { this.noteMiss(want); KC.track.late(want); }
             
             // v1.74.0: Streak Reset
             KC.state.currentStreak = 0;
@@ -452,6 +453,7 @@ KC.handlers.race = {
         const durationMs = Date.now() - this.startTime;
         const durationMin = durationMs / 60000;
         const wpm = durationMin > 0 ? Math.round((this.totalKeys / 5) / durationMin) : 0;
+        const rate = durationMs > 0 ? (this.totalKeys / (durationMs / 1000)).toFixed(2) : 0;   // v3.223.0: keys a second, as in every other report
         const acc = this.totalKeys > 0 ? Math.round(((this.totalKeys - this.errors) / this.totalKeys) * 100) : 0;
         
         // Time String
@@ -498,7 +500,7 @@ KC.handlers.race = {
         // go on the report card instead of relying on the spoken fallback.
         const resultText = `${result}. Final Score: You ${this.playerScore}, Commander ${this.ckScore}.`;
         KC.audio.playAudio(audioCue, resultText, () => {
-             KC.mission.showReportCard(acc, wpm, KC.state.missionMaxStreak, grade, timeStr, `MISSION COMPLETE. ${resultText}`, rewardLog, this.resultsTip());
+             KC.mission.showReportCard(acc, rate, KC.state.missionMaxStreak, grade, timeStr, `MISSION COMPLETE. ${resultText}`, rewardLog, this.resultsTip());
         });
         if (KC.audio.activeAudio) KC.audio.activeAudio.volume = this.CK_VOLUME;   // his closing line
     },

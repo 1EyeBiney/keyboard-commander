@@ -484,6 +484,7 @@ KC.mission.incinerator = {
         this.callElapsed = 0;
         this.callWindow = this.opt.speed.window * this._lerp(s.windowStart, s.windowEnd, (this.issued - 1) / Math.max(1, s.count - 1));
         this._speakCall();
+        KC.track.ask();
         this._render();
     },
 
@@ -507,6 +508,7 @@ KC.mission.incinerator = {
 
     _callTimeout: function() {
         const missed = this.target;
+        KC.track.late(missed);
         this.target = null;
         this.errors += 1;
         if (KC.audio && KC.audio.playSound) KC.audio.playSound('error');
@@ -631,6 +633,7 @@ KC.mission.incinerator = {
             if (!this.target) { if (KC.audio && KC.audio.playSound) KC.audio.playSound('wait'); return; }
             this.keys += 1;
             if (ch === this.target) {
+                KC.track.hit(ch, true);
                 if (KC.audio && KC.audio.playSound) KC.audio.playSound('click');
                 this.target = null;
                 this.done += 1;
@@ -638,6 +641,7 @@ KC.mission.incinerator = {
                 this._render();
                 this._later(250, () => this._nextCall());
             } else {
+                KC.track.miss(this.target, ch);
                 this._miss(s.missHeat);
                 if (this.state === "PLAYING" && this.target) this._say(`Type ${this.target.toUpperCase()}.`);
             }
@@ -648,6 +652,7 @@ KC.mission.incinerator = {
             if (!this.queue.length) { if (KC.audio && KC.audio.playSound) KC.audio.playSound('wait'); return; }
             this.keys += 1;
             if (ch === this.queue[0]) {
+                KC.track.hit(ch);
                 if (KC.audio && KC.audio.playSound) KC.audio.playSound('click');
                 this.queue.shift();
                 this.done += 1;
@@ -657,6 +662,7 @@ KC.mission.incinerator = {
                 if (this.queue.length) this._speakLetter(this.queue[0]);
                 this._render();
             } else {
+                KC.track.miss(this.queue[0], ch);
                 this._miss(s.missHeat);
                 if (this.state === "PLAYING" && this.queue.length) this._speakLetter(this.queue[0]);
             }
@@ -667,6 +673,7 @@ KC.mission.incinerator = {
             if (!this.word) { if (KC.audio && KC.audio.playSound) KC.audio.playSound('wait'); return; }
             this.keys += 1;
             if (ch === this.word[this.pos]) {
+                KC.track.hit(ch);
                 this.pos += 1;
                 this._vent(s.ventLetter);
                 if (this.pos >= this.word.length) {
@@ -681,6 +688,7 @@ KC.mission.incinerator = {
                 if (KC.audio && KC.audio.playSound) KC.audio.playSound('click');
                 this._render();
             } else {
+                KC.track.miss(this.word[this.pos], ch);
                 this._miss(s.missHeat);
                 if (this.state === "PLAYING" && this.word) this._say(`Next letter: ${this.word[this.pos].toUpperCase()}.`);
             }

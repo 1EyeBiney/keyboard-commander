@@ -601,12 +601,14 @@ KC.mission.virus = {
         this.issued += 1;
         this.callElapsed = 0;
         this.callWindow = this.opt.speed.window * this._lerp(s.windowStart, s.windowEnd, (this.issued - 1) / Math.max(1, s.count - 1));
+        KC.track.ask();
         this._sayTarget();
         this._render();
     },
 
     _callTimeout: function() {
         const missed = this.target;
+        KC.track.late(missed);
         this.target = null;
         this.errors += 1;
         this._countCapMiss(missed);
@@ -717,6 +719,7 @@ KC.mission.virus = {
         if (ch !== want) {
             this.errors += 1;
             this._countCapMiss(want);
+            KC.track.miss(want, ch);
             if (KC.audio && KC.audio.playSound) KC.audio.playSound('error');
             this._rise(s.miss);
             this._render();
@@ -724,7 +727,8 @@ KC.mission.virus = {
             return false;
         }
 
-        if (this.strict && this._handWrong(want)) { this._refuse(want); return false; }
+        if (this.strict && this._handWrong(want)) { KC.track.miss(want, "other Shift"); this._refuse(want); return false; }
+        KC.track.hit(want, s.kind === "calls");
 
         this._endHold();
         this._vStop();

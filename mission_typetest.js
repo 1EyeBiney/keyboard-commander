@@ -800,6 +800,7 @@ KC.mission.typetest = {
         this.pauseFrom = 0; this.pauseTo = 0; this.pausedMs = 0;
         this.typingMs += ms;
         this.results.push({ expected: this.line, typed: typed, ms: ms, ops: this.align(this.line, typed), keys: (this.keyLog || []).join(" ") });
+        KC.track.line(this.results[this.results.length - 1].ops);   // v3.223.0
         this.keyLog = [];
         this.lineStart = 0;
         this._stopWords();
@@ -1104,6 +1105,7 @@ KC.mission.typetest = {
         // test only, to look into marking questions without filling storage.
         const old = rec.history.map(h => { const c = Object.assign({}, h); delete c.detail; return c; });
         entry.detail = this.results.map(r => ({ e: r.expected, t: r.typed, k: r.keys || "" }));
+        KC.track.test(p, entry);                             // v3.223.0: before the history below has it
         const history = old.concat([entry]).slice(-this.RECENT_MAX);
         p.mission_records[this.id] = { history: history, met_once: rec.met_once || met, certified: KC.hub.typingPassed() || KC.hub.isRealPass(entry) };
         if (KC.core && KC.core.saveProgress) KC.core.saveProgress();

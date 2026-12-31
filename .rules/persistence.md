@@ -32,3 +32,8 @@
 
 \* \*\*Constraint:\*\* Do not patch missing keys at runtime during load. The initialization functions must construct the complete schema.
 
+## Records for reports (Brian, 2026-12-30, v3.223.0)
+* **Rule:** `profile.sid` is the student's permanent ID. Never change it, on a rename or a move to another computer. Reports go by it, not by the name.
+* **Rule:** `profile.track` (kc_track.js, format at its top) is what reports read. Its days, weeks and tests are never dropped. `session_log` keeps the last 500 runs only.
+* **Rule:** A mission that asks for single keys calls `KC.track.ask/hit/miss/late` for each one. `KC.economy.pay` or `kc_abandon.js` ends the run and saves it.
+* **Rule:** Speed in `career.history_buffer` is `rate`, in keys per second. On screen it is always words per minute: times 12.

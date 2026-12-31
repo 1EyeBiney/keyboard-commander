@@ -443,6 +443,7 @@ KC.mission.intercept = {
     },
 
     _dock: function(dr) {
+        if (this.level.id !== "words") KC.track.add(dr.target, { late: true, again: dr.missed });
         this.upgrades += 1;
         this.streak = 0;
         this._sfx("ic_dock", this.VOL_DOCK, dr.lane.pan);
@@ -518,6 +519,7 @@ KC.mission.intercept = {
         const dr = this.drones.find(x => x.target === k);
         if (dr) {
             if (!dr.missed) this.symFirst += 1;
+            KC.track.add(k, { right: true, again: dr.missed, ms: dr.announcedAt ? performance.now() - dr.announcedAt : 0 });
             this._splat(dr);
             return;
         }
@@ -565,6 +567,7 @@ KC.mission.intercept = {
                 this.typos += i - dr.pos;
                 dr.pos = i;
                 if (!dr.posMissed) this.symFirst += 1;
+                KC.track.add(k, { right: true, again: dr.posMissed });
                 dr.posMissed = false;
                 this._advance(dr);
                 return;
@@ -573,9 +576,11 @@ KC.mission.intercept = {
         if (this._isSym(want)) {
             if (k === want) {
                 if (!dr.posMissed) this.symFirst += 1;
+                KC.track.add(k, { right: true, again: dr.posMissed });
                 dr.posMissed = false;
                 this._advance(dr);
             } else {
+                KC.track.add(want, { got: k, again: dr.posMissed });
                 dr.posMissed = true;
                 this._miss(dr, k);
             }
@@ -583,6 +588,7 @@ KC.mission.intercept = {
         }
         // A letter or number is wanted: any key moves on; a slip is a quiet typo.
         if (k.toLowerCase() !== want.toLowerCase()) this.typos += 1;
+        KC.track.add(want.toLowerCase(), k.toLowerCase() === want.toLowerCase() ? { right: true } : { got: k.toLowerCase() });
         this._advance(dr);
     },
 
@@ -598,6 +604,7 @@ KC.mission.intercept = {
         this.streak = 0;
         this._sfx("ic_splat2", this.VOL_PLOP, 0, 0.6);
         if (!dr) return;
+        if (this.level.id !== "words") KC.track.add(dr.target, { got: k, again: dr.missed });
         dr.missed = true;
         dr.misses += 1;
         const want = this.level.id === "words" ? dr.target.split("").slice(dr.pos).find(ch => this._isSym(ch)) : dr.target;
