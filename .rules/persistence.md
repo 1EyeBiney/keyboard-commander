@@ -43,3 +43,7 @@
 * **Rule:** Anything only an instructor may do goes in kc_instructor.js, behind the passcode. No student screen mentions the menu or its shortcut.
 * **Rule:** `profile.target` is the instructor's target and wins over the student's own choice. Only the instructor menu writes it.
 * **Rule:** `kbc_instructor` holds hashes only. A forgotten passcode must never cost a student record.
+* **Rule:** report.html shows nothing without a grant from the game (`KC.report.GRANT`). Only the instructor menu may ask for the class.
+* **Rule:** A progress file is outside data. It goes through `KC.report.open`, and the page shows it as text, never as HTML.
+* **Rule:** Every number in a chart is also in a table, and everything an instructor screen says is also on the screen.
+* **Rule:** A new version number goes in report.html as well as index.html.

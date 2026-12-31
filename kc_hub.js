@@ -323,7 +323,7 @@ KC.hub = {
         const item = list[KC.state.archive.index];
         if (!item) return;
         KC.scenes.play(item.id, { onDone: () => {
-            KC.state.archive.tab = 2;
+            KC.state.archive.tab = 3;
             this.renderArchive(false, true);
         } });
     },
@@ -440,7 +440,7 @@ KC.hub = {
         { label: "Call Commander Keyboard", type: "call_ck", desc: "A crackly call to Commander Keyboard. He grumbles, and tells you what you still need on this deck." },
         { label: "Elevator", type: "elevator", desc: "Ride to another deck. Beating a deck's boss opens the next deck up." },
         { label: "Arcade", type: "arcade", desc: "Every special mission and boss you have opened so far, in three tabs, one for each part of the game. It fills up as you climb the ship." },
-        { label: "Archive", type: "archive", desc: "Meet the crew in the Crew files, replay story scenes and briefings, and review your recent missions and keyboard zones." },
+        { label: "Archive", type: "archive", desc: "See how your typing is coming along, meet the crew in the Crew files, replay story scenes and briefings, and review your recent missions and keyboard zones." },
         { label: "Store", type: "store", desc: "" },          // v3.182.0: named and counted by KC.store.row
         { label: "Data Cache", type: "cache", desc: "Your Data Blocks and store vouchers, your collection, the prizes you won from bosses, and your titles." },
         { label: "Sound and Sight Settings", type: "settings", desc: "Adjust themes, text size and ambient music, and turn helpful tips on or off." },
@@ -2229,7 +2229,7 @@ KC.hub = {
         this.renderArchive(true);
     },
 
-    renderArchive: function(isEntering = false, tabChanged = false) {
+    renderArchive: function(isEntering = false, tabChanged = false, note = "") {
         KC.state.status = "ARCHIVE";
         if (!KC.state.archive) KC.state.archive = { tab: 0, index: 0 };
         
@@ -2242,6 +2242,14 @@ KC.hub = {
         let audioPrompt = "";
 
         if (KC.state.archive.tab === 0) {
+            // v3.226.0 (Brian): a student's quick numbers, and the way to the full report (kc_progress.js).
+            header += "CATEGORY: MY PROGRESS\n--------------------------------\n";
+            const list = KC.progress.rows();
+            if (KC.state.archive.index >= list.length) KC.state.archive.index = 0;
+            if (note) content += `${note}\n\n`;
+            list.forEach((x, i) => { content += `${i === KC.state.archive.index ? "> " : "  "}${x[1]}\n`; });
+            audioPrompt = `${list[KC.state.archive.index][1]}. ${KC.state.archive.index + 1} of ${list.length}.`;
+        } else if (KC.state.archive.tab === 1) {
             header += "CATEGORY: RECENT MISSION HISTORY\n--------------------------------\n";
             if (history.length === 0) {
                 content = "No mission data recorded in local buffer.";
@@ -2256,7 +2264,7 @@ KC.hub = {
                 content += `DATE: ${dateStr}\nMISSION: ${entry.id}\nREGION: ${entry.region}\nWORDS PER MINUTE: ${speed}\nACCURACY: ${entry.acc}%\nGRADE: ${entry.grade}`;
                 audioPrompt = `History Entry ${KC.state.archive.index + 1}. ${entry.id} in ${entry.region}. ${speed} words per minute. Accuracy ${entry.acc} percent.`;
             }
-        } else if (KC.state.archive.tab === 2) {
+        } else if (KC.state.archive.tab === 3) {
             // v3.119.0: replay the tutorial and any cut scene already seen.
             header += "CATEGORY: STORY SCENES\n--------------------------------\n";
             const list = KC.scenes.replayList();
@@ -2264,7 +2272,7 @@ KC.hub = {
             list.forEach((sc, i) => { content += `${i === KC.state.archive.index ? "> " : "  "}${sc.title}\n`; });
             const cur = list[KC.state.archive.index];
             audioPrompt = `${cur ? cur.title : "None yet"}, ${KC.state.archive.index + 1} of ${list.length}. Enter to play it.`;
-        } else if (KC.state.archive.tab === 3) {
+        } else if (KC.state.archive.tab === 4) {
             // v3.174.0 (Brian): Crew files, the character bios (kc_crew.js).
             header += "CATEGORY: CREW FILES\n--------------------------------\n";
             const crew = KC.crew.list;
@@ -2291,16 +2299,17 @@ KC.hub = {
             }
         }
 
-        KC.els.displayText.textContent = header + "\n" + content + "\n\n[Left/Right: Switch Category | Up/Down: Scroll Entries | Enter: Play a scene or open a crew file | Esc: Exit]";
-        KC.hub.showHubImage(null, null, KC.state.archive.tab === 3 ? KC.crew.list[KC.state.archive.index].image : null);
+        KC.els.displayText.textContent = header + "\n" + content + "\n\n[Left/Right: Switch Category | Up/Down: Scroll Entries | Enter: Open a report, a scene or a crew file | Esc: Exit]";
+        KC.hub.showHubImage(null, null, KC.state.archive.tab === 4 ? KC.crew.list[KC.state.archive.index].image : null);
         // v3.123.0 (Brian): say how the tabs work on the way in, and name the tab when it changes.
-        const tabNames = ["Recent history", "Zone mastery", "Story scenes", "Crew files"];
-        const tabName = `${tabNames[KC.state.archive.tab]} tab, ${KC.state.archive.tab + 1} of 4.`;
-        if (isEntering) audioPrompt = `Archive. Use the Left and Right arrows to move between the four Archive tabs: Recent history, Zone mastery, Story scenes and Crew files. Up and Down read each tab. Left Arrow from the first tab goes back to the deck menu. ${tabName} ${audioPrompt}`;
+        const tabNames = ["My progress", "Recent history", "Zone mastery", "Story scenes", "Crew files"];
+        const tabName = `${tabNames[KC.state.archive.tab]} tab, ${KC.state.archive.tab + 1} of 5.`;
+        if (isEntering) audioPrompt = `Archive. Use the Left and Right arrows to move between the five Archive tabs: My progress, Recent history, Zone mastery, Story scenes and Crew files. Up and Down read each tab. Left Arrow from the first tab goes back to the deck menu. ${tabName} ${audioPrompt}`;
         else if (tabChanged) audioPrompt = `${tabName} ${audioPrompt}`;
         KC.crew.stop();
+        if (note) return;                                    // the caller says it
         // Crew files are voiced: only arriving on the tab is left to the screen reader.
-        if (KC.state.archive.tab === 3 && !isEntering && !tabChanged) {
+        if (KC.state.archive.tab === 4 && !isEntering && !tabChanged) {
             const i = KC.state.archive.index;
             KC.crew.playLine(KC.crew.list[i], KC.crew.place(i));
             return;
@@ -2312,10 +2321,12 @@ KC.hub = {
         const career = KC.state.profile.career;
         let max = 0;
         if (KC.state.archive.tab === 0) {
+            max = KC.progress.rows().length;
+        } else if (KC.state.archive.tab === 1) {
             max = (career.history_buffer) ? career.history_buffer.length : 0;
-        } else if (KC.state.archive.tab === 2) {
-            max = KC.scenes.replayList().length;
         } else if (KC.state.archive.tab === 3) {
+            max = KC.scenes.replayList().length;
+        } else if (KC.state.archive.tab === 4) {
             max = KC.crew.list.length;
         } else {
             max = Object.keys(career.zone_stats || {}).length;

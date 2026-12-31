@@ -374,6 +374,16 @@ KC.dev = {
             if (KC.state.status === "MENU_NAV" && KC.hub) KC.hub.renderGameMenu();   // v3.182.0
         }
     },
+    // v3.226.0: what a row did is on the screen too, until the next key.
+    say: function(text) {
+        const el = document.getElementById('dev-console');
+        if (el) {
+            const old = el.querySelector('p'), p = old || document.createElement('p');
+            p.textContent = text;
+            if (!old) el.appendChild(p);
+        }
+        KC.core.announce(text);
+    },
     moveCursor: function(dir) {
         this.cursor += dir;
         if (this.cursor < 0) this.cursor = this.options.length - 1;
@@ -396,7 +406,7 @@ KC.dev = {
                 // v3.118.0: no longer sets deck 99 (there is no such hub, and it
                 // crashed the deck menu). Every deck is open from the Elevator.
                 if (KC.state.profile) KC.state.profile.devUnlockAll = true;
-                KC.core.announce("All missions unlocked. Every deck is open from the Elevator row.");
+                this.say("All missions unlocked. Every deck is open from the Elevator row.");
                 break;
             case 3: // Currencies
                 // v3.182.0: it added old currencies that nothing uses.
@@ -404,14 +414,14 @@ KC.dev = {
                     const w = KC.state.profile.wallet = KC.state.profile.wallet || {};
                     w.data_blocks = (w.data_blocks || 0) + 1000;
                     KC.core.saveProgress();
-                    KC.core.announce(`Added 1000. You have ${w.data_blocks} Data Blocks.`);
+                    this.say(`Added 1000. You have ${w.data_blocks} Data Blocks.`);
                 }
                 break;
             case 4: // EXP
-                KC.core.announce("EXP Booster applied. Placeholder active.");
+                this.say("EXP Booster applied. Placeholder active.");
                 break;
             case 5: // Nuke Save
-                KC.core.announce("Save data cleared. Refreshing system.");
+                this.say("Save data cleared. Refreshing system.");
                 localStorage.removeItem('kc_profile');
                 setTimeout(() => location.reload(), 1500);
                 break;

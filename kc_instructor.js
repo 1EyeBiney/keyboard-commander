@@ -1,4 +1,4 @@
-/* kc_instructor.js - v3.225.0 (Brian, 2026-12-30)
+/* kc_instructor.js - v3.226.0 (Brian, 2026-12-30)
  *
  * Control+Shift+F2, on the profile screen or a deck hub: the instructor menu, behind
  * a passcode. No student screen mentions it. It replaces the developer console on
@@ -64,7 +64,11 @@ KC.instructor = {
     /* ---------------- open and close ---------------- */
     shortcut: function() {
         if (this.active()) { this.close(); return; }
-        if (!["LOGIN", "MENU_NAV"].includes(KC.state.status)) { KC.core.announce("Not available here."); return; }
+        if (!["LOGIN", "MENU_NAV"].includes(KC.state.status)) {
+            KC.core.announce("Not available here.");
+            if (KC.els.statusBar) KC.els.statusBar.textContent = "Not available here.";      // for sighted instructors
+            return;
+        }
         this.open();
     },
     open: function() {
@@ -155,7 +159,7 @@ KC.instructor = {
         const d = this.data() || {};
         if (this.step === "menu") {
             const n = KC.state.roster.length;
-            return [["students", `Student targets: ${n} ${n === 1 ? "student" : "students"} on this computer`],
+            return [["class", "Class page: how every student is doing, in a new browser tab"], ["students", `Student targets: ${n} ${n === 1 ? "student" : "students"} on this computer`],
                 ["change", `Change the passcode: last changed ${this._when(d.changed)}${d.how ? `, ${d.how}` : ""}`]]
                 .concat(this.testProfile() ? [["dev", "Developer options: this is a test profile"]] : [], [["close", "Close the instructor menu"]]);
         }
@@ -196,7 +200,7 @@ KC.instructor = {
             keys = "[Space: hear it again | Enter: I have written it down]";
         } else {
             title = { menu: "INSTRUCTOR MENU", forgot: "FORGOTTEN PASSCODE", students: "STUDENT TARGETS", edit: `TARGET: ${this.student || "ALL STUDENTS"}` }[this.step];
-            const r = this.rows(), SHOWN = 9, from = Math.max(0, Math.min(r.length - SHOWN, this.index - 4));
+            const r = this.rows(), SHOWN = 5, from = Math.max(0, Math.min(r.length - SHOWN, this.index - 2));
             body = (from ? `(${from} more above)\n` : "") + r.slice(from, from + SHOWN).map((x, i) => `${from + i === this.index ? "> " : "  "}${x[1]}`).join("\n")
                 + (from + SHOWN < r.length ? `\n(${r.length - from - SHOWN} more below)` : "");
             keys = this.step === "edit" ? "[Up/Down: row | Left/Right: change | Enter: choose | Escape: back]" : "[Up/Down: row | Enter: choose | Escape: back]";
@@ -325,7 +329,9 @@ KC.instructor = {
     _choose: function() {
         const row = this.rows()[this.index], what = row[0];
         KC.audio.playSound("click");
-        if (what === "students") this.go("students");
+        // The menu closes behind it, so nobody finds it open while the instructor reads.
+        if (what === "class") { if (KC.progress.open("class")) this.close("The class page is opening in a new browser tab. The instructor menu is closed."); else this.draw("Your browser blocked the new tab. Allow pop-ups for this site, then try again."); }
+        else if (what === "students") this.go("students");
         else if (what === "change") this.go("new1");
         else if (what === "close") this.close();
         else if (what === "dev") {
@@ -341,8 +347,9 @@ KC.instructor = {
             d.askedAt = Date.now();
             d.resetAt = d.askedAt + this.RESET_MS;
             const ok = this.save(d);
-            this.draw();
-            this.say(ok ? `Asked. Come back to this row after ${this._when(d.resetAt, true)} to choose a new passcode. If the old passcode is typed before then, this is cancelled.` : "This browser could not save that.");
+            const line = ok ? `Asked. Come back to this row after ${this._when(d.resetAt, true)} to choose a new passcode. If the old passcode is typed before then, this is cancelled.` : "This browser could not save that.";
+            this.draw(line);
+            this.say(line);
         }
         else if (what === "wait") this.say(this.rowText());
         else if (what === "reset") { this.how = "after the 24 hour wait"; this.go("new1"); }
