@@ -107,3 +107,5 @@ Level 6:
 14. Unit 42 should explain the joke a little more (cross_6_a: "Delivery for the crossing signal. One lunch. It was ordered thirty years ago. It is still warm. Please do not ask."). My reading: make it clear that this is the lunch of the man who set the signal to wait and went to lunch thirty years ago, that Unit 42 takes one order at a time at Mac Taco King, so it has only now been served, and that she is flying it here herself. The intro never mentions the man, so a player meets him for the first time in the signal's line, cross_6_c. Needs a new line, the cost and Brian's yes.
 
 Open question: may a run fail after three rounds lost to guessing (12d)? Not answered yet.
+
+15. The signal's voice must be "Bill the Ancient One" (QPRY8gLO0Aik2vBYPfHe) from Brian's library, not the stock Bill (pqHfZKP75CvOlQylNhV4), whom he uses for reading the Bible and as the narrator of the FAFTB basic podcasts. So every signal clip is recorded again: 10 clips, 421 credits with today's words (more if the "Wait" or other lines change). It replaces reusing the old clips in note 10; the mechanical or APS sound goes on top of the new voice.
