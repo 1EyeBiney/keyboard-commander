@@ -281,7 +281,7 @@ KC.mission.away = {
             return;
         }
         if (this.known && R.type === "time") { this._again({ ok: false, say: "You didn't press Up Arrow that time." }); return; }
-        if (this.known) { this.state = "KNOWN"; this._render(); this._chime(); this._idle(() => this._speak("Press Enter to go on, or Space to hear it again.")); return; }
+        if (this.known) { this.state = "KNOWN"; this._render(); this._chime(); this._idle(() => this._speak(R.type === "key" ? `${R.prompt} Or press Enter to go on.` : "Press Enter to go on, or Space to hear it again.")); return; }
         if (R.type === "meet") { this._meetNext(R.next); return; }
         if (R.type === "time") { this._miss("You didn't press Up Arrow that time."); return; }
         this.state = "ANSWER";
@@ -299,6 +299,7 @@ KC.mission.away = {
         if (this.won) { this._clearTimers(); this._quiet(); this.won(); return; }
         if (!R || st === "LOADING" || st === "IDLE") return;
         if (st === "READY") { if (k === " ") this._play(); else if (k === "Enter" || k === "ArrowUp" || k === "Tab") { this._clearTimers(); this._speak(this.prompt); } return; }
+        if (this._retry(k)) return;
         if (st === "KNOWN") { if (k === "Enter") { this.lettered = false; this._goOn(); } else if (k === " ") this._play(); else if (k === "Tab" || k === "ArrowUp") this._speak(this.prompt); return; }
         if (st === "LIVE") { this._hush(); this._liveIdle(); this._liveKey(k); return; }
 
@@ -346,6 +347,16 @@ KC.mission.away = {
         if (this.state === "PLAYING") return;                 // its timer ends the sound
         this._clearTimers();
         this._idle(() => this._speak(this.buffer ? `You have typed ${this.buffer}. Press Enter to send it, or Backspace to change it.` : this.state === "ENDING" ? this.prompt : `${this.cur.prompt} Space plays it again.`));
+    },
+    // After a miss the answer has been told. The answer keys still work then, for practice: it doesn't change the score.
+    _retry: function(k) {
+        const R = this.cur, st = this.state;
+        if (R.type !== "key" || R.keys[k] === undefined || !(st === "KNOWN" || (st === "PLAYING" && this.known))) return false;
+        const g = R.keys[k];
+        this._clearTimers();
+        this.lettered = k.length === 1;
+        this._again({ ok: g === R.answer, good: R.tell(), say: `${R.said && R.said(g) || "Not that one."} ${R.tell()}` });
+        return true;
     },
     _spelled: function() { this._speak(this.buffer ? `You have typed ${this._spell(this.buffer)}.` : "Nothing typed yet."); },
     _spell: function(w) { return w.toUpperCase().split("").join(" "); },
@@ -413,7 +424,7 @@ KC.mission.away = {
         }
         this._quiet();
         this.state = "KNOWN";
-        this.prompt = `${[text, R.tell()].filter(Boolean).join(" ")} ${R.type === "time" || R.type === "cross" ? "Press Space to try it again" : "Press Space to hear it again, now that you know"}, or Enter to go on.`;
+        this.prompt = `${[text, R.tell()].filter(Boolean).join(" ")} ${R.type === "time" || R.type === "cross" ? "Press Space to try it again" : R.type === "key" ? "Press Space to hear it and answer again" : "Press Space to hear it again, now that you know"}, or Enter to go on.`;
         this._render();
         this._speak(this.prompt);
         this._idle(() => this._speak("Press Enter to go on, or Space to hear it again."));

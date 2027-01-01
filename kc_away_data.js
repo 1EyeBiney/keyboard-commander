@@ -311,9 +311,10 @@ GAME_DATA.away = {
             intro: "On Hold. This one has been on the line since before we left home. It is an AI that plays hold music, and it knows exactly one tune. After so many years it has begun to change it, very slightly, to see if anybody notices. Notice. This one works on speakers too.",
             levels: ["The tune plays twice. Same or different? S or D.", "The tune plays twice, and one note changes. Which one? Press its number, 1 to 5.", "A steady beat of four bars, with one tiny hiccup. Which bar? Press 1 to 4."],
             howto: ["The goal. Catch small changes in a tune. The changes get smaller as you improve.",
-                "Level 1. A tune of five notes plays twice. Press S if it was the same both times, or D if it was different. You don't need Enter.",
+                "Level 1. A tune of five notes plays twice. Press S if it was the same both times, or D if it was different. You don't need Enter. You get one answer that counts, and then you are told which it was.",
                 "Level 2. The tune plays twice, and one of its five notes changes the second time. Press the number of that note, 1 to 5.",
-                "Level 3. Four bars of a steady beat, and each bar begins with a higher note. Somewhere the beat stumbles. Press the number of that bar, 1 to 4."],
+                "Level 3. Four bars of a steady beat, and each bar begins with a higher note. Somewhere the beat stumbles. Press the number of that bar, 1 to 4.",
+                "After a miss, press Space to hear it and answer again, as often as you like. That is practice, and doesn't change your score. Enter goes on."],
             end: { sfx: "tune", text: "The music stops. The Hold Music: You heard that? All of those? I moved one note in the spring of my ninth year, and I waited for a letter. Jerry: That's composing, man! You're a composer! The Hold Music: Am I? I only have one song. Jerry: So write another one. What do you want to do, keep playing this, or play a new one? The Hold Music: New. I think I'd like to play a new one.",
                 ask: "Type which song it should play, the old one or the new one, then press Enter.", word: "new", hint: "The Hold Music would like to play a new one. Type new.",
                 after: "It thinks for a while. Then it plays something nobody has heard before. It is mostly the same tune. It is very happy with it. The Hold Music is free, and Junie has asked it, politely, to play outside." }
