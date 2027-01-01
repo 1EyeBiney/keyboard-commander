@@ -904,12 +904,12 @@ KC.mission.away.meet = {
         const D = GAME_DATA.away, a = KC.away.data(), who = Object.keys(D.crew), at = k => this.SPOTS[who.indexOf(k)] || 0;
         const names = who.map(k => [`order_${k}_meet`, at(k)]), len = id => KC.ear.buffers[id].duration;
         const line = (list, t) => list.reduce((t, [id, az]) => { this._mix([{ id, az, wait: t }], []); return t + len(id) + 0.35; }, t);
-        if (a.met.order) return { ask: "First, everybody says who they are, from left to right.", need: names.map(n => n[0]), play: () => line(names, 0) };
+        if (a.met.order === 2) return { ask: "First, everybody says who they are, from left to right.", need: names.map(n => n[0]), play: () => line(names, 0) };
         const scene = D.orderScene.map((s, i) => [`order_open_${i + 1}`, at(s[0])]), foods = this._shuffle(D.menu);
         const all = who.map((k, i) => ({ id: `order_${k}_${foods[i]}`, az: at(k) }));
         return { ask: "First, the crew arrives at the drive-through. Enter skips the scene once it starts.", skip: true,
             need: ["order_truck"].concat(scene.map(s => s[0]), all.map(v => v.id)),
-            spent: () => { a.met.order = true; KC.core.saveProgress(); },
+            spent: () => { a.met.order = 2;   /* 2: once more, since the pauses were added */ KC.core.saveProgress(); },
             play: () => {
                 this._mix([{ id: "order_truck", az: -20 }], []);
                 const t = line(scene.slice(0, 7), 3.4);
@@ -1043,12 +1043,14 @@ KC.mission.away.make = {
         const ids = people.map((k, i) => `order_${k}_${foods[i]}`), squeeze = L === 3 ? T.squeeze[S.step] : 1;
         const az = k => this.SPOTS[who.indexOf(k)] * squeeze, name = D.crew[target].name;
         const v = people.map((k, i) => ({ id: ids[i], az: az(k), db: i ? 0 : T.snr[L - 1][S.step], wait: Math.random() * 0.2 }));
+        // Level 1: both finish together, so nobody's food is left in the clear (Brian).
+        const together = () => { const len = v.map(x => KC.ear.buffers[x.id].duration), end = Math.max(...len); v.forEach((x, i) => { x.wait = end - len[i]; }); };
         return { type: "word", answer, others: foods.slice(1), need: ids.concat(L > 1 ? "kitchen" : []),
             ask: `${name}'s order.`, prompt: `What did ${D.crew[target].short || name} ask for? Type one word.`,
             wrong: (w) => { const i = foods.findIndex(f => this._match(w, f)); return i > 0 ? `That was ${D.crew[people[i]].short || D.crew[people[i]].name}.` : ""; },
             hint: () => `It starts with ${answer[0].toUpperCase()}, and has ${answer.length} letters.`,
             tell: () => `${name} asked for the ${answer}.`,
-            play: () => this._mix(v.slice(0, 1), v.slice(1).concat(L > 1 ? [{ id: "kitchen", db: -9, loop: true }] : [])) };
+            play: () => { if (L === 1) together(); return this._mix(v.slice(0, 1), v.slice(1).concat(L > 1 ? [{ id: "kitchen", db: -9, loop: true }] : [])); } };
     },
 
     fine: function(S) {
