@@ -110,16 +110,16 @@ GAME_DATA.away = {
         ["Passengers may bring one suitcase and one grudge. Extra grudges travel in the hold.", "What may you bring besides a suitcase?", "grudge", ["grudges"]],
         ["The cactus needs water twice a year. It needs a compliment every morning, and it can tell if you are lying.", "Which plant is this?", "cactus", ["cacti"]]
     ],
-    // The salesman, Level 5. His words are not the answer.
+    // Steve, the Commercial Guy, Level 5. His words are not the answer.
     saleLines: [
-        "Buy now! Buy a banana! Buy two bananas and get a boat!",
-        "Folks, this goat won't last! Call today, call Thursday, call your mother!",
-        "Seven dollars! Eleven dollars! Who wants a trumpet?",
-        "Incredible pillows! Unbelievable soup! It slices, it dices, it plays the violin!",
-        "You need this hat! Your parrot needs this hat! Everybody gets a hat!",
+        "Do you remember bananas? Of course you do! Buy two and get a boat!",
+        "It's from Blah-Mo! Folks, this goat won't last! Call Thursday!",
+        "Don't listen to Terry! Listen to me! Seven dollars! Eleven dollars!",
         "But wait, there's more! There's a spoon! There's a bigger spoon!",
-        "Only forty left! Now only thirty! Now a wizard has them all!",
-        "Don't walk, run! Bring your piano! Bring your umbrella!"
+        "He gets two hundred words! I get a hat! One hat! With a parrot on it!",
+        "Incredible pillows! Now with A.I. inside! They play the violin!",
+        "Why settle for dumb soup? Get smart soup! It knows your umbrella!",
+        "Slow down, Terry! Some of us are selling a piano here!"
     ],
 
     // Order Up. Each person says who they are, then what they want.
@@ -211,24 +211,24 @@ GAME_DATA.away = {
                 afterSay: "The mug is free, and it has moved in with the Captain. The Captain can't type any more, because he's holding it. He says that is the only reason." }
         },
         fine: {
-            id: "AWAY-FINE", name: "The Fine Print", who: "the Fine Print", phones: false,
+            id: "AWAY-FINE", name: "The Fine Print", who: "Terry N. Conditions", phones: false,
             about: "Follow very fast speech, then answer with one word.",
-            intro: "The Fine Print, at an advertising studio. After every commercial, somebody has to read the terms and conditions, as fast as possible, so that nobody can follow them. That is his whole job. He reads, and then you get one question about it. The better you follow, the faster he goes. This one works on speakers too.",
+            intro: "Do you remember when a commercial was just one man, one microphone, and one incredible deal? Of course you do. That man was me. Steve! Then Blah-Mo hired Terry N. Conditions. I say, buy a mug. That's three words. Then Terry reads the fine print so fast that he fits in two hundred. And we're paid by the word! So here's the deal. Terry reads, you get one question, and you type one word. The better you follow him, the faster he goes. And if I happen to be shouting at the same time? That's just good advertising. This one works on speakers too.",
             introSrc: "audio/intros/fine.mp3",
             levels: ["Starts at 150 words a minute, about the speed of ordinary talking.", "Starts at 250 words a minute.", "Starts at 350 words a minute, for people who use a fast screen reader.",
-                "The Commercial Break. Starts at 350 words a minute, while advertising noises go off on both sides.", "The Hard Sell. Starts at 400 words a minute, with the noises, and a salesman who shouts offers at the same time."],
+                "The Commercial Break. Starts at 350 words a minute, while advertising noises go off on both sides.", "The Hard Sell. Starts at 400 words a minute, with the noises, and Steve shouting offers at the same time."],
             fast: true,
-            howto: ["The goal. A voice reads some small print very fast. Then your screen reader asks one question about it, and you type one word.",
+            howto: ["The goal. Terry N. Conditions reads some small print very fast. Then your screen reader asks one question about it, and you type one word.",
                 "The speed adjusts to you. Until your first miss, every right answer makes him 10 percent faster. After that, it takes two in a row. Miss, and he slows down. The top speed is 600 words a minute, and 900 from Level 3.",
                 "You don't have to remember all of it. Every question has a one word answer that he said out loud.",
                 "Level 4, The Commercial Break. A jingle, a cash register, a chainsaw, a cheering crowd, a telephone, a fire truck, an air horn and a drum roll try to distract you. They get louder as you improve.",
-                "Level 5, The Hard Sell. A salesman also shouts offers, at a normal speed. Follow the fast voice. Some of the salesman's words sound like answers, but they never are.",
+                "Level 5, The Hard Sell. Steve, from the Blah-Mo commercials, also shouts offers, at a normal speed. Follow Terry, the fast voice. Some of Steve's words sound like answers, but they never are.",
                 "If you miss, you can hear it once more without the noises, now that you know the answer.",
                 "The next run starts near the speed where you left off."],
-            end: { clips: ["ad_winddown", "fine_end_1"], afterClip: ["fine_end_2", "fine_end_3"], text: "The commercial is over, but he keeps reading, very quietly, and for the first time he is slow. The Fine Print: Section nine hundred. Is anybody listening?",
+            end: { clips: ["ad_winddown", "fine_end_1"], afterClip: ["fine_end_2", "fine_end_3", "fine_end_4"], text: "The commercial is over, but he keeps reading, very quietly, and for the first time he is slow. Terry: Section nine hundred. Is anybody listening?",
                 ask: "Type your answer, then press Enter.", word: "yes", also: ["yeah", "yep", "i am", "me"], hint: "He asked if anybody is listening. Type yes.",
-                after: "The Fine Print: Oh. Oh! Then I'd like to say something slowly. Good. Morning. He takes eleven seconds over it. The Fine Print is free. He reads bedtime stories on the Crew Quarters Deck now, and Jerry has never once heard the end of one.",
-                afterSay: "He takes his time over it. The Fine Print is free. He reads bedtime stories on the Crew Quarters Deck now, and Jerry has never once heard the end of one." }
+                after: "Terry: Oh. Oh! Then I'd like to say something slowly. Good. Morning. Steve: Two words? He took all that time, and it was only two words? Terry, my friend, welcome to show business! Terry N. Conditions is free. He reads bedtime stories on the Crew Quarters Deck now, and Jerry has never once heard the end of one.",
+                afterSay: "Terry N. Conditions is free. He reads bedtime stories on the Crew Quarters Deck now, and Jerry has never once heard the end of one." }
         },
         order: {
             id: "AWAY-ORDER", name: "Order Up", who: "Service Unit 42", phones: true,
@@ -397,6 +397,7 @@ GAME_DATA.away = {
         D.saleLines.forEach((s, i) => add(`sale_${i + 1}`, "sale", s));
         add("fine_end_1", "fine", "[softly] Section nine hundred. [pause] Is anybody listening?");
         add("fine_end_2", "fine", "[surprised] Oh. Oh! [warmly] Then I'd like to say something slowly.");
+        add("fine_end_4", "sale", "Two words? He took all that time, and it was only two words? Terry, my friend, welcome to show business!");
         add("fine_end_3", "fine", "[very slowly] Good... [long pause] Morning.");
         Object.keys(D.crew).forEach(k => {
             add(`order_${k}_meet`, k, D.crew[k].say.split(". ")[0] + ".");

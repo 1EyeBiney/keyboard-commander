@@ -632,7 +632,7 @@ KC.mission.away = {
         const cur = this.telling = { done };
         KC.ear.loadAll(ids).then(() => {
             if (this.telling !== cur || !this.isActive) return;
-            const v = GAME_DATA.away.clips(), at = { van: 0, loud: 60, terra: -40, snippy: 35, junie: -45, mug: 0 };
+            const v = GAME_DATA.away.clips(), at = { van: 0, loud: 60, terra: -40, snippy: 35, junie: -45, mug: 0, sale: 45 };
             let t = KC.ear.now() + 0.05;
             ids.forEach(id => { const s = KC.ear.play(id, { az: at[(v[id] || {}).voice] || 0, at: t, flat: true }); t = s.end + 0.35; });
             this._later((t - KC.ear.now()) * 1000, () => this._told());
@@ -1054,10 +1054,10 @@ KC.mission.away.make = {
         if (L > 3) R.need = this.BREAK.ids.concat(line < 0 ? [] : [`sale_${line + 1}`]);
         if (line >= 0) {
             R.others = this._words(D.saleLines[line]);
-            R.wrong = typed => R.others.includes(typed) ? "That was the salesman." : "";
+            R.wrong = typed => R.others.includes(typed) ? "That was Steve." : "";
         }
         R.ask = !this._new() ? `${wpm} words a minute.` : L < 4 ? `${wpm} words a minute. Listen, and then you get a question.`
-            : `${wpm} words a minute. Follow the fast voice, not the ${L === 5 ? "salesman or the noises" : "noises"}. Then you get a question.`;
+            : `${wpm} words a minute. Follow Terry, the fast voice, not ${L === 5 ? "Steve or the noises" : "the noises"}. Then you get a question.`;
         return R;
     },
     crossing: function(S) {
@@ -1243,7 +1243,7 @@ KC.mission.away.stages = [
 
 Object.assign(KC.mission.away, {
     /* The commercial around the small print: noises on both sides, and on Level 5 the
-     * salesman. db: how loud against the reader, by step. lead: how long before him. */
+     * salesman, Steve. db: how loud against the reader, by step. lead: how long before him. */
     BREAK: { ids: ["ad_jingle", "ad_till", "ad_chainsaw", "ad_cheer", "ad_phone", "ad_firetruck", "ad_airhorn", "ad_drumroll"], every: 0.6, lead: 0.6,
         noise: s => Math.min(-3, -14 + 1.6 * s), sale: s => Math.min(-2, -9 + s) },
     _words: function(s) { return s.toLowerCase().replace(/[^a-z ]/g, "").split(" "); },

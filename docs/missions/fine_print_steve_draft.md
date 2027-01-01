@@ -1,6 +1,6 @@
 # The Fine Print: Steve joins in (draft for Brian's review)
 
-**Status: a draft, 31 December 2026. Nothing here is recorded or built.**
+**Status: approved ("yes to all"), recorded and built in v3.230.0, with the name Terry N. Conditions. 1,204 credits.**
 
 The Commercial Guy is called Steve in the Chatbot Chronicles: the voice of the Blah-Mo commercials, and the host of the Floppywood contest. His phrases used here are "Do you remember", "Of course you do", "It's from Blah-Mo", "Why settle for", "Get smart" and "A.I. inside".
 
