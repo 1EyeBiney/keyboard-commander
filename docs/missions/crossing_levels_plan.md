@@ -101,3 +101,9 @@ Level 5:
    b. A key before it moves, or in the first 150 ms or so, is a false start: that one starts over, with a new wait and a new direction.
    c. Two wrong keys or false starts in a round end that round as a miss, with no points.
    d. Three rounds lost that way end the run: the mission fails, it doesn't count towards the three finished runs, and TerraByte says why. Right answers still pay. This breaks the no-lose habit of the away missions, so it is Brian's choice (asked 1 January 2027).
+
+Level 6:
+13. The ship's delay before it moves should vary, the same as on Level 5. Today it uses the same random 0.7 to 1.8 seconds. Covered by 12a (0.5 to 3 seconds).
+14. Unit 42 should explain the joke a little more (cross_6_a: "Delivery for the crossing signal. One lunch. It was ordered thirty years ago. It is still warm. Please do not ask."). My reading: make it clear that this is the lunch of the man who set the signal to wait and went to lunch thirty years ago, that Unit 42 takes one order at a time at Mac Taco King, so it has only now been served, and that she is flying it here herself. The intro never mentions the man, so a player meets him for the first time in the signal's line, cross_6_c. Needs a new line, the cost and Brian's yes.
+
+Open question: may a run fail after three rounds lost to guessing (12d)? Not answered yet.
