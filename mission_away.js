@@ -129,6 +129,7 @@ KC.mission.away = {
         this.level = cfg.level || 1;
         this.then = cfg.then || null;
         this.bags = {};
+        this.lettered = false;   // the last answer was a letter or a digit
         this.cur = null;
         this.round = 0;
         this.total = { mission: this.ROUNDS, workout: this.WORKOUT_ROUNDS, finale: 6, phones: 4, checkup: 0 }[this.mode];
@@ -217,7 +218,10 @@ KC.mission.away = {
         this._quiet();
         const known = this.state === "KNOWN";
         this.state = "LOADING";
-        KC.ear.loadAll(R.need || []).then(() => {
+        // Space makes NVDA say the letter of the last answer and then "space". A sound that starts at once would be lost under that.
+        const wait = this.lettered ? 1000 : R.game === "hold" ? 400 : 0;
+        this.lettered = false;
+        Promise.all([KC.ear.loadAll(R.need || []), wait ? new Promise(ok => this._later(wait, ok)) : 0]).then(() => {
             if (!this.isActive || this.cur !== R || this.state !== "LOADING") return;
             if (KC.state.status !== "ACTIVE_TYPING") { this.state = "READY"; return; }
             this.known = known;
@@ -271,7 +275,7 @@ KC.mission.away = {
         if (this.won) { this._clearTimers(); this._quiet(); this.won(); return; }
         if (!R || st === "LOADING" || st === "IDLE") return;
         if (st === "READY") { if (k === " ") this._play(); else if (k === "Enter" || k === "ArrowUp" || k === "Tab") { this._clearTimers(); this._speak(this.prompt); } return; }
-        if (st === "KNOWN") { if (k === "Enter") this._goOn(); else if (k === " ") this._play(); else if (k === "Tab" || k === "ArrowUp") this._speak(this.prompt); return; }
+        if (st === "KNOWN") { if (k === "Enter") { this.lettered = false; this._goOn(); } else if (k === " ") this._play(); else if (k === "Tab" || k === "ArrowUp") this._speak(this.prompt); return; }
         if (st === "LIVE") { this._hush(); this._liveIdle(); this._liveKey(k); return; }
 
         if (st === "PLAYING") {
@@ -292,7 +296,7 @@ KC.mission.away = {
         }
         // PLAYING or ANSWER
         if (k === " ") { if (st === "ANSWER") this._play(); return; }
-        if (R.type === "key" && R.keys[k] !== undefined) { this.keys += 1; this._quiet(); this._judge({ ok: R.keys[k] === R.answer, given: R.keys[k] }); return; }
+        if (R.type === "key" && R.keys[k] !== undefined) { this.keys += 1; this.lettered = k.length === 1; this._quiet(); this._judge({ ok: R.keys[k] === R.answer, given: R.keys[k] }); return; }
         if (R.type === "word" && k === "Enter") { if (st === "ANSWER" || this.buffer) this._submit(); return; }
         if (R.type === "word" && k === "/") { this._spelled(); return; }
         if (st === "ANSWER" && k !== "Backspace") { this._clearTimers(); this._speak(`${R.prompt} Space plays it again.`); }
@@ -848,6 +852,17 @@ KC.mission.away = {
         if (!this.bags[name] || !this.bags[name].length) this.bags[name] = this._shuffle(list);
         return this.bags[name].pop();
     },
+    // A coin that can't run away: in every ten, 4 to 6 are heads, and never more than three alike in a row.
+    // With an ordinary coin, Brian once had ten of ten the same in On Hold.
+    _fair: function(name) {
+        if (!this.bags[name] || !this.bags[name].length) {
+            const n = 4 + Math.floor(Math.random() * 3);
+            let l;
+            do l = this._shuffle(Array.from({ length: 10 }, (x, i) => i < n)); while (/(.)\1{3}/.test(l.map(x => x ? 1 : 0).join("")));
+            this.bags[name] = l;
+        }
+        return this.bags[name].pop();
+    },
     _dealIndex: function(name, n) { return this._deal(name, Array.from({ length: n }, (x, i) => i)); },
 
     _later: function(ms, fn, live) {
@@ -1161,7 +1176,7 @@ KC.mission.away.make = {
         if (L > 7) return this._street(S);
         if (L > 4) return this._chase(S);
         if (L === 1 && E.one) {
-            const k = T.near[S.step], far = 4 * k, coming = Math.random() < 0.5, d = 4;
+            const k = T.near[S.step], far = 4 * k, coming = this._fair("coming"), d = 4;
             // A straight line past the listener, cut off before it passes.
             const a = Math.sqrt(Math.max(0, far * far - 9)), b = Math.sqrt(d * d - 9);
             return { type: "key", tries: 1, keys: { ArrowUp: "coming", ArrowDown: "going" }, answer: coming ? "coming" : "going", need: [id],
@@ -1170,7 +1185,7 @@ KC.mission.away.make = {
                 play: () => { E.drive(id, coming ? { from: a, to: b, depth: 3, secs: 2 } : { from: b, to: a, depth: 3, secs: 2 }); return 2.1; } };
         }
         if (L === 1) {
-            const dir = this._any([-1, 1]), x = 4 * Math.tan(T.arc[S.step] * Math.PI / 180);
+            const dir = this._fair("way") ? 1 : -1, x = 4 * Math.tan(T.arc[S.step] * Math.PI / 180);
             return { type: "key", tries: 1, keys: { ArrowLeft: -1, ArrowRight: 1 }, answer: dir, need: [id],
                 ask: `${what}.`, prompt: "Which way did it go? Press Left or Right Arrow.",
                 said: () => "Not that way.", tell: () => `It went to the ${dir < 0 ? "left" : "right"}.`,
@@ -1190,7 +1205,7 @@ KC.mission.away.make = {
         const root = this._any([60, 62, 64, 65]), scale = [0, 2, 4, 5, 7, 9, 12];
         const notes = [];
         while (notes.length < 5) { const n = root + this._any(scale); if (n !== notes[notes.length - 1]) notes.push(n); }
-        const note = Math.floor(Math.random() * 5), diff = L === 2 || Math.random() < 0.5, other = notes.slice();
+        const note = Math.floor(Math.random() * 5), diff = L === 2 || this._fair("same"), other = notes.slice();
         if (diff) other[note] += T.semi[S.step] * this._any([-1, 1]);
         const play = () => { const a = E.tune(notes, 0.42), b = E.tune(other, 0.42), t = E.now() + 0.1; E.play(a, { at: t }); E.play(b, { at: t + a.duration + 0.55 }); return a.duration + b.duration + 0.7; };
         if (L === 1) return { type: "key", tries: 1, keys: { s: "same", d: "different" }, answer: diff ? "different" : "same", play,
@@ -1215,7 +1230,7 @@ KC.mission.away.make = {
         const names = { tick: "the clock", gurgle: "the fountain", musicbox: "the music box", buzz: "the neon sign", fan: "the fan" };
         const ids = this._shuffle(Object.keys(names)).slice(0, L === 2 ? 4 : 3);
         if (E.one) {
-            const who = Math.floor(Math.random() * ids.length), k = T.near[S.step], near = Math.random() < 0.5, keys = {};
+            const who = Math.floor(Math.random() * ids.length), k = T.near[S.step], near = this._fair("near"), keys = {};
             ids.forEach((x, i) => { keys[i + 1] = i + 1; });
             const one = (t, moved) => { ids.forEach((id, i) => { const s = E.play(id, { loop: true, at: t + i * 1.6, d: moved && i === who ? (near ? Math.max(0.4, 3.6 / k - 0.6) : 3.6 * k - 0.6) : 3 }); s.src.stop(t + i * 1.6 + 1.3); }); return ids.length * 1.6; };
             return { type: "key", tries: 2, keys, answer: who + 1, need: ids.concat("switch"),
@@ -1271,7 +1286,7 @@ KC.mission.away.make = {
     mine: function(S) {
         const E = KC.ear, L = S.level, T = this.MINE;
         if (L === 1) {
-            const near = 0.16, far = near + T.diff[S.step], left = Math.random() < 0.5, dl = left ? near : far, dr = left ? far : near;
+            const near = 0.16, far = near + T.diff[S.step], left = this._fair("wall"), dl = left ? near : far, dr = left ? far : near;
             const echo = (t, d, az) => E.play("plain", { at: t + d, az, gain: 1.1 * Math.pow(near / d, 0.6) });
             return { type: "key", tries: 1, need: ["ping", "plain"], keys: { ArrowLeft: "left", ArrowRight: "right" }, answer: left ? "left" : "right",
                 ask: this._new() ? (E.one ? "Two pings. The first is the left wall, and the second is the right wall. Which wall is nearer?" : "One ping, and an echo from each side. Which wall is nearer?") : "Which wall?",
@@ -1758,7 +1773,7 @@ Object.assign(KC.mission.away, {
         fine: function(s, L) { return `${this._wpm(s, L)} words a minute`; },
         order: function(s, L) { return `one voice ${this._db(this.ORDERS.snr[L - 1][s])} each of the others`; },
         crossing: function(s, L) { return L === 1 ? `step ${s + 1} of 8` : L === 2 ? `within ${Math.round(this.CROSS.tol[s] * 1000)} milliseconds` : L === 4 ? `one out of ${this.CROSS.others[s] + 1} vehicles` : L === 9 ? `a two-way street with ${this.CROSS.two.turns[s]} gaps, one of them safe, and ${this.CROSS.two.open[s]} seconds to start across` : L === 8 ? `a pattern of ${this.CROSS.cars[s]} vehicles, with ${this.CROSS.open[s]} seconds to start across` : L > 4 ? `${L === 7 && !KC.ear.one ? this.TURNS : this.FLIGHTS} in a row, within ${this.CROSS.goal[L][s].toLocaleString("en-US")} milliseconds on average` : `${this.CROSS.gap[s]} seconds of silence`; },
-        hold: function(s, L) { return L === 3 ? `a stumble of ${Math.round(this.HOLD.late[s] * 1000)} thousandths of a second` : `a change of ${this.HOLD.semi[s]} ${this.HOLD.semi[s] === 1 ? "semitone" : "semitones"}`; },
+        hold: function(s, L) { return L === 3 ? `a stumble of ${Math.round(this.HOLD.late[s] * 1000)} milliseconds` : `a change of ${this.HOLD.semi[s]} ${this.HOLD.semi[s] === 1 ? "semitone" : "semitones"}`; },
         night: function(s, L) { return KC.ear.one ? `step ${s + 1} of 8` : `a move of ${this.NIGHT[L][s]} degrees`; },
         mine: function(s) { return `step ${s + 1} of 8`; }
     }
