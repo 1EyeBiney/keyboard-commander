@@ -10,3 +10,10 @@
 Optional spoken openings: about 300 credits for both levels. Best written together with the rest of the mission's dialog.
 
 Parked (Brian): timing feedback in milliseconds, such as "340 milliseconds late".
+
+## Brian's choice, 31 December 2026
+
+- Level 4 is Busy Street. Built in v3.234.0.
+- His idea for Level 5: a spaceship comes to the center, then flies off in a direction. Press the arrow key for it as soon as you can tell. When you are right, it changes direction. It measures how fast you recognize the direction as well as whether you are right.
+- His idea for Level 6: traffic going left or right. Feedback sent, nothing built.
+- Suggested: traffic first (two directions, Level 5), then the spaceship (four directions, Level 6). Time each answer from the moment it starts to move. A wrong key adds time, so that guessing never pays. One Ear: coming closer or going away.

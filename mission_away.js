@@ -942,6 +942,12 @@ KC.mission.away.meet = {
         return { ask: "First, hear all three walls: rock, then metal, then ice.", need: ["ping", "rock", "metal", "ice", "plain"],
             play: () => { const t = KC.ear.now() + 0.1; ["rock", "metal", "ice"].forEach((m, i) => this._pingWall(m, 0, t + i * 1.9)); return 5.6; } };
     },
+    crossing: function() {                                   // Busy Street: know the four by ear first
+        if (this.level !== 4) return null;
+        const ids = Object.keys(this.VEHICLES).map(k => `cross_${k}`);
+        return { ask: "First, all four drive past you, one at a time, in this order: car, truck, streetcar, bicycle. Enter skips them once they start.", skip: true, need: ids,
+            play: () => { const t = KC.ear.now() + 0.1; ids.forEach((id, i) => KC.ear.drive(id, { at: t + i * 2.8, from: -7.5, to: 7.5, depth: 2.5, secs: 2.5, gain: 1.5 })); return 11; } };
+    },
     quiet: () => ({ ask: "First, the voice on its own, as loud as we can make it. This is who you are listening for.", need: ["call_meet"], play: function() { return KC.mission.away._mix([{ id: "call_meet", az: 0 }], []); } })
 };
 
@@ -957,7 +963,8 @@ Object.assign(KC.mission.away, {
         // far: One Ear, how much quieter the recording is.
         swaps: [1, 1, 1, 2, 2, 2, 3, 3], near: [45, 38, 32, 27, 22, 18, 14, 11], gap: [1, 1, 0.7, 0.5, 0.35, 0.2, 0, 0], snr5: [4, 3, 2, 1, 0, -1, -2, -3], far: [12, 10, 8, 7, 6, 5, 4, 3] },
     ORDERS: { n: [1, 2, 3], more: [[2, 2, 2, 3, 3, 3, 4, 4], [1, 1, 2, 2, 3, 3, 4, 4]], snr: [[3, 0, -3, -6, -8, -10, -12, -14], [6, 3, 0, -2, -4, -6, -8, -10], [6, 4, 2, 0, -2, -3, -5, -6], [6, 4, 2, 0, -2, -3, -4, -6], [6, 5, 3, 2, 0, -1, -3, -5]], squeeze: [1, 0.85, 0.7, 0.58, 0.48, 0.4, 0.33, 0.27] },
-    CROSS: { arc: [70, 50, 35, 25, 18, 13, 9, 6], near: [4, 3, 2.4, 2, 1.7, 1.5, 1.35, 1.25], tol: [0.5, 0.42, 0.36, 0.31, 0.27, 0.23, 0.2, 0.17], gap: [0.5, 0.7, 0.9, 1.1, 1.3, 1.5, 1.8, 2.1] },
+    CROSS: { arc: [70, 50, 35, 25, 18, 13, 9, 6], near: [4, 3, 2.4, 2, 1.7, 1.5, 1.35, 1.25], tol: [0.5, 0.42, 0.36, 0.31, 0.27, 0.23, 0.2, 0.17], gap: [0.5, 0.7, 0.9, 1.1, 1.3, 1.5, 1.8, 2.1],
+        others: [1, 1, 2, 2, 2, 3, 3, 3], apart: [1.6, 1.4, 1.2, 1, 0.85, 0.72, 0.6, 0.5], db: [4, 3, 2, 1, 0, -1, -2, -3] },
     HOLD: { semi: [4, 3, 2, 1.5, 1, 0.7, 0.5, 0.35], late: [0.2, 0.16, 0.13, 0.1, 0.08, 0.06, 0.05, 0.04] },
     NIGHT: { 1: [120, 100, 85, 70, 60, 52, 46, 40], 2: [90, 75, 62, 52, 45, 40, 35, 30], 3: [110, 95, 82, 70, 60, 52, 46, 40], near: [4, 3, 2.5, 2.1, 1.8, 1.6, 1.45, 1.3] },
     MINE: { diff: [0.45, 0.35, 0.26, 0.19, 0.14, 0.1, 0.075, 0.055], open: [1.0, 0.8, 0.65, 0.52, 0.43, 0.36, 0.31, 0.27], blur: [0, 0.2, 0.35, 0.47, 0.57, 0.66, 0.73, 0.79] },
@@ -1113,6 +1120,7 @@ KC.mission.away.make = {
     crossing: function(S) {
         const T = this.CROSS, E = KC.ear, L = S.level, kind = this._deal("cars", ["car", "truck", "tram", "bike"]), id = `cross_${kind}`;
         const what = { car: "A car", truck: "A truck", tram: "A streetcar", bike: "A bicycle" }[kind];
+        if (L === 4) return this._busy(kind, S.step);
         if (L === 1 && E.one) {
             const k = T.near[S.step], far = 4 * k, coming = Math.random() < 0.5, d = 4;
             // A straight line past the listener, cut off before it passes.
@@ -1333,6 +1341,32 @@ Object.assign(KC.mission.away, {
         return R;
     },
 
+    // Busy Street: several vehicles pass, and only one of them counts.
+    VEHICLES: { car: "car", truck: "truck", tram: "streetcar", bike: "bicycle" },
+    _busy: function(kind, step) {
+        const E = KC.ear, T = this.CROSS, tol = T.tol[step], name = this.VEHICLES[kind], gap = T.apart[step], side = this._any([-1, 1]), ms = x => Math.round(Math.abs(x) * 100) / 10;
+        // Never closer together than twice the tolerance, so a press on the wrong one is always a miss.
+        const off = [0, side * gap, -side * gap, this._any([-2, 2]) * gap].map((x, i) => i ? x * (1 + Math.random() * 0.15) : 0);
+        const who = [kind].concat(this._shuffle(Object.keys(this.VEHICLES).filter(k => k !== kind)).slice(0, T.others[step]));
+        const before = Math.max(2.6, 1 - Math.min(...off.slice(0, who.length))) + Math.random() * 0.8, after = Math.max(1.6, 0.8 + Math.max(...off.slice(0, who.length)));
+        const cars = who.map((k, i) => ({ id: `cross_${k}`, dir: this._any([-1, 1]), speed: 5 + Math.random() * 3, off: off[i], g: Math.pow(10, (i ? 0 : T.db[step]) / 20) }));
+        const loud = 1.5 / Math.sqrt(cars.reduce((n, c) => n + c.g * c.g, 0) / 1.5);
+        const R = { type: "time", tries: 1, need: cars.map(c => c.id), ask: this._new() ? `Listen for the ${name}. Press Enter as it passes right in front of you.` : `The ${name}.`,
+            prompt: `Press Enter as the ${name} passes right in front of you.`,
+            tell: () => `Listen only for the ${name}. It is right in front of you when it sounds the same in both ears, and is loudest.`,
+            judge: (at) => {
+                const x = at - R.t0, other = cars.findIndex((c, i) => i && Math.abs(x - c.off) <= tol), when = `${ms(x)} tenths of a second`;
+                return { ok: Math.abs(x) <= tol, good: `${when} ${x < 0 ? "early" : "late"}.`, say: `${other > 0 ? `That was the ${this.VEHICLES[who[other]]}. ` : ""}You were ${when} too ${x < 0 ? "early" : "late"}.` };
+            },
+            play: () => {
+                const at = E.now() + 0.1, secs = before + after;
+                cars.forEach(c => E.drive(c.id, { at, secs, from: -c.dir * c.speed * (before + c.off), to: c.dir * c.speed * (after - c.off), depth: 2.5, gain: loud * c.g }));
+                R.t0 = at + before; R.end = at + secs;
+                return secs + 0.15;
+            } };
+        return R;
+    },
+
     // Turn and walk to a sound. o: { id, name, step, walk, dist, noise, loud, tol, cut, ask }
     _search: function(o) {
         const E = KC.ear, rad = Math.PI / 180, b = (2 + Math.floor(Math.random() * 21)) * 15;
@@ -1539,7 +1573,7 @@ Object.assign(KC.mission.away, {
         mug: function(s, L) { return L === 1 ? `step ${s + 1} of 8` : L > 3 ? `${L === 5 ? "the mug and the teapot" : "the mug"} ${this.COLD.dist[s]} steps away, step ${s + 1} of 8` : `the mug ${3 + s} steps away`; },
         fine: function(s, L) { return `${this._wpm(s, L)} words a minute`; },
         order: function(s, L) { return `one voice ${this._db(this.ORDERS.snr[L - 1][s])} each of the others`; },
-        crossing: function(s, L) { return L === 1 ? `step ${s + 1} of 8` : L === 2 ? `within ${Math.round(this.CROSS.tol[s] * 100) / 10} tenths of a second` : `${this.CROSS.gap[s]} seconds of silence`; },
+        crossing: function(s, L) { return L === 1 ? `step ${s + 1} of 8` : L === 2 ? `within ${Math.round(this.CROSS.tol[s] * 100) / 10} tenths of a second` : L === 4 ? `one out of ${this.CROSS.others[s] + 1} vehicles` : `${this.CROSS.gap[s]} seconds of silence`; },
         hold: function(s, L) { return L === 3 ? `a stumble of ${Math.round(this.HOLD.late[s] * 1000)} thousandths of a second` : `a change of ${this.HOLD.semi[s]} ${this.HOLD.semi[s] === 1 ? "semitone" : "semitones"}`; },
         night: function(s, L) { return KC.ear.one ? `step ${s + 1} of 8` : `a move of ${this.NIGHT[L][s]} degrees`; },
         mine: function(s) { return `step ${s + 1} of 8`; }
