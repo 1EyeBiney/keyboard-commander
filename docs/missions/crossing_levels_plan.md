@@ -67,3 +67,7 @@ Level 1:
 1. The signal's "Wait" (cross_1_a) seemed far to the right and was not very long. It is placed at 45 degrees and lasts 0.3 seconds.
 2. Perhaps let TerraByte talk a little first, and have the "Wait" come after that.
 3. Tell players to use the arrow keys for the way the vehicles travel, both in TerraByte's spoken intro and through the screen reader. (New or changed spoken lines need the script, the exact cost and his yes first. Today the round only says "A car. Press Space." after the first rounds.)
+
+Level 2:
+4. Brian's Bluetooth headphones: when he presses exactly on time by ear he is always about 100 ms late, and he has to press early for 0 ms. He calls it an observation, not sure it should be fixed. What the code does: KC.ear.lag() takes off the delay the browser reports (outputLatency + baseLatency), so the 100 ms is what the browser doesn't know about, or his reaction. Possible fix: use Engine Tuning's calibration (settings.engine.offset, same player and headphones), or its own short one. It would matter on Levels 2, 3 and 4, in the times of 5, 6 and 7, and a little on 8 and 9. Check that an offset measured in Engine Tuning doesn't already include the reported delay, or it would be taken off twice.
+5. He is leaning towards Up Arrow in place of Enter for "right in front of you", since the later levels use all four arrows (Levels 2, 3 and 4). That touches the screen reader lines, How to play and the level texts; no recorded line says Enter.
