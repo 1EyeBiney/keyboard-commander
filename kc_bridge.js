@@ -61,8 +61,8 @@ KC.bridge = {
             }
             c.games.forEach(g => {
                 const d = D.games[g], open = A.gameOpen(g);
-                rows.push({ game: g, locked: !open, label: `${d.name}${A.rescued(g) ? ", rescued" : open ? "" : ", locked"}`,
-                    desc: `${c.name}. ${open ? `${d.about}${d.phones ? " Headphones." : " Speakers are fine."}` : "Rescue the night guard and the probe first."}` });
+                rows.push({ game: g, locked: !open, label: `${d.name}${A.storyLeft(g) ? ", passed" : A.rescued(g) ? ", rescued" : open ? "" : ", locked"}`,
+                    desc: `${c.name}. ${A.storyLeft(g) ? `The story ends on Level ${d.endLevel}. ` : ""}${open ? `${d.about}${d.phones ? " Headphones." : " Speakers are fine."}` : "Rescue the night guard and the probe first."}` });
             });
         });
         const w = A.gameOpen("workout");

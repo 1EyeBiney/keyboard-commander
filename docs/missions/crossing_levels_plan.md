@@ -58,3 +58,5 @@ Brian: TerraByte has to be part of the story, because Levels 8 and 9 steer his l
 ## The Button is chosen, 1 January 2027
 
 Brian chose The Button, told by TerraByte, with dialog before each level that builds up to the ending. Draft script: voice/scripts/cross_story.txt (not in git), 33 lines, 3,325 characters: TerraByte 2,582, the signal 421, Unit 42 322. Sent to him for approval with these proposals: Bill (pqHfZKP75CvOlQylNhV4) as the signal; each scene plays the first time its level is started, and Enter skips it; passing any level opens the next mission as now, but the ending waits for Level 9. Nothing recorded or built.
+
+**Recorded and live in v3.238.0, 1 January 2027.** Brian approved the script, Bill as the signal, and the ending on Level 9. 3,325 credits, no clip redone. Tools: voice/tools/cross_story_render.py and cross_story_export.py.

@@ -58,6 +58,8 @@ KC.away = {
         return true;
     },
     rescued: function(g) { return !!this.data().rescued[g]; },
+    // Counted as rescued, but the end of its story is still to come (The Crossing, until Level 9).
+    storyLeft: function(g) { const d = GAME_DATA.away.games[g]; return !!(d && d.endLevel && this.rescued(g) && !this.data().met[`${g}_end`]); },
     count: function() { return this.ORDER.filter(g => this.rescued(g)).length; },
     chapterOpen: function(n) {
         return this.open() && (KC.hub.bossDev() || GAME_DATA.away.chapters.every(c => c.n >= n || c.games.every(g => this.rescued(g))));
@@ -145,6 +147,7 @@ KC.mission.away = {
         this.buffer = "";
         this.resultLines = null;
         this.rescuedNow = false;
+        this.endedNow = false;
         this.stage = 0; this.inStage = 0; this.stageMisses = [0, 0, 0, 0];
         this.tally = {};         // Workout: { game: [right, asked] }
         this.startTime = Date.now();
@@ -165,8 +168,25 @@ KC.mission.away = {
         if (KC.bgm && KC.bgm.duck) KC.bgm.duck(true);         // no music during a run
         if (KC.els.statusBar) KC.els.statusBar.textContent = `${this.data.name}${this.data.levels ? `, Level ${this.level}` : ""}`;
         const meet = (this.mode === "mission" || this.mode === "finale") && this.meet[this.game] && this.meet[this.game].call(this);
+        const scene = this.mode === "mission" && this.game === "crossing" && this._scene();
+        if (scene) scene.next = meet;
+        this._meetNext(scene || meet);
+    },
+    // A scene, then the voices or vehicles, then round 1.
+    _meetNext: function(meet) {
+        this._quiet();
+        if (this.cur && this.cur.spent) { this.cur.spent(); this.cur.spent = null; }
         if (meet) { this.cur = Object.assign({ type: "meet" }, meet); this._ready(""); }
         else this._round("");
+    },
+    // The Crossing: the story goes on the first time each level is played.
+    _scene: function() {
+        const a = KC.away.data(), id = `crossing_${this.level}`, list = GAME_DATA.away.crossingStory[this.level];
+        if (a.met[id] || !list) return null;
+        const clips = list.map((s, i) => ({ id: `cross_${this.level}_${"abcde"[i]}`, az: { terra: -30, signal: 45, unit: 0 }[s[0]] }));
+        return { ask: "First, the story goes on. Enter skips it once it starts.", skip: true, need: clips.map(c => c.id),
+            spent: () => { a.met[id] = true; KC.core.saveProgress(); },
+            play: () => clips.reduce((t, c) => { this._mix([Object.assign({ wait: t }, c)], []); return t + KC.ear.buffers[c.id].duration + 0.4; }, 0) };
     },
     // The Fine Print goes on up to its top speed: 600 words a minute, and 900 from Level 3 (Brian: some players will go over 600).
     _top: function(game, level) { return game === "fine" ? [15, 10, 10, 10, 9][level - 1] : this.TOP; },
@@ -258,7 +278,7 @@ KC.mission.away = {
         }
         if (this.known && R.type === "time") { this._again({ ok: false, say: "You didn't press Enter that time." }); return; }
         if (this.known) { this.state = "KNOWN"; this._render(); this._chime(); this._idle(() => this._speak("Press Enter to go on, or Space to hear it again.")); return; }
-        if (R.type === "meet") { this._round(""); return; }
+        if (R.type === "meet") { this._meetNext(R.next); return; }
         if (R.type === "time") { this._miss("You didn't press Enter that time."); return; }
         this.state = "ANSWER";
         this._render();
@@ -279,7 +299,7 @@ KC.mission.away = {
         if (st === "LIVE") { this._hush(); this._liveIdle(); this._liveKey(k); return; }
 
         if (st === "PLAYING") {
-            if (R.type === "meet" && R.skip && k === "Enter") { this._clearTimers(); this._quiet(); this._round(""); return; }
+            if (R.type === "meet" && R.skip && k === "Enter") { this._clearTimers(); this._meetNext(R.next); return; }
             if (R.type === "meet") return;
             if (R.key) { R.key(k, e); return; }
             if (R.type === "time") {
@@ -631,10 +651,18 @@ KC.mission.away = {
         const a = KC.away.data();
         if (this.mode !== "workout") {
             a.runs[this.game] = (a.runs[this.game] || 0) + 1;
-            const due = this.mode === "finale" || this.first >= this.need || a.runs[this.game] >= 3;
-            if (due && !a.rescued[this.game]) {
-                a.rescued[this.game] = true;                  // theirs, even if they leave during the story
-                this.rescuedNow = true;
+            let due = this.mode === "finale" || this.first >= this.need || a.runs[this.game] >= 3, told = a.rescued[this.game];
+            const last = this.data.endLevel, end = `${this.game}_end`;
+            if (last) {                                       // The Crossing: any level counts, and the story ends on the last one
+                if (due && !told) { a.rescued[this.game] = true; this.rescuedNow = true; KC.core.saveProgress(); }
+                told = a.met[end];
+                const k = `${this.game}|${last}`;
+                if (this.level === last) a.runs[k] = (a.runs[k] || 0) + 1;
+                due = this.level === last && (this.first >= this.need || a.runs[k] >= 3);
+            }
+            if (due && !told) {
+                if (last) { a.met[end] = true; this.endedNow = true; }
+                else { a.rescued[this.game] = true; this.rescuedNow = true; }    // theirs, even if they leave during the story
                 KC.core.saveProgress();
                 const E = this.data.end;
                 this.state = "ENDING";
@@ -665,7 +693,7 @@ KC.mission.away = {
         const cur = this.telling = { done };
         KC.ear.loadAll(ids).then(() => {
             if (this.telling !== cur || !this.isActive) return;
-            const v = GAME_DATA.away.clips(), at = { van: 0, loud: 60, terra: -40, snippy: 35, junie: -45, jerry: -45, vger: 40, unit: 0, mug: 0, sale: 45 };
+            const v = GAME_DATA.away.clips(), at = { van: 0, loud: 60, terra: -40, signal: 45, snippy: 35, junie: -45, jerry: -45, vger: 40, unit: 0, mug: 0, sale: 45 };
             let t = KC.ear.now() + 0.05;
             ids.forEach(id => { const s = KC.ear.play(id, { az: at[(v[id] || {}).voice] || 0, at: t, flat: true }); t = s.end + 0.35; });
             this._later((t - KC.ear.now()) * 1000, () => this._told());
@@ -750,11 +778,18 @@ KC.mission.away = {
         let news = "";
         if (this.rescuedNow) {
             const n = A.count(), who = d.who.charAt(0).toUpperCase() + d.who.slice(1);
-            news = `${who} is free. ${n} of ${A.ORDER.length} rescued.`;
+            news = A.storyLeft(this.game) ? `That counts as a rescue, ${n} of ${A.ORDER.length}. The story goes on, and ${d.who} is set free on Level ${d.endLevel}.` : `${who} is free. ${n} of ${A.ORDER.length} rescued.`;
             const c = GAME_DATA.away.chapters.find(x => x.games.includes(this.game));
             if (c.n < 3 && c.games.every(g => A.rescued(g))) news += ` Chapter ${c.n + 1} is open.`;
             else if (this.game !== "quiet" && c.n === 3 && A.rescued("night") && A.rescued("mine")) news += " The Quiet One is open.";
             else if (n === 9) news += " That's everybody. The Workout and the Checkup are there whenever you like.";
+            lines.push(news.replace(/\.$/, ""));
+        } else if (this.endedNow) {
+            news = `${d.who.charAt(0).toUpperCase() + d.who.slice(1)} is free.`;
+            lines.push(news.replace(/\.$/, ""));
+        } else if (this.mode === "mission" && this.level === d.endLevel && A.storyLeft(this.game)) {
+            const left = 3 - (A.data().runs[`${this.game}|${d.endLevel}`] || 0);
+            news = `Get ${this.need} right on the first answer to set ${d.who} free, or finish ${left === 1 ? "one more run" : `${left} more runs`} of this level.`;
             lines.push(news.replace(/\.$/, ""));
         } else if (this.mode === "mission" && !A.rescued(this.game)) {
             const left = 3 - (A.data().runs[this.game] || 0);

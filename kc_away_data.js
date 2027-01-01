@@ -268,7 +268,9 @@ GAME_DATA.away = {
             about: "Follow moving sounds by ear.",
             fastFrom: 8,                                      // harder after every right answer, until the first miss
             short: 9,                                         // six rounds from this level on, and four right for the rescue
-            intro: "The Crossing, on a small gray planet. There is one street, and one crossing signal. Thirty years ago somebody set it to wait, and went to lunch. It has said wait ever since. Listen to the traffic with it for a while. It knows every one of them by ear. This is a listening game. It is not training for crossing a real street.",
+            introSrc: "audio/intros/crossing.mp3",
+            endLevel: 9,                                      // the story ends here; passing any level still opens the next mission
+            intro: "TerraByte: WARNING! There is a street! I have been standing at it for a while. My name is TerraByte, and I need to get across. On the far side is a crossing signal, and it has a button. In thirty years, nobody has pressed that button. I would press it. I would press it beautifully. But the signal says wait, and I follow the rules. All of them. Also, my wheels squeak, so I can't hear what is coming. You have ears. Be my ears, cadet. This is a pretend street, in a listening game. It does not teach you to cross a real one.",
             levels: ["Something drives past. Which way did it go? Left or Right Arrow.", "Press Enter at the moment it is right in front of you.", "It goes silent behind a building. Press Enter when it should be right in front of you.",
                 "Busy Street. Two or more vehicles pass at once. Press Enter when the one you are told to follow is right in front of you.",
                 "Traffic. They drive off one after another. Press Left or Right Arrow as soon as you can tell which way.", "The Ship. A spaceship flies off left, right, ahead or behind you. Press the arrow key for the way it went, as fast as you can.",
@@ -292,9 +294,11 @@ GAME_DATA.away = {
                 "Level 9, The Two-Way Street. Cars and trucks go right, in a short pattern with a gap. Streetcars and bicycles go left, in a pattern two or three times as long. So you hear two or three gaps, but something comes the other way in all of them except one. The gaps all sound the same when they begin, so learn what comes before the safe one. That can take half a minute, and you can listen for longer. Then press Up Arrow as the safe gap begins. Mini TerraByte needs two seconds to cross. There are six rounds, and four right on the first answer rescue the signal.",
                 "On Levels 2, 3 and 4, if you miss, press Space to hear the same one again, and press Enter at the right moment to try again. You can try as often as you like. It still counts as a miss, but you get to practice.",
                 "The timing is generous, and it only gets stricter as you improve."],
-            end: { sfx: "signal", text: "The street is empty. The signal: Wait. Wait. Wait. Amelia: For what? The signal: I don't know. He didn't say. He went to lunch. Amelia: Thirty years ago? The signal: It might have been a big lunch. S2Van: You can say something else, you know. I turned left. The signal: There is another word. I've got it all ready. I just need somebody to type it.",
+            end: { clips: ["cross_end_1", "mini_bonk", "cross_end_2"], afterClip: ["cross_end_3", "cross_end_4", "mini_yay", "cross_end_5", "cross_end_6", "cross_end_7"],
+                text: "TerraByte: He made it! He is at the button! He can't reach the button! He is using his head! Bonk. The signal: Oh! Somebody pressed it. Wait. Wait. No, that isn't right. There is another word. I have been saving it for thirty years. I just need somebody to type it.",
                 ask: "Type the word the signal has been saving, then press Enter.", word: "walk", also: ["go"], hint: "A crossing signal says wait, or it says walk. Type walk.",
-                after: "The signal: Walk. Oh, that's a good one. Walk! Walk! The signal is free. It crossed the street. It had never seen the other side." }
+                after: "The signal: Walk. Oh, that's a good one. Walk! Walk! TerraByte: I am crossing! Look left. Look right. Look left. Look right. I am across! It is exactly the same over here! Unit 42: Delivery. One lunch. Sign here. You are not the customer. Nobody is ever the customer. The signal: He isn't coming back for it, is he? TerraByte: No. But there is enough for three. The signal is free.",
+                afterSay: "The signal is free, TerraByte is across, and there was enough lunch for three." }
         },
         hold: {
             id: "AWAY-HOLD", name: "On Hold", who: "the Hold Music", phones: false,
@@ -386,6 +390,19 @@ GAME_DATA.away = {
     // Said by Commander Keyboard between rounds of the Workout, now and then.
     ck: ["Commander Keyboard: Good. Again.", "Commander Keyboard: Ears open. Shoulders down.", "Commander Keyboard: I heard that one. I think.", "Commander Keyboard: What? Oh. Yes. Carry on.", "Commander Keyboard: Stop mumbling, Snippy. Snippy: I didn't say anything."],
 
+    // The Crossing, The Button (Brian, 2027-01-01): a scene before each level, and the ending after Level 9.
+    crossingStory: {
+        1: [["signal", "Wait."], ["terra", "You hear that? Thirty years of that. Very firm. Very professional. First job, cadet. Something goes by. Tell me which way it went. I would look, but I am knee high, and there is a mailbox."]],
+        2: [["terra", "Now I need to know when it is right in front of us. Not before. Not after. I have a form for this, and the form has only one box."], ["signal", "Wait."], ["terra", "We are waiting! We are filling in a form!"]],
+        3: [["terra", "ALERT! Somebody has put a building in the way! The traffic goes behind it, and then there is no traffic! And then there is traffic again. Keep following it in your head, cadet. I tried. My head is mostly pliers."]],
+        4: [["terra", "It is rush hour! Four vehicles! Four! At once!"], ["signal", "It was two."], ["terra", "You can say other things?"], ["signal", "Wait."], ["terra", "Follow the one you are told to, cadet. I will follow the others. With my eyes closed."]],
+        5: [["terra", "I have noticed something. I worry very quickly, but I decide very slowly. So we are going to practice. It moves, you tell me which way. Fast! Faster than that! I have already been run over, in my mind, six times."]],
+        6: [["unit", "Delivery for the crossing signal. One lunch. It was ordered thirty years ago. It is still warm. Please do not ask."], ["terra", "ALERT! The lunch can fly!"], ["signal", "That is his lunch. The man who told me to wait. He said he would be right back."], ["terra", "Tell me where it goes, cadet! Left, right, ahead or behind! That signal has waited long enough for a sandwich!"]],
+        7: [["unit", "I cannot find the address. I have turned left. I have turned right. I have turned around. This is called customer service."], ["terra", "She is zigzagging! Stay with her, cadet! If she leaves, it is another thirty years!"]],
+        8: [["terra", "Cadet, I have had an idea. The signal told me to wait. It did not tell him. This is Mini TerraByte. I built him from spare parts, and he is braver than I am. We will practice on a side street first. Learn the pattern, and send him in the gap."], ["terra", "Be careful with him. He has my eyes. I mean that. I only have the one spare now."]],
+        9: [["terra", "This is it. The real street. Both directions. The button is on the other side. Mini, listen to your father. Look both ways. Then look both ways again. Did you charge? Did you bring a sweater?"], ["signal", "Is he coming to see me?"], ["terra", "He is going to press your button."], ["signal", "Nobody has ever pressed my button."], ["terra", "Take your time, cadet. One gap is safe. The others are only pretending."]]
+    },
+
     /* ---------------- every clip ---------------- */
 
     slug: function(text) { return text.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 40); },
@@ -446,6 +463,14 @@ GAME_DATA.away = {
                 add(`say_${k}_${x}`, k, D.crew[k].say.split(". ")[1].replace("{X}", x));
             });
         });
+        Object.keys(D.crossingStory).forEach(n => D.crossingStory[n].forEach((s, i) => add(`cross_${n}_${"abcde"[i]}`, s[0], s[1])));
+        add("cross_end_1", "terra", "He made it! He is at the button! He can't reach the button! He is using his head!");
+        add("cross_end_2", "signal", "Oh! Somebody pressed it. Wait. Wait. No, that isn't right. There is another word. I have been saving it for thirty years. I just need somebody to type it.");
+        add("cross_end_3", "signal", "Walk. Oh, that's a good one. Walk! Walk!");
+        add("cross_end_4", "terra", "I am crossing! Look left. Look right. Look left. Look right. I am across! It is exactly the same over here!");
+        add("cross_end_5", "unit", "Delivery. One lunch. Sign here. You are not the customer. Nobody is ever the customer.");
+        add("cross_end_6", "signal", "He isn't coming back for it, is he?");
+        add("cross_end_7", "terra", "No. But there is enough for three.");
         add("order_level_4", "unit", "A new button was installed today. It says, change my mind. Everybody has pressed it. Please type the last thing they ask for. I have already made all the others.");
         add("order_level_5", "unit", "Somebody mopped the floor, so everybody had to move. I also took away their names, to save time. You have to know them by voice. I call them all Gary.");
         D.orderScene.forEach((s, i) => add(`order_open_${i + 1}`, s[0], s[1]));
