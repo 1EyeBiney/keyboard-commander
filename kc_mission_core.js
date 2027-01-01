@@ -32,9 +32,9 @@ KC.mission = {
         { name: "Shift Symbols",          left: "!@#$%", right: "^&*()", both: ["!","@","#","$","%","^","&","*","(",")"],                                                                                                                                            isExpert: false },
         { name: "Punctuation & Brackets", left: "~`-_=+[{", right: "]}\\|;:'\",.<>/?", both: "~`-_=+[{]}\\|;:'\",.<>/?" },
         { name: "Numpad",                 left: "",      right: "",      both: ["0","1","2","3","4","5","6","7","8","9","/","*","-","+",".","Enter"],                                                                                                                isExpert: false, forceBoth: true },
-        // Control Quadrants (9-10)
+        // Control Quadrants (9-10). No Insert: JAWS and NVDA use it as their own key, so the game never gets it (v3.238.1).
         { name: "Function Keys",          left: "",      right: "",      both: ["F1","F2","F3","F4","F5","F6","F7","F8","F9","F10","F11","F12"],                                                                                                                     isExpert: false, forceBoth: true },
-        { name: "Navigation & Editing",     left: "",      right: "",      both: ["Insert","Delete","Home","End","PageUp","PageDown","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"],                                                                                          isExpert: false, forceBoth: true }
+        { name: "Navigation & Editing",     left: "",      right: "",      both: ["Delete","Home","End","PageUp","PageDown","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"],                                                                                          isExpert: false, forceBoth: true }
     ],
 
     regionsLaunch: [
