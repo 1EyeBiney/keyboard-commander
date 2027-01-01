@@ -33,3 +33,14 @@ Brian said yes to all of it. Levels 5 (Traffic) and 6 (The Ship) were built in v
 - **Frogger.** Lanes of traffic, each with a repeating pattern to work out. Up Arrow hops to the next lane, in the gap. Suggested as Level 8: a wind-up toy frog makes the crossing, never the player, with a safe island after every lane, and one lane heard at a time. A hit is a bonk and another try. How to play says today that the mission never asks whether it is safe to cross, so that line has to change, and the warning has to be said before the level too.
 
 Built in v3.236.0: Level 7, Zigzag, and Level 8, Mini TerraByte (Brian's idea instead of the toy frog). One lane in each round. The backstory comes after his test.
+
+## Two-way street, Brian's idea, 1 January 2027 (feedback sent, nothing built)
+
+Brian: Level 8 is fairly easy to work out, because everything goes the same way. He wants traffic both ways, about 30 seconds of listening, and one direction whose pattern repeats twice while the other goes around once.
+
+- Suggested as Level 9, with Level 8 kept as the warm-up. Free.
+- The short pattern (5 to 8 seconds) goes around twice while the long one (10 to 16 seconds) goes around once. So each long loop has two gaps that sound open, and only one is.
+- Level 8 is also easy because you can hear a vehicle about 2.4 seconds before it passes, and crossing takes 1 second: a quiet moment is enough, without the pattern. On Level 9 they should be audible for about 1 second only.
+- Later steps: three short loops to one long one, so a guess is right one time in three instead of one in two.
+- Car and truck one way, streetcar and bicycle the other way, so that it also works with One Ear.
+- 6 rounds instead of 10, and 4 right to rescue, because each round takes 30 seconds or more.
