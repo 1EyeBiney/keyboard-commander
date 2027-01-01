@@ -92,3 +92,12 @@ The signal, on every level:
    - Add APS sounds: the slow locator tick, about once a second, under its scenes and while it says "Wait", and the rapid ticking at the ending when it says "Walk". Both can be synthesized for free. Check the real timings before building.
    - Together with note 1: a longer "Wait", nearer the middle.
    Keep the ticks out of the rounds themselves: nothing may sound like real crossing training, and they would cover the traffic.
+
+Level 5:
+11. TerraByte's scene should tell players better what to do (needs a changed line, the cost and Brian's yes). Same idea as notes 3 and 7.
+12. Jumping the gun and guessing. Brian wants players to wait until they know, and wants to consider failing the mission for guessing. How it is today: every vehicle waits a random 0.7 to 1.8 seconds (Level 7: only before the first turn; after that the ship turns the moment the right key is pressed). A wrong key, or a key before it moves, adds 500 ms and the round can't count as right, but nothing else happens: you can press again at once, the round still earns 0.4 of its points, and three finished runs count as a pass. A lucky key from 50 ms after it moves counts as right, sooner than anybody can hear a direction. Two choices, four in a row: a pure guess gets a clean round 1 time in 16.
+   Suggested, for Levels 5, 6 and 7:
+   a. The wait varies more, about 0.5 to 3 seconds.
+   b. A key before it moves, or in the first 150 ms or so, is a false start: that one starts over, with a new wait and a new direction.
+   c. Two wrong keys or false starts in a round end that round as a miss, with no points.
+   d. Three rounds lost that way end the run: the mission fails, it doesn't count towards the three finished runs, and TerraByte says why. Right answers still pay. This breaks the no-lose habit of the away missions, so it is Brian's choice (asked 1 January 2027).
