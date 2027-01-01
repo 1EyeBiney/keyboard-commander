@@ -39,7 +39,8 @@ KC.ear = {
     },
     now: function() { return this.ctx().currentTime; },
     // How long after currentTime a sound is really heard (Bluetooth headphones can be slow).
-    lag: function() { const c = this.ctx(); return Math.min(0.5, (c.outputLatency || 0) + (c.baseLatency || 0)); },
+    // The player's own measurement from Calibrate timing already has the browser's delay in it, so it is one or the other.
+    lag: function() { const c = this.ctx(), own = ((KC.state.profile || {}).settings || {}).engine; if (own && typeof own.offset === "number") return own.offset; return Math.min(0.5, (c.outputLatency || 0) + (c.baseLatency || 0)); },
 
     /* ---------------- clips ---------------- */
 
@@ -255,6 +256,10 @@ KC.ear = {
         musicbox: { secs: 4, fn: () => { const n = [84, 88, 91, 88, 86, 89, 93, 89]; return t => { let v = 0; for (let i = 0; i < 8; i++) { const u = t - i * 0.5, f = 440 * Math.pow(2, (n[i] - 69) / 12); if (u >= 0) v += (Math.sin(T * f * u) + 0.4 * Math.sin(T * f * 2.76 * u) * burst(u, 8)) * burst(u, 5); } return v + N() * 0.01; }; } },
         buzz:     { secs: 2, fn: () => t => (((t * 120) % 1) * 2 - 1) * 0.5 * (Math.sin(T * 1.5 * t) > -0.7 ? 1 : 0.15) + N() * 0.08 },
         drip:     { secs: 3, fn: () => t => { const u = (t % 1.0) - 0.1; return u < 0 ? 0 : Math.sin(T * (700 * u + 4000 * u * u)) * burst(u, 30) + N() * 0.5 * burst(u, 150); } },
+
+        // A pedestrian signal: a short tick once a second while it waits, and eight a second for walk.
+        aps_wait: { secs: 1, fn: () => t => { const u = t - 0.1; return u < 0 || u > 0.12 ? 0 : (Math.sin(T * 880 * u) + 0.5 * Math.sin(T * 1760 * u) + 0.3 * Math.sin(T * 2640 * u)) * burst(u, 45) + N() * 0.4 * burst(u, 300); } },
+        aps_walk: { secs: 1, fn: () => t => { const u = (t % 0.125) - 0.01; return u < 0 ? 0 : (Math.sin(T * 880 * u) + 0.6 * Math.sin(T * 1760 * u) + 0.4 * Math.sin(T * 3520 * u)) * burst(u, 70) + N() * 0.6 * burst(u, 350); } },
 
         car:      { secs: 2, fn: () => { const s = E.soft(0.5); return t => harm(t, 75, 10, 1) * 0.35 + s() * 0.8; } },
         truck:    { secs: 2, fn: () => { const s = E.soft(0.25); return t => harm(t, 42, 16, 0.8) * 0.4 * (0.7 + 0.3 * Math.sin(T * 7 * t)) + s() * 0.7 + N() * 0.6 * burst(t % 0.4, 60); } },

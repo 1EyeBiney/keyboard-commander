@@ -133,3 +133,7 @@ New and changed lines: voice/scripts/cross_story_2.txt (not in git), 31 clips, 2
 - Clue: "For thirty years, my sign has said, don't walk. Take away the don't. What is left?" The screen reader asks the same, and a wrong word gets "Type walk."
 - Headphone delay: Engine Tuning's calibrated offset already stands in for the browser's reported delay, so KC.ear.lag() should return it when it is set, and never add the two. Put a Calibrate timing row on the setup screen.
 - Everything else as noted in 1 to 17.
+
+## Done, 1 January 2027: v3.239.0
+
+Brian said yes to the whole proposal, including a run that fails after three rounds lost to guessing. All 18 points are live. Tested with a robot player on all nine levels, with headphones and One Ear. On Level 8 a player who only waits for a long silence fails from step 3 on, and there is always exactly one safe gap. Waiting for Brian's ear.

@@ -236,6 +236,7 @@ KC.mission.engine = {
     init: function(cfg) {
         this.stop();                                         // S3
         this.calibrating = false;
+        this.calBack = null;
         this.isActive = true;
         this.cfg = Object.assign({ mode: "cr", level: 1, keys: "bottom", tempo: "auto", voice: "belle", timing: "relaxed", between: "wait", challenge: "off" }, cfg || {});
         if (this.cfg.mode === "words") this.cfg.keys = "letters";
@@ -322,6 +323,7 @@ KC.mission.engine = {
         if (KC.audio && KC.audio.stopIntro)       KC.audio.stopIntro();
         if (KC.audio && KC.audio.stopActiveAudio) KC.audio.stopActiveAudio();
         if (KC.input && KC.input.flush)           KC.input.flush();
+        if (this.calBack) { const back = this.calBack; this.calBack = null; back(); return; }
         if (KC.hub && KC.hub.enterEngineSetup)    KC.hub.enterEngineSetup(true);
     },
 
@@ -945,8 +947,10 @@ KC.mission.engine = {
     CAL_CLICKS: 10,
     CAL_GAP: 0.75,
 
-    startCalibration: function() {
+    // back: where to go afterward, when it was not started from Engine Tuning (The Crossing).
+    startCalibration: function(back) {
         this.stop();
+        this.calBack = back || null;
         this.isActive = true;
         this.cfg = this.cfg || {};
         const ctx = this._ctx();
@@ -957,7 +961,7 @@ KC.mission.engine = {
         this.calibrating = true;                              // v3.155.0: a timing check is not a run
         this.calTaps = [];
         this.calTimes = [];
-        if (KC.els && KC.els.displayText) KC.els.displayText.textContent = "ENGINE TUNING — TIMING CHECK\n\nTap SPACE (or any key) with each click.\n\n[Esc: leave]";
+        if (KC.els && KC.els.displayText) KC.els.displayText.textContent = `${this.calBack ? "THE CROSSING" : "ENGINE TUNING"} — TIMING CHECK\n\nTap SPACE (or any key) with each click.\n\n[Esc: leave]`;
         const calClip = this._hasClip("eng_cal_start");
         this._sayLine("cal_start");
         this._timeout(calClip ? 7600 : 3800, tok, () => {
@@ -1008,6 +1012,7 @@ KC.mission.engine = {
             this.stop();
             if (KC.mission) KC.mission.activeHandler = null;
             if (KC.input && KC.input.flush) KC.input.flush();
+            if (this.calBack) { const back = this.calBack; this.calBack = null; back(); return; }
             if (KC.hub && KC.hub.enterEngineSetup) KC.hub.enterEngineSetup(true, true);
         });
     },

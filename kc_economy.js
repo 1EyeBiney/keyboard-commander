@@ -146,10 +146,11 @@ KC.economy = {
         if (kind !== "boss" && !words && !(keys > 0 && (right > 0 || acc > 0))) {
             return { blocks: 0, parts, best: false, why: "Get some keys right to earn them." };
         }
-        let run = words ? W.finish : T[kind].finish;
+        if (away && failed && !Math.round(W.most * info.awayShare)) return { blocks: 0, parts, best: false, why: "Get some rounds right to earn them." };
+        let run = words ? (away && failed ? 0 : W.finish) : T[kind].finish;      // v3.239.0: a run stopped for guessing pays for right answers only
         // v3.205.0: under half right, finishing pays from half up to the full amount.
         if (kind !== "boss" && !words && !(acc >= T.minAccuracy)) run = Math.ceil(run * (1 + (acc || 0) / T.minAccuracy) / 2);
-        parts.push(`${run} for ${info.result === "partial" || failed ? "the run" : "finishing"}`);
+        if (run) parts.push(`${run} for ${info.result === "partial" || failed ? "the run" : "finishing"}`);
         const wordPay = words ? Math.round(W.most * (away ? info.awayShare : info.wordShare)) : 0;
         if (wordPay) { run += wordPay; parts.push(`${wordPay} for ${away ? "right answers" : "the words you found"}`); }
         const ab = words ? 0 : kind === "boss" ? this.accuracyBonus(acc) : this.accuracyPay(acc);
@@ -163,7 +164,7 @@ KC.economy = {
         if (T.length[len] !== 1) { run *= T.length[len]; parts.push(len === 0 ? "half pay for a short run" : "half as much again for a long run"); }
         if (best) { run += T.personalBest; parts.push(`${T.personalBest} for a new personal best`); }
         if (partial) { run *= T.partial; parts.push("half of that for a partly complete run"); }
-        if (failed) {
+        if (failed && !away) {
             run = Math.min(run * T.failed, right / T.failedKeys);
             parts.splice(0, parts.length, "for what you got right before the run failed");
         }
@@ -249,7 +250,7 @@ KC.economy = {
         if (info.noPay) line = "";
         else if (vouchers > 0) line = `Earned ${vouchers} store vouchers: ${parts.join(", ")}.`;
         else if (boss) line = "No store vouchers this time. Beat the boss to earn them.";
-        else if (blocks > 0) line = `Earned ${blocks} Data ${blocks === 1 ? "Block" : "Blocks"}${result === "failed" ? " " : ": "}${parts.join(", ")}.`;
+        else if (blocks > 0) line = `Earned ${blocks} Data ${blocks === 1 ? "Block" : "Blocks"}${result === "failed" && typeof info.awayShare !== "number" ? " " : ": "}${parts.join(", ")}.`;
         else line = `No Data Blocks this time. ${out.why || "Finish a run to earn them."}`;
         if (line) line += extra + (numbers ? ` ${numbers}` : "");
         return { blocks: blocks, vouchers: vouchers, numbers: numbers, line: line, parts: parts, accuracy: acc, wpm: wpm, personalBest: personalBest };

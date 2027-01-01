@@ -43,7 +43,7 @@ KC.away = {
         const p = KC.state.profile || {};
         p.settings = p.settings || {};
         const s = p.settings.away = p.settings.away || {};
-        s.ear = s.ear === "one" ? "one" : "both"; s.levels = s.levels || {};
+        s.ear = s.ear === "one" ? "one" : "both"; s.levels = s.levels || {}; s.scenes = s.scenes === "always" ? "always" : "first";
         return s;
     },
     // v3.222.0 (Brian): with the Bridge stations, once The Final Exam is beaten.
@@ -148,6 +148,7 @@ KC.mission.away = {
         this.resultLines = null;
         this.rescuedNow = false;
         this.endedNow = false;
+        this.stopped = false; this.guessed = 0;      // The Crossing, Levels 5 to 7
         this.stage = 0; this.inStage = 0; this.stageMisses = [0, 0, 0, 0];
         this.tally = {};         // Workout: { game: [right, asked] }
         this.startTime = Date.now();
@@ -179,17 +180,20 @@ KC.mission.away = {
         if (meet) { this.cur = Object.assign({ type: "meet" }, meet); this._ready(""); }
         else this._round("");
     },
-    // The Crossing: the story goes on the first time each level is played.
+    STREET: { terra: -30, signal: 15, unit: 0 },
+    TICKS: 0.16,                                             // the signal's ticks, well under the voices
+    // The Crossing: the story goes on the first time each level is played, or every time (a setup row).
     _scene: function() {
-        const a = KC.away.data(), id = `crossing_${this.level}`, list = GAME_DATA.away.crossingStory[this.level];
-        if (a.met[id] || !list) return null;
-        const clips = list.map((s, i) => ({ id: `cross_${this.level}_${"abcde"[i]}`, az: { terra: -30, signal: 45, unit: 0 }[s[0]] }));
-        return { ask: "First, the story goes on. Enter skips it once it starts.", skip: true, need: clips.map(c => c.id),
+        const a = KC.away.data(), id = `crossing2_${this.level}`, ear = KC.ear.one ? "one" : "both";      // 2: once more, since the lines changed
+        if (a.met[id] && KC.away.settings().scenes !== "always") return null;
+        const list = GAME_DATA.away.crossingStory[this.level].filter(s => !s[3] || s[3] === ear), ticks = list.some(s => s[0] === "signal");
+        const clips = list.map(s => ({ id: s[1], az: this.STREET[s[0]] }));
+        return { ask: "First, the story goes on. Enter skips it once it starts.", skip: true, need: clips.map(c => c.id).concat(ticks ? "aps_wait" : []),
             spent: () => { a.met[id] = true; KC.core.saveProgress(); },
-            play: () => clips.reduce((t, c) => { this._mix([Object.assign({ wait: t }, c)], []); return t + KC.ear.buffers[c.id].duration + 0.4; }, 0) };
+            play: () => (ticks && KC.ear.play("aps_wait", { az: this.STREET.signal, gain: this.TICKS, loop: true, flat: true }), 0) || clips.reduce((t, c) => { this._mix([Object.assign({ wait: t }, c)], []); return t + KC.ear.buffers[c.id].duration + 0.4; }, 0) };
     },
     // The Fine Print goes on up to its top speed: 600 words a minute, and 900 from Level 3 (Brian: some players will go over 600).
-    _top: function(game, level) { return game === "fine" ? [15, 10, 10, 10, 9][level - 1] : this.TOP; },
+    _top: function(game, level) { return game === "crossing" && level === 8 ? this.CROSS.cars.length - 1 : game === "fine" ? [15, 10, 10, 10, 9][level - 1] : this.TOP; },
 
     // The next round. `before`: what is said about the last one.
     _round: function(before) {
@@ -276,10 +280,10 @@ KC.mission.away = {
             this._render(); this._speak(this.prompt); this._idle(() => this._speak(this.prompt));
             return;
         }
-        if (this.known && R.type === "time") { this._again({ ok: false, say: "You didn't press Enter that time." }); return; }
+        if (this.known && R.type === "time") { this._again({ ok: false, say: "You didn't press Up Arrow that time." }); return; }
         if (this.known) { this.state = "KNOWN"; this._render(); this._chime(); this._idle(() => this._speak("Press Enter to go on, or Space to hear it again.")); return; }
         if (R.type === "meet") { this._meetNext(R.next); return; }
-        if (R.type === "time") { this._miss("You didn't press Enter that time."); return; }
+        if (R.type === "time") { this._miss("You didn't press Up Arrow that time."); return; }
         this.state = "ANSWER";
         this._render();
         if (R.after) this._speak(R.prompt); else this._chime();     // The Fine Print's question comes after the sound
@@ -303,7 +307,7 @@ KC.mission.away = {
             if (R.type === "meet") return;
             if (R.key) { R.key(k, e); return; }
             if (R.type === "time") {
-                if (k !== "Enter" || this.pressed !== null) return;
+                if ((k !== "ArrowUp" && k !== "Enter") || this.pressed !== null) return;      // Enter was the key until v3.239.0
                 const E = KC.ear;
                 this.pressed = E.now() - E.lag() - Math.min(200, window.KCClock ? KCClock.since(e) : 0) / 1000;
                 if (KC.audio.playSound) KC.audio.playSound("click");
@@ -448,7 +452,7 @@ KC.mission.away = {
         } else {
             this.streak = clean ? this.streak + 1 : 0;
             if (!clean) next -= 1;
-            else if ((this.data.fast || this.level >= this.data.fastFrom) && this.first === this.answered) { next += 1; this.streak = 0; }      // no miss yet
+            else if ((this.data.fast || this.level >= this.data.fastFrom) && this.first === this.answered) { next += R.game === "crossing" && R.level === 8 ? 2 : 1; this.streak = 0; }      // no miss yet
             else if (this.streak >= 2) { next += 1; this.streak = 0; }
             this.step = Math.max(0, Math.min(top, next));
         }
@@ -655,10 +659,10 @@ KC.mission.away = {
             const last = this.data.endLevel, end = `${this.game}_end`;
             if (last) {                                       // The Crossing: any level counts, and the story ends on the last one
                 if (due && !told) { a.rescued[this.game] = true; this.rescuedNow = true; KC.core.saveProgress(); }
-                told = a.met[end];
+                told = a.met[end] && KC.away.settings().scenes !== "always";
                 const k = `${this.game}|${last}`;
                 if (this.level === last) a.runs[k] = (a.runs[k] || 0) + 1;
-                due = this.level === last && (this.first >= this.need || a.runs[k] >= 3);
+                due = this.level === last && (this.first >= this.need || (a.runs[k] >= 3 && !a.met[end]));
             }
             if (due && !told) {
                 if (last) { a.met[end] = true; this.endedNow = true; }
@@ -693,9 +697,15 @@ KC.mission.away = {
         const cur = this.telling = { done };
         KC.ear.loadAll(ids).then(() => {
             if (this.telling !== cur || !this.isActive) return;
-            const v = GAME_DATA.away.clips(), at = { van: 0, loud: 60, terra: -40, signal: 45, snippy: 35, junie: -45, jerry: -45, vger: 40, unit: 0, mug: 0, sale: 45 };
+            const v = GAME_DATA.away.clips(), at = { van: 0, loud: 60, terra: -40, signal: 15, snippy: 35, junie: -45, jerry: -45, vger: 40, unit: 0, mug: 0, sale: 45 };
             let t = KC.ear.now() + 0.05;
-            ids.forEach(id => { const s = KC.ear.play(id, { az: at[(v[id] || {}).voice] || 0, at: t, flat: true }); t = s.end + 0.35; });
+            const T = (this.data.end || {}).ticks, span = {};
+            ids.forEach(id => {
+                const s = KC.ear.play(id, { az: at[(v[id] || {}).voice] || 0, at: t, flat: true });
+                ["wait", "walk"].forEach(k => { if (T && T[k].includes(id)) span[k] = [span[k] ? span[k][0] : t, s.end]; });
+                t = s.end + 0.35;
+            });
+            Object.keys(span).forEach(k => KC.ear.play(`aps_${k}`, { az: this.STREET.signal, gain: this.TICKS, at: span[k][0], loop: true, flat: true }).src.stop(span[k][1]));
             this._later((t - KC.ear.now()) * 1000, () => this._told());
         }, () => { if (this.telling === cur) { this.telling = null; failed(); } });
     },
@@ -746,9 +756,9 @@ KC.mission.away = {
     },
     _finish: function(before) {
         const A = KC.away, d = this.data;
-        const pay = KC.economy.pay(Object.assign(this._info(), { result: this.rescuedNow ? "cleared" : "finished", firstClear: this.rescuedNow }));
+        const pay = KC.economy.pay(Object.assign(this._info(), { result: this.stopped ? "failed" : this.rescuedNow ? "cleared" : "finished", firstClear: this.rescuedNow }));
         const title = `${d.name}${d.levels ? `, Level ${this.level}` : ""}`;
-        const lines = [`${title}: finished`];
+        const lines = [`${title}: ${this.stopped ? "stopped for guessing" : "finished"}`];
         let score;
         if (this.mode === "finale") {
             const m = this.stageMisses.reduce((x, y) => x + y, 0);
@@ -783,6 +793,9 @@ KC.mission.away = {
             if (c.n < 3 && c.games.every(g => A.rescued(g))) news += ` Chapter ${c.n + 1} is open.`;
             else if (this.game !== "quiet" && c.n === 3 && A.rescued("night") && A.rescued("mine")) news += " The Quiet One is open.";
             else if (n === 9) news += " That's everybody. The Workout and the Checkup are there whenever you like.";
+            lines.push(news.replace(/\.$/, ""));
+        } else if (this.stopped) {
+            news = "Three rounds were lost to guessing, so this run doesn't count as finished.";
             lines.push(news.replace(/\.$/, ""));
         } else if (this.endedNow) {
             news = `${d.who.charAt(0).toUpperCase() + d.who.slice(1)} is free.`;
@@ -934,7 +947,7 @@ KC.mission.away = {
         else if (st === "KNOWN") { body = this.prompt; foot = "Enter: go on | Space: hear it again"; }
         else if (st === "LIVE") { body = `${R.ask}\n\nYou are facing ${this._clock(R.h)}.${R.warm ? `\nThe mug is at ${R.warm()} degrees.` : ""}`; foot = `Left/Right: turn | Down: turn around${R.walk ? " | Up: walk" : ""} | ${R.space ? "Space: listen | " : ""}${R.judge ? "Enter: that's it | " : ""}Tab: which way you face`; }
         else if (R.type === "word") { body = `${st === "PLAYING" ? "Listen..." : R.prompt}\n\n> ${this.buffer}_`; foot = "Type one word, Enter to send, Space to hear it again, Slash to spell what you typed"; }
-        else { body = st === "PLAYING" || st === "LOADING" ? `Listen...${R.type === "time" ? "\n\nPress Enter when it is right in front of you." : R.key ? `\n\n${R.prompt}` : ""}` : R.prompt; foot = "Space: hear it again | Escape: leave"; }
+        else { body = st === "PLAYING" || st === "LOADING" ? `Listen...${R.type === "time" ? "\n\nPress Up Arrow when it is right in front of you." : R.key ? `\n\n${R.prompt}` : ""}` : R.prompt; foot = "Space: hear it again | Escape: leave"; }
         KC.els.displayText.textContent = `${head}\n${st === "ENDING" || st === "AFTER" ? "" : count}\n\n${body}\n\n[${foot}]`;
     },
 
@@ -1048,8 +1061,10 @@ Object.assign(KC.mission.away, {
     CROSS: { arc: [70, 50, 35, 25, 18, 13, 9, 6], near: [4, 3, 2.4, 2, 1.7, 1.5, 1.35, 1.25], tol: [0.5, 0.42, 0.36, 0.31, 0.27, 0.23, 0.2, 0.17], gap: [0.5, 0.7, 0.9, 1.1, 1.3, 1.5, 1.8, 2.1],
         others: [1, 1, 2, 2, 2, 3, 3, 3], apart: [1.6, 1.4, 1.2, 1, 0.85, 0.72, 0.6, 0.5], db: [4, 3, 2, 1, 0, -1, -2, -3],
         goal: { 5: [1500, 1250, 1050, 900, 780, 680, 600, 520], 6: [2000, 1650, 1400, 1200, 1050, 920, 800, 700], 7: [2200, 1850, 1600, 1400, 1250, 1100, 980, 880] }, dull: [1, 1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4], ship: "ship_2",
-        // Level 8: how many vehicles, the seconds you have to start across, the seconds between them, how soon you hear them, and how fast they go
-        cars: [2, 3, 3, 4, 4, 5, 5, 6], open: [1.7, 1.4, 1.15, 0.95, 0.8, 0.68, 0.58, 0.5], beat: [1.05, 1, 0.95, 0.9, 0.85, 0.8, 0.75, 0.7], warn: [2.4, 2.1, 1.8, 1.55, 1.35, 1.2, 1.05, 0.95], speed: [6, 7, 8, 9, 10, 11, 12, 13],
+        // Level 8: how many vehicles, how many false gaps, the seconds you have to start across, the seconds between them, how soon you hear them, and how fast they go.
+        // A false gap stays silent for 2.05 - warn seconds. From step 3 on that is as long as `open`, so waiting for a long silence doesn't help.
+        cars: [2, 3, 3, 4, 4, 5, 5, 6, 6, 6, 7, 7], holes: [0, 0, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3], open: [1.7, 1.4, 1.1, 1, 0.95, 0.9, 0.85, 0.8, 0.72, 0.65, 0.58, 0.5], beat: [1.05, 1, 0.95, 0.92, 0.9, 0.86, 0.82, 0.78, 0.74, 0.7, 0.66, 0.62],
+        warn: [2.4, 2.1, 0.95, 0.95, 0.95, 0.94, 0.92, 0.9, 0.88, 0.86, 0.83, 0.8], speed: [6, 7, 8, 8.5, 9, 9.5, 10, 10.5, 11, 11.5, 12, 12.5],
         // Level 9: the short pattern, and how many times it goes around in the long one
         two: { cars: [3, 3, 4, 4, 4, 3, 3, 4], turns: [2, 2, 2, 2, 2, 3, 3, 3], beat: [1.3, 1.25, 1.2, 1.1, 1.05, 1.05, 1, 0.95], open: [1.6, 1.4, 1.2, 1.05, 0.9, 0.85, 0.7, 0.6], warn: [1.1, 1.05, 1, 0.95, 0.9, 0.9, 0.85, 0.8] } },
     HOLD: { semi: [4, 3, 2, 1.5, 1, 0.7, 0.5, 0.35], late: [0.2, 0.16, 0.13, 0.1, 0.08, 0.06, 0.05, 0.04] },
@@ -1215,14 +1230,14 @@ KC.mission.away.make = {
             // A straight line past the listener, cut off before it passes.
             const a = Math.sqrt(Math.max(0, far * far - 9)), b = Math.sqrt(d * d - 9);
             return { type: "key", tries: 1, keys: { ArrowUp: "coming", ArrowDown: "going" }, answer: coming ? "coming" : "going", need: [id],
-                ask: `${what}.`, prompt: "Was it coming closer? Press Up Arrow. Going away? Press Down Arrow.",
+                ask: `${what}. Up Arrow for closer, or Down Arrow for going away.`, prompt: "Was it coming closer? Press Up Arrow. Going away? Press Down Arrow.",
                 said: () => "Not that way.", tell: () => coming ? "It was coming closer. It got louder." : "It was going away. It got softer.",
                 play: () => { E.drive(id, coming ? { from: a, to: b, depth: 3, secs: 2 } : { from: b, to: a, depth: 3, secs: 2 }); return 2.1; } };
         }
         if (L === 1) {
             const dir = this._fair("way") ? 1 : -1, x = 4 * Math.tan(T.arc[S.step] * Math.PI / 180);
             return { type: "key", tries: 1, keys: { ArrowLeft: -1, ArrowRight: 1 }, answer: dir, need: [id],
-                ask: `${what}.`, prompt: "Which way did it go? Press Left or Right Arrow.",
+                ask: `${what}. Left or Right Arrow for the way it goes.`, prompt: "Which way did it go? Press Left or Right Arrow.",
                 said: () => "Not that way.", tell: () => `It went to the ${dir < 0 ? "left" : "right"}.`,
                 play: () => { E.drive(id, { from: -dir * x, to: dir * x, depth: 4, secs: 2 }); return 2.1; } };
         }
@@ -1414,16 +1429,16 @@ Object.assign(KC.mission.away, {
         if (blur) E.play("plain", { at: t + 0.4, gain: 0.9 * blur });
     },
 
-    // Something drives past; press Enter as it passes. gap: seconds of silence before that.
+    // Something drives past; press Up Arrow as it passes. gap: seconds of silence before that, and just as many after it.
     _pass: function(id, step, gap, ask) {
-        const E = KC.ear, dir = this._any([-1, 1]), speed = 5 + Math.random() * 3, before = Math.max(1.9, gap + 1.3) + Math.random() * 0.9, after = 1.5;
+        const E = KC.ear, dir = this._any([-1, 1]), speed = 5 + Math.random() * 3, before = Math.max(1.9, gap + 1.3) + Math.random() * 0.9, after = gap ? Math.max(1.5, gap + 1) : 1.5;
         const tol = this.CROSS.tol[step] + gap * 0.18, ms = x => Math.round(Math.abs(x) * 1000).toLocaleString("en-US");
-        const R = { type: "time", tries: 1, need: [id], ask: this._new() && this.mode !== "finale" ? `${ask} Press Enter ${gap ? "when it should be" : "as it passes"} right in front of you.` : ask,
-            prompt: "Press Enter as it passes right in front of you.",
+        const R = { type: "time", tries: 1, need: [id], ask: `${ask} Press Up Arrow ${gap ? "when it should be" : "as it passes"} right in front of you.`,
+            prompt: "Press Up Arrow as it passes right in front of you.",
             tell: () => "It is right in front of you when it sounds the same in both ears, and is loudest.",
             judge: (at) => { const x = at - R.t0; return { ok: Math.abs(x) <= tol, good: `${ms(x)} milliseconds ${x < 0 ? "early" : "late"}.`, say: `You were ${ms(x)} milliseconds too ${x < 0 ? "early" : "late"}.` }; },
             play: () => {
-                const s = E.drive(id, { from: -dir * speed * before, to: dir * speed * after, depth: 2.5, secs: before + after, gain: 1.5, gap: gap ? [before - gap, before + 0.6] : null });
+                const s = E.drive(id, { from: -dir * speed * before, to: dir * speed * after, depth: 2.5, secs: before + after, gain: 1.5, gap: gap ? [before - gap, before + gap] : null });
                 R.t0 = s.start + before; R.end = s.end;
                 return before + after + 0.1;
             } };
@@ -1440,8 +1455,8 @@ Object.assign(KC.mission.away, {
         const before = Math.max(2.6, 1 - Math.min(...off.slice(0, who.length))) + Math.random() * 0.8, after = Math.max(1.6, 0.8 + Math.max(...off.slice(0, who.length)));
         const cars = who.map((k, i) => ({ id: `cross_${k}`, dir: this._any([-1, 1]), speed: 5 + Math.random() * 3, off: off[i], g: Math.pow(10, (i ? 0 : T.db[step]) / 20) }));
         const loud = 1.5 / Math.sqrt(cars.reduce((n, c) => n + c.g * c.g, 0) / 1.5);
-        const R = { type: "time", tries: 1, need: cars.map(c => c.id), ask: this._new() ? `Listen for the ${name}. Press Enter as it passes right in front of you.` : `The ${name}.`,
-            prompt: `Press Enter as the ${name} passes right in front of you.`,
+        const R = { type: "time", tries: 1, need: cars.map(c => c.id), ask: `Listen for the ${name}. Press Up Arrow as it passes right in front of you.`,
+            prompt: `Press Up Arrow as the ${name} passes right in front of you.`,
             tell: () => `Listen only for the ${name}. It is right in front of you when it sounds the same in both ears, and is loudest.`,
             judge: (at) => {
                 const x = at - R.t0, other = cars.findIndex((c, i) => i && Math.abs(x - c.off) <= tol), when = `${ms(x)} milliseconds`;
@@ -1459,6 +1474,9 @@ Object.assign(KC.mission.away, {
     /* Levels 5 to 7. Something waits in the center and then leaves. The clock runs from the moment it
      * moves to the right arrow key. A wrong key adds half a second, so guessing never pays.
      * The speed is always the same, so that times can be compared from run to run. */
+    STRIKES: 2,               // wrong keys and false starts that end a round
+    TOO_SOON: 150,            // milliseconds: nobody can have heard the way yet
+    GUESSED: 3,               // rounds lost to guessing that end the run
     FLIGHTS: 4,
     TURNS: 6,                 // in each round of Zigzag, Level 7
     ROOM: 5,                  // the zigzag ship only turns where it has 3 steps left to fly
@@ -1468,10 +1486,21 @@ Object.assign(KC.mission.away, {
         const keys = one ? { ArrowUp: "closer", ArrowDown: "away" } : ship ? { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "ahead", ArrowDown: "behind" } : { ArrowLeft: "left", ArrowRight: "right" };
         const ways = Object.values(keys), kinds = Object.keys(this.VEHICLES), ids = ship ? [T.ship] : kinds.map(k => `cross_${k}`);
         const arrows = one ? "Up Arrow if it comes closer, or Down Arrow if it goes away" : ship ? "the arrow key for the way it went: Left, Right, Up for ahead, or Down for behind" : "Left or Right Arrow for the way it went";
-        const R = { type: "chase", goal, need: ids.concat("lock"), flights: [], tell: () => "",
+        const R = { type: "chase", goal, need: ids.concat("lock"), flights: [], strikes: 0, jumped: 0, tell: () => "",
             prompt: `Press ${arrows}.`,
-            ask: `${this._new() ? `${zig ? `The ship flies off from the center. Each time you are right, it turns and goes another way from where it is, ${count} times in all` : `${ship ? "The ship waits in the center, then flies off" : "Each one waits in front of you, then drives off"}, ${count} times in a row`}. As soon as you can tell, press ${arrows}. ` : ""}Beat ${goal.toLocaleString("en-US")} milliseconds.` };
-        let done = null, cur = null, last = null, craft = null;
+            ask: `${this._new() ? `${zig ? `The ship flies off from the center. Each time you are right, it turns and goes another way from where it is, ${count} times in all` : `${ship ? "The ship waits in the center, then flies off" : "Each one waits in front of you, then drives off"}, ${count} times in a row`}. As soon as you can tell, press ${arrows}. But wait until you know: two wrong keys or false starts end the round. ` : ""}Beat ${goal.toLocaleString("en-US")} milliseconds.` };
+        let done = null, cur = null, last = null, craft = null, bounce = 0;
+        const hold = () => 0.5 + Math.random() * 2.5;         // nobody can learn the wait
+        // A wrong key, or a key too soon to have heard anything. The second one ends the round.
+        const strike = () => {
+            R.strikes += 1;
+            if (KC.audio.playSound) KC.audio.playSound("wait");
+            if (R.strikes < this.STRIKES) return false;
+            if (cur) cur.s.stop();
+            cur = null; craft = null; R.out = true; this._clearTimers();
+            done();
+            return true;
+        };
         const next = () => {
             if (R.flights.length >= count) { cur = null; if (craft) craft.stop(); craft = null; done(); return; }
             // The ship never leaves the same way twice in a row. With only two ways, that would give it away.
@@ -1479,29 +1508,40 @@ Object.assign(KC.mission.away, {
             const dir = this._any(ways.filter(w => ways.length < 3 || (w !== last && room(w))));
             last = dir;
             if (zig && craft) craft.turn(dir);
-            else if (zig) craft = E.rove(T.ship, { dir, hold: 0.7 + Math.random() * 1.1, gain: 1.1, speed: 3.5, muffle: T.dull[S.step] });
-            const s = zig ? craft : E.fly(ship ? T.ship : `cross_${this._deal("stream", kinds)}`, { dir, hold: 0.7 + Math.random() * 1.1, street: !ship, gain: ship ? 1.1 : 1.5, muffle: T.dull[S.step] });
+            else if (zig) craft = E.rove(T.ship, { dir, hold: hold(), gain: 1.1, speed: 3.5, muffle: T.dull[S.step] });
+            const s = zig ? craft : E.fly(ship ? T.ship : `cross_${this._deal("stream", kinds)}`, { dir, hold: hold(), street: !ship, gain: ship ? 1.1 : 1.5, muffle: T.dull[S.step] });
             const f = cur = { dir, go: s.go, s, wrong: 0, mix: 0 };
             this._later((s.go - E.now() + 6) * 1000, () => { if (cur === f) end(f, 6000, true); });
         };
         const end = (f, ms, late) => {
             cur = null;
-            f.ms = ms + f.wrong * 500; f.late = late;
+            f.ms = ms + f.wrong * 500; f.late = late; bounce = E.now();
             R.flights.push(f);
             if (!zig) f.s.stop();
             if (late) { if (KC.audio.playSound) KC.audio.playSound("wait"); } else E.play("lock", { flat: true, gain: 1.2 });
             if (zig) next(); else this._later(late ? 500 : 180, next);      // the zigzag ship turns on the key itself
         };
-        R.play = () => { R.flights = []; last = craft = null; return new Promise(ok => { done = ok; next(); }); };
+        R.play = () => { R.flights = []; R.strikes = 0; R.out = false; last = craft = null; return new Promise(ok => { done = ok; next(); }); };
         R.key = (k, e) => {
             const way = keys[k], f = cur;
             if (!way || !f) return;
             this.keys += 1;
             const ms = (E.now() - E.lag() - f.go) * 1000 - Math.min(200, window.KCClock ? KCClock.since(e) : 0);
-            if (ms >= 50 && way === f.dir) { end(f, ms); return; }
-            f.wrong += 1;                                     // also when it has not moved yet
-            if (ms >= 50 && [way, f.dir].sort().join() === "ahead,behind") f.mix += 1;
-            if (KC.audio.playSound) KC.audio.playSound("wait");
+            if (ms < this.TOO_SOON) {                         // a false start: it begins again, and leaves another way
+                if (E.now() - bounce < 0.2) return;           // the last key, pressed twice
+                R.jumped += 1;
+                if (strike()) return;
+                this._clearTimers();
+                cur = null;
+                if (zig && f.go <= bounce + 0.1) { next(); return; }      // in the air: it turns again at once
+                if (zig) { craft.stop(); craft = null; } else f.s.stop();
+                this._later(500, next);
+                return;
+            }
+            if (way === f.dir) { end(f, ms); return; }
+            f.wrong += 1;
+            if ([way, f.dir].sort().join() === "ahead,behind") { f.mix += 1; this.chase.mix += 1; }
+            strike();
         };
         R.now = () => cur;                                    // for the robot player
         R.keyFor = way => Object.keys(keys).find(k => keys[k] === way);
@@ -1513,8 +1553,18 @@ Object.assign(KC.mission.away, {
         R.flights.forEach(f => {
             const w = c.ways[f.dir] = c.ways[f.dir] || { n: 0, sum: 0, ok: 0 };
             w.n += 1; w.sum += f.ms; if (!f.wrong && !f.late) w.ok += 1;
-            c.n += 1; c.sum += f.ms; c.mix += f.mix;
+            c.n += 1; c.sum += f.ms;
         });
+        if (R.out) {                                          // two strikes: no points for this one
+            this.misses = 1;
+            this.guessed += 1;
+            this._score(false);
+            const why = R.jumped === 2 ? "Two false starts." : R.jumped ? "A false start and a wrong key." : "Two wrong keys.";
+            if (this.mode === "mission" && this.guessed >= this.GUESSED) { this._stopped(why); return; }
+            const left = this.GUESSED - this.guessed;
+            this._round(`${why} That round is over. Wait until you know.${this.mode === "mission" ? ` ${left === 1 ? "One more round like that ends" : `${left} more rounds like that end`} the run.` : ""}`);
+            return;
+        }
         if (KC.audio.playSound) KC.audio.playSound(ok ? "success" : "wait");
         this.misses = ok ? 0 : 1;
         this.points += ok ? 1 : wrong || late ? 0.4 : 0.7;
@@ -1524,17 +1574,41 @@ Object.assign(KC.mission.away, {
         this._round(late === n ? "You didn't press the right arrow key in time." : `${ok ? "Right." : wrong ? `${wrong === 1 ? "One wrong key" : `${wrong} wrong keys`}.` : late ? `${late === 1 ? "One" : late} got away.` : "All right, but not fast enough."} ${time}`);
     },
 
+    // Three rounds lost to guessing: TerraByte stops the traffic. Not a finished run, but the right answers pay.
+    _stopped: function(why) {
+        this._quiet();
+        this.cur = null;
+        this.state = "AFTER";
+        this.stopped = true;
+        this.story = "TerraByte: Stop! Stop the traffic! You are guessing, cadet. Guessing is my job. Wait until you know, and then we try again.";
+        this.prompt = `${this.story} Press Enter for your report.`;
+        this._clearTimers();
+        this._render();
+        this._tell(["cross_guess"], () => this._finish(`${why} The run is over.`), () => this._finish(`${why} The run is over. Wait until you know, and then try again.`));
+    },
+
     /* Levels 8 and 9. Traffic goes around in a pattern, and Up Arrow sends Mini TerraByte across.
      * Level 8: one lane, so many vehicles and then a gap. With every step up, the gap is shorter and everything is faster.
      * Level 9: two lanes. The short pattern goes one way and has a gap every time around. The long one goes the other
      * way, and takes as long as two or three short ones. It leaves only one of those gaps empty.
      * The vehicles are heard `warn` seconds before they pass. Without a gap, the next one always comes too soon. */
     _oneWay: function(step) {
-        const T = this.CROSS, n = T.cars[step], kinds = Object.keys(this.VEHICLES), dir = this._any([-1, 1]), C = 1;
-        // The last one before the gap comes only once in an easy pattern.
-        const end = this._deal("last", kinds), list = Array.from({ length: n - 1 }, () => this._any(kinds.filter(k => step > 4 || k !== end))).concat(end);
-        return { C, dir, cars: list.map((k, i) => ({ t: i * T.beat[step], k, dir })), loop: (n - 1) * T.beat[step] + T.open[step] + C + 0.15, warn: T.warn[step], speed: T.speed[step], after: 1.3, wait: 75, from: step < 3 ? 0 : -1,
-            tell: `The pattern is ${list.map(k => this.VEHICLES[k]).join(", ")}, then the gap.` };
+        const T = this.CROSS, n = T.cars[step], holes = T.holes[step], kinds = Object.keys(this.VEHICLES), dir = this._any([-1, 1]), C = 2, FALSE = C + 0.05;
+        // The vehicles come in groups with a false gap after each, and the safe gap after the last. What comes before the
+        // safe gap is never the same as before a false one: another vehicle at first, later only another group.
+        const end = this._deal("last", kinds), same = (a, b) => a.join() === b.join();
+        let groups;
+        do {
+            const size = Array.from({ length: holes + 1 }, () => 1);
+            for (let i = holes + 1; i < n; i++) size[Math.floor(Math.random() * size.length)] += 1;
+            groups = size.map((k, g) => Array.from({ length: k }, (x, i) => g === holes && i === k - 1 ? end : this._any(kinds)));
+        } while (groups.slice(0, -1).some(g => step < 8 ? g[g.length - 1] === end : same(g, groups[holes])) || (step < 5 && groups.flat().filter(k => k === end).length > 1));
+        const cars = [];
+        let t = 0;
+        groups.forEach((g, j) => { g.forEach((k, i) => { if (i) t += T.beat[step]; cars.push({ t, k, dir }); }); if (j < holes) t += FALSE; });
+        const say = g => g.map(k => this.VEHICLES[k]).join(", ");
+        return { C, dir, cars, groups, loop: t + T.open[step] + C + 0.15, warn: T.warn[step], speed: T.speed[step], after: 1.3, wait: 120, from: step < 3 ? 0 : -1,
+            tell: `The pattern is ${groups.map((g, j) => `${say(g)}, then ${j < holes ? "a false gap" : "the safe gap"}`).join(", ")}.` };
     },
     _twoWay: function(step) {
         const T = this.CROSS.two, C = 2, n = T.cars[step], beat = T.beat[step], turns = T.turns[step], gap = T.open[step] + C + 0.15, short = (n - 1) * beat + gap;
@@ -1546,7 +1620,7 @@ Object.assign(KC.mission.away, {
         const block = Array.from({ length: turns }, () => this._any(["tram", "bike"]));
         for (let i = 0; i < turns; i++) {
             right.forEach((k, q) => { cars.push({ t: i * short + q * beat, k, dir: 1 }); if (left[i][q]) cars.push({ t: i * short + (q + 0.5) * beat, k: left[i][q], dir: -1 }); });
-            if (i !== safe) cars.push({ t: i * short + (n - 1) * beat + gap / 2, k: block[i], dir: -1 });        // in the middle of a false gap
+            if (i !== safe) cars.push({ t: i * short + (n - 1) * beat + C + 0.05, k: block[i], dir: -1 });        // as late as it can, so the false gap sounds like the safe one for longer
         }
         const say = l => l.filter(Boolean).map(k => this.VEHICLES[k]).join(", ") || "nothing", others = [...new Set(left.filter((l, i) => i !== safe).map(say))];
         return { C, cars, loop: turns * short, warn: T.warn[step], speed: 11, after: 0.9, wait: 150, from: -1, turns, false: i => i !== safe,
@@ -1556,9 +1630,9 @@ Object.assign(KC.mission.away, {
         const E = KC.ear, two = S.level === 9, P = two ? this._twoWay(S.step) : this._oneWay(S.step), C = P.C, cars = P.cars, n = cars.length, loud = 1.1, passes = [];
         let done = null, i = 0, at = 0, until = 0, gone = false;
         const again = this._new(), R = { type: "cross", tries: 1, need: Object.keys(this.VEHICLES).map(k => `cross_${k}`).concat("mini_roll", "mini_bonk", "mini_yay"),
-            prompt: two ? "Press Up Arrow when the safe gap comes." : "Press Up Arrow when the gap comes.",
+            prompt: two ? "Press Up Arrow when the safe gap comes." : "Press Up Arrow when the safe gap comes.",
             ask: two ? (again ? "Cars and trucks go right. Streetcars and bicycles go left. Only one gap is safe, and the others only sound safe. Listen to the whole pattern, which can take half a minute. Then press Up Arrow as the safe gap begins. It takes Mini TerraByte two seconds to cross." : "A new street.")
-                : again ? "Traffic goes by in a pattern that repeats, with one gap in it. Listen until you know it. Then press Up Arrow in the gap, and Mini TerraByte rolls across. It takes him one second." : "A new pattern.",
+                : again ? "Traffic goes by in a pattern that repeats, with one safe gap in it. Listen until you know it. Then press Up Arrow as the safe gap begins, and Mini TerraByte rolls across. It takes him two seconds. Later there are false gaps, which are too short." : "A new pattern.",
             bonks: 0,
             tell: () => R.bonks > 1 ? P.tell : "" };             // the pattern is a clue, and only the second miss earns it (Brian)
         R.plan = P;                                           // for the tests
@@ -1831,7 +1905,7 @@ Object.assign(KC.hub, {
     awayLevel: function() { return Math.max(1, Math.min(this.awayLevels(), KC.away.settings().levels[this.awGame] | 0 || 1)); },
     awaySetupRows: function() {
         const d = this.awayData(), one = KC.away.settings().ear === "one";
-        return ["howto"].concat(d.levels ? "level" : [], d.phones ? "listen" : [], d.phones && !one ? "phones" : [], "start");
+        return ["howto"].concat(d.levels ? "level" : [], d.scenes ? "scenes" : [], d.timing ? "timing" : [], d.phones ? "listen" : [], d.phones && !one ? "phones" : [], "start");
     },
     enterAwaySetup: function(game, replay = false) {
         this.awGame = game;
@@ -1846,6 +1920,8 @@ Object.assign(KC.hub, {
         if (row === "howto") return KC.setupHelp.HOWTO_ROW;
         if (row === "level") return `Level: ${this.awayLevel()}${spoken ? `, ${this.awayLevel()} of ${this.awayLevels()}` : ""}`;
         if (row === "listen") return `Listening: ${s.ear === "one" ? "One Ear" : "Headphones"}${spoken ? `, ${s.ear === "one" ? 2 : 1} of 2` : ""}`;
+        if (row === "scenes") return `Story scenes: ${s.scenes === "always" ? "every time" : "first time only"}${spoken ? `, ${s.scenes === "always" ? 2 : 1} of 2` : ""}`;
+        if (row === "timing") return `Calibrate timing: ${this.engineCalibrated() ? "done" : "not done yet"}`;
         if (row === "phones") return `Headphone check: ${s.checked ? "passed" : "not done yet"}`;
         return this.startRowLabel(this.awayStartName());
     },
@@ -1854,6 +1930,8 @@ Object.assign(KC.hub, {
         if (row === "level") return this.awayLevelText();
         if (row === "listen") return KC.away.settings().ear === "one" ? "For one ear, one earphone, or speakers. What is in front of you is loud and clear, and what is behind you is soft and dull. It pays the same."
             : "Sounds have a direction, so you need headphones on both ears.";
+        if (row === "scenes") return KC.away.settings().scenes === "always" ? "The scene plays before the level every time, and the ending after Level 9 too. Enter skips a scene once it starts." : "TerraByte's scene plays the first time you start a level.";
+        if (row === "timing") return `${this.engineCalibrated() ? "Do it again when you change headphones." : "Wireless headphones play late, and this makes up for it."} Press Enter, then tap Space with ten clicks. Engine Tuning uses the same setting.`;
         if (row === "phones") return "Four short sounds, to see that left and right are working. Enter starts it.";
         return "";
     },
@@ -1881,6 +1959,7 @@ Object.assign(KC.hub, {
     changeAwaySetup: function(dir) {
         const s = KC.away.settings();
         if (this.awRow === "level") s.levels[this.awGame] = Math.max(1, Math.min(this.awayLevels(), this.awayLevel() + dir));
+        if (this.awRow === "scenes") s.scenes = dir > 0 ? "always" : "first";
         if (this.awRow === "listen") s.ear = dir > 0 ? "one" : "both";
         KC.core.saveProgress();
         this.renderAwaySetup();
@@ -1896,7 +1975,15 @@ Object.assign(KC.hub, {
         if (KC.audio && KC.audio.stopIntro) KC.audio.stopIntro();
         KC.setupHelp.textHoldUntil = 0;
         if (this.awRow === "howto") { KC.setupHelp.openGuide(d.name.toUpperCase(), this.awayGuide(), () => this.renderAwaySetup()); return; }
-        if (this.awRow === "level" || this.awRow === "listen") { this.renderAwaySetup(); return; }
+        if (this.awRow === "level" || this.awRow === "listen" || this.awRow === "scenes") { this.renderAwaySetup(); return; }
+        if (this.awRow === "timing") {
+            const game = this.awGame;
+            KC.state.status = "ACTIVE_TYPING";
+            KC.mission.activeHandler = KC.handlers.engine;
+            if (KC.input && KC.input.flush) KC.input.flush();
+            KC.mission.engine.startCalibration(() => this.enterAwaySetup(game, true));
+            return;
+        }
         const go = (game, then) => {
             KC.state.status = "ACTIVE_TYPING";
             KC.mission.activeHandler = KC.handlers.away;

@@ -269,34 +269,39 @@ GAME_DATA.away = {
             fastFrom: 8,                                      // harder after every right answer, until the first miss
             short: 9,                                         // six rounds from this level on, and four right for the rescue
             introSrc: "audio/intros/crossing.mp3",
+            timing: true, scenes: true,                       // rows on the setup screen: Calibrate timing, Story scenes
             endLevel: 9,                                      // the story ends here; passing any level still opens the next mission
             intro: "TerraByte: WARNING! There is a street! I have been standing at it for a while. My name is TerraByte, and I need to get across. On the far side is a crossing signal, and it has a button. In thirty years, nobody has pressed that button. I would press it. I would press it beautifully. But the signal says wait, and I follow the rules. All of them. Also, my wheels squeak, so I can't hear what is coming. You have ears. Be my ears, cadet. This is a pretend street, in a listening game. It does not teach you to cross a real one.",
-            levels: ["Something drives past. Which way did it go? Left or Right Arrow.", "Press Enter at the moment it is right in front of you.", "It goes silent behind a building. Press Enter when it should be right in front of you.",
-                "Busy Street. Two or more vehicles pass at once. Press Enter when the one you are told to follow is right in front of you.",
+            levels: ["Something drives past. Which way did it go? Left or Right Arrow.", "Press Up Arrow at the moment it is right in front of you.", "It goes silent behind a building. Press Up Arrow when it should be right in front of you.",
+                "Busy Street. Two or more vehicles pass at once. Press Up Arrow when the one you are told to follow is right in front of you.",
                 "Traffic. They drive off one after another. Press Left or Right Arrow as soon as you can tell which way.", "The Ship. A spaceship flies off left, right, ahead or behind you. Press the arrow key for the way it went, as fast as you can.",
                 "Zigzag. The ship never comes back to the center. It turns where it is, and goes past you, over you and behind you. Press the arrow key for each new way.",
-                "Mini TerraByte. Help a tiny robot across a pretend street. Work out the pattern of the traffic, and press Up Arrow in the gap.",
+                "Mini TerraByte. Help a tiny robot across a pretend street. Work out the pattern of the traffic, and press Up Arrow in the safe gap. Later, some gaps are too short.",
                 "The Two-Way Street. Help Mini TerraByte across again, with traffic both ways. There are two or three gaps, and only one of them is safe. Six long rounds."],
             levelsOne: { 5: "Traffic. They come closer or go away, one after another. Press Up Arrow for closer, or Down Arrow for away, as soon as you can tell.",
                 6: "The Ship. A spaceship comes closer or goes away. Press Up Arrow for closer, or Down Arrow for away, as fast as you can.",
                 7: "Zigzag needs two ears, so this is The Ship again, with its own times. Press Up Arrow for closer, or Down Arrow for away, as fast as you can." },
             howto: ["Please read this first. This is a listening game about moving sounds. It is not street crossing training. On Levels 8 and 9 a tiny robot crosses a pretend street, by a pattern that real traffic never has, so never cross a real street that way. For real crossings, work with an orientation and mobility instructor.",
                 "Level 1. Something moves past you. Press Left or Right Arrow for the way it went. As you improve, it moves a shorter distance. With One Ear, press Up Arrow if it was coming closer, or Down Arrow if it was going away.",
-                "Level 2. Something drives past from one side to the other. Press Enter at the moment it is right in front of you, which is also when it is loudest.",
-                "Level 3. The same, but it goes silent on the way. Keep following it in your head, and press Enter when it should be right in front of you. Then you hear it come out on the other side.",
-                "Level 4, Busy Street. First you hear the car, the truck, the streetcar and the bicycle, one at a time. Then, in each round, two or more of them drive past, in either direction. Your screen reader names one. Press Enter when that one is right in front of you, and let the others go by. As you improve, there are more of them, they pass closer together, and the one you follow gets quieter.",
+                "Level 2. Something drives past from one side to the other. Press Up Arrow at the moment it is right in front of you, which is also when it is loudest.",
+                "Level 3. The same, but it goes silent on the way. Keep following it in your head, and press Up Arrow when it should be right in front of you. That is exactly in the middle of the silence. Then you hear it come out on the other side.",
+                "Level 4, Busy Street. First you hear the car, the truck, the streetcar and the bicycle, one at a time. Then, in each round, two or more of them drive past, in either direction. Your screen reader names one. Press Up Arrow when that one is right in front of you, and let the others go by. As you improve, there are more of them, they pass closer together, and the one you follow gets quieter.",
                 "Level 5, Traffic. A vehicle waits in front of you, then drives off. Press Left or Right Arrow as soon as you can tell which way. The next one comes as soon as you are right. There are four in each round.",
                 "Level 6, The Ship. The same, but a spaceship waits right above you, then flies off in one of four directions. Press Left Arrow, Right Arrow, Up Arrow for ahead, or Down Arrow for behind. It sounds duller behind you, and that help gets smaller as you improve.",
                 "Level 7, Zigzag. The ship flies off from the center, and each time you press the right arrow key, it turns and goes another way from where it is. There are six ways to get right in each round. It flies more slowly than on Level 6, and it stays near you.",
                 "With One Ear, Levels 5, 6 and 7 have two choices. Press Up Arrow if it comes closer and gets louder, or Down Arrow if it goes away and gets softer.",
-                "The clock, on Levels 5, 6 and 7. It runs from the moment something starts to move until you press the right arrow key. A wrong key, or a key before it moves, adds half a second. To get a round right, press no wrong keys and beat the time you are given. Your report has your average, for each direction too. They always move at the same speed, so you can compare your runs.",
-                "Level 8, Mini TerraByte. Cars, trucks, streetcars and bicycles go by in a pattern that repeats, with one gap in it. Listen as long as you like. When you know where the gap is, press Up Arrow, and Mini TerraByte rolls across. It takes him one second. If something hits him, he is fine, and you can try that street again. If he gets hit there a second time, you are told the pattern. Level 9 does the same. As you improve, the vehicles go faster, the patterns get longer and the gaps get shorter. A miss slows it all down again.",
+                "The clock, on Levels 5, 6 and 7. It runs from the moment something starts to move until you press the right arrow key. A wrong key adds half a second. To get a round right, press no wrong keys and beat the time you are given. Your report has your average, for each direction too. They always move at the same speed, so you can compare your runs.",
+                "No guessing, on Levels 5, 6 and 7. The wait before something moves is different every time, from half a second to three seconds. A key before it moves, or too soon after for anybody to have heard the way, is a false start, and it begins again with a new way. Two false starts or wrong keys end the round. Three rounds lost like that end the run. It doesn't count as finished, but the rounds you got right still pay.",
+                "Level 8, Mini TerraByte. Cars, trucks, streetcars and bicycles go by in a pattern that repeats, with one safe gap in it. Listen as long as you like. When you know where the gap is, press Up Arrow, and Mini TerraByte rolls across. It takes him two seconds. As you improve, there are false gaps too. They begin just as quietly, but they are too short, so learn what comes before the safe one. If something hits him, he is fine, and you can try that street again. If he gets hit there a second time, you are told the pattern. Level 9 does the same. As you improve, the vehicles go faster, the patterns get longer and the gaps get shorter. A miss slows it all down again.",
                 "Level 9, The Two-Way Street. Cars and trucks go right, in a short pattern with a gap. Streetcars and bicycles go left, in a pattern two or three times as long. So you hear two or three gaps, but something comes the other way in all of them except one. The gaps all sound the same when they begin, so learn what comes before the safe one. That can take half a minute, and you can listen for longer. Then press Up Arrow as the safe gap begins. Mini TerraByte needs two seconds to cross. There are six rounds, and four right on the first answer rescue the signal.",
-                "On Levels 2, 3 and 4, if you miss, press Space to hear the same one again, and press Enter at the right moment to try again. You can try as often as you like. It still counts as a miss, but you get to practice.",
-                "The timing is generous, and it only gets stricter as you improve."],
-            end: { clips: ["cross_end_1", "mini_bonk", "cross_end_2"], afterClip: ["cross_end_3", "cross_end_4", "mini_yay", "cross_end_5", "cross_end_6", "cross_end_7"],
-                text: "TerraByte: He made it! He is at the button! He can't reach the button! He is using his head! Bonk. The signal: Oh! Somebody pressed it. Wait. Wait. No, that isn't right. There is another word. I have been saving it for thirty years. I just need somebody to type it.",
-                ask: "Type the word the signal has been saving, then press Enter.", word: "walk", also: ["go"], hint: "A crossing signal says wait, or it says walk. Type walk.",
+                "On Levels 2, 3 and 4, if you miss, press Space to hear the same one again, and press Up Arrow at the right moment to try again. You can try as often as you like. It still counts as a miss, but you get to practice.",
+                "The timing is generous, and it only gets stricter as you improve.",
+                "Calibrate timing. Wireless headphones often play late, so a perfect press counts as late. Choose the Calibrate timing row on the setup screen once for each pair of headphones, and the game allows for it. Engine Tuning uses the same setting.",
+                "Story scenes. TerraByte tells the story before each level, the first time you play it. Set the Story scenes row to every time to hear the scenes again, and the ending too."],
+            end: { clips: ["cross_end_1", "mini_bonk", "cross_end_new_2"], afterClip: ["cross_end_new_3", "cross_end_4", "mini_yay", "cross_end_5", "cross_end_new_6", "cross_end_7"],
+                ticks: { wait: ["cross_end_1", "cross_end_new_2"], walk: ["cross_end_new_3", "cross_end_4"] },     // the signal's ticks, slow for wait and fast for walk
+                text: "TerraByte: He made it! He is at the button! He can't reach the button! He is using his head! Bonk. The signal: Oh! Somebody pressed it. Wait. Wait. No, that isn't right. For thirty years, my sign has said, don't walk. Take away the don't. What is left? Please, type it for me.",
+                ask: "The sign says, don't walk. Take away the don't. Type the word that is left, then press Enter.", word: "walk", also: ["go"], hint: "Type walk.",
                 after: "The signal: Walk. Oh, that's a good one. Walk! Walk! TerraByte: I am crossing! Look left. Look right. Look left. Look right. I am across! It is exactly the same over here! Unit 42: Delivery. One lunch. Sign here. You are not the customer. Nobody is ever the customer. The signal: He isn't coming back for it, is he? TerraByte: No. But there is enough for three. The signal is free.",
                 afterSay: "The signal is free, TerraByte is across, and there was enough lunch for three." }
         },
@@ -391,16 +396,59 @@ GAME_DATA.away = {
     ck: ["Commander Keyboard: Good. Again.", "Commander Keyboard: Ears open. Shoulders down.", "Commander Keyboard: I heard that one. I think.", "Commander Keyboard: What? Oh. Yes. Carry on.", "Commander Keyboard: Stop mumbling, Snippy. Snippy: I didn't say anything."],
 
     // The Crossing, The Button (Brian, 2027-01-01): a scene before each level, and the ending after Level 9.
+    // [who, clip, words, and "both" or "one" for lines that only fit Headphones or One Ear]
     crossingStory: {
-        1: [["signal", "Wait."], ["terra", "You hear that? Thirty years of that. Very firm. Very professional. First job, cadet. Something goes by. Tell me which way it went. I would look, but I am knee high, and there is a mailbox."]],
-        2: [["terra", "Now I need to know when it is right in front of us. Not before. Not after. I have a form for this, and the form has only one box."], ["signal", "Wait."], ["terra", "We are waiting! We are filling in a form!"]],
-        3: [["terra", "ALERT! Somebody has put a building in the way! The traffic goes behind it, and then there is no traffic! And then there is traffic again. Keep following it in your head, cadet. I tried. My head is mostly pliers."]],
-        4: [["terra", "It is rush hour! Four vehicles! Four! At once!"], ["signal", "It was two."], ["terra", "You can say other things?"], ["signal", "Wait."], ["terra", "Follow the one you are told to, cadet. I will follow the others. With my eyes closed."]],
-        5: [["terra", "I have noticed something. I worry very quickly, but I decide very slowly. So we are going to practice. It moves, you tell me which way. Fast! Faster than that! I have already been run over, in my mind, six times."]],
-        6: [["unit", "Delivery for the crossing signal. One lunch. It was ordered thirty years ago. It is still warm. Please do not ask."], ["terra", "ALERT! The lunch can fly!"], ["signal", "That is his lunch. The man who told me to wait. He said he would be right back."], ["terra", "Tell me where it goes, cadet! Left, right, ahead or behind! That signal has waited long enough for a sandwich!"]],
-        7: [["unit", "I cannot find the address. I have turned left. I have turned right. I have turned around. This is called customer service."], ["terra", "She is zigzagging! Stay with her, cadet! If she leaves, it is another thirty years!"]],
-        8: [["terra", "Cadet, I have had an idea. The signal told me to wait. It did not tell him. This is Mini TerraByte. I built him from spare parts, and he is braver than I am. We will practice on a side street first. Learn the pattern, and send him in the gap."], ["terra", "Be careful with him. He has my eyes. I mean that. I only have the one spare now."]],
-        9: [["terra", "This is it. The real street. Both directions. The button is on the other side. Mini, listen to your father. Look both ways. Then look both ways again. Did you charge? Did you bring a sweater?"], ["signal", "Is he coming to see me?"], ["terra", "He is going to press your button."], ["signal", "Nobody has ever pressed my button."], ["terra", "Take your time, cadet. One gap is safe. The others are only pretending."]]
+        1: [
+            ["terra", "cross_1_new_a", "Shh. Listen to the signal. It is about to say something."],
+            ["signal", "cross_1_wait", "Wait."],
+            ["terra", "cross_1_b", "You hear that? Thirty years of that. Very firm. Very professional. First job, cadet. Something goes by. Tell me which way it went. I would look, but I am knee high, and there is a mailbox."],
+            ["terra", "cross_1_keys", "If it goes left, press Left Arrow. If it goes right, press Right Arrow.", "both"],
+            ["terra", "cross_1_keys_one", "If it comes closer, press Up Arrow. If it goes away, press Down Arrow.", "one"]],
+        2: [
+            ["terra", "cross_2_a", "Now I need to know when it is right in front of us. Not before. Not after. I have a form for this, and the form has only one box."],
+            ["terra", "cross_2_keys", "When it is right in front of you, press Up Arrow. That is the box."],
+            ["signal", "cross_2_wait", "Wait."],
+            ["terra", "cross_2_c", "We are waiting! We are filling in a form!"]],
+        3: [
+            ["terra", "cross_3_a", "ALERT! Somebody has put a building in the way! The traffic goes behind it, and then there is no traffic! And then there is traffic again. Keep following it in your head, cadet. I tried. My head is mostly pliers."],
+            ["terra", "cross_3_keys", "It goes quiet back there. Press Up Arrow when you think it is right in front of you. Then it comes out the other side, and we find out."]],
+        4: [
+            ["terra", "cross_4_a", "It is rush hour! Four vehicles! Four! At once!"],
+            ["signal", "cross_4_two", "It was two."],
+            ["terra", "cross_4_c", "You can say other things?"],
+            ["signal", "cross_4_wait", "Wait."],
+            ["terra", "cross_4_remark", "And we are back to wait. We were having a conversation!"],
+            ["terra", "cross_4_e", "Follow the one you are told to, cadet. I will follow the others. With my eyes closed."],
+            ["terra", "cross_4_keys", "Press Up Arrow when yours is right in front of you."]],
+        5: [
+            ["terra", "cross_5_new_a", "I have noticed something. I worry very quickly, but I decide very slowly. So we are going to practice. One of them stops right in front of us. It sits there. It may sit there for a while. Do not press anything! Then it drives off."],
+            ["terra", "cross_5_keys", "If it goes left, press Left Arrow. If it goes right, press Right Arrow.", "both"],
+            ["terra", "cross_5_keys_one", "If it comes closer, press Up Arrow. If it goes away, press Down Arrow.", "one"],
+            ["terra", "cross_5_new_b", "Be fast, but be right. No guessing! I guess all the time, and look at me."]],
+        6: [
+            ["unit", "cross_6_new_a", "Delivery for the crossing signal. One lunch. Thirty years ago, a man set that signal to wait, and he went to lunch. This is the lunch. I take one order at a time, and it is finally his turn. It is still warm. Please do not ask."],
+            ["terra", "cross_6_b", "ALERT! The lunch can fly!"],
+            ["signal", "cross_6_new_c", "His lunch? He said he would be right back."],
+            ["terra", "cross_6_keys", "Left Arrow, Right Arrow, Up Arrow if it flies ahead, Down Arrow if it goes behind you. Wait until you know!", "both"],
+            ["terra", "cross_6_keys_one", "Up Arrow if it comes closer. Down Arrow if it goes away. Wait until you know!", "one"],
+            ["terra", "cross_6_new_d", "Hurry! That signal has waited long enough for a sandwich!"]],
+        7: [
+            ["unit", "cross_7_a", "I cannot find the address. I have turned left. I have turned right. I have turned around. This is called customer service."],
+            ["terra", "cross_7_b", "She is zigzagging! Stay with her, cadet! If she leaves, it is another thirty years!"],
+            ["terra", "cross_7_keys", "The same arrow keys. Every time she turns, press the new way.", "both"]],
+        8: [
+            ["terra", "cross_8_a", "Cadet, I have had an idea. The signal told me to wait. It did not tell him. This is Mini TerraByte. I built him from spare parts, and he is braver than I am. We will practice on a side street first. Learn the pattern, and send him in the gap."],
+            ["terra", "cross_8_keys", "Press Up Arrow when it is mostly safe."],
+            ["signal", "cross_8_mostly", "Mostly?"],
+            ["terra", "cross_8_joke", "Mostly. It is a technical term. It means safe, but with a bonk in it."],
+            ["terra", "cross_8_b", "Be careful with him. He has my eyes. I mean that. I only have the one spare now."]],
+        9: [
+            ["terra", "cross_9_a", "This is it. The real street. Both directions. The button is on the other side. Mini, listen to your father. Look both ways. Then look both ways again. Did you charge? Did you bring a sweater?"],
+            ["signal", "cross_9_new_b", "Is he coming to see me?"],
+            ["terra", "cross_9_c", "He is going to press your button."],
+            ["signal", "cross_9_new_d", "Nobody has ever pressed my button."],
+            ["terra", "cross_9_e", "Take your time, cadet. One gap is safe. The others are only pretending."],
+            ["terra", "cross_9_keys", "Press Up Arrow for the safe one."]]
     },
 
     /* ---------------- every clip ---------------- */
@@ -463,14 +511,15 @@ GAME_DATA.away = {
                 add(`say_${k}_${x}`, k, D.crew[k].say.split(". ")[1].replace("{X}", x));
             });
         });
-        Object.keys(D.crossingStory).forEach(n => D.crossingStory[n].forEach((s, i) => add(`cross_${n}_${"abcde"[i]}`, s[0], s[1])));
+        Object.keys(D.crossingStory).forEach(n => D.crossingStory[n].forEach(s => add(s[1], s[0], s[2])));
         add("cross_end_1", "terra", "He made it! He is at the button! He can't reach the button! He is using his head!");
-        add("cross_end_2", "signal", "Oh! Somebody pressed it. Wait. Wait. No, that isn't right. There is another word. I have been saving it for thirty years. I just need somebody to type it.");
-        add("cross_end_3", "signal", "Walk. Oh, that's a good one. Walk! Walk!");
+        add("cross_end_new_2", "signal", "Oh! Somebody pressed it. Wait. Wait. No, that isn't right. For thirty years, my sign has said, don't walk. Take away the don't. What is left? Please, type it for me.");
+        add("cross_end_new_3", "signal", "Walk. Oh, that's a good one. Walk! Walk!");
         add("cross_end_4", "terra", "I am crossing! Look left. Look right. Look left. Look right. I am across! It is exactly the same over here!");
         add("cross_end_5", "unit", "Delivery. One lunch. Sign here. You are not the customer. Nobody is ever the customer.");
-        add("cross_end_6", "signal", "He isn't coming back for it, is he?");
+        add("cross_end_new_6", "signal", "He isn't coming back for it, is he?");
         add("cross_end_7", "terra", "No. But there is enough for three.");
+        add("cross_guess", "terra", "Stop! Stop the traffic! You are guessing, cadet. Guessing is my job. Wait until you know, and then we try again.");
         add("order_level_4", "unit", "A new button was installed today. It says, change my mind. Everybody has pressed it. Please type the last thing they ask for. I have already made all the others.");
         add("order_level_5", "unit", "Somebody mopped the floor, so everybody had to move. I also took away their names, to save time. You have to know them by voice. I call them all Gary.");
         D.orderScene.forEach((s, i) => add(`order_open_${i + 1}`, s[0], s[1]));
