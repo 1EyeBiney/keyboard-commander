@@ -239,6 +239,7 @@ KC.mission.away = {
     _over: function(R) {
         if (this.cur !== R || this.state !== "PLAYING") return;
         KC.ear.stopAll();
+        if (this.known && R.type === "time") { this._again({ ok: false, say: "You didn't press Enter that time." }); return; }
         if (this.known) { this.state = "KNOWN"; this._render(); this._chime(); this._idle(() => this._speak("Press Enter to go on, or Space to hear it again.")); return; }
         if (R.type === "meet") { this._round(""); return; }
         if (R.type === "time") { this._miss("You didn't press Enter that time."); return; }
@@ -262,7 +263,7 @@ KC.mission.away = {
 
         if (st === "PLAYING") {
             if (R.type === "meet" && R.skip && k === "Enter") { this._clearTimers(); this._quiet(); this._round(""); return; }
-            if (this.known || R.type === "meet") return;
+            if (R.type === "meet") return;
             if (R.type === "time") {
                 if (k !== "Enter" || this.pressed !== null) return;
                 const E = KC.ear;
@@ -270,9 +271,10 @@ KC.mission.away = {
                 if (KC.audio.playSound) KC.audio.playSound("click");
                 const at = this.pressed;                      // the sound goes on, so you hear where it really was
                 this._clearTimers();
-                this._later(Math.max(300, (R.end - E.now()) * 1000 + 250), () => { KC.ear.stopAll(); this._judge(R.judge(at)); });
+                this._later(Math.max(300, (R.end - E.now()) * 1000 + 250), () => { KC.ear.stopAll(); if (this.known) this._again(R.judge(at)); else this._judge(R.judge(at)); });
                 return;
             }
+            if (this.known) { if (k === "Enter") { this._clearTimers(); this._quiet(); this._goOn(); } return; }      // as the prompt says
         }
         // PLAYING or ANSWER
         if (k === " ") { if (st === "ANSWER") this._play(); return; }
@@ -369,10 +371,22 @@ KC.mission.away = {
         }
         this._quiet();
         this.state = "KNOWN";
-        this.prompt = `${text} ${R.tell()} Press Space to hear it again, now that you know, or Enter to go on.`;
+        this.prompt = `${text} ${R.tell()} ${R.type === "time" ? "Press Space to try it again" : "Press Space to hear it again, now that you know"}, or Enter to go on.`;
         this._render();
         this._speak(this.prompt);
         this._idle(() => this._speak("Press Enter to go on, or Space to hear it again."));
+    },
+    // Another try at a moving sound after a miss, as often as they like. The miss has been counted already.
+    _again: function(j) {
+        this._quiet();
+        if (j.ok && KC.audio.playSound) KC.audio.playSound("success");
+        if (j.ok && this.mode !== "finale") { this._round(`That's it. ${j.good}`); return; }
+        if (!j.ok && KC.audio.playSound) KC.audio.playSound("wait");
+        this.state = "KNOWN";
+        this.prompt = j.ok ? `That's it. ${j.good} Press Enter to go on.` : `${j.say} Press Space to try it again, or Enter to go on.`;
+        this._render();
+        this._speak(this.prompt);
+        this._idle(() => this._speak(j.ok ? "Press Enter to go on." : "Press Space to try it again, or Enter to go on."));
     },
     _goOn: function() {
         if (this.mode === "finale") { this._stageLost(); return; }
@@ -904,6 +918,12 @@ KC.mission.away.meet = {
         const D = GAME_DATA.away, a = KC.away.data(), who = Object.keys(D.crew), at = k => this.SPOTS[who.indexOf(k)] || 0;
         const names = who.map(k => [`order_${k}_meet`, at(k)]), len = id => KC.ear.buffers[id].duration;
         const line = (list, t) => list.reduce((t, [id, az]) => { this._mix([{ id, az, wait: t }], []); return t + len(id) + 0.35; }, t);
+        if (this.level > 3) {                                // Unit 42 explains, the first time, and then the names
+            const id = `order_level_${this.level}`, fresh = !a.met[id];
+            return { ask: fresh ? "First, Unit 42 has something to tell you. Enter skips it once it starts." : "First, everybody says who they are, from left to right.", skip: fresh,
+                need: names.map(n => n[0]).concat(fresh ? id : []), play: () => line((fresh ? [[id, 0]] : []).concat(names), 0),
+                spent: () => { if (fresh) { a.met[id] = true; KC.core.saveProgress(); } } };
+        }
         if (a.met.order === 2) return { ask: "First, everybody says who they are, from left to right.", need: names.map(n => n[0]), play: () => line(names, 0) };
         const scene = D.orderScene.map((s, i) => [`order_open_${i + 1}`, at(s[0])]), foods = this._shuffle(D.menu);
         const all = who.map((k, i) => ({ id: `order_${k}_${foods[i]}`, az: at(k) }));
@@ -936,7 +956,7 @@ Object.assign(KC.mission.away, {
         // gap: how far apart the two openings are (1: one after the other); snr5: S2Van against each other voice;
         // far: One Ear, how much quieter the recording is.
         swaps: [1, 1, 1, 2, 2, 2, 3, 3], near: [45, 38, 32, 27, 22, 18, 14, 11], gap: [1, 1, 0.7, 0.5, 0.35, 0.2, 0, 0], snr5: [4, 3, 2, 1, 0, -1, -2, -3], far: [12, 10, 8, 7, 6, 5, 4, 3] },
-    ORDERS: { n: [1, 2, 3], snr: [[3, 0, -3, -6, -8, -10, -12, -14], [6, 3, 0, -2, -4, -6, -8, -10], [6, 4, 2, 0, -2, -3, -5, -6]], squeeze: [1, 0.85, 0.7, 0.58, 0.48, 0.4, 0.33, 0.27] },
+    ORDERS: { n: [1, 2, 3], more: [[2, 2, 2, 3, 3, 3, 4, 4], [1, 1, 2, 2, 3, 3, 4, 4]], snr: [[3, 0, -3, -6, -8, -10, -12, -14], [6, 3, 0, -2, -4, -6, -8, -10], [6, 4, 2, 0, -2, -3, -5, -6], [6, 4, 2, 0, -2, -3, -4, -6], [6, 5, 3, 2, 0, -1, -3, -5]], squeeze: [1, 0.85, 0.7, 0.58, 0.48, 0.4, 0.33, 0.27] },
     CROSS: { arc: [70, 50, 35, 25, 18, 13, 9, 6], near: [4, 3, 2.4, 2, 1.7, 1.5, 1.35, 1.25], tol: [0.5, 0.42, 0.36, 0.31, 0.27, 0.23, 0.2, 0.17], gap: [0.5, 0.7, 0.9, 1.1, 1.3, 1.5, 1.8, 2.1] },
     HOLD: { semi: [4, 3, 2, 1.5, 1, 0.7, 0.5, 0.35], late: [0.2, 0.16, 0.13, 0.1, 0.08, 0.06, 0.05, 0.04] },
     NIGHT: { 1: [120, 100, 85, 70, 60, 52, 46, 40], 2: [90, 75, 62, 52, 45, 40, 35, 30], 3: [110, 95, 82, 70, 60, 52, 46, 40], near: [4, 3, 2.5, 2.1, 1.8, 1.6, 1.45, 1.3] },
@@ -1037,20 +1057,36 @@ KC.mission.away.make = {
 
     order: function(S) {
         const D = GAME_DATA.away, T = this.ORDERS, L = S.level, who = Object.keys(D.crew);
-        const target = this._deal("who", who), n = T.n[L - 1] + (L > 1 && S.step >= 3 ? 1 : 0);
+        const target = this._deal("who", who), n = L > 3 ? T.more[L - 4][S.step] : T.n[L - 1] + (L > 1 && S.step >= 3 ? 1 : 0);
         const people = [target].concat(this._shuffle(who.filter(k => k !== target)).slice(0, n));
-        const foods = this._shuffle(D.menu).slice(0, people.length), answer = foods[0];
-        const ids = people.map((k, i) => `order_${k}_${foods[i]}`), squeeze = L === 3 ? T.squeeze[S.step] : 1;
-        const az = k => this.SPOTS[who.indexOf(k)] * squeeze, name = D.crew[target].name;
-        const v = people.map((k, i) => ({ id: ids[i], az: az(k), db: i ? 0 : T.snr[L - 1][S.step] }));
-        // Everybody finishes together, so nobody's food is left in the clear (Brian).
-        const together = () => { const len = v.map(x => KC.ear.buffers[x.id].duration), end = Math.max(...len); v.forEach((x, i) => { x.wait = end - len[i]; }); };
-        return { type: "word", answer, others: foods.slice(1), need: ids.concat(L > 1 ? "kitchen" : []),
-            ask: `${name}'s order.`, prompt: `What did ${D.crew[target].short || name} ask for? Type one word.`,
-            wrong: (w) => { const i = foods.findIndex(f => this._match(w, f)); return i > 0 ? `That was ${D.crew[people[i]].short || D.crew[people[i]].name}.` : ""; },
+        // What everybody asks for, in order. Only Level 4 has more than one each. Nobody else ever asks for the answer.
+        const turns = people.map(() => L !== 4 ? 1 : Math.random() < 0.3 ? 1 : S.step >= 4 && Math.random() < 0.5 ? 3 : 2);
+        const [answer, ...rest] = this._shuffle(D.menu);
+        let f = 0;
+        const foods = turns.map((t, i) => Array.from({ length: t }, (x, q) => i === 0 && q === t - 1 ? answer : rest[f++ % rest.length]));
+        const squeeze = L === 3 ? T.squeeze[S.step] : 1;
+        const spots = L === 5 ? this._shuffle(this.SPOTS) : people.map(k => this.SPOTS[who.indexOf(k)] * squeeze);
+        const name = D.crew[target].name, db = T.snr[L - 1][S.step];
+        const said = people.map((k, i) => foods[i].map((x, q) => `${L === 5 ? "say" : "order"}_${k}_${q ? "change_" : ""}${x}`));
+        const need = [].concat(...said), kitchen = L > 1 && L < 5;
+        const play = () => {
+            // Everybody finishes together, so nobody's food is left in the clear (Brian).
+            const len = id => KC.ear.buffers[id].duration, gap = 0.15, long = said.map(s => s.reduce((t, id) => t + len(id) + gap, -gap)), end = Math.max(...long), v = [];
+            said.forEach((s, i) => { let t = end - long[i]; s.forEach(id => { v.push({ id, az: spots[i], db: i ? 0 : db, wait: t }); t += len(id) + gap; }); });
+            // Each person counts once for the loudness, however many times they change their mind.
+            const p = x => Math.pow(10, x / 10), noise = kitchen ? p(-9) : 0, all = v.reduce((t, x) => t + p(x.db), noise), once = p(db) + people.length - 1 + noise;
+            return this._mix(v, kitchen ? [{ id: "kitchen", db: -9, loop: true }] : [], 0, once / all);
+        };
+        return { type: "word", answer, others: [].concat(...foods).filter(x => x !== answer), need: need.concat(kitchen ? "kitchen" : []),
+            ask: `${name}'s order.`, prompt: L === 4 ? `What did ${name} want in the end? Type one word.` : `What did ${name} ask for? Type one word.`,
+            wrong: (w) => {
+                if (foods[0].slice(0, -1).some(x => this._match(w, x))) return `${name} said that first, and then changed it.`;
+                const i = foods.findIndex((x, i) => i > 0 && x.some(y => this._match(w, y)));
+                return i > 0 ? `That was ${D.crew[people[i]].name}.` : "";
+            },
             hint: () => `It starts with ${answer[0].toUpperCase()}, and has ${answer.length} letters.`,
-            tell: () => `${name} asked for the ${answer}.`,
-            play: () => { together(); return this._mix(v.slice(0, 1), v.slice(1).concat(L > 1 ? [{ id: "kitchen", db: -9, loop: true }] : [])); } };
+            tell: () => turns[0] > 1 ? `${name} asked for the ${foods[0].slice(0, -1).join(", then the ")}, and then wanted the ${answer}.` : `${name} asked for the ${answer}.`,
+            play };
     },
 
     fine: function(S) {

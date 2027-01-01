@@ -1,6 +1,6 @@
 # Order Up: ideas for Levels 4 and 5
 
-**Status: Brian chose Hold the Pickles for Level 4 and Musical Chairs for Level 5 (31 December 2026). Both wait until he has tested Levels 2 and 3. Nothing is built or recorded.** Costs are rough, without redoing.
+**Status: Brian chose Hold the Pickles for Level 4 and Musical Chairs for Level 5 (31 December 2026). Recorded and built in v3.232.0. 1,954 credits.** Costs are rough, without redoing.
 
 1. **Hold the Pickles** (chosen for Level 4). People change their minds. "Jerry here. Get me the taco. No, wait! The soup!" Type the last thing they asked for. Some never change. As the player improves, people change twice, and the others change their minds at the same time. New skill: staying with one voice to the end. Needs a second line for each person and food, 70 clips:
    - Jerry: No, wait! The {X}!
@@ -12,7 +12,7 @@
 3. **Musical Chairs** (chosen for Level 5). Everybody swaps places each round, and nobody says their name. Only the voice tells who is talking. No recording: the names can be cut from the clips we have.
 4. **The Big Order.** One person asks for two or three things, and the player types them all in order. Needs "And the {X}." for each person and food, 70 clips.
 
-# Levels 4 and 5, the script (for Brian's yes)
+# Levels 4 and 5, the script (approved by Brian)
 
 Brian tested Levels 1 to 3 on 31 December 2026 and said to go on.
 

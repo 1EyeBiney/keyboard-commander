@@ -124,11 +124,11 @@ GAME_DATA.away = {
 
     // Order Up. Each person says who they are, then what they want.
     crew: {
-        jerry:   { name: "Jerry", say: "Jerry here. Get me the {X}." },
-        junie:   { name: "Junie", say: "It's Junie. I'd like the {X}." },
-        deiter:  { name: "Deiter", say: "Deiter here. I vill take ze {X}." },
-        amelia:  { name: "Amelia", say: "Amelia here. Could I have the {X}?" },
-        vger:    { name: "V-Ger", say: "V-Ger speaking. One portion of {X}." }
+        jerry:   { name: "Jerry", say: "Jerry here. Get me the {X}.", change: "No, wait! The {X}!" },
+        junie:   { name: "Junie", say: "It's Junie. I'd like the {X}.", change: "Oops. I mean the {X}." },
+        deiter:  { name: "Deiter", say: "Deiter here. I vill take ze {X}.", change: "Nein! Ze {X}!" },
+        amelia:  { name: "Amelia", say: "Amelia here. Could I have the {X}?", change: "Actually, no. The {X}." },
+        vger:    { name: "V-Ger", say: "V-Ger speaking. One portion of {X}.", change: "Correction. {X}." }
     },
     // The first time, a little scene before round 1. All five order at once after line 7.
     orderScene: [
@@ -250,11 +250,14 @@ GAME_DATA.away = {
             about: "Everybody orders at once. Pick out one voice.",
             intro: "Welcome to Mac Taco King. I'm Service Unit 42. It says so on my name badge. I misspelled it once, and I was rebooted. I have taken orders here since the day they switched me on. My shift has a start. Nobody has ever found the end. Today the whole crew is hungry, and they are all ordering at the same time. So I ask you about one person, and you type what that person wants. The better you get, the quieter that person is. The others stay loud. They are always loud. Put your headphones on, because everybody stands in a different place. And have a day.",
             introSrc: "audio/intros/order.mp3",
-            levels: ["Two people order at once.", "Three or four people order at once, over the noise of the kitchen.", "Four or five people order at once, and they stand closer together."],
+            levels: ["Two people order at once.", "Three or four people order at once, over the noise of the kitchen.", "Four or five people order at once, and they stand closer together.",
+                "Hold the Pickles. People change their minds. Type the last thing they ask for.", "Musical Chairs. Everybody stands somewhere new in every round, and nobody says their name."],
             howto: ["The goal. The crew all order at the same time, each from a different place around you. Your screen reader names one of them first, and you type what that person asked for.",
                 "First you hear everybody say who they are, one at a time, from where they stand. They stand in the same order in every round. From left to right: Jerry, Junie, Deiter, Amelia and V-Ger. The first time, they arrive in a little scene, and Enter skips it.",
                 "Everybody says their name before their order. So find the name, then hold on to that voice.",
-                "As you improve, the voice you want gets quieter than the others. The whole crowd never gets louder."],
+                "Everybody finishes at the same moment. As you improve, the voice you want gets quieter than the others. The whole crowd never gets louder.",
+                "Level 4, Hold the Pickles. Some people change their minds, and later some change twice. Some never do. Type the last thing that person asks for.",
+                "Level 5, Musical Chairs. Everybody swaps places before every round, and nobody says their name, so you have to know the voice. Listen to the names before round 1. What they say helps too: Jerry always says get me, and V-Ger always says one portion of."],
             end: { sfx: "bell", clips: ["order_window", "order_end_1", "order_end_2", "order_end_3", "order_end_4"], afterClip: ["order_end_5", "order_end_6", "order_end_7"], text: "The window slides shut. Unit 42: Thank you for choosing Mac Taco King. That was the last order. There is always another order. Next shift begins in zero minutes. V-Ger: Show me that schedule. It has no end. Who approved this? Unit 42: Nobody. It was a typing error. V-Ger: Then it can be fixed by typing. Cadet, get rid of it. The word is delete.",
                 ask: "Type the word that ends the shift, then press Enter.", word: "delete", hint: "V-Ger said the word is delete. Type delete.",
                 after: "Unit 42: My shift is over. What happens now? Jerry: Now you sit down! Unit 42: I have never used the chair. It is a good chair. Have a day. This time, I mean it. Unit 42 is free. She has a clock of her own, and she is so proud of it that she tells everybody the time. Constantly.",
@@ -269,6 +272,7 @@ GAME_DATA.away = {
                 "Level 1. Something moves past you. Press Left or Right Arrow for the way it went. As you improve, it moves a shorter distance. With One Ear, press Up Arrow if it was coming closer, or Down Arrow if it was going away.",
                 "Level 2. Something drives past from one side to the other. Press Enter at the moment it is right in front of you, which is also when it is loudest.",
                 "Level 3. The same, but it goes silent on the way. Keep following it in your head, and press Enter when it should be right in front of you. Then you hear it come out on the other side.",
+                "If you miss, press Space to hear the same one again, and press Enter at the right moment to try again. You can try as often as you like. It still counts as a miss, but you get to practice.",
                 "The timing is generous, and it only gets stricter as you improve."],
             end: { sfx: "signal", text: "The street is empty. The signal: Wait. Wait. Wait. Amelia: For what? The signal: I don't know. He didn't say. He went to lunch. Amelia: Thirty years ago? The signal: It might have been a big lunch. S2Van: You can say something else, you know. I turned left. The signal: There is another word. I've got it all ready. I just need somebody to type it.",
                 ask: "Type the word the signal has been saving, then press Enter.", word: "walk", also: ["go"], hint: "A crossing signal says wait, or it says walk. Type walk.",
@@ -418,8 +422,14 @@ GAME_DATA.away = {
         add("fine_end_3", "fine", "[very slowly] Good... [long pause] Morning.");
         Object.keys(D.crew).forEach(k => {
             add(`order_${k}_meet`, k, D.crew[k].say.split(". ")[0] + ".");
-            D.menu.forEach(x => add(`order_${k}_${x}`, k, D.crew[k].say.replace("{X}", x)));
+            D.menu.forEach(x => {
+                add(`order_${k}_${x}`, k, D.crew[k].say.replace("{X}", x));
+                add(`order_${k}_change_${x}`, k, D.crew[k].change.replace("{X}", x));
+                add(`say_${k}_${x}`, k, D.crew[k].say.split(". ")[1].replace("{X}", x));
+            });
         });
+        add("order_level_4", "unit", "A new button was installed today. It says, change my mind. Everybody has pressed it. Please type the last thing they ask for. I have already made all the others.");
+        add("order_level_5", "unit", "Somebody mopped the floor, so everybody had to move. I also took away their names, to save time. You have to know them by voice. I call them all Gary.");
         D.orderScene.forEach((s, i) => add(`order_open_${i + 1}`, s[0], s[1]));
         add("order_end_1", "unit", "Thank you for choosing Mac Taco King. That was the last order. There is always another order. Next shift begins in zero minutes.");
         add("order_end_2", "vger", "Show me that schedule. It has no end. Who approved this?");
