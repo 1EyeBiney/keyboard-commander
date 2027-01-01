@@ -60,3 +60,10 @@ Brian: TerraByte has to be part of the story, because Levels 8 and 9 steer his l
 Brian chose The Button, told by TerraByte, with dialog before each level that builds up to the ending. Draft script: voice/scripts/cross_story.txt (not in git), 33 lines, 3,325 characters: TerraByte 2,582, the signal 421, Unit 42 322. Sent to him for approval with these proposals: Bill (pqHfZKP75CvOlQylNhV4) as the signal; each scene plays the first time its level is started, and Enter skips it; passing any level opens the next mission as now, but the ending waits for Level 9. Nothing recorded or built.
 
 **Recorded and live in v3.238.0, 1 January 2027.** Brian approved the script, Bill as the signal, and the ending on Level 9. 3,325 credits, no clip redone. Tools: voice/tools/cross_story_render.py and cross_story_export.py.
+
+## Fix list from Brian's play test, started 1 January 2027 (HOLD: fix nothing until he has played the whole mission)
+
+Level 1:
+1. The signal's "Wait" (cross_1_a) seemed far to the right and was not very long. It is placed at 45 degrees and lasts 0.3 seconds.
+2. Perhaps let TerraByte talk a little first, and have the "Wait" come after that.
+3. Tell players to use the arrow keys for the way the vehicles travel, both in TerraByte's spoken intro and through the screen reader. (New or changed spoken lines need the script, the exact cost and his yes first. Today the round only says "A car. Press Space." after the first rounds.)
