@@ -1042,15 +1042,15 @@ KC.mission.away.make = {
         const foods = this._shuffle(D.menu).slice(0, people.length), answer = foods[0];
         const ids = people.map((k, i) => `order_${k}_${foods[i]}`), squeeze = L === 3 ? T.squeeze[S.step] : 1;
         const az = k => this.SPOTS[who.indexOf(k)] * squeeze, name = D.crew[target].name;
-        const v = people.map((k, i) => ({ id: ids[i], az: az(k), db: i ? 0 : T.snr[L - 1][S.step], wait: Math.random() * 0.2 }));
-        // Levels 1 and 2: everybody finishes together, so nobody's food is left in the clear (Brian).
+        const v = people.map((k, i) => ({ id: ids[i], az: az(k), db: i ? 0 : T.snr[L - 1][S.step] }));
+        // Everybody finishes together, so nobody's food is left in the clear (Brian).
         const together = () => { const len = v.map(x => KC.ear.buffers[x.id].duration), end = Math.max(...len); v.forEach((x, i) => { x.wait = end - len[i]; }); };
         return { type: "word", answer, others: foods.slice(1), need: ids.concat(L > 1 ? "kitchen" : []),
             ask: `${name}'s order.`, prompt: `What did ${D.crew[target].short || name} ask for? Type one word.`,
             wrong: (w) => { const i = foods.findIndex(f => this._match(w, f)); return i > 0 ? `That was ${D.crew[people[i]].short || D.crew[people[i]].name}.` : ""; },
             hint: () => `It starts with ${answer[0].toUpperCase()}, and has ${answer.length} letters.`,
             tell: () => `${name} asked for the ${answer}.`,
-            play: () => { if (L < 3) together(); return this._mix(v.slice(0, 1), v.slice(1).concat(L > 1 ? [{ id: "kitchen", db: -9, loop: true }] : [])); } };
+            play: () => { together(); return this._mix(v.slice(0, 1), v.slice(1).concat(L > 1 ? [{ id: "kitchen", db: -9, loop: true }] : [])); } };
     },
 
     fine: function(S) {
