@@ -26,3 +26,8 @@ Brian said yes to all of it. Levels 5 (Traffic) and 6 (The Ship) were built in v
 2. **The Longest Lunch** (suggested as the ending of 1). The man who set the signal to wait went to Mac Taco King. He is still in line, because Unit 42 takes one order at a time. She comes out with his lunch, thirty years later.
 3. **Nobody Told the Ship.** The ship overhead wants to land, but the signal says wait, and the pilot is very polite. When you type walk, it lands, and the pilot asks for the bathroom.
 4. **The Haiku Signal.** With nothing else to do, the signal writes haikus about traffic. Ties in with the traffic ticket haiku that Deiter reads in "No More Prime Service".
+
+## Brian's two new ideas, 31 December 2026 (feedback sent, nothing built; the backstory waits for these)
+
+- **Zigzag Ship.** The ship doesn't come back to the center. Each right arrow key makes it turn on the spot and go another way, past you, over you and behind you. Suggested: a slower ship, inside an invisible room so that it never drifts out of earshot, and only turns that stay in the room. Suggested as Level 7, with The Ship kept as the warm-up. With One Ear there is no zigzag to hear, so that keeps Level 6's task.
+- **Frogger.** Lanes of traffic, each with a repeating pattern to work out. Up Arrow hops to the next lane, in the gap. Suggested as Level 8: a wind-up toy frog makes the crossing, never the player, with a safe island after every lane, and one lane heard at a time. A hit is a bonk and another try. How to play says today that the mission never asks whether it is safe to cross, so that line has to change, and the warning has to be said before the level too.
