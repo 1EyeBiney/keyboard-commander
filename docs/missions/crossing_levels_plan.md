@@ -116,3 +116,10 @@ Level 8:
    - Somebody catches it: "Press Up Arrow when it is mostly safe." Signal: "Mostly?" TerraByte: "[whispers] Mostly."
    - TerraByte defines it: "Mostly safe. That is a technical term. It means safe, but with a bonk in it."
    Suggested: the second, with the third as his answer, because the question makes everybody hear the word. Keep the pretend street warning before the level in plain words, outside the joke. Needs new lines, the cost and Brian's yes.
+
+17. Level 8 is too easy: Brian isn't "struggling one bit". It does climb (a step for every right answer until the first miss, then a step for two in a row), but checked in the code 1 January 2027, the climb misses the point. In _oneWay a vehicle is heard `warn` seconds before it passes, and `warn` is longer than the time between vehicles (`beat`) at every step (2.4 against 1.05 at the easiest, 0.95 against 0.7 at the hardest). So the next one is always heard coming, except in the real gap. "Press when nothing new is coming" wins at every step, without learning the pattern. The v3.237.0 report said waiting for a quiet moment stops working at the top; that was wrong.
+   Suggested:
+   a. False gaps in the pattern, as on Level 9: holes that start with silence and are a little too short to cross in. None on the first two steps, one from step 3, two from step 5, three at the top. `warn` must be shorter than those holes. The tell after the second miss names them.
+   b. A faster climb: two steps for each right answer until the first miss.
+   c. More room at the top: four more steps.
+   Free. Check with the robot that a player who only waits for silence fails from step 3 on, and that one who knows the pattern can always pass.
