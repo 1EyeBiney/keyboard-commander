@@ -82,3 +82,13 @@ Liked: TerraByte's whispering works great. Keep the whisper tags.
 
 8. Level 3 timing, checked 1 January 2027 (not changed, on hold). Brian is 300 to 400 ms early even when he waits, and "right in front" seems close to the moment the sound comes back. He is right that it isn't in the middle of the silence. In _pass the silence runs from `gap` seconds before the center to a fixed 0.6 seconds after it, so the center is always 0.6 seconds before the sound returns, whatever the silence. Lead-in silence by step: 0.5, 0.7, 0.9, 1.1, 1.3, 1.5, 1.8, 2.1 seconds. Pressing in the middle of the silence is scored early by 250 ms at step 4, 350 at step 5, 450 at step 6, 750 at step 8 (and 50 ms late at step 1). The moving sound itself is right: a steady speed, and zero is the true center.
    Suggested fix: make the silence even on both sides, [before - gap, before + gap], with `after` at least gap + 0.9 so it is heard coming back. The time to hold it in your head stays the same, so the difficulty does too; the longest silence becomes 4.2 seconds. Free.
+
+Level 4:
+9. After the signal's last "Wait" (cross_4_d), TerraByte should remark on it, before he goes on with "Follow the one you are told to" (cross_4_e). Needs a new or changed line, the exact cost and Brian's yes.
+
+The signal, on every level:
+10. Its voice should be mechanical, or better, sound like a real APS (accessible pedestrian signal), because many blind people hear those at crossings. Options to offer:
+   - Put the recorded Bill clips through a speaker-box effect (free, no new recording).
+   - Add APS sounds: the slow locator tick, about once a second, under its scenes and while it says "Wait", and the rapid ticking at the ending when it says "Walk". Both can be synthesized for free. Check the real timings before building.
+   - Together with note 1: a longer "Wait", nearer the middle.
+   Keep the ticks out of the rounds themselves: nothing may sound like real crossing training, and they would cover the traffic.
