@@ -134,6 +134,41 @@ KC.ear = {
         return s;
     },
 
+    /* Waits in the center for o.hold seconds, then flies off one way, always at the same speed.
+     * o: { dir: "left", "right", "ahead", "behind", or "closer" and "away" (One Ear), hold, at, gain,
+     *      street (the center is the road in front of you, not right above you), muffle (behind you, 0 to 1) }
+     * s.go is the moment it starts to move. */
+    FLY: { left: [-1, 0], right: [1, 0], ahead: [0, -1], behind: [0, 1] },
+    fly: function(id, o) {
+        const at = o.at || this.now() + 0.05, secs = o.hold + 6.5, n = Math.round(secs * 50), way = this.FLY[o.dir], sign = o.dir === "closer" ? -1 : 1;
+        const s = this.play(id, { loop: true, at, gain: 0, az: 0, d: 1, flat: true, offset: Math.random() * 3 });
+        const X = [], Y = [], Z = [], G = [], F = [], R = [];
+        let was = null;
+        for (let i = 0; i <= n; i++) {
+            const t = secs * i / n, go = Math.max(0, t - o.hold), m = Math.min(14, 6 * go);
+            let x = 0, y = 0, z = 0, d;
+            if (!way) d = Math.max(0.5, Math.min(14, 3 * Math.exp(sign * 1.3 * go)));
+            else {
+                x = way[0] * m; y = o.street ? 0 : 1.5; z = way[1] * m - (o.street ? 2.5 : 0);
+                d = Math.hypot(x, y, z);
+            }
+            const v = was === null ? 0 : (d - was) * n / secs;
+            was = d;
+            X.push(x / d); Y.push(y / d); Z.push(way ? z / d : -1);
+            G.push(Math.min(1, t / 0.12, (secs - t) / 0.12) * (o.gain || 1) * 2.6 / (0.6 + d));
+            const back = Math.max(0, z / d), haze = 9 / Math.max(9, d * 1.5);
+            F.push(Math.max(500, (18000 - 16900 * (o.muffle === undefined ? 1 : o.muffle) * Math.min(1, back * 1.25)) * haze));
+            R.push(1 / (1 + v / 90));
+        }
+        const curve = (p, a) => { p.cancelScheduledValues(0); p.setValueCurveAtTime(new Float32Array(a), at, secs); };
+        curve(s.vol.gain, G); curve(s.lp.frequency, F); curve(s.src.playbackRate, R);
+        s.dist.gain.cancelScheduledValues(0); s.dist.gain.value = 1;
+        if (s.pan) { curve(s.pan.positionX, X); curve(s.pan.positionY, Y); curve(s.pan.positionZ, Z); }
+        s.src.stop(at + secs + 0.05);
+        s.go = at + o.hold; s.end = at + secs;
+        return s;
+    },
+
     // Silence while the screen reader talks; the sounds carry on underneath.
     hush: function(on) { const c = this.ctx(); this.out.gain.cancelScheduledValues(0); this.out.gain.setTargetAtTime(on ? 0 : 1, c.currentTime, 0.04); },
     stopAll: function() {

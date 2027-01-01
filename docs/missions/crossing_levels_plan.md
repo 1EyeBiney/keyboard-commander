@@ -17,3 +17,12 @@ Parked (Brian): timing feedback in milliseconds, such as "340 milliseconds late"
 - His idea for Level 5: a spaceship comes to the center, then flies off in a direction. Press the arrow key for it as soon as you can tell. When you are right, it changes direction. It measures how fast you recognize the direction as well as whether you are right.
 - His idea for Level 6: traffic going left or right. Feedback sent, nothing built.
 - Suggested: traffic first (two directions, Level 5), then the spaceship (four directions, Level 6). Time each answer from the moment it starts to move. A wrong key adds time, so that guessing never pays. One Ear: coming closer or going away.
+
+Brian said yes to all of it. Levels 5 (Traffic) and 6 (The Ship) were built in v3.235.0. Five is not a fixed number of levels. Ship sounds: ship_1 to ship_3, and he picks (ship_2 is in the game: CROSS.ship in mission_away.js).
+
+## Backstory ideas, for Brian to choose from (nothing recorded)
+
+1. **It's All TerraByte** (suggested). The street has had no traffic for thirty years. Every vehicle is TerraByte, rolling around the block so that the signal has somebody to stop. In "Vanifest Destiny" Jerry hears a mildly anxious bicycle behind them, and it is TerraByte's new sound pack, Retro Mobility Pack, Volume 3. The ship is Volume 4, and he can't steer it.
+2. **The Longest Lunch** (suggested as the ending of 1). The man who set the signal to wait went to Mac Taco King. He is still in line, because Unit 42 takes one order at a time. She comes out with his lunch, thirty years later.
+3. **Nobody Told the Ship.** The ship overhead wants to land, but the signal says wait, and the pilot is very polite. When you type walk, it lands, and the pilot asks for the bathroom.
+4. **The Haiku Signal.** With nothing else to do, the signal writes haikus about traffic. Ties in with the traffic ticket haiku that Deiter reads in "No More Prime Service".

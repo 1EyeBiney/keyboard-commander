@@ -20,15 +20,18 @@ h2.part { font-size: 1.4rem; margin-top: 2.4rem; }
 <p>Put headphones on. Each button plays one sound. Under each button is what you should hear, so you can compare. S2Van and the loudspeaker have their real voices. The Fine Print has its real voice too.</p>
 <p>Press Escape to stop a sound.</p>
 <main>
+<h2 class="part">The Crossing: choose a spaceship</h2>
+<p>Headphones on, please. Each ship waits right above you for a moment, then flies off. Behind you, it should sound duller.</p>
+<div id="ships"></div>
 <h2 class="part">The singing mug: two longer samples, then the first four</h2>
 <p>These are for The Lost Mug. The two longer ones are new, and come first. Each sample has two buttons. The first plays it straight in front of you. The second sends it around you: front, right, behind, left, and front again, twice as slowly as the hum in the older test, and muffled behind you as in the game.</p>
 <div id="mug"></div>
 <h2 class="part">The first listening test</h2>
 <div id="list"></div>
 </main>
-<script src="kc_clock.js?v=3.233.0"></script>
+<script src="kc_clock.js?v=3.235.0"></script>
 <script>window.KC = { audio: { ctx: null } };</script>
-<script src="kc_ear.js?v=3.233.0"></script>
+<script src="kc_ear.js?v=3.235.0"></script>
 <script>
 const E = KC.ear;
 let timers = [];
@@ -77,6 +80,17 @@ MUGS.forEach(([letter, name, text, id]) => {
         b.textContent = `Play mug ${letter}, ${way}`;
         b.onclick = () => { stop(); E.loadAll([id]).then(() => later(500, () => go(id))); };
         d.append(b); box.append(d);
+    });
+});
+// The Crossing, Level 6 (31 December 2026): three spaceships, each flying four ways.
+const SHIPS = [["ship_1", "a classic flying saucer"], ["ship_2", "a buzzing electric engine, in the game now"], ["ship_3", "a bubbly cartoon ship"]];
+SHIPS.forEach(([id, name], i) => {
+    const h = document.createElement("h3"), box = document.getElementById("ships");
+    h.textContent = `Ship ${i + 1}, ${name}`; box.append(h);
+    const fly = list => () => { stop(); E.loadAll([id]).then(() => later(900, () => list.forEach((dir, n) => later(n * 2900, () => { const s = E.fly(id, { dir, hold: 0.8, gain: 1.1 }); later(2500, () => s.stop()); })))); };
+    [["all four ways: left, right, ahead, behind", ["left", "right", "ahead", "behind"]], ["ahead, then behind", ["ahead", "behind"]]].forEach(([way, list]) => {
+        const b = document.createElement("button"), d = document.createElement("div");
+        b.textContent = `Play ship ${i + 1}, ${way}`; b.onclick = fly(list); d.append(b); box.append(d);
     });
 });
 const list = document.getElementById("list");

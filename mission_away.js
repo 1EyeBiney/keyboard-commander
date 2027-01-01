@@ -12,6 +12,7 @@
  *            "time"  Enter during the sound   (judge(contextTime))
  *            "live"  turning and walking while it sounds (key(name), judge())
  *            "meet"  only listening, not scored
+ *            "chase" four flights in a row, an arrow key for each as soon as you can tell (The Crossing, Levels 5 and 6)
  *   play()   starts the sound, returns how many seconds it lasts (or a Promise
  *            that resolves when it is over)
  *   tries    answers allowed before it tells you (2, or 1 when there are two choices)
@@ -137,6 +138,7 @@ KC.mission.away = {
         this.streak = 0;
         this.clock = null; this.pace = null; this.orders = [];      // The Lost Mug, Levels 4 and 5
         this.quick = null;       // the quickest find of this run, in seconds (The Lost Mug, Levels 4 and 5)
+        this.chase = { n: 0, sum: 0, ways: {}, mix: 0 };      // every flight of this run (The Crossing, Levels 5 and 6)
         this.top = null;         // the hardest round that was right on the first answer
         this.buffer = "";
         this.resultLines = null;
@@ -239,6 +241,7 @@ KC.mission.away = {
     _over: function(R) {
         if (this.cur !== R || this.state !== "PLAYING") return;
         KC.ear.stopAll();
+        if (R.type === "chase") { this._chased(R); return; }
         if (this.known && R.type === "time") { this._again({ ok: false, say: "You didn't press Enter that time." }); return; }
         if (this.known) { this.state = "KNOWN"; this._render(); this._chime(); this._idle(() => this._speak("Press Enter to go on, or Space to hear it again.")); return; }
         if (R.type === "meet") { this._round(""); return; }
@@ -264,6 +267,7 @@ KC.mission.away = {
         if (st === "PLAYING") {
             if (R.type === "meet" && R.skip && k === "Enter") { this._clearTimers(); this._quiet(); this._round(""); return; }
             if (R.type === "meet") return;
+            if (R.type === "chase") { R.key(k, e); return; }
             if (R.type === "time") {
                 if (k !== "Enter" || this.pressed !== null) return;
                 const E = KC.ear;
@@ -720,6 +724,14 @@ KC.mission.away = {
             const p = this.pace;
             if (p && p.n) lines.push(`Average time for each pickup: ${sec(p.secs / p.n)}`);
         }
+        if (this.mode === "mission" && this.chase.n) {
+            const c = this.chase, q = KC.away.data().quick, ear = KC.ear.one ? "one" : "both", k = `${this.game}|${this.level}|${ear}|ms`, old = q[k], mine = Math.round(c.sum / c.n), ms = x => `${Math.round(x).toLocaleString("en-US")} milliseconds`;
+            if (old === undefined || mine < old) q[k] = mine;
+            quick = `Average time: ${ms(mine)}${old === undefined ? "" : mine < old ? `, a new best. It was ${ms(old)}` : `. Your best is ${ms(old)}`}`;
+            lines.push(quick);
+            Object.keys(this.WAYS).filter(w => c.ways[w]).forEach(w => { const o = c.ways[w]; lines.push(`${this.WAYS[w]}: ${ms(o.sum / o.n)}, ${o.ok} of ${o.n} with no wrong key`); });
+            if (c.mix) lines.push(`Ahead and behind mixed up: ${c.mix === 1 ? "once" : `${c.mix} times`}`);
+        }
         if (this.mode === "workout") Object.keys(this.tally).forEach(g => lines.push(`${GAME_DATA.away.games[g].name}: ${this.tally[g][0]} of ${this.tally[g][1]}`));
         let news = "";
         if (this.rescuedNow) {
@@ -862,7 +874,7 @@ KC.mission.away = {
         else if (st === "KNOWN") { body = this.prompt; foot = "Enter: go on | Space: hear it again"; }
         else if (st === "LIVE") { body = `${R.ask}\n\nYou are facing ${this._clock(R.h)}.${R.warm ? `\nThe mug is at ${R.warm()} degrees.` : ""}`; foot = `Left/Right: turn | Down: turn around${R.walk ? " | Up: walk" : ""} | ${R.space ? "Space: listen | " : ""}${R.judge ? "Enter: that's it | " : ""}Tab: which way you face`; }
         else if (R.type === "word") { body = `${st === "PLAYING" ? "Listen..." : R.prompt}\n\n> ${this.buffer}_`; foot = "Type one word, Enter to send, Space to hear it again, Slash to spell what you typed"; }
-        else { body = st === "PLAYING" || st === "LOADING" ? `Listen...${R.type === "time" ? "\n\nPress Enter when it is right in front of you." : ""}` : R.prompt; foot = "Space: hear it again | Escape: leave"; }
+        else { body = st === "PLAYING" || st === "LOADING" ? `Listen...${R.type === "time" ? "\n\nPress Enter when it is right in front of you." : R.type === "chase" ? `\n\n${R.prompt}` : ""}` : R.prompt; foot = "Space: hear it again | Escape: leave"; }
         KC.els.displayText.textContent = `${head}\n${st === "ENDING" || st === "AFTER" ? "" : count}\n\n${body}\n\n[${foot}]`;
     },
 
@@ -943,6 +955,13 @@ KC.mission.away.meet = {
             play: () => { const t = KC.ear.now() + 0.1; ["rock", "metal", "ice"].forEach((m, i) => this._pingWall(m, 0, t + i * 1.9)); return 5.6; } };
     },
     crossing: function() {                                   // Busy Street: know the four by ear first
+        const fly = KC.ear.one ? ["closer", "away"] : ["left", "right", "ahead", "behind"], ship = this.level === 6;
+        if (ship || (this.level === 5 && KC.ear.one)) return { skip: true, need: [ship ? this.CROSS.ship : "cross_car"],
+            ask: `First, ${ship ? "the ship" : "a car"} ${KC.ear.one ? "comes closer, and then goes away" : "flies left, then right, then ahead, then behind you"}. Enter skips it once it starts.`,
+            play: () => {
+                fly.forEach((dir, i) => { const t = KC.ear.now() + 0.1 + i * 2.9, s = KC.ear.fly(ship ? this.CROSS.ship : "cross_car", { dir, hold: 0.8, at: t, gain: ship ? 1.1 : 1.5, street: !ship }); s.src.stop(t + 2.6); this._later((t + 2.4 - KC.ear.now()) * 1000, () => s.stop()); });
+                return fly.length * 2.9;
+            } };
         if (this.level !== 4) return null;
         const ids = Object.keys(this.VEHICLES).map(k => `cross_${k}`);
         return { ask: "First, all four drive past you, one at a time, in this order: car, truck, streetcar, bicycle. Enter skips them once they start.", skip: true, need: ids,
@@ -964,7 +983,8 @@ Object.assign(KC.mission.away, {
         swaps: [1, 1, 1, 2, 2, 2, 3, 3], near: [45, 38, 32, 27, 22, 18, 14, 11], gap: [1, 1, 0.7, 0.5, 0.35, 0.2, 0, 0], snr5: [4, 3, 2, 1, 0, -1, -2, -3], far: [12, 10, 8, 7, 6, 5, 4, 3] },
     ORDERS: { n: [1, 2, 3], more: [[2, 2, 2, 3, 3, 3, 4, 4], [1, 1, 2, 2, 3, 3, 4, 4]], snr: [[3, 0, -3, -6, -8, -10, -12, -14], [6, 3, 0, -2, -4, -6, -8, -10], [6, 4, 2, 0, -2, -3, -5, -6], [6, 4, 2, 0, -2, -3, -4, -6], [6, 5, 3, 2, 0, -1, -3, -5]], squeeze: [1, 0.85, 0.7, 0.58, 0.48, 0.4, 0.33, 0.27] },
     CROSS: { arc: [70, 50, 35, 25, 18, 13, 9, 6], near: [4, 3, 2.4, 2, 1.7, 1.5, 1.35, 1.25], tol: [0.5, 0.42, 0.36, 0.31, 0.27, 0.23, 0.2, 0.17], gap: [0.5, 0.7, 0.9, 1.1, 1.3, 1.5, 1.8, 2.1],
-        others: [1, 1, 2, 2, 2, 3, 3, 3], apart: [1.6, 1.4, 1.2, 1, 0.85, 0.72, 0.6, 0.5], db: [4, 3, 2, 1, 0, -1, -2, -3] },
+        others: [1, 1, 2, 2, 2, 3, 3, 3], apart: [1.6, 1.4, 1.2, 1, 0.85, 0.72, 0.6, 0.5], db: [4, 3, 2, 1, 0, -1, -2, -3],
+        goal: { 5: [1500, 1250, 1050, 900, 780, 680, 600, 520], 6: [2000, 1650, 1400, 1200, 1050, 920, 800, 700] }, dull: [1, 1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4], ship: "ship_2" },
     HOLD: { semi: [4, 3, 2, 1.5, 1, 0.7, 0.5, 0.35], late: [0.2, 0.16, 0.13, 0.1, 0.08, 0.06, 0.05, 0.04] },
     NIGHT: { 1: [120, 100, 85, 70, 60, 52, 46, 40], 2: [90, 75, 62, 52, 45, 40, 35, 30], 3: [110, 95, 82, 70, 60, 52, 46, 40], near: [4, 3, 2.5, 2.1, 1.8, 1.6, 1.45, 1.3] },
     MINE: { diff: [0.45, 0.35, 0.26, 0.19, 0.14, 0.1, 0.075, 0.055], open: [1.0, 0.8, 0.65, 0.52, 0.43, 0.36, 0.31, 0.27], blur: [0, 0.2, 0.35, 0.47, 0.57, 0.66, 0.73, 0.79] },
@@ -1121,6 +1141,7 @@ KC.mission.away.make = {
         const T = this.CROSS, E = KC.ear, L = S.level, kind = this._deal("cars", ["car", "truck", "tram", "bike"]), id = `cross_${kind}`;
         const what = { car: "A car", truck: "A truck", tram: "A streetcar", bike: "A bicycle" }[kind];
         if (L === 4) return this._busy(kind, S.step);
+        if (L > 4) return this._chase(S);
         if (L === 1 && E.one) {
             const k = T.near[S.step], far = 4 * k, coming = Math.random() < 0.5, d = 4;
             // A straight line past the listener, cut off before it passes.
@@ -1367,6 +1388,69 @@ Object.assign(KC.mission.away, {
         return R;
     },
 
+    /* Levels 5 and 6. Something waits in the center and then leaves. The clock runs from the moment it
+     * moves to the right arrow key. A wrong key adds half a second, so guessing never pays.
+     * The speed is always the same, so that times can be compared from run to run. */
+    FLIGHTS: 4,
+    WAYS: { left: "Left", right: "Right", ahead: "Ahead", behind: "Behind", closer: "Coming closer", away: "Going away" },
+    _chase: function(S) {
+        const E = KC.ear, T = this.CROSS, one = E.one, ship = S.level === 6, goal = T.goal[S.level][S.step];
+        const keys = one ? { ArrowUp: "closer", ArrowDown: "away" } : ship ? { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "ahead", ArrowDown: "behind" } : { ArrowLeft: "left", ArrowRight: "right" };
+        const ways = Object.values(keys), kinds = Object.keys(this.VEHICLES), ids = ship ? [T.ship] : kinds.map(k => `cross_${k}`);
+        const arrows = one ? "Up Arrow if it comes closer, or Down Arrow if it goes away" : ship ? "the arrow key for the way it went: Left, Right, Up for ahead, or Down for behind" : "Left or Right Arrow for the way it went";
+        const R = { type: "chase", goal, need: ids.concat("lock"), flights: [], tell: () => "",
+            prompt: `Press ${arrows}.`,
+            ask: `${this._new() ? `${ship ? "The ship waits in the center, then flies off" : "Each one waits in front of you, then drives off"}, ${this.FLIGHTS} times in a row. As soon as you can tell, press ${arrows}. ` : ""}Beat ${goal.toLocaleString("en-US")} milliseconds.` };
+        let done = null, cur = null, last = null;
+        const next = () => {
+            if (R.flights.length >= this.FLIGHTS) { cur = null; done(); return; }
+            // The ship never leaves the same way twice in a row. With only two ways, that would give it away.
+            const dir = this._any(ways.filter(w => ways.length < 3 || w !== last));
+            last = dir;
+            const s = E.fly(ship ? T.ship : `cross_${this._deal("stream", kinds)}`, { dir, hold: 0.7 + Math.random() * 1.1, street: !ship, gain: ship ? 1.1 : 1.5, muffle: T.dull[S.step] });
+            const f = cur = { dir, go: s.go, s, wrong: 0, mix: 0 };
+            this._later((s.go - E.now() + 6) * 1000, () => { if (cur === f) end(f, 6000, true); });
+        };
+        const end = (f, ms, late) => {
+            cur = null;
+            f.ms = ms + f.wrong * 500; f.late = late;
+            R.flights.push(f);
+            f.s.stop();
+            if (late) { if (KC.audio.playSound) KC.audio.playSound("wait"); } else E.play("lock", { flat: true, gain: 1.2 });
+            this._later(late ? 500 : 180, next);
+        };
+        R.play = () => { R.flights = []; last = null; return new Promise(ok => { done = ok; next(); }); };
+        R.key = (k, e) => {
+            const way = keys[k], f = cur;
+            if (!way || !f) return;
+            this.keys += 1;
+            const ms = (E.now() - E.lag() - f.go) * 1000 - Math.min(200, window.KCClock ? KCClock.since(e) : 0);
+            if (ms >= 50 && way === f.dir) { end(f, ms); return; }
+            f.wrong += 1;                                     // also when it has not moved yet
+            if (ms >= 50 && [way, f.dir].sort().join() === "ahead,behind") f.mix += 1;
+            if (KC.audio.playSound) KC.audio.playSound("wait");
+        };
+        R.now = () => cur;                                    // for the robot player
+        R.keyFor = way => Object.keys(keys).find(k => keys[k] === way);
+        return R;
+    },
+    _chased: function(R) {
+        const c = this.chase, n = R.flights.length, sum = list => list.reduce((t, x) => t + x, 0);
+        const wrong = sum(R.flights.map(f => f.wrong)), late = R.flights.filter(f => f.late).length, avg = Math.round(sum(R.flights.map(f => f.ms)) / n), ok = !wrong && !late && avg <= R.goal;
+        R.flights.forEach(f => {
+            const w = c.ways[f.dir] = c.ways[f.dir] || { n: 0, sum: 0, ok: 0 };
+            w.n += 1; w.sum += f.ms; if (!f.wrong && !f.late) w.ok += 1;
+            c.n += 1; c.sum += f.ms; c.mix += f.mix;
+        });
+        if (KC.audio.playSound) KC.audio.playSound(ok ? "success" : "wait");
+        this.misses = ok ? 0 : 1;
+        this.points += ok ? 1 : wrong || late ? 0.4 : 0.7;
+        if (ok) this.first += 1;
+        this._score(ok);
+        const time = `${avg.toLocaleString("en-US")} milliseconds on average.`;
+        this._round(late === n ? "You didn't press the right arrow key in time." : `${ok ? "Right." : wrong ? `${wrong === 1 ? "One wrong key" : `${wrong} wrong keys`}.` : late ? `${late === 1 ? "One" : late} got away.` : "All right, but not fast enough."} ${time}`);
+    },
+
     // Turn and walk to a sound. o: { id, name, step, walk, dist, noise, loud, tol, cut, ask }
     _search: function(o) {
         const E = KC.ear, rad = Math.PI / 180, b = (2 + Math.floor(Math.random() * 21)) * 15;
@@ -1573,7 +1657,7 @@ Object.assign(KC.mission.away, {
         mug: function(s, L) { return L === 1 ? `step ${s + 1} of 8` : L > 3 ? `${L === 5 ? "the mug and the teapot" : "the mug"} ${this.COLD.dist[s]} steps away, step ${s + 1} of 8` : `the mug ${3 + s} steps away`; },
         fine: function(s, L) { return `${this._wpm(s, L)} words a minute`; },
         order: function(s, L) { return `one voice ${this._db(this.ORDERS.snr[L - 1][s])} each of the others`; },
-        crossing: function(s, L) { return L === 1 ? `step ${s + 1} of 8` : L === 2 ? `within ${Math.round(this.CROSS.tol[s] * 100) / 10} tenths of a second` : L === 4 ? `one out of ${this.CROSS.others[s] + 1} vehicles` : `${this.CROSS.gap[s]} seconds of silence`; },
+        crossing: function(s, L) { return L === 1 ? `step ${s + 1} of 8` : L === 2 ? `within ${Math.round(this.CROSS.tol[s] * 100) / 10} tenths of a second` : L === 4 ? `one out of ${this.CROSS.others[s] + 1} vehicles` : L > 4 ? `${this.FLIGHTS} in a row, within ${this.CROSS.goal[L][s].toLocaleString("en-US")} milliseconds on average` : `${this.CROSS.gap[s]} seconds of silence`; },
         hold: function(s, L) { return L === 3 ? `a stumble of ${Math.round(this.HOLD.late[s] * 1000)} thousandths of a second` : `a change of ${this.HOLD.semi[s]} ${this.HOLD.semi[s] === 1 ? "semitone" : "semitones"}`; },
         night: function(s, L) { return KC.ear.one ? `step ${s + 1} of 8` : `a move of ${this.NIGHT[L][s]} degrees`; },
         mine: function(s) { return `step ${s + 1} of 8`; }
