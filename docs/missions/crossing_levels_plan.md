@@ -44,3 +44,5 @@ Brian: Level 8 is fairly easy to work out, because everything goes the same way.
 - Later steps: three short loops to one long one, so a guess is right one time in three instead of one in two.
 - Car and truck one way, streetcar and bicycle the other way, so that it also works with One Ear.
 - 6 rounds instead of 10, and 4 right to rescue, because each round takes 30 seconds or more.
+
+Built in v3.237.0 after Brian's yes: Level 9, The Two-Way Street. Crossing takes 2 seconds there, so that one vehicle in the middle spoils a whole gap. Level 8 speeds up with every right answer (gap, speed, warning and distance between vehicles). Milliseconds everywhere in The Crossing, so nothing is parked any more.
