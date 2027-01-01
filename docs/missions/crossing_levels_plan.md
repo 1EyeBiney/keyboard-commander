@@ -46,3 +46,11 @@ Brian: Level 8 is fairly easy to work out, because everything goes the same way.
 - 6 rounds instead of 10, and 4 right to rescue, because each round takes 30 seconds or more.
 
 Built in v3.237.0 after Brian's yes: Level 9, The Two-Way Street. Crossing takes 2 seconds there, so that one vehicle in the middle spoils a whole gap. Level 8 speeds up with every right answer (gap, speed, warning and distance between vehicles). Milliseconds everywhere in The Crossing, so nothing is parked any more.
+
+## Backstory, second round, 1 January 2027 (ideas for Brian, nothing recorded)
+
+Brian: TerraByte has to be part of the story, because Levels 8 and 9 steer his little model. The spaceship stays.
+
+1. **The Button** (suggested). The signal has a button on the far side, and in thirty years nobody has pressed it. TerraByte wants to, but the signal says wait, and he follows rules. So he builds a tiny model of himself and sends that. His own wheels squeak too loudly for him to hear the traffic, so he needs the player's ears: first to learn the street (Levels 1 to 5), then to send Mini across (8 and 9). The spaceship is the lunch delivery from Mac Taco King, zigzagging because it has been looking for the address for thirty years. Ending: Mini presses the button with his head, bonk, the player types walk, and TerraByte finally crosses, looking both ways twice.
+2. **Mini Ran Away.** The model rolls off to see the world, and the signal is his first friend. TerraByte is the worried father on the curb. Ending: he crosses for the first time in his life, to fetch him.
+3. **It's All TerraByte, with Mini.** All the traffic is TerraByte with his sound packs, so he keeps running over his own model and apologizing. Ending: he can't stop, because nobody has told him he may.

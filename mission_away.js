@@ -389,7 +389,7 @@ KC.mission.away = {
         }
         this._quiet();
         this.state = "KNOWN";
-        this.prompt = `${text} ${R.tell()} ${R.type === "time" || R.type === "cross" ? "Press Space to try it again" : "Press Space to hear it again, now that you know"}, or Enter to go on.`;
+        this.prompt = `${[text, R.tell()].filter(Boolean).join(" ")} ${R.type === "time" || R.type === "cross" ? "Press Space to try it again" : "Press Space to hear it again, now that you know"}, or Enter to go on.`;
         this._render();
         this._speak(this.prompt);
         this._idle(() => this._speak("Press Enter to go on, or Space to hear it again."));
@@ -1524,7 +1524,8 @@ Object.assign(KC.mission.away, {
             prompt: two ? "Press Up Arrow when the safe gap comes." : "Press Up Arrow when the gap comes.",
             ask: two ? (again ? "Cars and trucks go right. Streetcars and bicycles go left. Only one gap is safe, and the others only sound safe. Listen to the whole pattern, which can take half a minute. Then press Up Arrow as the safe gap begins. It takes Mini TerraByte two seconds to cross." : "A new street.")
                 : again ? "Traffic goes by in a pattern that repeats, with one gap in it. Listen until you know it. Then press Up Arrow in the gap, and Mini TerraByte rolls across. It takes him one second." : "A new pattern.",
-            tell: () => P.tell };
+            bonks: 0,
+            tell: () => R.bonks > 1 ? P.tell : "" };             // the pattern is a clue, and only the second miss earns it (Brian)
         R.plan = P;                                           // for the tests
         const fill = () => {
             while (at < E.now() + 4.5) {                       // always far enough ahead to know what he will meet
@@ -1559,7 +1560,9 @@ Object.assign(KC.mission.away, {
             this._later((stop - E.now()) * 1000 + 150, () => E.live.slice().forEach(s => { if (s !== sound) s.stop(); }));
             this._later((sound.end - E.now()) * 1000 + 150, () => {
                 E.stopAll();
+                if (hit) R.bonks += 1;
                 const j = { ok: !hit, good: "He made it across.", say: hit ? `Bonk. The ${this.VEHICLES[hit.k]} got him. He's fine.` : "" };
+                if (hit && this.known) j.say = `${j.say} ${R.tell()}`.trim();
                 if (this.known) this._again(j); else this._judge(j);
             });
         };
