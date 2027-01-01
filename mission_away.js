@@ -1111,8 +1111,8 @@ KC.mission.away.make = {
         return R;
     },
     crossing: function(S) {
-        const T = this.CROSS, E = KC.ear, L = S.level, id = this._deal("cars", ["car", "truck", "tram", "bike"]);
-        const what = { car: "A car", truck: "A truck", tram: "A streetcar", bike: "A bicycle" }[id];
+        const T = this.CROSS, E = KC.ear, L = S.level, kind = this._deal("cars", ["car", "truck", "tram", "bike"]), id = `cross_${kind}`;
+        const what = { car: "A car", truck: "A truck", tram: "A streetcar", bike: "A bicycle" }[kind];
         if (L === 1 && E.one) {
             const k = T.near[S.step], far = 4 * k, coming = Math.random() < 0.5, d = 4;
             // A straight line past the listener, cut off before it passes.

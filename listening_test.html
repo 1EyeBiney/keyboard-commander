@@ -26,9 +26,9 @@ h2.part { font-size: 1.4rem; margin-top: 2.4rem; }
 <h2 class="part">The first listening test</h2>
 <div id="list"></div>
 </main>
-<script src="kc_clock.js?v=3.223.1"></script>
+<script src="kc_clock.js?v=3.233.0"></script>
 <script>window.KC = { audio: { ctx: null } };</script>
-<script src="kc_ear.js?v=3.223.1"></script>
+<script src="kc_ear.js?v=3.233.0"></script>
 <script>
 const E = KC.ear;
 let timers = [];
@@ -46,8 +46,11 @@ const TESTS = [
     ["Two voices, far apart", "S2Van is on your left, and the loudspeaker is on your right. S2Van says: no vehicle may block the elevator.", ["van_s_11", "loud_s_4"], () => two(90, 0)],
     ["Two voices, closer together", "The same two sentences, much closer to the middle.", ["van_s_11", "loud_s_4"], () => two(25, 0)],
     ["Two voices, S2Van quieter", "Far apart again, but S2Van is a lot quieter than the loudspeaker.", ["van_s_11", "loud_s_4"], () => two(90, -10)],
-    ["A car drives past", "It goes from left to right, and it is right in front of you about two and a half seconds in.", ["car"], () => E.drive("car", { from: -15, to: 9, depth: 2.5, secs: 4, gain: 1.5 })],
-    ["A car goes silent and comes back", "The same car, but it cuts out for about two seconds in the middle, the way it does behind a building.", ["car"], () => E.drive("car", { from: -15, to: 9, depth: 2.5, secs: 4, gain: 1.5, gap: [1.2, 3.1] })],
+    ["A car drives past", "The Crossing. It goes from left to right, and it is right in front of you about two and a half seconds in.", ["cross_car"], () => E.drive("cross_car", { from: -15, to: 9, depth: 2.5, secs: 4, gain: 1.5 })],
+    ["A truck drives past", "The Crossing. It goes from left to right, and it is right in front of you about two and a half seconds in.", ["cross_truck"], () => E.drive("cross_truck", { from: -15, to: 9, depth: 2.5, secs: 4, gain: 1.5 })],
+    ["A streetcar drives past", "The Crossing. It goes from left to right, and it is right in front of you about two and a half seconds in.", ["cross_tram"], () => E.drive("cross_tram", { from: -15, to: 9, depth: 2.5, secs: 4, gain: 1.5 })],
+    ["A bicycle drives past", "The Crossing. It goes from left to right, and it is right in front of you about two and a half seconds in.", ["cross_bike"], () => E.drive("cross_bike", { from: -15, to: 9, depth: 2.5, secs: 4, gain: 1.5 })],
+    ["A car goes silent and comes back", "The same car, but it cuts out for about two seconds in the middle, the way it does behind a building.", ["cross_car"], () => E.drive("cross_car", { from: -15, to: 9, depth: 2.5, secs: 4, gain: 1.5, gap: [1.2, 3.1] })],
     ["An echo from each side", "A ping, then a quick echo from the left wall, and a later one from the right wall. So the left wall is nearer.", ["ping", "plain"], () => { const t = E.now() + 0.1; E.play("ping", { at: t, gain: 0.7 }); E.play("plain", { at: t + 0.16, az: -85, gain: 1 }); E.play("plain", { at: t + 0.6, az: 85, gain: 0.55 }); }],
     ["Rock, metal and ice", "Three pings and three walls: rock, then metal, then ice.", ["ping", "rock", "metal", "ice"], () => ["rock", "metal", "ice"].forEach((m, i) => { const t = E.now() + 0.1 + i * 1.9; E.play("ping", { at: t, gain: 0.6 }); E.play(m, { at: t + 0.4 }); })],
     ["Reading at 150 words a minute", "The Fine Print, at the speed of ordinary talking.", [], () => read(150)],
