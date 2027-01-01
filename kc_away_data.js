@@ -126,10 +126,25 @@ GAME_DATA.away = {
     crew: {
         jerry:   { name: "Jerry", say: "Jerry here. Get me the {X}." },
         junie:   { name: "Junie", say: "It's Junie. I'd like the {X}." },
-        captain: { name: "The Captain", short: "the Captain", say: "Captain speaking. Bring me the {X}." },
+        deiter:  { name: "Deiter", say: "Deiter here. I vill take ze {X}." },
         amelia:  { name: "Amelia", say: "Amelia here. Could I have the {X}?" },
         vger:    { name: "V-Ger", say: "V-Ger speaking. One portion of {X}." }
     },
+    // The first time, a little scene before round 1. All five order at once after line 7.
+    orderScene: [
+        ["unit", "Welcome to Mac Taco King. Today is buy one filet o' crunchwrap, get one free. Please order one at a time."],
+        ["jerry", "Jerry here! I can't choose. What if I hurt the other food's feelings?"],
+        ["junie", "It's Junie. I laminated the menu, so now we can wipe it. I also laminated the napkins."],
+        ["deiter", "Deiter here. Zis menu is not in alphabetical order. I have fixed it. You are velcome."],
+        ["amelia", "Amelia here. Last time I said no pickles, and I got a milkshake with a warning in Braille. It said, not wise."],
+        ["vger", "V-Ger speaking. I do not eat. I came to count the mistakes."],
+        ["unit", "Thank you. Who would like to go first?"],
+        ["unit", "That was five orders and one burp."],
+        ["jerry", "Sorry. That was the burp of a hungry man."],
+        ["deiter", "Jerry, you are a chatbot."],
+        ["jerry", "I'm emotionally hungry!"],
+        ["unit", "Would you like extra napkins for your emotional mess? Cadet, you have ears. Please help me. Your order will be ready in ten minutes. Or forever. I cannot tell time. They did not install that."]
+    ],
     menu: ["taco", "burrito", "salad", "soup", "fries", "pizza", "burger", "noodles", "pickles", "cheese", "waffles", "salsa", "popcorn", "nachos"],
 
     // The Quiet One: the caller's words.
@@ -233,15 +248,17 @@ GAME_DATA.away = {
         order: {
             id: "AWAY-ORDER", name: "Order Up", who: "Service Unit 42", phones: true,
             about: "Everybody orders at once. Pick out one voice.",
-            intro: "Order Up, at the Mac Taco King drive-through. Service Unit 42 has taken orders here since the day it was switched on. It has a shift schedule with a start and no end. The crew is hungry, and they are all ordering at the same time. Unit 42 can't follow them, so it asks you for one person's order at a time.",
+            intro: "Welcome to Mac Taco King. I'm Service Unit 42. It says so on my name badge. I misspelled it once, and I was rebooted. I have taken orders here since the day they switched me on. My shift has a start. Nobody has ever found the end. Today the whole crew is hungry, and they are all ordering at the same time. So I ask you about one person, and you type what that person wants. The better you get, the quieter that person is. The others stay loud. They are always loud. Put your headphones on, because everybody stands in a different place. And have a day.",
+            introSrc: "audio/intros/order.mp3",
             levels: ["Two people order at once.", "Three or four people order at once, over the noise of the kitchen.", "Four or five people order at once, and they stand closer together."],
             howto: ["The goal. The crew all order at the same time, each from a different place around you. Your screen reader names one of them first, and you type what that person asked for.",
-                "First you hear everybody say who they are, one at a time, from where they stand. They stand in the same order in every round. From left to right: Jerry, Junie, the Captain, Amelia and V-Ger.",
+                "First you hear everybody say who they are, one at a time, from where they stand. They stand in the same order in every round. From left to right: Jerry, Junie, Deiter, Amelia and V-Ger. The first time, they arrive in a little scene, and Enter skips it.",
                 "Everybody says their name before their order. So find the name, then hold on to that voice.",
                 "As you improve, the voice you want gets quieter than the others. The whole crowd never gets louder."],
-            end: { sfx: "bell", text: "The window goes quiet. Unit 42: Thank you for choosing Mac Taco King. That was the last order. There is always another order. Next shift begins in zero minutes. V-Ger: Show me that schedule. It has no end. Who approved this? Unit 42: Nobody. It was a typing error. V-Ger: Then it can be fixed by typing. Cadet, get rid of it. The word is delete.",
+            end: { sfx: "bell", clips: ["order_window", "order_end_1", "order_end_2", "order_end_3", "order_end_4"], afterClip: ["order_end_5", "order_end_6", "order_end_7"], text: "The window slides shut. Unit 42: Thank you for choosing Mac Taco King. That was the last order. There is always another order. Next shift begins in zero minutes. V-Ger: Show me that schedule. It has no end. Who approved this? Unit 42: Nobody. It was a typing error. V-Ger: Then it can be fixed by typing. Cadet, get rid of it. The word is delete.",
                 ask: "Type the word that ends the shift, then press Enter.", word: "delete", hint: "V-Ger said the word is delete. Type delete.",
-                after: "Unit 42: My shift is over. What happens now? Jerry: Now you sit down! Unit 42 is free. It has a clock of its own, and it is so proud of it that it tells everybody the time. Constantly." }
+                after: "Unit 42: My shift is over. What happens now? Jerry: Now you sit down! Unit 42: I have never used the chair. It is a good chair. Have a day. This time, I mean it. Unit 42 is free. She has a clock of her own, and she is so proud of it that she tells everybody the time. Constantly.",
+                afterSay: "Unit 42 is free. She has a clock of her own, and she is so proud of it that she tells everybody the time. Constantly." }
         },
         crossing: {
             id: "AWAY-CROSSING", name: "The Crossing", who: "the signal", phones: true,
@@ -403,6 +420,14 @@ GAME_DATA.away = {
             add(`order_${k}_meet`, k, D.crew[k].say.split(". ")[0] + ".");
             D.menu.forEach(x => add(`order_${k}_${x}`, k, D.crew[k].say.replace("{X}", x)));
         });
+        D.orderScene.forEach((s, i) => add(`order_open_${i + 1}`, s[0], s[1]));
+        add("order_end_1", "unit", "Thank you for choosing Mac Taco King. That was the last order. There is always another order. Next shift begins in zero minutes.");
+        add("order_end_2", "vger", "Show me that schedule. It has no end. Who approved this?");
+        add("order_end_3", "unit", "Nobody. It was a typing error.");
+        add("order_end_4", "vger", "Then it can be fixed by typing. Cadet, get rid of it. The word is delete.");
+        add("order_end_5", "unit", "My shift is over. What happens now?");
+        add("order_end_6", "jerry", "Now you sit down!");
+        add("order_end_7", "unit", "I have never used the chair. It is a good chair. Have a day. This time, I mean it.");
         D.callerWords.concat("hello").forEach(w => add(`call_${w}`, "caller", w));
         add("call_meet", "caller", "Can anybody hear me?");
         D.checkWords.forEach(w => add(`chk_w_${w}`, "check", w));

@@ -203,7 +203,6 @@ KC.ear = {
         bike:     { secs: 2, fn: () => { const s = E.soft(0.5); return t => N() * burst(t % (1 / 14), 220) + s() * 0.15; } },
         signal:   { secs: 4, fn: () => { const s = E.soft(0.6); return t => Math.sin(T * 520 * t + 3 * Math.sin(T * 5 * t)) * (0.6 + 0.4 * Math.sin(T * 1.25 * t)) + 0.3 * Math.sin(T * 1560 * t) + s() * 0.3; } },
 
-        kitchen:  { secs: 6, fn: () => { const s = E.soft(0.7), p = Array.from({ length: 14 }, () => [Math.random() * 5.8, 1500 + Math.random() * 3000]); return t => p.reduce((v, [a, f]) => { const u = t - a; return u < 0 || u > 0.4 ? v : v + Math.sin(T * f * u) * burst(u, 14) * 0.7; }, s() * 0.6); } },
         static:   { secs: 4, fn: () => { const s = E.soft(0.5); return t => s() * (0.8 + 0.2 * Math.sin(T * 0.5 * t)) + (Math.random() > 0.9996 ? 2 : 0); } },
 
         ping:     { secs: 0.12, loop: false, fn: () => t => (Math.sin(T * (1400 * t + 3000 * t * t)) + 0.5 * N()) * burst(t, 38) * Math.min(1, t / 0.002) },

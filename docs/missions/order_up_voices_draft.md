@@ -1,6 +1,6 @@
 # Order Up: Unit 42 and the crew (draft for Brian's review)
 
-**Status: a draft, 31 December 2026. Nothing here is recorded or built.**
+**Status: approved ("yes to all"), recorded and built in v3.231.0. 5,022 credits.**
 
 - The crew: Jerry, Junie, V-Ger, Amelia and Deiter. The Captain leaves the mission, and Deiter takes his place in the middle. From left to right: Jerry, Junie, Deiter, Amelia, V-Ger.
 - Service Unit 42 uses the voice "MTK AI" from the podcast, and is "she" from now on.

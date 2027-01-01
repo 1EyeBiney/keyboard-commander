@@ -33,7 +33,7 @@ KC.away = {
 
     data: function() {
         const p = KC.state.profile || {}, a = p.away = p.away || {};
-        ["rescued", "steps", "runs", "best", "quick"].forEach(k => { a[k] = a[k] || {}; });
+        ["rescued", "steps", "runs", "best", "quick", "met"].forEach(k => { a[k] = a[k] || {}; });
         a.seen = a.seen || []; a.checkups = a.checkups || [];
         return a;
     },
@@ -261,6 +261,7 @@ KC.mission.away = {
         if (st === "LIVE") { this._hush(); this._liveIdle(); this._liveKey(k); return; }
 
         if (st === "PLAYING") {
+            if (R.type === "meet" && R.skip && k === "Enter") { this._clearTimers(); this._quiet(); this._round(""); return; }
             if (this.known || R.type === "meet") return;
             if (R.type === "time") {
                 if (k !== "Enter" || this.pressed !== null) return;
@@ -632,7 +633,7 @@ KC.mission.away = {
         const cur = this.telling = { done };
         KC.ear.loadAll(ids).then(() => {
             if (this.telling !== cur || !this.isActive) return;
-            const v = GAME_DATA.away.clips(), at = { van: 0, loud: 60, terra: -40, snippy: 35, junie: -45, mug: 0, sale: 45 };
+            const v = GAME_DATA.away.clips(), at = { van: 0, loud: 60, terra: -40, snippy: 35, junie: -45, jerry: -45, vger: 40, unit: 0, mug: 0, sale: 45 };
             let t = KC.ear.now() + 0.05;
             ids.forEach(id => { const s = KC.ear.play(id, { az: at[(v[id] || {}).voice] || 0, at: t, flat: true }); t = s.end + 0.35; });
             this._later((t - KC.ear.now()) * 1000, () => this._told());
@@ -898,13 +899,24 @@ KC.mission.away.meet = {
         const id = this.level > 3 ? "van_copy" : "van_meet";
         return { ask: this.level > 3 ? "First, S2Van has something to tell you." : "First, meet S2Van on his own.", need: [id], play: () => this._mix([{ id, az: -60 }], []) };
     },
-    order: () => ({ ask: "First, everybody says who they are, from left to right.", need: Object.keys(GAME_DATA.away.crew).map(k => `order_${k}_meet`),
-        play: function() {
-            const M = KC.mission.away;
-            let t = 0;
-            Object.keys(GAME_DATA.away.crew).forEach((k, i) => { M._mix([{ id: `order_${k}_meet`, az: M.SPOTS[i], wait: t }], []); t += KC.ear.buffers[`order_${k}_meet`].duration + 0.35; });
-            return t;
-        } }),
+    // The first time, the crew arrives in a little scene. After that, only their names.
+    order: function() {
+        const D = GAME_DATA.away, a = KC.away.data(), who = Object.keys(D.crew), at = k => this.SPOTS[who.indexOf(k)] || 0;
+        const names = who.map(k => [`order_${k}_meet`, at(k)]), len = id => KC.ear.buffers[id].duration;
+        const line = (list, t) => list.reduce((t, [id, az]) => { this._mix([{ id, az, wait: t }], []); return t + len(id) + 0.35; }, t);
+        if (a.met.order) return { ask: "First, everybody says who they are, from left to right.", need: names.map(n => n[0]), play: () => line(names, 0) };
+        const scene = D.orderScene.map((s, i) => [`order_open_${i + 1}`, at(s[0])]), foods = this._shuffle(D.menu);
+        const all = who.map((k, i) => ({ id: `order_${k}_${foods[i]}`, az: at(k) }));
+        return { ask: "First, the crew arrives at the drive-through. Enter skips the scene once it starts.", skip: true,
+            need: ["order_truck"].concat(scene.map(s => s[0]), all.map(v => v.id)),
+            spent: () => { a.met.order = true; KC.core.saveProgress(); },
+            play: () => {
+                this._mix([{ id: "order_truck", az: -20 }], []);
+                const t = line(scene.slice(0, 7), 3.4);
+                this._mix(all.map((v, i) => Object.assign({ wait: t + i * 0.08 }, v)), []);
+                return line(scene.slice(7), t + Math.max(...all.map(v => len(v.id))) + 0.9);
+            } };
+    },
     mine: function() {
         if (this.level !== 3) return null;
         return { ask: "First, hear all three walls: rock, then metal, then ice.", need: ["ping", "rock", "metal", "ice", "plain"],
@@ -917,7 +929,7 @@ KC.mission.away.meet = {
  *  THE ROUNDS
  * ========================================================================= */
 Object.assign(KC.mission.away, {
-    SPOTS: [-75, -38, 0, 38, 75],     // Jerry, Junie, the Captain, Amelia, V-Ger
+    SPOTS: [-75, -38, 0, 38, 75],     // Jerry, Junie, Deiter, Amelia, V-Ger
 
     LEFT: { snr: [4, 1, -2, -5, -8, -11, -14, -17], sep: [90, 60, 45, 32, 24, 17, 12, 8], snr3: [2, 0, -2, -4, -6, -8, -10, -12], one: [3, 0, -3, -5, -7, -9, -11, -13],
         // Levels 4 and 5. swaps: how often they trade places; near: where they finish, to each side;
