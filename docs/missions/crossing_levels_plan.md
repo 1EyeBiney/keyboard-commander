@@ -123,3 +123,13 @@ Level 8:
    b. A faster climb: two steps for each right answer until the first miss.
    c. More room at the top: four more steps.
    Free. Check with the robot that a player who only waits for silence fails from step 3 on, and that one who knows the pattern can always pass.
+
+Level 9:
+18. The signal must give a better clue for "walk": players are amped up by then. Brian is done testing (1 January 2027) and asked for an evaluation and suggestions of the whole list.
+
+## Proposal for the whole list, sent 1 January 2027, waiting for Brian's yes
+
+New and changed lines: voice/scripts/cross_story_2.txt (not in git), 31 clips, 2,208 credits. Instructions are clips of their own, so One Ear players get the right keys (Up and Down) on Levels 1, 5 and 6.
+- Clue: "For thirty years, my sign has said, don't walk. Take away the don't. What is left?" The screen reader asks the same, and a wrong word gets "Type walk."
+- Headphone delay: Engine Tuning's calibrated offset already stands in for the browser's reported delay, so KC.ear.lag() should return it when it is set, and never add the two. Put a Calibrate timing row on the setup screen.
+- Everything else as noted in 1 to 17.
