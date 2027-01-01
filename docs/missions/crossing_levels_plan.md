@@ -74,3 +74,8 @@ Level 2:
 
 Setup screen:
 6. A setup option to replay the TerraByte scenes, since each one plays only the first time its level is started. Idea to offer: a "Story scene" row with "first time only" and "every time"; set to every time, the scene for the chosen level plays again before round 1. Free. Order Up has the same first-time-only scenes (its opening, Levels 4 and 5), so ask whether it should get the row too. The ending on Level 9 could be covered as well.
+
+Level 3:
+7. TerraByte should say how the level is played, not only the screen reader: it goes silent behind the building, and you press the key when it should be right in front of you. Brian asked for this on Level 1 too (note 3), so check every scene when rewriting: today none of TerraByte's scenes names a key. Write the key he settles on (note 5, Up Arrow or Enter) before recording. Needs new lines, the exact cost and his yes.
+
+Liked: TerraByte's whispering works great. Keep the whisper tags.
