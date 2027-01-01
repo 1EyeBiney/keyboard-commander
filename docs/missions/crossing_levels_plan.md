@@ -109,3 +109,10 @@ Level 6:
 Open question: may a run fail after three rounds lost to guessing (12d)? Not answered yet.
 
 15. The signal's voice must be "Bill the Ancient One" (QPRY8gLO0Aik2vBYPfHe) from Brian's library, not the stock Bill (pqHfZKP75CvOlQylNhV4), whom he uses for reading the Bible and as the narrator of the FAFTB basic podcasts. So every signal clip is recorded again: 10 clips, 421 credits with today's words (more if the "Wait" or other lines change). It replaces reusing the old clips in note 10; the mechanical or APS sound goes on top of the new voice.
+
+Level 8:
+16. TerraByte's scene (cross_8_a) should tell the player to press Up Arrow when it is "mostly" safe to cross. Blind players can't see the quotes, so the voice has to land the joke. Ideas for the script:
+   - A pause and a whisper: "Press Up Arrow when it is safe. [long pause] [whispers] Mostly safe."
+   - Somebody catches it: "Press Up Arrow when it is mostly safe." Signal: "Mostly?" TerraByte: "[whispers] Mostly."
+   - TerraByte defines it: "Mostly safe. That is a technical term. It means safe, but with a bonk in it."
+   Suggested: the second, with the third as his answer, because the question makes everybody hear the word. Keep the pretend street warning before the level in plain words, outside the joke. Needs new lines, the cost and Brian's yes.
