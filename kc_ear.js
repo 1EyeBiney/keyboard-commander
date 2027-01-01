@@ -169,6 +169,30 @@ KC.ear = {
         return s;
     },
 
+    /* Like fly, but s.turn(way) sends it off another way from wherever it is. It stays at one height, so it
+     * can pass right over you. Moved by a timer, because nobody knows when the next turn comes. */
+    rove: function(id, o) {
+        const c = this.ctx(), at = c.currentTime + 0.05, p = [0, 0], s = this.play(id, { loop: true, at, gain: 0, az: 0, d: 1, flat: true });
+        let way = this.FLY[o.dir], t0 = at + o.hold, was = null;
+        s.p = p; s.go = t0;
+        s.turn = dir => { way = this.FLY[dir]; s.go = Math.max(c.currentTime, t0); return s.go; };
+        const tick = () => {
+            if (s.dead) { clearInterval(timer); return; }
+            const t = c.currentTime, dt = Math.max(0, t - t0), set = (q, v) => q.setTargetAtTime(v, t, 0.02);
+            if (dt > 0) { t0 = t; p[0] += way[0] * o.speed * dt; p[1] += way[1] * o.speed * dt; }
+            const d = Math.hypot(p[0], 1.5, p[1]), v = was && t > was[1] ? (d - was[0]) / (t - was[1]) : 0, back = Math.max(0, p[1] / d);
+            was = [d, t];
+            set(s.vol.gain, t < at ? 0 : (o.gain || 1) * 2.6 / (0.6 + d));
+            set(s.lp.frequency, Math.max(500, (18000 - 16900 * o.muffle * Math.min(1, back * 1.25)) * 9 / Math.max(9, d * 1.5)));
+            s.src.playbackRate.setTargetAtTime(1 / (1 + v / 45), t, 0.04);
+            if (s.pan) { set(s.pan.positionX, p[0] / d); set(s.pan.positionY, 1.5 / d); set(s.pan.positionZ, p[1] / d); }
+        };
+        s.dist.gain.cancelScheduledValues(0); s.dist.gain.value = 1;
+        const timer = setInterval(tick, 20);
+        tick();
+        return s;
+    },
+
     // Silence while the screen reader talks; the sounds carry on underneath.
     hush: function(on) { const c = this.ctx(); this.out.gain.cancelScheduledValues(0); this.out.gain.setTargetAtTime(on ? 0 : 1, c.currentTime, 0.04); },
     stopAll: function() {
