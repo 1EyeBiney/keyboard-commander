@@ -34,3 +34,15 @@ Level 7 (and 8, which is the same game):
 Levels 7 and 8, who they are for:
 9. Some players won't know these songs (young, or not from America). Brian thinks these rounds may need to leave advancement and point collection, and give some other title or reward instead. He finds the game very fun, so it stays.
    To suggest when he is done: make 7 and 8 bonus levels. They never fail (so item 4 skips them) and aren't needed for the story, a rescue or a best score in the reports. Finishing one still pays the normal finishing Data Blocks, so nobody loses by trying. Show points and the best score stay, for fun, and earn a title by show points (for example, one for a first finish and a better one for a high score). The scenes for 7 and 8 must still be reachable for everybody, or Holdee's story has a gap. Check how _score, the 3 finished runs, the Workout (_pick), the Story scenes and the instructor report treat the two levels today.
+
+Level 9:
+10. It is too hard to tell which is the horn and which is the music box. The horn doesn't sound like a trumpet, and players will get confused. Brian wants SUGGESTIONS so the player quickly knows which is which, and can then focus on the right one.
+   To suggest when he is done:
+   - Play the one to follow alone first: its first two or three notes (or a short fixed signature, so the tune isn't given away) right after the screen reader names it, then both together.
+   - In the first 3 rounds, introduce both by name and sound: "Music box", its sound, "Horn", its sound.
+   - A brighter, brassier horn with a real trumpet attack, in place of the soft low one, or an instrument nobody can mistake for a music box. Make two or three free samples for Brian to choose from.
+   - Start the one to follow a beat early in the easier steps, so the ear locks on.
+   - Keep the sides apart longer (headphones), and always give the same instrument the same side in the first steps.
+
+Whole mission:
+11. Make the AI's speech 20% faster. Read as Holdee Line (the coordinator told Brian so). Free: speed up the recorded clips without changing the pitch (ffmpeg atempo=1.2, before the phone effect in hold_story_export.py), all 16 of her lines. No new recording.
