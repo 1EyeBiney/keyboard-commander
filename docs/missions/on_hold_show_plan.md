@@ -10,7 +10,7 @@ Brian, 1 and 2 January 2027. Johnny Dynamite (ElevenLabs "Johnny Dynamite - Vint
 
 ## Fix list from Brian's play test (started 2 January 2027)
 
-SAVED ONLY: don't build until Brian says he has finished testing On Hold.
+ALL BUILT in v3.242.0, 2 January 2027. Rules chosen: 5 rounds missed on the first answer fail a run (not Levels 7 and 8), a failed run isn't a finished one, and Johnny's hold_talk_8 plays. Title for 40 show points: The Human Jukebox.
 
 Level 1:
 1. The screen reader says "Press S, or D" in the first 3 rounds, once the tunes have played, to remind players what to do. (He wrote "after the first 3 round"; his Level 2 note, "again for the first 3 rounds", shows he means during each of them.)

@@ -149,7 +149,8 @@ KC.mission.away = {
         this.rescuedNow = false;
         this.endedNow = false;
         this.show = 0;           // show points (On Hold, Levels 7 and 8)
-        this.stopped = false; this.guessed = 0;      // The Crossing, Levels 5 to 7
+        this.stopped = false; this.guessed = 0;      // The Crossing, Levels 5 to 7. On Hold: stopped is "misses"
+        this.warned = 0;
         this.stage = 0; this.inStage = 0; this.stageMisses = [0, 0, 0, 0];
         this.tally = {};         // Workout: { game: [right, asked] }
         this.startTime = Date.now();
@@ -202,6 +203,7 @@ KC.mission.away = {
         if (this.cur && this.cur.spent) { this.cur.spent(); this.cur.spent = null; }
         const n = this.round + 1;
         if (this.mode === "checkup") { if (!this.plan.length) { this._checkupDone(); return; } }
+        else if (this._cutOff(before)) return;
         else if (this.mode === "finale" ? this.stage > 3 : this.round >= this.total) { this._ended(before); return; }
 
         let R, head;
@@ -213,7 +215,7 @@ KC.mission.away = {
             if (this.mode === "workout") {
                 [game, level, step] = this._pick();
                 head = `Round ${n} of ${this.total}, ${GAME_DATA.away.games[game].name}.`;
-            } else head = n === 1 ? `Round 1 of ${this.total}.` : `Round ${n}.`;
+            } else head = (n === 1 ? `Round 1 of ${this.total}.` : `Round ${n}.`) + this._warning();
             KC.ear.muffle = [1, 0.7, 0.35][level - 1] || 0.35;
             R = this.make[game].call(this, { level, step });
             Object.assign(R, { game, level, step });
@@ -287,7 +289,9 @@ KC.mission.away = {
         if (R.type === "time") { this._miss("You didn't press Up Arrow that time."); return; }
         this.state = "ANSWER";
         this._render();
-        if (R.after) this._speak(R.prompt); else this._chime();     // The Fine Print's question comes after the sound
+        if (R.after) this._speak(R.prompt);
+        else if (R.remind && this.round <= 3) this._speak(R.remind);      // On Hold: what to press, in the first 3 rounds
+        else this._chime();     // The Fine Print's question comes after the sound
         this._idle(() => this._speak(this.buffer ? `You have typed ${this.buffer}. Press Enter to send it, or Backspace to change it.` : `${R.prompt} Space plays it again.`));
     },
     _chime: function() { if (KC.audio && KC.audio.playYourTurn) KC.audio.playYourTurn(); },
@@ -354,6 +358,7 @@ KC.mission.away = {
     // After a miss the answer has been told. The answer keys still work then, for practice: it doesn't change the score.
     _retry: function(k) {
         const R = this.cur, st = this.state;
+        if (R.type === "menu") return this._menuLast(k);
         if (R.type !== "key" || R.keys[k] === undefined || !(st === "KNOWN" || (st === "PLAYING" && this.known))) return false;
         const g = R.keys[k];
         this._clearTimers();
@@ -426,6 +431,7 @@ KC.mission.away = {
             return;
         }
         this._quiet();
+        if (R.lost) R.lost();
         this.state = "KNOWN";
         this.prompt = `${[text, R.tell()].filter(Boolean).join(" ")} ${R.type === "time" || R.type === "cross" ? "Press Space to try it again" : R.type === "key" ? "Press Space to hear it and answer again" : "Press Space to hear it again, now that you know"}, or Enter to go on.`;
         this._render();
@@ -557,7 +563,7 @@ KC.mission.away = {
     _pick: function() {
         const a = KC.away.data(), lv = KC.away.settings().levels;
         const open = KC.away.ORDER.filter(g => g !== "quiet" && KC.away.gameOpen(g) && g !== this.lastPick)
-            .map(g => { const level = lv[g] || 1, step = a.steps[`${g}|${level}`] || 0; return { g, level, step, w: 1 + 2 * (1 - step / this._top(g, level)) }; });
+            .map(g => { const level = g === "hold" && (lv[g] === 7 || lv[g] === 8) ? 6 : lv[g] || 1, step = a.steps[`${g}|${level}`] || 0; return { g, level, step, w: 1 + 2 * (1 - step / this._top(g, level)) }; });
         let r = Math.random() * open.reduce((n, o) => n + o.w, 0), o = open[open.length - 1];
         for (const x of open) { r -= x.w; if (r <= 0) { o = x; break; } }
         this.lastPick = o.g;
@@ -666,6 +672,7 @@ KC.mission.away = {
     // All rounds done. A rescue comes first, then the report.
     _ended: function(before) {
         if (this.mode === "phones") { this._phonesDone(); return; }
+        if (this._bonus()) { this._finish(before); return; }  // no rescue and no story end for knowing songs
         const a = KC.away.data();
         if (this.mode !== "workout") {
             a.runs[this.game] = (a.runs[this.game] || 0) + 1;
@@ -756,10 +763,12 @@ KC.mission.away = {
 
     // How much of the 15 for right answers: all of it from 7 in 10.
     _share: function() {
+        if (this._bonus()) return 0;
         if (this.mode === "finale") return this.stageMisses.reduce((n, m) => n + Math.max(0.4, 1 - m * 0.2), 0) / 4;
         return Math.min(1, this.points / (0.7 * this.total));
     },
     _accuracy: function() {
+        if (this._bonus()) return null;                       // not a score of how well they hear
         if (this.mode === "finale") return this.answered ? 100 * this.first / this.answered : null;
         return this.answered ? 100 * this.first / this.answered : null;
     },
@@ -772,12 +781,12 @@ KC.mission.away = {
         const A = KC.away, d = this.data;
         const pay = KC.economy.pay(Object.assign(this._info(), { result: this.stopped ? "failed" : this.rescuedNow ? "cleared" : "finished", firstClear: this.rescuedNow }));
         const title = `${d.name}${d.levels ? `, Level ${this.level}` : ""}`;
-        const lines = [`${title}: ${this.stopped ? "stopped for guessing" : "finished"}`];
+        const lines = [`${title}: ${this.stopped === "misses" ? "failed" : this.stopped ? "stopped for guessing" : "finished"}`];
         let score;
         if (this.mode === "finale") {
             const m = this.stageMisses.reduce((x, y) => x + y, 0);
             score = `All four stages done, with ${m === 0 ? "no misses" : m === 1 ? "one miss" : `${m} misses`}`;
-        } else score = `${this.first} of ${this.total} right on the first answer`;
+        } else score = `${this.first} of ${this.stopped === "misses" ? this.answered : this.total} right on the first answer`;
         lines.push(score);
         let hard = "";
         if (this.mode === "mission" && this.top !== null) { hard = `Hardest round you got right: ${this.measure[this.game].call(this, this.top, this.level)}`; lines.push(hard); }
@@ -790,7 +799,7 @@ KC.mission.away = {
             const p = this.pace;
             if (p && p.n) lines.push(`Average time for each pickup: ${sec(p.secs / p.n)}`);
         }
-        if (this.mode === "mission" && this.game === "hold" && (this.level === 7 || this.level === 8)) {
+        if (this._bonus()) {
             const q = KC.away.data().quick, k = `hold|${this.level}|points`, old = q[k];
             if (old === undefined || this.show > old) q[k] = this.show;
             quick = `Show points: ${this.show} of 60${old === undefined ? "" : this.show > old ? `, a new best. It was ${old}` : `. Your best is ${old}`}`;
@@ -815,7 +824,7 @@ KC.mission.away = {
             else if (n === 9) news += " That's everybody. The Workout and the Checkup are there whenever you like.";
             lines.push(news.replace(/\.$/, ""));
         } else if (this.stopped) {
-            news = "Three rounds were lost to guessing, so this run doesn't count as finished.";
+            news = this.stopped === "misses" ? `${this.FAILS} rounds were missed, and that ends the run. Get ${this.need} right on the first answer to finish the level.${this.step > 0 ? " The next run starts easier." : ""}` : "Three rounds were lost to guessing, so this run doesn't count as finished.";
             lines.push(news.replace(/\.$/, ""));
         } else if (this.endedNow) {
             news = `${d.who.charAt(0).toUpperCase() + d.who.slice(1)} is free.`;
@@ -826,9 +835,10 @@ KC.mission.away = {
             lines.push(news.replace(/\.$/, ""));
         } else if (this.mode === "mission" && !A.rescued(this.game)) {
             const left = 3 - (A.data().runs[this.game] || 0);
-            news = `Get ${this.need} right on the first answer to rescue ${d.who}, or finish ${left === 1 ? "one more run" : `${left} more runs`}.`;
-            lines.push(news.replace(/\.$/, ""));
+            news = this._bonus() ? "" : `Get ${this.need} right on the first answer to rescue ${d.who}, or finish ${left === 1 ? "one more run" : `${left} more runs`}.`;
+            if (news) lines.push(news.replace(/\.$/, ""));
         }
+        if (this._bonus()) { news = this._bonusNews(); lines.push(news.replace(/\.$/, "")); }
         lines.push(pay.line);
         this._results(lines, [before, `${title}. ${score}.`, hard ? `${hard}.` : "", quick ? `${quick}.` : "", news, pay.line].filter(Boolean).join(" "));
     },
@@ -1270,7 +1280,7 @@ KC.mission.away.make = {
         if (L === 3) {
             const bar = 1 + Math.floor(Math.random() * 4), beat = this._any([1, 2, 3]), secs = S.late || T.late[S.step], root = this._any([57, 60, 62]);
             const notes = Array.from({ length: 16 }, (x, i) => root + (i % 4 === 0 ? 12 : [0, 4, 7, 4][i % 4]));
-            return { type: "key", tries: 2, keys: { 1: 1, 2: 2, 3: 3, 4: 4 }, answer: bar, ask: "Four bars.", prompt: "Which bar stumbled? Press 1, 2, 3 or 4.",
+            return { type: "key", tries: 2, remind: this.REMIND[3], keys: { 1: 1, 2: 2, 3: 3, 4: 4 }, answer: bar, ask: "Four bars.", prompt: "Which bar stumbled? Press 1, 2, 3 or 4.",
                 said: (g) => `Bar ${g} was steady.`, hint: () => bar <= 2 ? "It was in the first half." : "It was in the second half.", tell: () => `It was bar ${bar}.`,
                 play: () => { const b = E.tune(notes, 0.34, { note: (bar - 1) * 4 + beat, secs }); E.play(b, { az: 0 }); return b.duration + 0.1; } };
         }
@@ -1280,10 +1290,10 @@ KC.mission.away.make = {
         const note = Math.floor(Math.random() * 5), diff = L === 2 || this._fair("same"), other = notes.slice();
         if (diff) other[note] += T.semi[S.step] * this._any([-1, 1]);
         const play = () => { const a = E.tune(notes, 0.42), b = E.tune(other, 0.42), t = E.now() + 0.1; E.play(a, { at: t }); E.play(b, { at: t + a.duration + 0.55 }); return a.duration + b.duration + 0.7; };
-        if (L === 1) return { type: "key", tries: 1, keys: { s: "same", d: "different" }, answer: diff ? "different" : "same", play,
+        if (L === 1) return { type: "key", tries: 1, remind: this.REMIND[1], keys: { s: "same", d: "different" }, answer: diff ? "different" : "same", play,
             ask: this._new() ? "The tune plays twice." : "Same or different?", prompt: "Was it the same both times? Press S for same, or D for different.",
             said: () => "", tell: () => diff ? `They were different. Note ${note + 1} changed.` : "They were the same." };
-        return { type: "key", tries: 2, keys: { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5 }, answer: note + 1, play, ask: this._new() ? "The tune plays twice, and one note changes." : "Which note?",
+        return { type: "key", tries: 2, keys: { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5 }, answer: note + 1, remind: this.REMIND[2], play, ask: this._new() ? "The tune plays twice, and one note changes." : "Which note?",
             prompt: "Which note changed? Press its number, 1 to 5.", said: (g) => `Note ${g} stayed the same.`,
             hint: () => other[note] > notes[note] ? "The one that changed went up." : "The one that changed went down.", tell: () => `It was note ${note + 1}.` };
     },

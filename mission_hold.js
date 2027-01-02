@@ -80,7 +80,7 @@ GAME_DATA.holdSongs = [
     const M = KC.mission.away, E = KC.ear, amp = db => Math.pow(10, db / 20), SCALE = [0, 2, 4, 5, 7, 9, 11];
 
     /* Notes as a buffer: [{ m: MIDI number, t: start, len: seconds }].
-     * voice: "box" a music box, "horn" a low horn, or nothing for the tune of Levels 1 to 3. */
+     * voice: "box" a music box, "horn" a soft, far-off horn, "trumpet", or nothing for the tune of Levels 1 to 3. */
     E.notes = function(list, voice) {
         const T = this.TAU, tail = voice === "horn" ? 0.08 : 0.3, hz = m => 440 * Math.pow(2, (m - 69) / 12);
         const N = list.map(n => ({ f: hz(n.m), t: n.t, len: n.len }));
@@ -91,6 +91,12 @@ GAME_DATA.holdSongs = [
                 if (u < 0 || u > n.len + tail) continue;
                 const out = Math.min(1, (n.len + tail - u) / 0.06);
                 if (voice === "horn") { let h = 0; for (let i = 1; i < 8; i++) h += Math.sin(x * i) / i; v += h * 0.5 * Math.min(1, u / 0.03) * out * (0.6 + 0.4 * Math.exp(-u * 3)); }
+                else if (voice === "trumpet") {               // the louder, the brighter: a tongued attack, then a steady, slightly shaking brass tone
+                    const on = Math.min(1, u / 0.025), e = on * out * (0.72 + 0.28 * Math.exp(-u * 9)), b = 0.5 + 0.5 * e, y = x + 0.25 * Math.sin(T * 5.5 * u) * Math.min(1, u * 3) - 1.2 * Math.exp(-u * 60);
+                    let h = 0;
+                    for (let i = 1; i < 13 && i * n.f < 9000; i++) h += Math.sin(y * i) * Math.pow(b * 0.93, i - 1) * (0.45 + 1.1 * Math.exp(-Math.pow((i * n.f - 1300) / 900, 2)));
+                    v += h * 0.45 * e;
+                }
                 else if (voice === "box") v += (Math.sin(x) + 0.5 * Math.sin(3 * x) * Math.exp(-u * 8) + 0.3 * Math.sin(5.4 * x) * Math.exp(-u * 20)) * Math.min(1, u / 0.003) * Math.exp(-u * 3.5) * out;
                 else v += (Math.sin(x) + 0.35 * Math.sin(2 * x) + 0.15 * Math.sin(3 * x)) * Math.min(1, u / 0.008) * Math.exp(-u * 2.2) * out;
             }
@@ -112,10 +118,11 @@ GAME_DATA.holdSongs = [
         SHOW: {
             4: { semi: [4, 3, 2.5, 2, 1.5, 1, 0.8, 0.6], static: [-9, -6, -4, -2, 0, 2, 3.5, 5] },
             5: { semi: [4, 3, 3, 2, 2, 1.5, 1, 1], talk: [-16, -13, -10, -8, -6, -4, -2, 0] },
-            6: { late: [0.2, 0.17, 0.15, 0.13, 0.11, 0.09, 0.075, 0.06], noise: [-18, -15, -12, -10, -8, -6, -5, -4], drum: [null, null, -14, -11, -8, -6, -4, -2], noises: [2, 2, 3, 3, 4, 4, 5, 5] },
+            6: { late: [0.2, 0.17, 0.15, 0.13, 0.11, 0.09, 0.075, 0.06], noise: [-18, -15, -12, -9, -6, -4, -2, 0], drum: [null, null, -14, -11, -8, -5, -3, -1], noises: [2, 2, 3, 3, 4, 4, 5, 5], wide: [0, 15, 30, 45, 60, 75, 90, 90] },
             7: { most: [8, 8, 7, 7, 6, 6, 5, 5] },
             8: { most: [8, 8, 8, 7, 7, 6, 6, 5], static: [-8, -5, -3, -1, 1, 3, 4.5, 6], other: [null, -18, -15, -12, -10, -8, -6, -5] },
-            9: { semi: [4, 3, 3, 2, 2, 1.5, 1, 1], side: [70, 60, 50, 40, 30, 20, 10, 0], decoy: [0, 0, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9] }
+            9: { semi: [4, 3, 3, 2, 2, 1.5, 1, 1], side: [70, 60, 50, 40, 30, 20, 10, 0], decoy: [0, 0, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9],
+                 lag: [0.25, 0.25, 0.25, 0.2, 0.16, 0.12, 0.06, 0], under: [-9, -7, -5, -4, -3, -2, -1, 0] }      // the other tune comes in late, and quieter
         },
         STUDIO: ["ad_phone", "mug_phone", "ad_jingle", "ad_cheer", "ad_drumroll", "ad_till"],
 
@@ -141,9 +148,12 @@ GAME_DATA.holdSongs = [
                 R.ask = this._new() ? "Four bars, in a noisy studio. One bar stumbles." : "Four bars.";
                 R.need = this.STUDIO;
                 R.play = () => {
-                    const secs = plain(), t0 = E.now() + 0.05, n = T.noises[s];
-                    for (let i = 0; i < n; i++) E.play(this._deal("studio", this.STUDIO), { at: t0 + (i + Math.random() * 0.7) * (secs - 0.6) / n, gain: amp(T.noise[s]), flat: true });
-                    if (T.drum[s] !== null) { const b = 0.34 * this._any([1.3, 1.45, 1.6]); for (let t = 0.1; t < secs - 0.2; t += b) E.play("block", { at: t0 + t, gain: amp(T.drum[s]), flat: true }); }      // a drummer in another tempo, who never stumbles
+                    const secs = plain(), t0 = E.now() + 0.05, n = T.noises[s], turns = Math.random() < 0.5;
+                    let side = this._any([-1, 1]);
+                    // The tune stays in the middle. The noises move out: a new width each time, from side to side or on a random side.
+                    const place = () => { side = turns ? -side : this._any([-1, 1]); return side * T.wide[s] * (0.35 + 0.65 * Math.random()); };
+                    for (let i = 0; i < n; i++) E.play(this._deal("studio", this.STUDIO), { at: t0 + (i + Math.random() * 0.7) * (secs - 0.6) / n, gain: amp(T.noise[s]), az: place(), flat: true });
+                    if (T.drum[s] !== null) { const b = 0.34 * this._any([1.3, 1.45, 1.6]), az = place(); let hit = 0; for (let t = 0.1; t < secs - 0.2; t += b) E.play("block", { at: t0 + t, gain: amp(T.drum[s]), az: turns && hit++ % 2 ? -az : az, flat: true }); }      // a drummer in another tempo, who never stumbles
                     return secs;
                 };
                 return R;
@@ -159,35 +169,83 @@ GAME_DATA.holdSongs = [
                     else for (let u = 0.2, i = 0; u < secs - 0.8 && i < 4; i++) { const x = E.play(this._deal("talk", this.TALK), { at: t + u, gain: amp(T.talk[s]), flat: true }); u = x.end - t + 0.15; x.src.stop(t + secs); }
                     return secs + 0.15;
                 };
-                if (L === 4) return { type: "key", tries: 1, keys: { s: "same", d: "different" }, answer: diff ? "different" : "same", play,
+                if (L === 4) return { type: "key", tries: 1, remind: this.REMIND[1], keys: { s: "same", d: "different" }, answer: diff ? "different" : "same", play,
                     ask: this._new() ? "The tune plays twice, through static." : "Same or different?", prompt: "Was it the same both times? Press S for same, or D for different.",
                     said: () => "", tell: () => diff ? `They were different. Note ${note + 1} changed.` : "They were the same." };
-                return { type: "key", tries: 2, keys: { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5 }, answer: note + 1, play, need: this.TALK,
+                return { type: "key", tries: 2, remind: this.REMIND[2], keys: { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5 }, answer: note + 1, play, need: this.TALK,
                     ask: this._new() ? "The tune plays twice, and one note changes. Johnny talks over it." : "Which note?", prompt: "Which note changed? Press its number, 1 to 5.",
                     said: (g) => `Note ${g} stayed the same.`, hint, tell: () => `It was note ${note + 1}.` };
             }
-            // Level 9, Two Stations: a music box up high and a horn down low, both at once.
-            const box = this._fair("station"), name = box ? "music box" : "horn", rival = box ? "horn" : "music box", tune2 = this._tuneNotes(), other2 = tune2.slice();
+            // Level 9, Two Stations: a music box up high and a trumpet down low, both at once.
+            // First a short call from the one to follow, always the same, so the ear knows its sound and its side.
+            const box = this._fair("station"), name = box ? "music box" : "trumpet", rival = box ? "trumpet" : "music box", tune2 = this._tuneNotes(), other2 = tune2.slice();
             let fool = -1;
             if (Math.random() < T.decoy[s]) { do fool = Math.floor(Math.random() * 5); while (fool === note); other2[fool] += this._any([-2, 2, 3, -3]); }
-            const side = this._any([-1, 1]) * T.side[s], line = (l, high) => l.map((m, i) => ({ m: m + (high ? 12 : -12), t: i * 0.5, len: 0.45 }));
+            const side = (s < 4 ? (box ? -1 : 1) : this._any([-1, 1])) * T.side[s];      // the music box is on the left until the fifth step
+            const line = (l, high, lag) => l.map((m, i) => ({ m: m + (high ? 24 : 0), t: lag + i * 0.55, len: high ? 0.5 : 0.42 }));
             return { type: "key", tries: 2, keys: { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5 }, answer: note + 1,
-                ask: `${this._new() ? `A music box and a horn play together, twice. In one of them, one note changes.${T.decoy[s] ? " The other one may change too, to fool you." : ""} ` : ""}Follow the ${name}.`,
+                remind: `Press the number of the note that changed in the ${name}, 1 through 5.`,
+                ask: `${this._new() ? `The one to follow plays a short call first. Then a music box and a trumpet play together, twice. In one of them, one note changes.${T.decoy[s] ? " The other one may change too, to fool you." : ""} ` : ""}Follow the ${name}.`,
                 prompt: `Which note of the ${name} changed? Press its number, 1 to 5.`,
                 said: (g) => g === fool + 1 ? `Note ${g} changed in the ${rival}.` : `Note ${g} of the ${name} stayed the same.`, hint, tell: () => `It was note ${note + 1} of the ${name}.`,
                 play: () => {
                     const t = E.now() + 0.15;
-                    let at = t;
+                    let at = E.play(this._call(box), { at: t, az: side, flat: true }).end + 0.35;
                     [[notes, tune2], [other, other2]].forEach(([a, b]) => {
-                        const x = E.play(E.notes(line(a, box), box ? "box" : "horn"), { at, az: side, flat: true });
-                        E.play(E.notes(line(b, !box), box ? "horn" : "box"), { at, az: -side, flat: true });
-                        at = x.end + 0.45;
+                        const x = E.play(E.notes(line(a, box, 0), box ? "box" : "trumpet"), { at, az: side, flat: true });
+                        const y = E.play(E.notes(line(b, !box, T.lag[s]), box ? "trumpet" : "box"), { at, az: -side, gain: amp(T.under[s]), flat: true });
+                        at = Math.max(x.end, y.end) + 0.4;
                     });
                     return at - 0.3 - E.now();
                 } };
         },
 
-        /* ---------------- Bid a Note ---------------- */
+        // The short call of each instrument: three quick notes up for the music box, a fanfare for the trumpet.
+        _call: function(box) {
+            return box ? E.notes([84, 88, 91, 96].map((m, i) => ({ m, t: i * 0.13, len: 0.35 })), "box")
+                : E.notes([[60, 0, 0.11], [60, 0.16, 0.11], [60, 0.32, 0.11], [67, 0.48, 0.5]].map(([m, t, len]) => ({ m, t, len })), "trumpet");
+        },
+        // What to press, said after the sound in the first 3 rounds.
+        REMIND: { 1: "Press S for same, or D for different.", 2: "Press the number of the note that was different, 1 through 5.", 3: "Press the number of the bar that stumbled, 1 through 4.", 7: "Up and Down Arrow hear the titles, and Enter selects one." },
+
+        /* ---------------- Too many misses ----------------
+         * On Hold fails at 5 rounds missed on the first answer, since 6 right of 10 can't be reached any more.
+         * Bid a Note never fails. A failed run isn't a finished one. The right answers pay. */
+        FAILS: 5,
+        _bonus: function() { return this.mode === "mission" && this.game === "hold" && (this.level === 7 || this.level === 8); },
+        _lost: function() { return this.mode === "mission" && this.game === "hold" && !this._bonus() ? this.answered - this.first : 0; },
+        _warning: function() {
+            const n = this._lost(), left = this.FAILS - n;
+            if (n <= this.warned || left > 2) return "";
+            this.warned = n;
+            return left === 1 ? " One more miss ends the run." : " Two more misses end the run.";
+        },
+        _cutOff: function(before) {
+            if (this._lost() < this.FAILS) return false;
+            const clip = "hold_talk_8", why = `${before || ""} That was ${this.FAILS} misses, and the run is over.`.trim();
+            this._clearTimers();
+            this.cur = null;
+            this.state = "AFTER";
+            this.stopped = "misses";
+            const k = `hold|${this.level}`, a = KC.away.data();
+            a.steps[k] = this.step = Math.max(0, this.step - 1);      // easier next time
+            this.story = `Johnny: ${GAME_DATA.away.clips()[clip].text}`;
+            this.prompt = `${this.story} Press Enter for your report.`;
+            this._render();
+            this._tell([clip], () => this._finish(why), () => this._finish(why));
+            return true;
+        },
+
+        /* ---------------- Bid a Note ----------------
+         * A bonus game: not everybody grew up with these songs. It never fails, and it doesn't count toward a rescue,
+         * the story or the reports. It pays for finishing only, and wins a title. */
+        TITLES: [{ id: "caller", name: "Caller Number Nine", points: 0 }, { id: "jukebox", name: "The Human Jukebox", points: 40 }],
+        _bonusNews: function() {
+            const a = KC.away.data(), had = a.titles = a.titles || [], won = this.TITLES.filter(t => this.show >= t.points && !had.includes(t.id));
+            won.forEach(t => had.push(t.id));
+            if (won.length) return `You have earned ${won.length === 1 ? "the title" : "two titles:"} ${won.map(t => t.name).join(" and ")}. Choose ${won.length === 1 ? "it" : "one"} under Titles in your Data Cache.`;
+            return had.includes("jukebox") ? "A bonus level. It doesn't count toward the story." : "A bonus level. Win 40 show points in one run for the title The Human Jukebox.";
+        },
 
         LEAST: 3,
         _points: n => 9 - n,                                  // 6 show points for three notes, 1 for eight
@@ -210,13 +268,13 @@ GAME_DATA.holdSongs = [
                 }
                 return b.duration + 0.2;
             };
-            const R = { type: "menu", tries: 2, bid: 0, most, song, items: this._shuffle([song].concat(wrong)).map(x => x.name), at: -1, answer: song.name,
+            const R = { type: "menu", tries: 2, bid: 0, remind: this.REMIND[7], most, song, items: this._shuffle([song].concat(wrong)).map(x => x.name), at: -1, answer: song.name,
                 ask: this._new() ? "A famous old song. How many notes do you need? The fewer, the more points you win." : "How many notes?",
                 press: `Press a number from ${this.LEAST} to ${most}.`,
-                prompt: "Which song is it? Up and Down Arrow hear the titles, and Enter chooses.",
-                worth: () => 0.7 + 0.05 * this._points(R.bid), good: "",
+                prompt: "Which song is it? Up and Down Arrow hear the titles, and Enter selects one.", good: "",
                 said: g => `It isn't ${g}.`,
                 hint: () => { R.items = R.items.filter(x => x !== R.items[R.at]); R.at = -1; R.n = Math.min(song.notes.length, R.n + 3); return "You get three more notes, for no points."; },
+                lost: () => { R.items = [song.name]; R.at = -1; },      // the one that is left
                 tell: () => `It was ${song.name}.`,
                 play: () => sound(R.n), show: () => sound(song.notes.length) };
             return R;
@@ -235,6 +293,16 @@ GAME_DATA.holdSongs = [
         // The titles. An arrow while the notes still play stops them.
         _menuKey: function(k) {
             const R = this.cur;
+            if (/^[0-9]$/.test(k)) {                          // hear it with another number of notes. The most ever heard sets the points
+                const n = +k, most = Math.max(R.most, Math.min(8, R.n));
+                this._clearTimers();
+                if (n < this.LEAST || n > most) { if (this.state === "PLAYING") { this._quiet(); this.state = "ANSWER"; } this._speak(`Press a number from ${this.LEAST} to ${most} to hear that many notes.`); this._idle(() => this._speak(R.prompt)); return true; }
+                R.n = n;
+                if (!this.misses) R.bid = Math.max(R.bid, n);
+                this.lettered = true;
+                this._play();
+                return true;
+            }
             if (!["ArrowUp", "ArrowDown", "Enter"].includes(k)) return false;
             this._clearTimers();
             if (this.state === "PLAYING") { this._quiet(); this.state = "ANSWER"; }
@@ -249,9 +317,29 @@ GAME_DATA.holdSongs = [
             R.at = R.at < 0 ? (k === "ArrowDown" ? 0 : R.items.length - 1) : (R.at + (k === "ArrowDown" ? 1 : R.items.length - 1)) % R.items.length;
             this._render();
             this._speak(`${R.items[R.at]}, ${R.at + 1} of ${R.items.length}`);
-            this._idle(() => this._speak(`${R.items[R.at]}. ${R.prompt} Space plays the notes again.`));
+            this._idle(() => this._speak(`${R.items[R.at]}. ${R.prompt} Space plays the notes again, and a number plays that many.`));
+            return true;
+        },
+        // After two misses: the title that is left can still be read and chosen, as practice.
+        _menuLast: function(k) {
+            const R = this.cur, st = this.state;
+            if (!(st === "KNOWN" || (st === "PLAYING" && this.known))) return false;
+            if (k === "Enter" && R.at >= 0) { this._clearTimers(); this.lettered = false; this._again({ ok: true, good: R.tell() }); return true; }
+            if (k !== "ArrowUp" && k !== "ArrowDown") return false;
+            this._clearTimers();
+            this._quiet();
+            this.state = "KNOWN";
+            R.at = 0;
+            this._speak(`${R.items[0]}, 1 of 1`);
+            this._idle(() => this._speak(`${R.items[0]}. Press Enter to select it and go on.`));
             return true;
         },
         TALK: Array.from({ length: 10 }, (x, i) => `hold_talk_${i + 1}`)
     });
+    // Level 9: meet the two instruments before round 1. Enter skips it once it plays.
+    M.meet.hold = function() {
+        if (this.level !== 9) return null;
+        return { ask: "First, meet the two instruments. You will hear the music box, and then the trumpet.", skip: true,
+            play: () => { const t = E.now() + 0.15, x = E.play(this._call(true), { at: t, az: -70, flat: true }); return E.play(this._call(false), { at: x.end + 0.6, az: 70, flat: true }).end - E.now(); } };
+    };
 })();

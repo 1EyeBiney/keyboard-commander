@@ -241,6 +241,9 @@ KC.store = {
         if (KC.hub.noGates() || KC.hub.bossBeaten(5)) out.push({ id: "kc", name: "Keyboard Commander" });
         if (this.allSets()) out.push({ id: "all", name: GAME_DATA.store_finale.title });
         GAME_DATA.stores.forEach((s, d) => { if (this.complete(d)) out.push({ id: String(d), name: s.title }); });
+        // v3.242.0: from Bid a Note (On Hold, Levels 7 and 8)
+        const won = ((KC.state.profile || {}).away || {}).titles || [];
+        KC.mission.away.TITLES.filter(t => won.includes(t.id)).forEach(t => out.push({ id: t.id, name: t.name }));
         return out;
     },
     title: function() {
@@ -255,7 +258,7 @@ KC.store = {
     },
     // Each title's badge jingle: notes in hertz, one after another.
     BADGES: { "": [], "0": [392, 330, 392, 262], "1": [523, 659, 784, 1047], "2": [440, 554, 659, 554], "3": [330, 330, 494, 659],
-        "4": [262, 392, 392, 523], "5": [587, 740, 880, 740, 1175], all: [523, 659, 784, 1047, 784, 1319], kc: [392, 523, 659, 784, 1047, 1047] },
+        "4": [262, 392, 392, 523], "5": [587, 740, 880, 740, 1175], all: [523, 659, 784, 1047, 784, 1319], caller: [880, 698, 880, 698, 880], jukebox: [392, 440, 494, 587, 784, 988], kc: [392, 523, 659, 784, 1047, 1047] },
     badge: function(id) {
         try {
             const ctx = KC.audio.ctx, now = ctx.currentTime;
