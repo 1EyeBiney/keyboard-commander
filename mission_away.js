@@ -148,6 +148,7 @@ KC.mission.away = {
         this.resultLines = null;
         this.rescuedNow = false;
         this.endedNow = false;
+        this.show = 0;           // show points (On Hold, Levels 7 and 8)
         this.stopped = false; this.guessed = 0;      // The Crossing, Levels 5 to 7
         this.stage = 0; this.inStage = 0; this.stageMisses = [0, 0, 0, 0];
         this.tally = {};         // Workout: { game: [right, asked] }
@@ -229,7 +230,7 @@ KC.mission.away = {
         this.state = "READY";
         this._clear();
         const R = this.cur;
-        this.prompt = `${R.ask} Press Space.`;
+        this.prompt = `${R.ask} ${R.press || "Press Space."}`;
         this._render();
         this._speak([before, this.prompt].filter(Boolean).join(" "));
         this._idle(() => this._speak(this.prompt));
@@ -298,6 +299,8 @@ KC.mission.away = {
         if (st === "AFTER") { if (k === "Enter") this._finish(); else if (k === " " || k === "ArrowUp" || k === "Tab") this._speak(this.prompt); return; }
         if (this.won) { this._clearTimers(); this._quiet(); this.won(); return; }
         if (!R || st === "LOADING" || st === "IDLE") return;
+        if (st === "READY" && R.type === "menu" && this._bid(k)) return;
+        if ((st === "PLAYING" && !this.known || st === "ANSWER") && R.type === "menu" && this._menuKey(k)) return;      // Bid a Note (mission_hold.js)
         if (st === "READY") { if (k === " ") this._play(); else if (k === "Enter" || k === "ArrowUp" || k === "Tab") { this._clearTimers(); this._speak(this.prompt); } return; }
         if (this._retry(k)) return;
         if (st === "KNOWN") { if (k === "Enter") { this.lettered = false; this._goOn(); } else if (k === " ") this._play(); else if (k === "Tab" || k === "ArrowUp") this._speak(this.prompt); return; }
@@ -393,7 +396,7 @@ KC.mission.away = {
         if (R.found) R.found(j);
         if (KC.audio.playSound) KC.audio.playSound("success");
         const clean = this.misses === 0;
-        this.points += clean ? (this.listens <= 1 ? 1 : 0.9) : 0.4;
+        this.points += (clean ? (this.listens <= 1 ? 1 : 0.9) : 0.4) * (R.worth ? R.worth() : 1);
         if (clean) this.first += 1;
         this._score(clean);
         if (this.mode === "finale") { this._stageWon(); return; }
@@ -787,6 +790,12 @@ KC.mission.away = {
             const p = this.pace;
             if (p && p.n) lines.push(`Average time for each pickup: ${sec(p.secs / p.n)}`);
         }
+        if (this.mode === "mission" && this.game === "hold" && (this.level === 7 || this.level === 8)) {
+            const q = KC.away.data().quick, k = `hold|${this.level}|points`, old = q[k];
+            if (old === undefined || this.show > old) q[k] = this.show;
+            quick = `Show points: ${this.show} of 60${old === undefined ? "" : this.show > old ? `, a new best. It was ${old}` : `. Your best is ${old}`}`;
+            lines.push(quick);
+        }
         if (this.mode === "mission" && this.chase.n) {
             const c = this.chase, q = KC.away.data().quick, ear = KC.ear.one ? "one" : "both", k = `${this.game}|${this.level}|${ear}|ms`, old = q[k], mine = Math.round(c.sum / c.n), ms = x => `${Math.round(x).toLocaleString("en-US")} milliseconds`;
             if (old === undefined || mine < old) q[k] = mine;
@@ -954,9 +963,10 @@ KC.mission.away = {
         if (st === "ENDING") { body = `${this.story.replace(/ ([A-Z][\w'-]*(?: [A-Z]?[\w'-]+){0,2}: )/g, "\n$1")}\n\n${this.prompt}\n\n> ${this.buffer}_`; foot = "Type one word, Enter to send, Space to repeat"; }
         else if (st === "AFTER") { body = this.story; foot = "Enter: your report | Space: repeat"; }
         else if (!R) return;
-        else if (st === "READY") { body = this.prompt; foot = "Space: listen | Escape: leave"; }
+        else if (st === "READY") { body = this.prompt; foot = `${R.press ? "A number: your bid" : "Space: listen"} | Escape: leave`; }
         else if (st === "KNOWN") { body = this.prompt; foot = "Enter: go on | Space: hear it again"; }
         else if (st === "LIVE") { body = `${R.ask}\n\nYou are facing ${this._clock(R.h)}.${R.warm ? `\nThe mug is at ${R.warm()} degrees.` : ""}`; foot = `Left/Right: turn | Down: turn around${R.walk ? " | Up: walk" : ""} | ${R.space ? "Space: listen | " : ""}${R.judge ? "Enter: that's it | " : ""}Tab: which way you face`; }
+        else if (R.type === "menu") { body = `${st === "PLAYING" || st === "LOADING" ? "Listen..." : R.prompt}\n\n${R.items.map((x, i) => `${i === R.at ? "> " : "  "}${x}`).join("\n")}`; foot = "Up/Down: titles | Enter: choose | Space: hear it again"; }
         else if (R.type === "word") { body = `${st === "PLAYING" ? "Listen..." : R.prompt}\n\n> ${this.buffer}_`; foot = "Type one word, Enter to send, Space to hear it again, Slash to spell what you typed"; }
         else { body = st === "PLAYING" || st === "LOADING" ? `Listen...${R.type === "time" ? "\n\nPress Up Arrow when it is right in front of you." : R.key ? `\n\n${R.prompt}` : ""}` : R.prompt; foot = "Space: hear it again | Escape: leave"; }
         KC.els.displayText.textContent = `${head}\n${st === "ENDING" || st === "AFTER" ? "" : count}\n\n${body}\n\n[${foot}]`;
@@ -1256,8 +1266,9 @@ KC.mission.away.make = {
     },
     hold: function(S) {
         const T = this.HOLD, E = KC.ear, L = S.level;
+        if (L > 3) return this._holdShow(S);                  // mission_hold.js
         if (L === 3) {
-            const bar = 1 + Math.floor(Math.random() * 4), beat = this._any([1, 2, 3]), secs = T.late[S.step], root = this._any([57, 60, 62]);
+            const bar = 1 + Math.floor(Math.random() * 4), beat = this._any([1, 2, 3]), secs = S.late || T.late[S.step], root = this._any([57, 60, 62]);
             const notes = Array.from({ length: 16 }, (x, i) => root + (i % 4 === 0 ? 12 : [0, 4, 7, 4][i % 4]));
             return { type: "key", tries: 2, keys: { 1: 1, 2: 2, 3: 3, 4: 4 }, answer: bar, ask: "Four bars.", prompt: "Which bar stumbled? Press 1, 2, 3 or 4.",
                 said: (g) => `Bar ${g} was steady.`, hint: () => bar <= 2 ? "It was in the first half." : "It was in the second half.", tell: () => `It was bar ${bar}.`,
@@ -1896,7 +1907,15 @@ Object.assign(KC.mission.away, {
         fine: function(s, L) { return `${this._wpm(s, L)} words a minute`; },
         order: function(s, L) { return `one voice ${this._db(this.ORDERS.snr[L - 1][s])} each of the others`; },
         crossing: function(s, L) { return L === 1 ? `step ${s + 1} of 8` : L === 2 ? `within ${Math.round(this.CROSS.tol[s] * 1000)} milliseconds` : L === 4 ? `one out of ${this.CROSS.others[s] + 1} vehicles` : L === 9 ? `a two-way street with ${this.CROSS.two.turns[s]} gaps, one of them safe, and ${this.CROSS.two.open[s]} seconds to start across` : L === 8 ? `a pattern of ${this.CROSS.cars[s]} vehicles, with ${this.CROSS.open[s]} seconds to start across` : L > 4 ? `${L === 7 && !KC.ear.one ? this.TURNS : this.FLIGHTS} in a row, within ${this.CROSS.goal[L][s].toLocaleString("en-US")} milliseconds on average` : `${this.CROSS.gap[s]} seconds of silence`; },
-        hold: function(s, L) { return L === 3 ? `a stumble of ${Math.round(this.HOLD.late[s] * 1000)} milliseconds` : `a change of ${this.HOLD.semi[s]} ${this.HOLD.semi[s] === 1 ? "semitone" : "semitones"}`; },
+        hold: function(s, L) {
+            const T = this.SHOW[L], semi = n => `a change of ${n} ${n === 1 ? "semitone" : "semitones"}`;
+            if (L === 4) return `${semi(T.semi[s])}, through step ${s + 1} of 8 of the static`;
+            if (L === 5) return `${semi(T.semi[s])}, with Johnny at step ${s + 1} of 8`;
+            if (L === 6) return `a stumble of ${Math.round(T.late[s] * 1000)} milliseconds in a noisy studio`;
+            if (L === 7 || L === 8) return `a song with no more than ${T.most[s]} notes${L === 8 ? `, at step ${s + 1} of 8` : ""}`;
+            if (L === 9) return `${semi(T.semi[s])}, with ${KC.ear.one ? `two tunes, at step ${s + 1} of 8` : T.side[s] ? "the tunes " + 2 * T.side[s] + " degrees apart" : "both tunes in the same place"}`;
+            return L === 3 ? `a stumble of ${Math.round(this.HOLD.late[s] * 1000)} milliseconds` : `a change of ${this.HOLD.semi[s]} ${this.HOLD.semi[s] === 1 ? "semitone" : "semitones"}`;
+        },
         night: function(s, L) { return KC.ear.one ? `step ${s + 1} of 8` : `a move of ${this.NIGHT[L][s]} degrees`; },
         mine: function(s) { return `step ${s + 1} of 8`; }
     }

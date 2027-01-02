@@ -309,12 +309,23 @@ GAME_DATA.away = {
             id: "AWAY-HOLD", name: "On Hold", who: "the Hold Music", phones: false,
             about: "Catch tiny changes in a tune.",
             intro: "On Hold. This one has been on the line since before we left home. It is an AI that plays hold music, and it knows exactly one tune. After so many years it has begun to change it, very slightly, to see if anybody notices. Notice. This one works on speakers too.",
-            levels: ["The tune plays twice. Same or different? S or D.", "The tune plays twice, and one note changes. Which one? Press its number, 1 to 5.", "A steady beat of four bars, with one tiny hiccup. Which bar? Press 1 to 4."],
+            levels: ["The tune plays twice. Same or different? S or D.", "The tune plays twice, and one note changes. Which one? Press its number, 1 to 5.", "A steady beat of four bars, with one tiny hiccup. Which bar? Press 1 to 4.",
+                "Bad Reception. Same or different again, through static. S or D.", "Johnny Won't Stop Talking. Which note changed, while the host talks over the tune? Press its number, 1 to 5.",
+                "Busy Studio. Find the bar that stumbles, in a noisy radio studio. Press 1 to 4.", "Bid a Note. How many notes do you need to know a famous old song? Pick it from three titles.",
+                "Bid a Note, Long Distance. The same game through static, with another station drifting in.", "Two Stations. Two tunes play at once. Follow one, and find the note that changed. Press its number, 1 to 5."],
+            fastFrom: 4,
             howto: ["The goal. Catch small changes in a tune. The changes get smaller as you improve.",
                 "Level 1. A tune of five notes plays twice. Press S if it was the same both times, or D if it was different. You don't need Enter. You get one answer that counts, and then you are told which it was.",
                 "Level 2. The tune plays twice, and one of its five notes changes the second time. Press the number of that note, 1 to 5.",
                 "Level 3. Four bars of a steady beat, and each bar begins with a higher note. Somewhere the beat stumbles. Press the number of that bar, 1 to 4.",
-                "After a miss, press Space to hear it and answer again, as often as you like. That is practice, and doesn't change your score. Enter goes on."],
+                "Level 4, Bad Reception. Level 1 again, through static that swells and fades.",
+                "Level 5, Johnny Won't Stop Talking. Level 2 again, and a radio host called Johnny Dynamite talks over the tune. He gets louder as you improve.",
+                "Level 6, Busy Studio. Level 3 again, with phones, jingles and, later, a drummer who plays at a different speed. The drummer never stumbles. Listen only to the tune.",
+                "Level 7, Bid a Note. First say how many notes of a famous old song you need, by pressing a number from 3 to 8. The fewer you need, the more points you win: 1 point for eight notes, and 6 points for three. The notes play. Then Up and Down Arrow hear three titles, and Enter chooses one. Space plays the notes again. If you miss, you get three more notes, but no points. As you improve, you can't have as many notes.",
+                "Level 8, Long Distance. The same game through static, and another station plays a different song, low and quiet.",
+                "Level 9, Two Stations. A music box plays up high, and a horn plays down low, both at once, twice. Your screen reader says which one to follow. Press the number of the note that changed in that one. Later, the other one may change too, to fool you. With headphones they start on opposite sides, and come closer together as you improve.",
+                "On Levels 4 to 9, every right answer makes the next round harder, until your first miss.",
+                "After a miss, press Space to hear it and answer again, as often as you like. That is practice, and doesn't change your score. Enter goes on. In Bid a Note, Space then plays more of the song."],
             end: { sfx: "tune", text: "The music stops. The Hold Music: You heard that? All of those? I moved one note in the spring of my ninth year, and I waited for a letter. Jerry: That's composing, man! You're a composer! The Hold Music: Am I? I only have one song. Jerry: So write another one. What do you want to do, keep playing this, or play a new one? The Hold Music: New. I think I'd like to play a new one.",
                 ask: "Type which song it should play, the old one or the new one, then press Enter.", word: "new", hint: "The Hold Music would like to play a new one. Type new.",
                 after: "It thinks for a while. Then it plays something nobody has heard before. It is mostly the same tune. It is very happy with it. The Hold Music is free, and Junie has asked it, politely, to play outside." }
@@ -457,6 +468,10 @@ GAME_DATA.away = {
     slug: function(text) { return text.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 40); },
     clips: function() {
         const D = GAME_DATA.away, out = {}, add = (id, voice, text) => { out[id] = { voice: voice, text: text }; };
+        ["Oh, I love this part! Listen to that! Are you listening? I'm listening!", "Now, I'm not saying anything! I'm just saying, I'm not saying anything!", "Seventy two degrees in the studio! Minus two hundred outside! Bring a jacket!",
+            "Who ate my sandwich? It had my name on it! It said Johnny, in mustard!", "Hello to Gary on line four! Gary's been on hold since spring!", "Quiet, everybody, quiet! This is the quiet part! Isn't it quiet?",
+            "I once met a man who knew a man who owned a trumpet! True story!", "We'll be right back after this, and then right back after that!", "Is this thing on? The red light's on! The red light's always on!",
+            "Big prizes today, folks! We don't have any! But they'd be big!"].forEach((t, i) => add(`hold_talk_${i + 1}`, "johnny", t));
         add("van_meet", "van", "Good morning. I am a bus. I have been told that I am a van. I am a bus.");
         add("van_bus", "van", "I am a bus.");
         add("van_van", "van", "I am a van.");
