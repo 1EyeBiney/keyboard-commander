@@ -1,6 +1,6 @@
 /* mission_hold.js - v3.240.0
  * On Hold, Levels 4 to 9: the same listening as Levels 1 to 3, but on a busy radio
- * station, and Bid a Note, with famous old songs. The engine is mission_away.js.
+ * station, Johnny Dynamite's call-in show, and Bid a Note, with famous old songs. The engine is mission_away.js.
  *
  * SONGS: [title, seconds a beat, notes]. A note is a step of the scale, 1 to 7, with
  * # or b, ' for the octave above and , for the one below, then :beats (1 if left out).

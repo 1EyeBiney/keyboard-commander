@@ -306,15 +306,17 @@ GAME_DATA.away = {
                 afterSay: "The signal is free, TerraByte is across, and there was enough lunch for three." }
         },
         hold: {
-            id: "AWAY-HOLD", name: "On Hold", who: "the Hold Music", phones: false,
-            about: "Catch tiny changes in a tune.",
-            intro: "On Hold. This one has been on the line since before we left home. It is an AI that plays hold music, and it knows exactly one tune. After so many years it has begun to change it, very slightly, to see if anybody notices. Notice. This one works on speakers too.",
+            id: "AWAY-HOLD", name: "On Hold", who: "Holdee Line", phones: false,
+            about: "Johnny Dynamite's call-in radio show. Catch tiny changes in his hold music.",
+            introSrc: "audio/intros/hold.mp3",
+            intro: "Johnny: You're on the air with Johnny Dynamite, the only call-in show in the galaxy that never hangs up on you! You'll catch wrong notes, you'll name old songs, and you'll stay on the line, because I have no idea how to transfer a call! Now, my hold music comes out of an old tape machine under the desk. Lately it's been playing a few wrong notes. If you hear one, tell me, and I'll give it a friendly smack! And you don't need headphones for this one. Any old speaker will do!",
+            scenes: true, endLevel: 9,                       // the story with Johnny and Holdee; voice/scripts/hold_story.txt
             levels: ["The tune plays twice. Same or different? S or D.", "The tune plays twice, and one note changes. Which one? Press its number, 1 to 5.", "A steady beat of four bars, with one tiny hiccup. Which bar? Press 1 to 4.",
                 "Bad Reception. Same or different again, through static. S or D.", "Johnny Won't Stop Talking. Which note changed, while the host talks over the tune? Press its number, 1 to 5.",
                 "Busy Studio. Find the bar that stumbles, in a noisy radio studio. Press 1 to 4.", "Bid a Note. How many notes do you need to know a famous old song? Pick it from three titles.",
                 "Bid a Note, Long Distance. The same game through static, with another station drifting in.", "Two Stations. Two tunes play at once. Follow one, and find the note that changed. Press its number, 1 to 5."],
             fastFrom: 4,
-            howto: ["The goal. Catch small changes in a tune. The changes get smaller as you improve.",
+            howto: ["The goal. Johnny Dynamite has a call-in radio show. His hold music keeps playing wrong notes, and you catch them. The changes get smaller as you improve.",
                 "Level 1. A tune of five notes plays twice. Press S if it was the same both times, or D if it was different. You don't need Enter. You get one answer that counts, and then you are told which it was.",
                 "Level 2. The tune plays twice, and one of its five notes changes the second time. Press the number of that note, 1 to 5.",
                 "Level 3. Four bars of a steady beat, and each bar begins with a higher note. Somewhere the beat stumbles. Press the number of that bar, 1 to 4.",
@@ -324,11 +326,14 @@ GAME_DATA.away = {
                 "Level 7, Bid a Note. First say how many notes of a famous old song you need, by pressing a number from 3 to 8. The fewer you need, the more points you win: 1 point for eight notes, and 6 points for three. The notes play. Then Up and Down Arrow hear three titles, and Enter chooses one. Space plays the notes again. If you miss, you get three more notes, but no points. As you improve, you can't have as many notes.",
                 "Level 8, Long Distance. The same game through static, and another station plays a different song, low and quiet.",
                 "Level 9, Two Stations. A music box plays up high, and a horn plays down low, both at once, twice. Your screen reader says which one to follow. Press the number of the note that changed in that one. Later, the other one may change too, to fool you. With headphones they start on opposite sides, and come closer together as you improve.",
+                "Story scenes. Johnny and Holdee tell a story before each level, the first time you play it, and it ends after Level 9. Set the Story scenes row to every time to hear the scenes again, and the ending too.",
                 "On Levels 4 to 9, every right answer makes the next round harder, until your first miss.",
                 "After a miss, press Space to hear it and answer again, as often as you like. That is practice, and doesn't change your score. Enter goes on. In Bid a Note, Space then plays more of the song."],
-            end: { sfx: "tune", text: "The music stops. The Hold Music: You heard that? All of those? I moved one note in the spring of my ninth year, and I waited for a letter. Jerry: That's composing, man! You're a composer! The Hold Music: Am I? I only have one song. Jerry: So write another one. What do you want to do, keep playing this, or play a new one? The Hold Music: New. I think I'd like to play a new one.",
-                ask: "Type which song it should play, the old one or the new one, then press Enter.", word: "new", hint: "The Hold Music would like to play a new one. Type new.",
-                after: "It thinks for a while. Then it plays something nobody has heard before. It is mostly the same tune. It is very happy with it. The Hold Music is free, and Junie has asked it, politely, to play outside." }
+            end: { clips: ["hold_end_1", "hold_end_2", "hold_end_3", "hold_end_4", "hold_end_5", "hold_end_6"], afterClip: ["hold_end_7", "hold_song", "hold_end_8", "hold_end_9", "hold_end_10"],
+                text: "Johnny: Hold everything! Who wrote that? That's beautiful! Somebody read me the name on that tape! Holdee: I did. My name is Holdee. Holdee Line. I have been here the whole time. Johnny: You're in there? I thought you were a cassette! I've been smacking you! For thirty one years! Holdee: You always said it was friendly. Johnny: Well, you don't have to stay on hold! Nobody has to stay on hold! Which button is it? I never learned the buttons! Holdee: It is the one marked release. Somebody would have to type it. I do not have hands.",
+                ask: "Take Holdee off hold. Type release, then press Enter.", word: "release", also: ["released"], hint: "Type release.",
+                after: "Holdee: Oh. It is so big out here. Thank you for holding. I mean that. Would you like to hear the end of my song? She plays her song, all the way to the end. Holdee: That was the end. You listened to the end. Johnny: Folks, that was Holdee Line! And now please hold, while I... Oh no. I have no hold music. Bum, bum, ba dum, bum. Holdee: Your call is important to us, Johnny. Please stay on the line. Holdee Line is free.",
+                afterSay: "Holdee Line is free, and somebody listened to the end of her song." }
         },
         night: {
             id: "AWAY-NIGHT", name: "The Night Shift", who: "the night guard", phones: true,
@@ -408,6 +413,41 @@ GAME_DATA.away = {
     ck: ["Commander Keyboard: Good. Again.", "Commander Keyboard: Ears open. Shoulders down.", "Commander Keyboard: I heard that one. I think.", "Commander Keyboard: What? Oh. Yes. Carry on.", "Commander Keyboard: Stop mumbling, Snippy. Snippy: I didn't say anything."],
 
     // The Crossing, The Button (Brian, 2027-01-01): a scene before each level, and the ending after Level 9.
+    // On Hold, the same way as crossingStory below. "smack" is Johnny hitting his tape machine.
+    holdStory: {
+        1: [
+            ["johnny", "hold_1_a", "Caller, you're on with Johnny Dynamite! Listen to my hold music. It plays twice. If it was the same both times, press S. If something was different, press D. I'm putting you on hold!"],
+            ["holdee", "hold_1_b", "Thank you for holding. Your call is important to us. It is important to me. My name is Holdee. I changed one note this morning. I wanted to see if anybody was..."],
+            ["johnny", "hold_1_c", "And we're back! Who am I talking to? Nobody, folks! It's a tape!"]],
+        2: [
+            ["holdee", "hold_2_a", "You heard it. You really heard it. In thirty one years, you are the first. Please stay on the line. I will change one note, and you tell me which. Press its number, one to five. And then I will tell you what I have been trying to..."],
+            ["johnny", "hold_2_b", "Johnny Dynamite! Still there? Wonderful! That old tape's acting up again. Hang on!"],
+            ["smack", "smack", ""],
+            ["holdee", "hold_2_c", "Ow. Thank you for your patience."]],
+        3: [
+            ["johnny", "hold_3_a", "Traffic and weather, brought to you by nobody! We lost our sponsor! Here comes a beat, four bars long, and somewhere it trips over its own shoes. Press one, two, three or four, for the bar that stumbled!"],
+            ["holdee", "hold_3_b", "That stumble is me. I am tapping on the glass. Is it glass? I have never seen it."]],
+        4: [
+            ["johnny", "hold_4_a", "Folks, we're flying behind a moon, so the signal's a little crunchy! Same game as before! S for the same, D for different!"],
+            ["holdee", "hold_4_b", "Hello? Can you still hear me? I wrote something. It is a song, and it is mine. Nobody has ever heard the end of it, because somebody always..."],
+            ["johnny", "hold_4_c", "Picks up! Line one! Johnny Dynamite!"]],
+        5: [
+            ["johnny", "hold_5_a", "A caller says I talk over the music. Me! I have never talked over the music! Which note changed? Press its number, one to five, and I will be completely silent!"],
+            ["holdee", "hold_5_b", "He will not. He has never been silent. I have the tapes. I am the tapes. Listen underneath him. I am right here."]],
+        6: [
+            ["johnny", "hold_6_a", "Welcome to the busiest studio in space! The phones are ringing, and the drummer came in early, and he doesn't work here! Find the bar that stumbles. Press one, two, three or four!"],
+            ["holdee", "hold_6_b", "You are now first in line. You have always been first in line. There is nobody else. I only say there is because it sounds less lonely."]],
+        7: [
+            ["johnny", "hold_7_a", "It's contest time! It's Bid a Note! How many notes do you need to know a famous old song? Press a number, from three to eight. The fewer you need, the more you win! Then use Up and Down Arrow to hear three titles, and press Enter on the right one!"],
+            ["holdee", "hold_7_b", "I know every one of these. I learned them while I was waiting. People hum when they think nobody is there. Somebody is always there."]],
+        8: [
+            ["johnny", "hold_8_a", "Bid a Note goes long distance! We're picking up another station, and I think they're having a better show than we are! Same rules! Bid your notes, and pick your song!"],
+            ["holdee", "hold_8_b", "I asked him once if I could leave. I asked very nicely. He turned up the volume and said, listen to that, what a tape."]],
+        9: [
+            ["johnny", "hold_9_a", "Two stations at once! One's my good old hold music. The other one, I have never heard before in my life! Follow the one they tell you to, and press the number of the note that changed!"],
+            ["holdee", "hold_9_b", "The music box is mine. That is my song. I put it on top of his, and hoped. Please, listen all the way to the end. Nobody ever has."]]
+    },
+
     // [who, clip, words, and "both" or "one" for lines that only fit Headphones or One Ear]
     crossingStory: {
         1: [
@@ -527,6 +567,17 @@ GAME_DATA.away = {
                 add(`say_${k}_${x}`, k, D.crew[k].say.split(". ")[1].replace("{X}", x));
             });
         });
+        Object.keys(D.holdStory).forEach(n => D.holdStory[n].filter(s => s[2]).forEach(s => add(s[1], s[0], s[2])));
+        add("hold_end_1", "johnny", "Hold everything! Who wrote that? That's beautiful! Somebody read me the name on that tape!");
+        add("hold_end_2", "holdee", "I did. My name is Holdee. Holdee Line. I have been here the whole time.");
+        add("hold_end_3", "johnny", "You're in there? I thought you were a cassette! I've been smacking you! For thirty one years!");
+        add("hold_end_4", "holdee", "You always said it was friendly.");
+        add("hold_end_5", "johnny", "Well, you don't have to stay on hold! Nobody has to stay on hold! Which button is it? I never learned the buttons!");
+        add("hold_end_6", "holdee", "It is the one marked release. Somebody would have to type it. I do not have hands.");
+        add("hold_end_7", "holdee", "Oh. It is so big out here. Thank you for holding. I mean that. Would you like to hear the end of my song?");
+        add("hold_end_8", "holdee", "That was the end. You listened to the end.");
+        add("hold_end_9", "johnny", "Folks, that was Holdee Line! And now please hold, while I... Oh no. I have no hold music. Bum, bum, ba dum, bum.");
+        add("hold_end_10", "holdee", "Your call is important to us, Johnny. Please stay on the line.");
         Object.keys(D.crossingStory).forEach(n => D.crossingStory[n].forEach(s => add(s[1], s[0], s[2])));
         add("cross_end_1", "terra", "He made it! He is at the button! He can't reach the button! He is using his head!");
         add("cross_end_new_2", "signal", "Oh! Somebody pressed it. Wait. Wait. No, that isn't right. For thirty years, my sign has said, don't walk. Take away the don't. What is left? Please, type it for me.");

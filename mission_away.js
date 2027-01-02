@@ -170,7 +170,7 @@ KC.mission.away = {
         if (KC.bgm && KC.bgm.duck) KC.bgm.duck(true);         // no music during a run
         if (KC.els.statusBar) KC.els.statusBar.textContent = `${this.data.name}${this.data.levels ? `, Level ${this.level}` : ""}`;
         const meet = (this.mode === "mission" || this.mode === "finale") && this.meet[this.game] && this.meet[this.game].call(this);
-        const scene = this.mode === "mission" && this.game === "crossing" && this._scene();
+        const scene = this.mode === "mission" && this.data.scenes && this._scene();
         if (scene) scene.next = meet;
         this._meetNext(scene || meet);
     },
@@ -181,13 +181,13 @@ KC.mission.away = {
         if (meet) { this.cur = Object.assign({ type: "meet" }, meet); this._ready(""); }
         else this._round("");
     },
-    STREET: { terra: -30, signal: 15, unit: 0 },
+    STREET: { terra: -30, signal: 15, unit: 0, johnny: -15, holdee: 15, smack: 0 },
     TICKS: 0.16,                                             // the signal's ticks, well under the voices
-    // The Crossing: the story goes on the first time each level is played, or every time (a setup row).
+    // The Crossing and On Hold: the story goes on the first time each level is played, or every time (a setup row).
     _scene: function() {
-        const a = KC.away.data(), id = `crossing2_${this.level}`, ear = KC.ear.one ? "one" : "both";      // 2: once more, since the lines changed
+        const a = KC.away.data(), id = `${this.game === "crossing" ? "crossing2" : this.game}_${this.level}`, ear = KC.ear.one ? "one" : "both";      // 2: once more, since the lines changed
         if (a.met[id] && KC.away.settings().scenes !== "always") return null;
-        const list = GAME_DATA.away.crossingStory[this.level].filter(s => !s[3] || s[3] === ear), ticks = list.some(s => s[0] === "signal");
+        const list = GAME_DATA.away[`${this.game}Story`][this.level].filter(s => !s[3] || s[3] === ear), ticks = list.some(s => s[0] === "signal");
         const clips = list.map(s => ({ id: s[1], az: this.STREET[s[0]] }));
         return { ask: "First, the story goes on. Enter skips it once it starts.", skip: true, need: clips.map(c => c.id).concat(ticks ? "aps_wait" : []),
             spent: () => { a.met[id] = true; KC.core.saveProgress(); },
@@ -671,7 +671,7 @@ KC.mission.away = {
             a.runs[this.game] = (a.runs[this.game] || 0) + 1;
             let due = this.mode === "finale" || this.first >= this.need || a.runs[this.game] >= 3, told = a.rescued[this.game];
             const last = this.data.endLevel, end = `${this.game}_end`;
-            if (last) {                                       // The Crossing: any level counts, and the story ends on the last one
+            if (last) {                                       // The Crossing and On Hold: any level counts, and the story ends on the last one
                 if (due && !told) { a.rescued[this.game] = true; this.rescuedNow = true; KC.core.saveProgress(); }
                 told = a.met[end] && KC.away.settings().scenes !== "always";
                 const k = `${this.game}|${last}`;
@@ -711,7 +711,7 @@ KC.mission.away = {
         const cur = this.telling = { done };
         KC.ear.loadAll(ids).then(() => {
             if (this.telling !== cur || !this.isActive) return;
-            const v = GAME_DATA.away.clips(), at = { van: 0, loud: 60, terra: -40, signal: 15, snippy: 35, junie: -45, jerry: -45, vger: 40, unit: 0, mug: 0, sale: 45 };
+            const v = GAME_DATA.away.clips(), at = { van: 0, loud: 60, terra: -40, signal: 15, snippy: 35, junie: -45, jerry: -45, vger: 40, unit: 0, mug: 0, sale: 45, johnny: -15, holdee: 15 };
             let t = KC.ear.now() + 0.05;
             const T = (this.data.end || {}).ticks, span = {};
             ids.forEach(id => {
@@ -1960,7 +1960,7 @@ Object.assign(KC.hub, {
         if (row === "level") return this.awayLevelText();
         if (row === "listen") return KC.away.settings().ear === "one" ? "For one ear, one earphone, or speakers. What is in front of you is loud and clear, and what is behind you is soft and dull. It pays the same."
             : "Sounds have a direction, so you need headphones on both ears.";
-        if (row === "scenes") return KC.away.settings().scenes === "always" ? "The scene plays before the level every time, and the ending after Level 9 too. Enter skips a scene once it starts." : "TerraByte's scene plays the first time you start a level.";
+        if (row === "scenes") return KC.away.settings().scenes === "always" ? "The scene plays before the level every time, and the ending after Level 9 too. Enter skips a scene once it starts." : "A scene of the story plays the first time you start a level.";
         if (row === "timing") return `${this.engineCalibrated() ? "Do it again when you change headphones." : "Wireless headphones play late, and this makes up for it."} Press Enter, then tap Space with ten clicks. Engine Tuning uses the same setting.`;
         if (row === "phones") return "Four short sounds, to see that left and right are working. Enter starts it.";
         return "";
