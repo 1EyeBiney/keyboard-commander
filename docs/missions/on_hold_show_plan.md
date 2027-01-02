@@ -24,3 +24,8 @@ All levels:
 
 Level 6:
 5. Move the distracting sounds (phones, jingles, the drummer) out of the center. Start them at the center, then as the player improves make them wider and louder, with a random width each time, and sometimes alternating from side to side. The tune stays in the center. To work out for the suggestion: players with one ear or speakers hear no width, so for them only the loudness climbs; and sounds away from the tune can be easier to ignore, so the loudness must carry the difficulty too.
+
+Level 7 (and 8, which is the same game):
+6. After the notes play, the screen reader says to use Up and Down Arrow for the choices and Enter to select. (First 3 rounds, like item 3. Today it only comes after a long wait, or when Enter is pressed with no title chosen.)
+7. While the titles are up, let the player press a number to hear the song again with more notes: they chose 3, didn't get it, and go up to 5 for the second playing. It shouldn't affect the title they are on. Brian wants this EVALUATED.
+   Evaluation: it works. The number keys are free while the titles are up, and the chosen title stays put. Suggest: the round is scored by the most notes heard, so going from 3 to 5 pays what a bid of 5 pays; Space repeats the same number for no extra cost; a smaller number may be played, but doesn't raise the points again; the most allowed at that step still applies. A wrong title still adds three notes and pays no show points.
