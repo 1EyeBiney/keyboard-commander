@@ -13,4 +13,9 @@ Brian, 1 and 2 January 2027. Johnny Dynamite (ElevenLabs "Johnny Dynamite - Vint
 SAVED ONLY: don't build until Brian says he has finished testing On Hold.
 
 Level 1:
-1. After the first 3 rounds, the screen reader should still say "Press S, or D", to remind players who forget what to do. (The same could apply to the answer keys on the other levels: suggest it when he is done.)
+1. The screen reader says "Press S, or D" in the first 3 rounds, once the tunes have played, to remind players what to do. (He wrote "after the first 3 round"; his Level 2 note, "again for the first 3 rounds", shows he means during each of them.)
+
+Level 2:
+2. The same in the first 3 rounds: "Press the number of the note that was different, 1 through 5."
+
+To suggest when he is done: the same reminder in the first 3 rounds of every other level. Today the key is only said after a long wait.
