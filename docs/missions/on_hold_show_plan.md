@@ -7,3 +7,10 @@ Brian, 1 and 2 January 2027. Johnny Dynamite (ElevenLabs "Johnny Dynamite - Vint
 - Levels 4 to 9 went live in v3.240.0, and the recorded story in v3.241.0: intro, scenes, Johnny's talk on Level 5, and the ending after Level 9.
 - Script: voice/scripts/hold_story.txt, approved by Brian. Record with voice/tools/hold_story_render.py, then voice/tools/hold_story_export.py. Listen copies: voice/listen/hold/story.
 - Songs: only melodies older than 1926, or settled to be free. "Name That Tune" is a TV show, so the game is called Bid a Note.
+
+## Fix list from Brian's play test (started 2 January 2027)
+
+SAVED ONLY: don't build until Brian says he has finished testing On Hold.
+
+Level 1:
+1. After the first 3 rounds, the screen reader should still say "Press S, or D", to remind players who forget what to do. (The same could apply to the answer keys on the other levels: suggest it when he is done.)
