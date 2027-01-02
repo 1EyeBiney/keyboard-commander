@@ -21,3 +21,6 @@ Level 2:
 All levels:
 3. The same reminder of the keys in the first 3 rounds of every higher level too. Today the key is only said after a long wait.
 4. The mission should fail if the player makes too many mistakes, instead of just going on. Work out a rule to suggest when he is done: how many misses, whether the first levels are gentler, what is paid (The Crossing pays the right answers of a failed run), whether a failed run counts toward the 3 finished runs that rescue (in The Crossing it does not), who says it (Johnny or Holdee, a new line costs credits), and whether the other away missions should do the same.
+
+Level 6:
+5. Move the distracting sounds (phones, jingles, the drummer) out of the center. Start them at the center, then as the player improves make them wider and louder, with a random width each time, and sometimes alternating from side to side. The tune stays in the center. To work out for the suggestion: players with one ear or speakers hear no width, so for them only the loudness climbs; and sounds away from the tune can be easier to ignore, so the loudness must carry the difficulty too.
